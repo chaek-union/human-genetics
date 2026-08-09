@@ -217,6 +217,6 @@ We've come a long way from Mendel's pea plants. Forward genetics now operates at
 
 Imagine a future where every GWAS hit is immediately followed by a CRISPR screen to test which genes in the locus actually matter. Or where every rare variant discovered in a patient triggers an automated base-editing experiment in iPSC-derived cells to confirm its pathogenicity.
 
-We're not there yet, but we're close. The tools are ready. The challenge now is integration—building pipelines that seamlessly connect variant discovery to functional validation at scale.
+We're not there yet, but we're close. The tools are ready. The challenge now is integration—building pipelines that carry variant discovery through to functional validation at scale.
 
 That's the promise of modern human genetics: not just finding genes, but understanding what they do and how to fix them when they break.

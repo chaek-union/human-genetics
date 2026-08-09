@@ -93,7 +93,7 @@ Not all papers serve the same purpose. Recognizing the type helps you approach i
 
 4. **Don't trust AI summaries blindly.** Tools that summarize papers can be helpful, but they often miss nuances, misinterpret complex arguments, or oversimplify critical details. Always read the original paper yourself—especially the figures and key results sections—to verify what the AI told you.
 
-5. **Avoid secondary sources for cutting-edge genomics.** For the latest genomic and genetic research, **Korean-language resources simply don't exist**—not on Naver, not on Tistory blogs, not even in translated news articles. These sources are often outdated, oversimplified, or outright incorrect. If you're serious about understanding current research, you must read the original English papers.
+5. **Avoid secondary sources for current genomics research.** For the latest genomic and genetic research, **Korean-language resources simply don't exist**—not on Naver, not on Tistory blogs, not even in translated news articles. These sources are often outdated, oversimplified, or outright incorrect. If you're serious about understanding current research, you must read the original English papers.
 
 6. **Wikipedia vs. research papers.** Wikipedia offers consensus knowledge—a stable background. Papers reflect active discovery—sometimes uncertain or even contradictory. The difference between them is what makes science dynamic.
 

@@ -24,7 +24,7 @@ Two major advances enabled the T2T project to succeed where earlier efforts had 
 
 ### The Technologies
 
-The T2T Consortium combined several cutting-edge technologies:
+The T2T Consortium combined several technologies:
 
 - **PacBio HiFi sequencing**: This technology reads much longer DNA fragments -- around 20,000 base pairs (20 kb) -- with high accuracy. These longer reads can span multiple repeats, making it possible to distinguish one repeat from another.
 
