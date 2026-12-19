@@ -68,3 +68,11 @@ Rather than focusing primarily on model organisms or molecular genetics from a m
 * [Chapter 28. Gene Regulation](part5/chapter28.md)
 * [Chapter 29. Methods and Applications](part5/chapter29.md)
 * [Chapter 30. QTL](part5/chapter30.md)
+
+---
+
+## License
+
+This book is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may share and adapt it for non-commercial purposes if you give credit. Commercial use is not permitted. See [LICENSE](LICENSE) for details.
+
+Figures and other material from third parties keep their original licenses.
