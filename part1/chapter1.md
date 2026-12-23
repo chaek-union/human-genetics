@@ -58,6 +58,14 @@ The HGP was a massive international collaboration involving sequencing centers i
 
 The project didn't jump straight into sequencing human DNA. Instead, scientists first practiced on simpler organisms. They sequenced the genomes of bacteria, yeast, and the roundworm *C. elegans* (completed in 1998) - creatures with much smaller genomes. These projects served as training exercises, helping researchers refine their methods and develop the computational tools needed to assemble millions of short DNA fragments into complete genome sequences.
 
+The animation below shows how fragments become one sequence. Four copies of the same DNA break at different places, and the pieces lose their order. Once the pieces are read, the only clue left is the letters themselves: when the end of one piece matches the start of another, the two can be joined. A piece from one copy bridges each break in another copy, so the overlaps lead back to a single continuous sequence.
+
+<iframe src="../assets/animations/fragment-assembly.html" title="How overlapping fragments become one reference sequence" loading="lazy" style="display:block;width:100%;height:538px;margin:1.5em 0 1em;border:0">
+
+![How overlapping fragments become one reference sequence](../assets/animations/fragment-assembly.png)
+
+</iframe>
+
 **First Success (1999): Chromosome 22**
 
 In 1999, researchers achieved their first major milestone: the complete sequence of human chromosome 22, one of the smallest chromosomes. This proved that sequencing an entire human chromosome was feasible and provided a test case for the methods that would be used on the rest of the genome.
@@ -93,6 +101,14 @@ Wait - rice has more genes than humans? How can that be?
 
 This discovery forced scientists to rethink what makes organisms complex. It's not just the number of genes, but how those genes are regulated, combined, and expressed. Human genes can produce multiple proteins through processes like **alternative splicing** (where one gene can be read in different ways to make different proteins). Gene regulation - when and where genes are turned on or off - is also far more sophisticated in humans than in simpler organisms.
 
+The animation below follows alternative splicing in a real human gene, *CALCA*. Thyroid C cells and sensory neurons copy the same gene into RNA. The C cell joins exons 1, 2, 3 and 4 and makes calcitonin, a hormone that lowers calcium in the blood. The neuron skips exon 4, joins exons 1, 2, 3, 5 and 6, and makes calcitonin gene-related peptide (CGRP), which widens blood vessels.
+
+<iframe src="../assets/animations/one-gene-two-proteins.html" title="How alternative splicing makes two proteins from one gene" loading="lazy" style="display:block;width:100%;height:530px;margin:1.5em 0 1em;border:0">
+
+![How alternative splicing makes two proteins from one gene](../assets/animations/one-gene-two-proteins.png)
+
+</iframe>
+
 The HGP also revealed that only about 1.5% of the human genome actually codes for proteins. The remaining ~98.5% includes regulatory sequences, structural elements, and repetitive DNA. Much of this "non-coding" DNA, once dismissed as "junk DNA," is now recognized as functionally important for controlling gene expression.
 
 ![Figure 3. The Big Surprise: Gene Number vs Biological Complexity](../assets/figures/chapter1_figure3.png)
@@ -114,6 +130,14 @@ Before the HGP, genetics meant studying one gene at a time. Researchers would sp
 ### A Common Reference for Comparing Genomes
 
 The reference genome provided a standard coordinate system - like longitude and latitude for the genome. Now when scientists discover a genetic variant associated with a disease, they can specify its exact location: "chromosome 7, position 117,559,593." Other researchers can immediately look up that location, see what genes are nearby, and replicate the finding.
+
+The animation below shows where such an address comes from. Sequences from three people start at different points, so each one counts the same spot with a different number. Laid against the reference, all three share one set of positions, and two of them turn out to lack the same three bases. The position quoted above, 117,559,593 on chromosome 7, is the middle one of the three. It lies in exon 11 of *CFTR*, the cystic fibrosis gene.
+
+<iframe src="../assets/animations/shared-coordinates.html" title="How a shared reference gives a DNA difference one address" loading="lazy" style="display:block;width:100%;height:538px;margin:1.5em 0 1em;border:0">
+
+![How a shared reference gives a DNA difference one address](../assets/animations/shared-coordinates.png)
+
+</iframe>
 
 This standardization accelerated disease gene discovery. Before the HGP, finding a disease gene could take a decade or more. After the HGP, researchers could conduct **genome-wide association studies (GWAS)**, comparing DNA from thousands of people with and without a disease to identify genetic risk factors. This has led to discoveries of genetic contributions to diabetes, heart disease, schizophrenia, and countless other conditions.
 

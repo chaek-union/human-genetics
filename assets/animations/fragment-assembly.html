@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How overlapping fragments become one reference sequence</title>
+</head>
+<body>
+<noscript><img src="fragment-assembly.png" alt="Short DNA pieces lined up by their overlaps, with the joined sequence written above them and its place on chromosome 7" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 1장. 조각낸 DNA를 읽어 하나의 서열로 다시 잇는 과정.
+ *
+ * 같은 DNA 네 벌이 저마다 다른 자리에서 끊긴다. 조각은 순서를 잃고, 읽은 뒤에는 글자만 남는다. 한 조각의
+ * 끝과 다른 조각의 처음이 같은 글자이면 두 조각을 겹쳐 잇는다. 서열은 GRCh38의 7번 염색체에서 가져온
+ * 실제 서열이다. 끊는 자리는 미리 정했다. 잇는 순서와 자리는 조각이 온 곳을 쓰지 않고 글자의 겹침만으로
+ * 계산한다. 띠 무늬는 UCSC의 hg38 cytoBandIdeo 좌표다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // chr7:117,559,563-117,559,622 (GRCh38, + 가닥)
+  const SEQ = 'ATGCCTGGCACCATTAAAGAAAATATCATCTTTGGTGTTTCCTATGATGAATATAGATAC'
+  const FROM = 117559563
+  const CHROM = 159345973
+  // [끝 자리, 진하기]. -1은 동원체
+  const BANDS = [[2.8, 0], [4.5, 25], [7.2, 0], [13.7, 100], [16.5, 0], [20.9, 100], [25.5, 0], [27.9, 50], [28.8, 0], [34.9, 75], [37.1, 0], [43.3, 75], [45.4, 0], [49, 75], [50.5, 0], [53.9, 75], [58.1, 0], [60.1, -1], [62.1, -1], [67.5, 0], [72.7, 50], [77.9, 0], [86.7, 100], [88.5, 0], [91.5, 75], [93.3, 0], [98.4, 75], [104.2, 0], [104.9, 50], [107.8, 0], [115, 75], [117.7, 0], [121.4, 75], [124.1, 0], [127.5, 75], [129.6, 0], [130.8, 25], [132.9, 0], [138.5, 50], [143.4, 0], [148.2, 75], [152.8, 0], [155.2, 25], [159.345973, 0]]
+
+  const COPIES = 4
+  const BREAK = [3.2, 4.6]
+  const MIX = [4.8, 6.8]
+  const READ = [7, 9.6]
+  const SEED = 10
+  const FIRST = 11.4 // 첫 겹침
+  const SECOND = 14.6
+  const REST = [17, 22.2]
+  const WRITE = [22.8, 26.4]
+  const PLACE = 27
+  const END = 33
+
+  let P
+
+  /** 네 벌을 저마다 다른 자리에서 끊는다 */
+  function cut(seq, cuts) {
+    const all = []
+    cuts.forEach((at, copy) => {
+      const ends = [0, ...at, seq.length]
+      for (let i = 0; i + 1 < ends.length; i++) all.push({ copy, a: ends[i], b: ends[i + 1], text: seq.slice(ends[i], ends[i + 1]) })
+    })
+    return all
+  }
+
+  /** 글자의 겹침만 보고 잇는다. 첫 조각에서 시작해 가장 길게 겹치는 조각을 양쪽에 붙인다 */
+  function assemble(all, need, seq) {
+    const long = all.filter((f) => f.a > seq.length * 0.15 && f.b < seq.length * 0.75).sort((a, b) => b.text.length - a.text.length)
+    if (!long.length) return null
+    const seed = long[0]
+    let contig = seed.text
+    let left = 0 // 첫 조각의 왼쪽 끝을 0으로 둔 좌표
+    const steps = [{ f: seed, at: 0, k: 0 }]
+    const pool = new Set(all.filter((f) => f !== seed))
+    const inside = () => {
+      for (const f of pool) {
+        const i = contig.indexOf(f.text)
+        if (i < 0 || contig.indexOf(f.text, i + 1) >= 0) continue
+        steps.push({ f, at: left + i, k: f.text.length, inside: true })
+        pool.delete(f)
+      }
+    }
+    while (pool.size) {
+      let best = null
+      for (const f of pool) {
+        if (contig.includes(f.text)) continue // 새 글자를 주지 않는 조각은 나중에 놓는다
+        for (let k = Math.min(f.text.length, contig.length) - 1; k >= need; k--) {
+          const right = contig.endsWith(f.text.slice(0, k))
+          if (!right && !contig.startsWith(f.text.slice(-k))) continue
+          // 첫 번째는 오른쪽, 두 번째는 왼쪽으로 잇는다. 그 뒤에는 가장 길게 겹치는 쪽이다.
+          if (steps.length < 3 && right !== (steps.length === 1)) continue
+          if (!best || k > best.k) best = { f, k, right }
+          break
+        }
+      }
+      if (!best) break
+      const { f, k, right } = best
+      const at = right ? left + contig.length - k : left - (f.text.length - k)
+      steps.push({ f, at, k, right })
+      contig = right ? contig + f.text.slice(k) : f.text.slice(0, -k) + contig
+      left = Math.min(left, at)
+      pool.delete(f)
+    }
+    inside()
+    if (pool.size || contig !== seq) return null
+    for (const s of steps) s.at -= left
+    if (steps.some((s) => s.at !== s.f.a)) return null
+    return steps
+  }
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 452 : 440
+    const [i0, i1] = narrow ? [16, 45] : [0, 60]
+    const seq = SEQ.slice(i0, i1)
+    const u = narrow ? 11.4 : 11
+    const x0 = (W - seq.length * u) / 2
+    const random = seeded(narrow ? 7 : 3)
+    const all = cut(seq, narrow ? [[11, 20], [16], [7, 18], [13, 23]] : [[14, 27, 47], [19, 38], [9, 24, 35, 52], [16, 32, 43]])
+    const steps = assemble(all, narrow ? 4 : 6, seq)
+    const h = 18
+    const top = narrow ? 48 : 46
+    const line = narrow ? 280 : 272 // 기준 서열의 줄
+    const lane = line + (narrow ? 42 : 40)
+    // 처음의 네 벌
+    all.forEach((f) => {
+      f.home = [x0 + f.a * u, top + 14 + f.copy * 44]
+      f.w = f.text.length * u
+    })
+    // 흩어진 자리: 섞은 순서대로 줄을 채운다.
+    const order = [...all]
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1))
+      ;[order[i], order[j]] = [order[j], order[i]]
+    }
+    const rows = [[]]
+    let used = 0
+    for (const f of order) {
+      if (used + f.w + 14 > W - 16) {
+        rows.push([])
+        used = 0
+      }
+      rows[rows.length - 1].push(f)
+      used += f.w + 14
+    }
+    const pitch = (line - 56 - top) / (rows.length - 1)
+    rows.forEach((row, r) => {
+      const space = (W - 16 - row.reduce((s, f) => s + f.w, 0)) / (row.length + 1)
+      let x = 8 + space
+      for (const f of row) {
+        f.pile = [x, top + pitch * r + 8 * (random() - 0.5), 0.1 * (random() - 0.5)]
+        x += f.w + space
+      }
+    })
+    order.forEach((f, i) => {
+      f.read = mix(READ[0], READ[1] - 0.9, i / (order.length - 1))
+    })
+    // 이은 자리: 겹치지 않는 가장 위 줄
+    const lines = []
+    steps.forEach((s, i) => {
+      const { f } = s
+      let row = 0
+      while (lines[row] && lines[row].some((o) => s.at < o.at + o.f.text.length && o.at < s.at + f.text.length)) row++
+      ;(lines[row] ||= []).push(s)
+      f.goal = [x0 + s.at * u, lane + row * (h + 4)]
+      const n = steps.length - 3
+      s.t = i === 0 ? SEED : i === 1 ? FIRST : i === 2 ? SECOND : mix(REST[0], REST[1] - 1.1, ((i - 3) / (n - 1)) ** 0.85)
+      // 겹치는 글자를 먼저 밝히고(t) 옮긴다(go).
+      s.go = i === 0 ? s.t : i < 3 ? s.t + 1.1 : s.t + 0.15
+      s.land = s.go + (i < 3 ? 1.1 : 0.8)
+      f.step = s
+    })
+    P = { W, H, seq, u, x0, all, steps, h, top, line, lane, narrow, i0, rows: lines.length, chrom: narrow ? 92 : 88, font: view.font }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function letter(pen, x, y, base, alpha, size = 12.5) {
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillStyle = rgba(BASE[base], alpha)
+    pen.fillText(base, x, y + size * 0.36)
+  }
+
+  /** 아직 읽지 않은 이중 가닥. 가로대 하나가 염기쌍 하나 */
+  function helix(pen, x, w, crack) {
+    const { u } = P
+    pen.strokeStyle = rgba(TEAL, 0.4)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    for (let p = x + u / 2; p < x + w; p += u) {
+      pen.moveTo(p, -5.5)
+      pen.lineTo(p, 5.5)
+    }
+    pen.stroke()
+    pen.strokeStyle = rgba(TEAL, 1)
+    pen.lineWidth = 2.4
+    pen.lineCap = crack > 0 ? 'round' : 'butt'
+    for (const d of [-6, 6]) {
+      pen.beginPath()
+      pen.moveTo(x + 2 * crack, d)
+      pen.lineTo(x + w - 2 * crack + (crack ? 0 : 0.7), d)
+      pen.stroke()
+    }
+    pen.lineCap = 'butt'
+  }
+
+  function piece(pen, f, time) {
+    const { u, h } = P
+    const s = f.step
+    const crack = phase(time, BREAK[0] + 0.25 * f.copy, BREAK[0] + 0.25 * f.copy + 0.5)
+    const out = phase(time, MIX[0], MIX[1])
+    const go = phase(time, s.go, s.land)
+    const [px, py, tilt] = f.pile
+    let x = mix(f.home[0], px, out)
+    let y = mix(f.home[1], py, out)
+    x = mix(x, f.goal[0], go)
+    y = mix(y, f.goal[1], go) - 14 * Math.sin(Math.PI * go) * (go < 1 ? 1 : 0)
+    const read = clamp((time - f.read) / 0.9)
+    const move = Math.max(Math.sin(Math.PI * out), Math.sin(Math.PI * go))
+    pen.save()
+    pen.translate(x + f.w / 2, y)
+    pen.rotate(tilt * out * (1 - go))
+    pen.translate(-f.w / 2, 0)
+    const gap = 1.2 * crack
+    if (read < 1) {
+      pen.save()
+      pen.beginPath()
+      pen.rect(read * f.w, -20, f.w + 20, 40)
+      pen.clip()
+      helix(pen, gap, f.w - 2 * gap, crack)
+      pen.restore()
+    }
+    if (read > 0) {
+      pen.save()
+      pen.beginPath()
+      pen.rect(-20, -30, 20 + (read < 1 ? read * f.w : f.w + 20), 70)
+      pen.clip()
+      pen.save()
+      pen.shadowColor = `rgba(28,52,56,${0.2 + 0.14 * move})`
+      pen.shadowBlur = 4 + 6 * move
+      pen.shadowOffsetY = 1.5 + 2 * move
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(gap, -h / 2, f.w - 2 * gap, h, 3)
+      pen.fill()
+      pen.restore()
+      lit(pen, f, time)
+      for (let i = 0; i < f.text.length; i++) letter(pen, (i + 0.5) * u, 0, f.text[i], 1)
+      pen.restore()
+      if (read < 1) {
+        pen.fillStyle = rgba(MARK, 0.95)
+        pen.fillRect(read * f.w - 3, -h / 2 - 3, 6, h + 6)
+      }
+    }
+    pen.restore()
+  }
+
+  /** 지금 견주는 글자를 밝힌다. 옮길 조각의 겹치는 끝과, 이미 놓인 조각에서 그 글자가 있는 곳 */
+  function lit(pen, f, time) {
+    const { u, h, steps } = P
+    for (const s of steps) {
+      if (!s.k) continue
+      const slow = s === steps[1] || s === steps[2]
+      const v = phase(time, s.t, s.t + (slow ? 0.4 : 0.15)) * (1 - phase(time, s.land + (slow ? 0.7 : 0.25), s.land + (slow ? 1.1 : 0.6)))
+      if (v <= 0) continue
+      // 겹치는 구간의 서열 좌표
+      const [a, b] = s.inside ? [s.at, s.at + s.f.text.length] : s.right ? [s.at, s.at + s.k] : [s.at + s.f.text.length - s.k, s.at + s.f.text.length]
+      const placed = f.step.land <= s.t + 0.01
+      if (f !== s.f && !placed) continue
+      const p = Math.max(a, f.step.at)
+      const q = Math.min(b, f.step.at + f.text.length)
+      if (q <= p) continue
+      pen.fillStyle = rgba(MARK, 0.85 * v)
+      pen.fillRect((p - f.step.at) * u + 1, -h / 2 + 1, (q - p) * u - 2, h - 2)
+    }
+  }
+
+  function chromosome(pen, y, alpha, view) {
+    const { W, narrow, x0, u, seq, line, i0 } = P
+    const { L } = view
+    const [a, b] = [narrow ? 14 : 31, W - (narrow ? 14 : 31)]
+    const X = (p) => a + ((b - a) * p) / CHROM
+    const t = 20
+    pen.globalAlpha = alpha
+    // 표시한 자리에서 기준 서열까지 넓어지는 자리
+    const at = X(FROM + i0 + seq.length / 2)
+    pen.fillStyle = 'rgba(255,255,255,0.62)'
+    pen.beginPath()
+    pen.moveTo(at - 1.5, y + t / 2)
+    pen.lineTo(at + 1.5, y + t / 2)
+    pen.lineTo(x0 + seq.length * u, line - 12)
+    pen.lineTo(x0, line - 12)
+    pen.fill()
+    pen.save()
+    const mid = X(60.1e6)
+    pen.beginPath()
+    pen.roundRect(a, y - t / 2, mid - a, t, 9)
+    pen.roundRect(mid, y - t / 2, b - mid, t, 9)
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.25)'
+    pen.shadowBlur = 5
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.fill()
+    pen.restore()
+    pen.clip()
+    let from = 0
+    for (const [end, g] of BANDS) {
+      pen.fillStyle = g < 0 ? rgba([214, 106, 84], 0.75) : rgba(TEAL, (g / 100) * 0.8)
+      pen.fillRect(X(from * 1e6), y - t / 2, X(end * 1e6) - X(from * 1e6), t)
+      from = end
+    }
+    pen.restore()
+    pen.fillStyle = rgba(MARK, 1)
+    pen.strokeStyle = rgba(INK, 1)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.rect(at - 2.5, y - t / 2 - 4, 5, t + 8)
+    pen.fill()
+    pen.stroke()
+    pen.globalAlpha = 1
+    text(pen, a, y - 20, L('7번 염색체', 'Chromosome 7'), alpha, { size: 13, weight: 700 })
+    text(pen, b, y - 20, L(`염기 ${CHROM.toLocaleString('en')}개`, `${CHROM.toLocaleString('en')} bases`), alpha, { size: 12, align: 'right' })
+    text(pen, at, y + 38, L(`이 염기 ${seq.length}개`, `these ${seq.length} bases`), alpha, { size: 12, weight: 700, align: 'center' })
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, seq, u, x0, all, steps, line, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const place = phase(time, PLACE, PLACE + 1)
+    if (place > 0) chromosome(pen, mix(P.chrom - 26, P.chrom, place), place, view)
+
+    // 기준 서열의 줄. 아직 모르는 자리는 빈칸이다.
+    const head = mix(0, seq.length, clamp((time - WRITE[0]) / (WRITE[1] - WRITE[0])))
+    const done = phase(time, WRITE[1], WRITE[1] + 0.5)
+    if (time > WRITE[0] && head < seq.length) {
+      pen.fillStyle = rgba(MARK, 0.6)
+      pen.fillRect(x0 + Math.floor(head) * u - 0.5, line - 13, u + 1, 13 + P.lane - line + P.rows * (P.h + 4) - 8)
+    }
+    pen.fillStyle = rgba(INK, 1)
+    pen.beginPath()
+    pen.roundRect(x0 - 5, line - 12, seq.length * u + 10, 24, 4)
+    pen.fill()
+    for (let i = 0; i < seq.length; i++) {
+      const x = x0 + (i + 0.5) * u
+      if (i < Math.floor(head) || head === seq.length) {
+        const pop = 1 - clamp((time - mix(WRITE[0], WRITE[1], (i + 1) / seq.length)) / 0.25)
+        pen.fillStyle = '#fff'
+        pen.beginPath()
+        pen.roundRect(x - u / 2 + 0.3, line - 9, u - 0.6, 18, 1.5)
+        pen.fill()
+        letter(pen, x, line + 8 * pop, seq[i], 1, 12.5)
+      } else {
+        pen.fillStyle = 'rgba(255,255,255,0.34)'
+        pen.fillRect(x - 3, line + 5, 6, 1.4)
+      }
+    }
+    const name = done > 0.5 ? L('기준 서열', 'Reference sequence') : L('아직 모르는 서열', 'Sequence still unknown')
+    text(pen, x0 - 4, line - 19, name, done > 0.5 ? done : 1 - 2 * done, { size: 12.5, weight: 700 })
+
+    // 조각. 옮기는 조각을 맨 위에 그린다.
+    const order = [...all].sort((a, b) => a.step.go - b.step.go)
+    for (const f of order) if (time >= f.step.land || time < f.step.t) piece(pen, f, time)
+    for (const f of order) if (!(time >= f.step.land || time < f.step.t)) piece(pen, f, time)
+
+    // 이름표
+    const early = 1 - phase(time, MIX[0], MIX[0] + 0.5)
+    text(pen, x0, P.top - 14, narrow ? L('같은 DNA 네 벌', 'Four copies of the same DNA') : L('같은 DNA 네 벌 (아직 읽지 않음)', 'Four copies of the same DNA, not yet read'), early, { size: 12.5, weight: 700 })
+    const pile = phase(time, MIX[1], MIX[1] + 0.4) * (1 - phase(time, REST[0], REST[0] + 0.6))
+    text(pen, x0, P.top - 22, L('순서를 잃은 조각', 'Pieces with no order'), pile, { size: 12.5, weight: 700 })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 452] : [722, 440]),
+    setup,
+    paint,
+    caption(time, { L, narrow }) {
+      if (time < BREAK[0]) return L('염색체는 너무 길어서 끝에서 끝까지 한 번에 읽을 수 없다. 그래서 같은 DNA를 여러 벌 준비한다.', 'A chromosome is far too long to read from end to end in one go. So the work starts with many copies of the same DNA.')
+      if (time < READ[0]) return L('벌마다 다른 자리에서 끊는다. 조각은 짧아서 읽을 수 있지만, 어디에서 왔는지는 알 수 없게 된다.', 'Each copy breaks at different places. The pieces are short enough to read, but nothing says where each one came from.')
+      if (time < SEED) return L('조각마다 염기 서열을 읽는다. 이제 남은 실마리는 글자뿐이다.', 'The letters of each piece are read. From here on, the letters are the only clue.')
+      if (time < SECOND) return L('한 조각의 끝과 다른 조각의 처음에 같은 글자가 있다. 두 조각은 같은 곳에서 왔으므로 겹쳐서 이을 수 있다.', 'The end of one piece matches the start of another. Both come from the same place in the DNA, so they can be joined by the overlap.')
+      if (time < WRITE[0]) return L('다른 벌은 다른 자리에서 끊겼으므로, 한 벌이 끊긴 곳을 다른 벌의 조각이 건너 잇는다.', 'Because the copies broke at different places, a piece from one copy always bridges a break in another.')
+      if (time < PLACE) return L('겹친 조각을 위에서 아래로 훑어 글자를 하나씩 옮겨 적으면 이어진 서열이 된다.', 'Reading down each column of the overlapping pieces gives one letter at a time, and together they form one continuous sequence.')
+      return L(`이 일을 유전체 전체에서 되풀이해 기준 서열을 만들었다. 서열은 실제 7번 염색체의 염기 ${narrow ? 29 : 60}개이고, 조각은 보기 쉽게 줄였다. 실제 조각은 수백 염기였다.`, `Repeated across the genome, this produced the reference sequence. These are ${narrow ? 29 : 60} real bases of chromosome 7. The pieces are shortened here; real ones were hundreds of bases long.`)
+    },
+    alt: ({ L }) =>
+      L(
+        '같은 DNA 네 벌이 서로 다른 자리에서 끊겨 순서를 잃는다. 조각을 읽은 뒤 끝과 처음의 글자가 같은 조각끼리 겹쳐 이으면 하나의 기준 서열이 되고, 이 서열은 7번 염색체의 한 자리에 놓인다.',
+        'Four copies of the same DNA break at different places and the pieces lose their order. After the pieces are read, those whose ends share the same letters are overlapped and joined into one reference sequence, which sits at one place on chromosome 7.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
