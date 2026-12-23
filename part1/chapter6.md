@@ -77,6 +77,14 @@ WES doesn't actually sequence only exons that would be technically challenging. 
 
 Think of it like using a magnet to pick out just the metal pieces from a mixed pile of materials.
 
+The animation below follows DNA pieces from one stretch of the *DHODH* gene through these steps. Probes pair only with pieces that contain enough exon, and the magnet holds those pieces while the rest is washed away. When the captured pieces are placed back on the gene, they cover the exons and a little of the neighboring introns.
+
+<iframe src="../assets/animations/exome-capture.html" title="How biotin probes and a magnet keep only the exons" loading="lazy" style="display:block;width:100%;height:595px;margin:1.5em 0 1em;border:0">
+
+![How biotin probes and a magnet keep only the exons](../assets/animations/exome-capture.png)
+
+</iframe>
+
 ![Figure 6-2. WES Process with Target Capture](https://microbenotes.com/wp-content/uploads/2024/09/Whole-Exome-Sequencing.jpeg)
 
 **Figure 6-2. WES Process with Target Capture.** *After DNA extraction and fragmentation, biotinylated probes (baits) bind specifically to exonic sequences. Streptavidin-coated magnetic beads capture these probe-bound fragments, physically separating exons from introns and intergenic regions. This targeted enrichment concentrates sequencing effort on the protein-coding regions. Source: [Microbe Notes](https://microbenotes.com/whole-exome-sequencing/)*
@@ -97,6 +105,14 @@ The strategy was simple but revolutionary:
 3. Focus on rare variants (not common polymorphisms)
 
 They found variants in a gene called **DHODH** that none of the healthy family members carried. DHODH had never been linked to any human disease before. This discovery took months instead of years and cost thousands instead of millions.
+
+The animation below repeats the search with the published numbers. Each patient has thousands of genes with protein-changing variants, but only a few dozen genes carry two or more rare ones. The same gene must explain the disease in every patient, so each added patient removes candidates until only *DHODH* is left.
+
+<iframe src="../assets/animations/miller-shared-gene.html" title="Four exomes narrow Miller syndrome to one gene" loading="lazy" style="display:block;width:100%;height:620px;margin:1.5em 0 1em;border:0">
+
+![Four exomes narrow Miller syndrome to one gene](../assets/animations/miller-shared-gene.png)
+
+</iframe>
 
 This paper launched the WES era. Suddenly, researchers could identify disease genes for rare disorders by sequencing just a few affected individuals.
 
@@ -131,6 +147,14 @@ WGS is conceptually simpler than WES you just sequence everything:
 
 No target capture step. No enrichment. Just sequence the whole thing.
 
+The animation below reads the same stretch of *DHODH* with both methods. WGS reads cover the gene evenly, while WES reads pile up on the captured exons. A variant in an exon appears in both. A variant in the middle of an intron appears only in WGS, because WES has no reads there.
+
+<iframe src="../assets/animations/wes-wgs-depth.html" title="Reads from WGS and WES over the same gene" loading="lazy" style="display:block;width:100%;height:632px;margin:1.5em 0 1em;border:0">
+
+![Reads from WGS and WES over the same gene](../assets/animations/wes-wgs-depth.png)
+
+</iframe>
+
 ![Figure 6-4. Whole-Genome Sequencing (WGS) Workflow](https://microbenotes.com/wp-content/uploads/2024/07/Whole-Genome-Sequencing.jpeg)
 
 **Figure 6-4. Whole-Genome Sequencing (WGS) Workflow.** *WGS captures all genomic regions coding exons, introns, regulatory elements, and intergenic sequences without the selective enrichment step used in WES. This comprehensive approach enables detection of all variant types. Source: [Microbe Notes](https://microbenotes.com/whole-genome-sequencing/)*
@@ -138,6 +162,14 @@ No target capture step. No enrichment. Just sequence the whole thing.
 ### The Power of Seeing Everything: Real Examples
 
 **Structural variants:** A patient with developmental delay and seizures tested negative on WES. WGS revealed a large deletion removing three exons of a neurodevelopmental gene. WES missed this because target capture requires intact DNA when exons are deleted, there's nothing for the baits to capture. WGS detected the deletion through absence of reads in that region. This happens in about 5-10% of cases where WES fails.
+
+The animation below shows why an empty exon is hard to interpret in WES. An exon can be empty because its DNA is missing or because the probes captured it poorly, and the two look the same. WGS covers everything around the deletion, so the missing stretch stands out, and reads that span the joined ends mark its edges.
+
+<iframe src="../assets/animations/missing-exons.html" title="A deletion of three exons in WES and in WGS" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
+
+![A deletion of three exons in WES and in WGS](../assets/animations/missing-exons.png)
+
+</iframe>
 
 **Regulatory variants:** Some forms of beta-thalassemia (reduced hemoglobin production) are caused by mutations in the regulatory regions of the HBB gene, not in the coding sequence. These would be missed by WES but are detectable with WGS.
 

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reads from WGS and WES over the same gene</title>
+</head>
+<body>
+<noscript><img src="wes-wgs-depth.png" alt="WGS reads cover the gene evenly at about 30 times; WES reads pile up to about 100 times on exons and leave the introns empty" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 6장. 같은 유전자에서 본 WGS와 WES의 깊이.
+ *
+ * DHODH의 엑손 5, 6, 7(GRCh38, Ensembl ENST00000219240) 위에 150염기 리드를 쌓는다. 가로는 실제 축척이고
+ * 세로는 두 그림이 같다. WGS 리드는 고른 확률로, WES 리드는 엑손과 60염기 이상 겹친 조각에서 나온다.
+ * 평균 깊이는 본문의 전형적인 값(WGS 30~40X, WES 100~150X) 안에서 정했다.
+ * 한 사람의 이형접합 변이 둘(엑손 5의 하나, 인트론의 하나)이 실린 리드를 센다. 모든 개수는 코드가 센다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const ALT = [214, 106, 84]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const EXONS = [
+    { n: 5, a: 72021124, b: 72021311 },
+    { n: 6, a: 72022362, b: 72022475 },
+    { n: 7, a: 72023165, b: 72023318 },
+  ]
+  const LEN = 150
+  const WGS = 30
+  const WES = 100
+  const NEED = 60
+
+  const RAIN = [3, 13]
+  const LOOK = [14.4, 20] // 엑손 변이, 인트론 변이
+  const SUM = 26
+  const END = 31
+  const FALL = 0.8
+
+  let P
+
+  /** 리드를 겹치지 않는 가장 낮은 줄에 놓는다. */
+  function stack(reads) {
+    const rows = []
+    for (const r of reads) {
+      let k = 0
+      while (rows[k] && rows[k].some((q) => r.a < q.a + LEN + 6 && q.a < r.a + LEN + 6)) k++
+      ;(rows[k] ||= []).push(r)
+      r.row = k
+    }
+    return rows.length
+  }
+
+  function sample(seed, from, to, exons, sites) {
+  const random = seeded(seed)
+  const from0 = from - 600
+  const to0 = to + 600
+  const add = (list, a, n) => {
+    const r = { a, copy: random() < 0.5 ? 0 : 1, t: mix(RAIN[0], RAIN[1] - FALL, random()) }
+    r.hits = sites.map((s) => a <= s && s < a + LEN)
+    list.push(r)
+  }
+  const wgs = []
+  for (let i = 0; i < Math.round(((to0 - from0) * WGS) / LEN); i++) add(wgs, from0 + Math.floor(random() * (to0 - from0)))
+  // WES: 조각을 무작위로 뽑아 엑손과 충분히 겹친 것만 남긴다. 엑손의 평균 깊이가 100이 될 때까지 뽑는다.
+  const wes = []
+  const size = exons.reduce((s, e) => s + e.b - e.a + 1, 0)
+  let on = 0
+  while (on < WES * size) {
+    const len = 180 + Math.floor(random() * 120)
+    const a = from0 + Math.floor(random() * (to0 - from0))
+    const over = Math.max(...exons.map((e) => Math.min(a + len, e.b + 1) - Math.max(a, e.a)))
+    if (over < NEED) continue
+    const start = random() < 0.5 ? a : a + len - LEN
+    add(wes, start)
+    for (const e of exons) on += Math.max(0, Math.min(start + LEN, e.b + 1) - Math.max(start, e.a))
+  }
+    return { wgs, wes, size }
+  }
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 560 : 532
+    const [from, to] = narrow ? [72020960, 72022600] : [72020680, 72023460]
+    const x0 = narrow ? 12 : 18
+    const u = (W - 2 * x0) / (to - from)
+    const exons = EXONS.filter((e) => e.a < to)
+    const sites = [72021211, narrow ? 72021790 : 72021840] // c.605 자리와 인트론 한가운데
+    // 이형접합 자리에서 두 사본이 고르게 읽힌 표본을 찾는다.
+    let wgs, wes, size
+    for (let seed = 1; ; seed++) {
+      ;({ wgs, wes, size } = sample(seed, from, to, exons, sites))
+      const even = (list, s) => {
+        const c = list.filter((r) => r.hits[s])
+        return Math.abs(c.filter((r) => r.copy).length / c.length - 0.5) < 0.05
+      }
+      if (even(wgs, 0) && even(wgs, 1) && even(wes, 0)) break
+    }
+    const shown = (list) => list.filter((r) => r.a + LEN > from && r.a < to).sort((a, b) => a.t - b.t)
+    const [g, e] = [shown(wgs), shown(wes)]
+    const rows = [stack(g), stack(e)]
+    const gene = 36 // 유전자 모형의 높이
+    const pitch = (H - gene - (narrow ? 118 : 104)) / (rows[0] + rows[1])
+    const base = [gene + (narrow ? 50 : 46) + rows[0] * pitch, H - 22]
+    const count = (list, s) => {
+      const c = list.filter((r) => r.hits[s])
+      return [c.filter((r) => r.copy).length, c.length]
+    }
+    const mean = (list) => {
+      let sum = 0
+      for (const q of exons) for (const r of list) sum += Math.max(0, Math.min(r.a + LEN, q.b + 1) - Math.max(r.a, q.a))
+      return sum / size
+    }
+    const panels = [
+      { list: g, base: base[0], rows: rows[0], counts: [count(g, 0), count(g, 1)], mean: mean(g) },
+      { list: e, base: base[1], rows: rows[1], counts: [count(e, 0), count(e, 1)], mean: mean(e) },
+    ]
+    P = { W, H, narrow, from, to, x0, u, exons, sites, panels, gene, pitch, font: view.font }
+  }
+
+  const X = (p) => P.x0 + (p - P.from) * P.u
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = 0 } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = halo
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(255,255,255,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, exons, sites, panels, gene, pitch, x0 } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const left = X(P.from) - 6
+    const right = X(P.to) + 6
+    const looks = LOOK.map((t) => phase(time, t, t + 0.7))
+    // 지금 보는 변이만 밝고, 끝에는 둘 다 보인다.
+    const lit = [Math.max(looks[0] * (1 - looks[1]), phase(time, SUM, SUM + 0.7)), looks[1]]
+
+    panels.forEach((p) => {
+      const top = p.base - p.rows * pitch - (narrow ? 26 : 24)
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.2)'
+      pen.shadowBlur = 10
+      pen.shadowOffsetY = 3
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(left, top, right - left, p.base - top + 6, 4)
+      pen.fill()
+      pen.restore()
+      p.top = top
+    })
+    // 엑손의 띠와 변이의 기둥
+    for (const e of exons) {
+      pen.fillStyle = rgba(TEAL, 0.09)
+      for (const p of panels) pen.fillRect(X(e.a), p.top, X(e.b + 1) - X(e.a), p.base - p.top + 6)
+    }
+    sites.forEach((s, i) => {
+      if (lit[i] <= 0) return
+      pen.fillStyle = rgba(MARK, 0.55 * lit[i])
+      for (const p of panels) pen.fillRect(X(s) - 5, p.top, 10, p.base - p.top + 6)
+    })
+
+    // 유전자
+    pen.strokeStyle = rgba(INK, 0.6)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.moveTo(left, gene)
+    pen.lineTo(right, gene)
+    pen.stroke()
+    for (const e of exons) {
+      pen.fillStyle = rgba(TEAL, 1)
+      pen.fillRect(X(e.a), gene - 8, X(e.b + 1) - X(e.a), 16)
+      text(pen, (X(e.a) + X(e.b)) / 2, gene - 15, L(`엑손 ${e.n}`, `Exon ${e.n}`), 1, { size: 12, weight: 600, align: 'center', color: TEAL })
+    }
+    text(pen, (X(exons[0].b) + X(exons[1].a)) / 2 + (narrow ? 22 : 34), gene - 15, L('인트론', 'Intron'), 1, { size: 12, align: 'center' })
+    if (!narrow) text(pen, left, gene - 15, 'DHODH', 1, { size: 12.5, weight: 600 })
+    sites.forEach((s, i) => {
+      if (looks[i] <= 0) return
+      pen.fillStyle = rgba(ALT, looks[i])
+      pen.beginPath()
+      pen.moveTo(X(s), gene + 9)
+      pen.lineTo(X(s) - 6, gene - 3)
+      pen.lineTo(X(s) + 6, gene - 3)
+      pen.closePath()
+      pen.fill()
+      pen.strokeStyle = rgba([255, 255, 255], looks[i])
+      pen.lineWidth = 1.2
+      pen.stroke()
+    })
+
+    // 리드
+    panels.forEach((p, k) => {
+      pen.save()
+      pen.beginPath()
+      pen.rect(left, gene + 10, right - left, p.base - gene)
+      pen.clip()
+      const h = Math.max(1.2, pitch - 0.9)
+      for (const r of p.list) {
+        if (time < r.t) break
+        const e = clamp((time - r.t) / FALL)
+        const y = mix(k ? p.top + 4 : gene + 14, p.base - (r.row + 0.5) * pitch, e * e)
+        const x = X(r.a)
+        pen.fillStyle = rgba(k ? [84, 118, 150] : [96, 136, 134], mix(0.9, 0.62, e))
+        pen.fillRect(x, y - h / 2, LEN * P.u - 1, h)
+      }
+      // 변이를 실은 리드의 표시
+      sites.forEach((s, i) => {
+        if (lit[i] <= 0) return
+        for (const r of p.list) {
+          if (!r.hits[i] || !r.copy) continue
+          pen.fillStyle = rgba(ALT, lit[i])
+          pen.fillRect(X(s) - 5, p.base - (r.row + 0.5) * pitch - h / 2, 10, h)
+        }
+      })
+      pen.restore()
+      pen.fillStyle = rgba(INK, 0.75)
+      pen.fillRect(left, p.base, right - left, 1.6)
+    })
+
+    // 이름표
+    const deep = phase(time, RAIN[1], RAIN[1] + 0.8)
+    const tail = [`${Math.round(panels[0].mean)}×`, `${Math.round(panels[1].mean)}×`]
+    const tx = narrow ? right - 8 : right - 10
+    ;[L('WGS: 전체 유전체', 'WGS: whole genome'), L('WES: 포획한 엑손', 'WES: captured exons')].forEach((name, k) => {
+      const p = panels[k]
+      const y = p.top + 17
+      if (k === 0) {
+        text(pen, narrow ? tx : tx, y, name, 1, { size: 13, weight: 700, align: 'right', halo: 4 })
+        text(pen, narrow ? left + 8 : left + 10, y, L(`깊이 약 ${tail[k]}`, `Depth about ${tail[k]}`), deep, { size: 12.5, align: 'left', halo: 4 })
+      } else {
+        const mid = (X(exons[0].b) + X(exons[1].a)) / 2 + (narrow ? 12 : 14)
+        text(pen, mid, y + (narrow ? 22 : 24), name, 1, { size: 13, weight: 700, align: 'center', halo: 5 })
+        text(pen, mid, y + (narrow ? 40 : 43), L(`엑손의 깊이 약 ${tail[k]}`, `About ${tail[k]} on exons`), deep, { size: 12.5, align: 'center', halo: 5 })
+      }
+    })
+    // 변이마다 센 결과
+    panels.forEach((p, k) =>
+      sites.forEach((s, i) => {
+        const [alt, all] = p.counts[i]
+        const [say, sub] = all ? [L(`리드 ${all}개 중 ${alt}개`, `${alt} of ${all} reads`), ''] : [L('리드 0개', '0 reads'), '']
+        const x = X(s) + 10
+        const y = k ? (i ? p.base - 12 : p.base - 44) : p.base - 10
+        text(pen, x, y, say, lit[i], { size: 13, weight: 700, color: all ? [168, 66, 46] : INK, halo: 5 })
+      })
+    )
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 560] : [722, 532]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < RAIN[0]) return L('한 사람의 DHODH 유전자를 두 방법으로 읽는다. 엑손 사이의 긴 부분이 인트론이다.', 'One person’s DHODH gene is read in two ways. The long stretches between the exons are introns.')
+      if (time < LOOK[0]) return L('가는 막대 하나가 150염기 리드 하나이다. WGS의 리드는 어디에나 고르게 쌓인다. WES의 리드는 포획한 엑손에 높이 쌓이고 가장자리에서 줄어든다.', 'Each thin bar is one 150-base read. WGS reads pile up evenly everywhere. WES reads pile high on the captured exons and thin out at their edges.')
+      if (time < LOOK[1]) return L('이 사람은 엑손 5의 한 자리에 이형접합 변이가 있다. 두 방법 모두 리드의 절반쯤(붉은색)에서 변이를 본다. WES는 더 많은 리드로 확인한다.', 'This person has a heterozygous variant in exon 5. Both methods see it in about half of their reads (red). WES confirms it with more reads.')
+      if (time < SUM) return L('인트론 가운데에도 변이가 하나 있다. WGS는 이 변이를 읽지만, WES에는 이 자리의 리드가 없어 변이가 있는지 알 수 없다.', 'A second variant lies in the middle of an intron. WGS reads it. WES has no reads here, so it cannot tell that the variant exists.')
+      return L('WES는 자료 약 6 GB로 좁은 곳을 깊게 읽는다. WGS는 모든 곳을 고르게 읽지만 약 90 GB가 든다. 모의 데이터.', 'WES reads a small target deeply with about 6 GB of data. WGS reads everything evenly but needs about 90 GB. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        'DHODH 유전자 위에 쌓인 리드. WGS는 약 30배로 고르게 쌓이고, WES는 엑손에만 약 100배로 쌓인다. 엑손의 변이는 둘 다 보지만 인트론 가운데의 변이는 WGS만 본다.',
+        'Reads piled over the DHODH gene. WGS covers it evenly at about 30 times. WES reaches about 100 times but only on exons. Both see the variant in an exon; only WGS sees the variant in the middle of an intron.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

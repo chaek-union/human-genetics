@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four exomes narrow Miller syndrome to one gene</title>
+</head>
+<body>
+<noscript><img src="miller-shared-gene.png" alt="Candidate genes of four patients drawn along the chromosomes; only DHODH on chromosome 16 is a candidate in all four" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 6장. Miller 증후군의 원인 유전자를 네 사람의 엑솜에서 좁히는 과정.
+ *
+ * 수는 Ng et al. 2010 (Nat Genet 42:30-35, PMC2847889)의 열성 모형 결과다. 단백질을 바꾸는 변이가 둘 이상인
+ * 유전자는 한 사람에 2,780~2,863개, dbSNP129와 HapMap 8명에 있는 변이를 빼면 31~45개다. 앞의 두 사람(형제자매)이
+ * 함께 가진 후보는 9개, 셋째 사람을 더하면 DHODH 하나다. 셋째와 넷째 사람의 유전자 수는 논문이 범위로만
+ * 적으므로 그 범위 안의 값을 그린다. 염색체 길이는 GRCh38이고, DHODH 말고 다른 눈금의 자리는 난수다.
+ * 아래의 변이는 논문 표 4(가계 1, 2, 3), 엑손 길이는 Ensembl ENST00000219240이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [214, 106, 84]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const CHROM = [248.96, 242.19, 198.3, 190.21, 181.54, 170.81, 159.35, 145.14, 138.39, 133.8, 135.09, 133.28, 114.36, 107.04, 101.99, 90.34, 83.26, 80.37, 58.62, 64.44, 46.71, 50.82, 156.04]
+  const NAMES = [...Array(22).keys()].map((i) => `${i + 1}`).concat('X')
+  const START = CHROM.map((_, i) => CHROM.slice(0, i).reduce((a, b) => a + b, 0))
+  const TOTAL = CHROM.reduce((a, b) => a + b, 0)
+  const DHODH = START[15] + 72.02 // 16번 염색체 72.0 Mb
+
+  const ALL = [2863, 2859, 2805, 2780]
+  const RARE = [31, 33, 38, 45]
+  const SHARED = 9 // 첫째와 둘째가 함께 가진 후보(DHODH 포함)
+  // 엑손마다 단백질을 만드는 길이. 엑손 1은 21염기, 엑손 9는 55염기가 부호화 구간이다.
+  const CODING = [21, 213, 200, 83, 188, 114, 154, 160, 55]
+  const VARIANTS = [
+    [[454, 'G152R'], [605, 'G202A']],
+    [[454, 'G152R'], [605, 'G202A']],
+    [[403, 'R135C'], [1036, 'R346W']],
+    [[595, 'R199C'], [611, 'L204fs']],
+  ]
+
+  const FILTER = [5.6, 9.2]
+  const MEET = [11.6, 15.8, 19.4] // 둘째, 셋째, 넷째 줄로 내려간다
+  const MOVE = 1.8
+  const ZOOM = 22.8
+  const END = 31
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 580 : 520
+    const random = seeded(16)
+    const spot = () => {
+      // 다른 후보는 DHODH와 겹쳐 보이지 않게 조금 떨어뜨린다.
+      let p
+      do p = random() * TOTAL
+      while (Math.abs(p - DHODH) < 22)
+      return p
+    }
+    const both = Array.from({ length: SHARED - 1 }, spot)
+    const far = (p, list) => list.every((q) => Math.abs(p - q) > 16)
+    const kept = [[], [], [], []]
+    kept[0].push(...both)
+    kept[1].push(...both)
+    for (let i = 0; i < 4; i++) {
+      const others = i ? kept[i - 1].concat(i === 1 ? [] : both) : []
+      while (kept[i].length < RARE[i] - 1) {
+        const p = spot()
+        if (far(p, others)) kept[i].push(p)
+      }
+    }
+    const rows = kept.map((list, i) => ({
+      rare: list,
+      rest: Array.from({ length: ALL[i] - RARE[i] }, () => ({ p: random() * TOTAL, t: mix(FILTER[0], FILTER[1] - 0.7, random()) })),
+    }))
+    const map = narrow ? { x: 12, w: 326 } : { x: 88, w: 500 }
+    // 줄은 처음에 크게 그렸다가 DHODH를 펼칠 때 줄인다.
+    const tall = narrow ? { h: 88, step: 126 } : { h: 88, step: 114 }
+    const flat = narrow ? { h: 32, step: 58 } : { h: 40, step: 52 }
+    const top = narrow ? 58 : 44
+    P = { W, H, narrow, rows, both, map, tall, flat, ...tall, top, font: view.font }
+    // DHODH의 엑손. 인트론은 짧게 줄여 그린다.
+    const gx = narrow ? 14 : 110
+    const gw = narrow ? 322 : 560
+    const gap = narrow ? 11 : 22
+    const unit = (gw - gap * 8) / CODING.reduce((a, b) => a + b, 0)
+    let x = gx
+    let c = 0
+    P.exons = CODING.map((n) => {
+      const e = { x, w: n * unit, from: c }
+      x += e.w + gap
+      c += n
+      return e
+    })
+    P.unit = unit
+    P.zoom = { y: narrow ? 306 : 268, gene: narrow ? 354 : 318 }
+  }
+
+  const X = (p) => P.map.x + (p / TOTAL) * P.map.w
+  const Y = (i) => P.top + i * P.step
+  const at = (c) => {
+    let k = P.exons.length - 1
+    while (P.exons[k].from >= c) k--
+    return P.exons[k].x + (c - P.exons[k].from) * P.unit
+  }
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = 0 } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = halo
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(255,255,255,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function sheet(pen, x, y, w, h, alpha = 1) {
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 10
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 4)
+    pen.fill()
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, rows, both, map, top, zoom, exons, tall, flat } = P
+    const pack = phase(time, ZOOM - 1, ZOOM)
+    P.h = mix(tall.h, flat.h, pack)
+    P.step = mix(tall.step, flat.step, pack)
+    const h = P.h
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    // 염색체 번호
+    NAMES.forEach((name, i) => {
+      const w = (CHROM[i] / TOTAL) * map.w
+      if (narrow ? ![0, 2, 4, 6, 8, 11, 15, 22].includes(i) : [16, 18, 20].includes(i)) return
+      text(pen, X(START[i]) + w / 2, top - (narrow ? 22 : 10), name, 1, { size: 11, align: 'center', color: i === 15 ? INK : [98, 114, 117], weight: i === 15 ? 700 : 400 })
+    })
+    text(pen, narrow ? map.x : map.x - 8, narrow ? 18 : top - 10, L('염색체', 'Chromosome'), 1, { size: 11.5, align: narrow ? 'left' : 'right', color: [98, 114, 117] })
+
+    const last = phase(time, MEET[2] + MOVE, MEET[2] + MOVE + 0.7)
+    rows.forEach((row, i) => {
+      const y = Y(i)
+      sheet(pen, map.x - 4, y, map.w + 8, h)
+      pen.fillStyle = 'rgba(38,56,58,0.05)'
+      CHROM.forEach((c, k) => k % 2 && pen.fillRect(X(START[k]), y, (c / TOTAL) * map.w, h))
+      if (last > 0) {
+        pen.fillStyle = rgba(MARK, 0.8 * last)
+        pen.fillRect(X(DHODH) - 6, y, 12, h)
+      }
+      // 흔한 변이뿐인 유전자는 걸러지며 사라진다.
+      if (time < FILTER[1]) {
+        for (const r of row.rest) {
+          const a = 1 - phase(time, r.t, r.t + 0.7)
+          if (a <= 0) continue
+          pen.fillStyle = rgba(INK, 0.3 * a)
+          pen.fillRect(X(r.p) - 0.4, y + 5, 0.8, h - 10)
+        }
+      }
+      // 드문 변이가 둘 이상인 후보 유전자
+      const out = i < 2 ? phase(time, MEET[0] + MOVE, MEET[0] + MOVE + 0.8) : phase(time, MEET[i - 1] + MOVE, MEET[i - 1] + MOVE + 0.8)
+      const out2 = phase(time, MEET[1] + MOVE, MEET[1] + MOVE + 0.8)
+      for (const p of row.rare) {
+        const shared = i < 2 && both.includes(p)
+        const fade = shared ? out2 : out
+        pen.fillStyle = rgba(TEAL, mix(0.95, 0.16, fade))
+        pen.fillRect(X(p) - 1, y + 5, 2, h - 10)
+      }
+      pen.fillStyle = rgba(TEAL, 1)
+      pen.fillRect(X(DHODH) - 1.2, y + 5, 2.4, h - 10)
+      const name = L(`환자 ${i + 1}`, `Patient ${i + 1}`)
+      if (narrow) text(pen, map.x, y - 6, name, 1, { size: 12, weight: 600 })
+      else text(pen, map.x - 14, y + h / 2 + 4, name, 1, { size: 13, weight: 600, align: 'right' })
+    })
+
+    // 후보가 다음 환자의 줄로 내려가 견준다. 겹치는 눈금만 남는다.
+    MEET.forEach((t, k) => {
+      const e = phase(time, t, t + MOVE)
+      const gone = phase(time, t + MOVE, t + MOVE + 0.8)
+      if (e <= 0 || gone >= 1) return
+      const list = k === 0 ? rows[0].rare : k === 1 ? both : []
+      const y = mix(Y(k), Y(k + 1), e)
+      for (const p of list) {
+        pen.fillStyle = rgba(RED, 0.9 * (1 - gone) * Math.min(1, e * 6))
+        pen.fillRect(X(p) - 1.2, y + 5, 2.4, h - 10)
+      }
+      pen.fillStyle = rgba(RED, (1 - gone) * Math.min(1, e * 6))
+      pen.fillRect(X(DHODH) - 1.4, y + 5, 2.8, h - 10)
+    })
+
+    // 남은 후보의 수
+    const cx = narrow ? map.x + map.w : map.x + map.w + 22
+    const say = (i, str, a, strong) => text(pen, cx, narrow ? Y(i) - 6 : Y(i) + h / 2 + 5, str, a, { size: narrow ? 12.5 : strong ? 17 : 13, weight: strong ? 700 : 400, align: narrow ? 'right' : 'left' })
+    const early = 1 - phase(time, FILTER[0], FILTER[0] + 0.5)
+    const rare = phase(time, FILTER[1], FILTER[1] + 0.6)
+    const met = MEET.map((t) => phase(time, t + MOVE + 0.2, t + MOVE + 0.8))
+    const many = (n) => n.toLocaleString('en-US')
+    rows.forEach((_, i) => {
+      const off = phase(time, MEET[0] + MOVE - 0.5, MEET[0] + MOVE + 0.1)
+      if (i < 2) {
+        say(i, L(`${many(ALL[i])}개`, narrow ? `${many(ALL[i])} genes` : `${many(ALL[i])} genes`), early)
+        say(i, L(`${RARE[i]}개`, `${RARE[i]} genes`), rare * (1 - off))
+      }
+    })
+    say(1, L('함께 9개', '9 shared'), met[0], true)
+    say(2, L('함께 1개', '1 shared'), met[1], true)
+    say(3, L('함께 1개', '1 shared'), met[2], true)
+
+    // DHODH를 펼쳐 네 환자의 변이를 놓는다.
+    const z = phase(time, ZOOM, ZOOM + 1)
+    if (z <= 0) return
+    const gx = exons[0].x - (narrow ? 8 : 100)
+    const right = W - (narrow ? 6 : 16)
+    const bottom = H - 12
+    pen.fillStyle = rgba(MARK, 0.35 * z)
+    pen.beginPath()
+    pen.moveTo(X(DHODH) - 6, Y(3) + h)
+    pen.lineTo(X(DHODH) + 6, Y(3) + h)
+    pen.lineTo(mix(X(DHODH) + 6, right - 2, z), mix(Y(3) + h, zoom.y, z))
+    pen.lineTo(mix(X(DHODH) - 6, gx + 2, z), mix(Y(3) + h, zoom.y, z))
+    pen.closePath()
+    pen.fill()
+    sheet(pen, gx, zoom.y, right - gx, bottom - zoom.y, z)
+    text(pen, gx + (narrow ? 8 : 12), zoom.y + 20, 'DHODH', z, { size: 14, weight: 700 })
+    text(pen, right - 10, zoom.y + 20, L('엑손 9개, 인트론은 줄여 그림', '9 exons, introns shortened'), z, { size: 11.5, align: 'right', color: [98, 114, 117] })
+    pen.fillStyle = rgba(INK, 0.5 * z)
+    pen.fillRect(exons[0].x - 4, zoom.gene - 1, exons[8].x + exons[8].w - exons[0].x + 8, 2)
+    exons.forEach((e, i) => {
+      pen.fillStyle = rgba(TEAL, z)
+      pen.fillRect(e.x, zoom.gene - 7, e.w, 14)
+      text(pen, e.x + e.w / 2, zoom.gene - 12, `${i + 1}`, z, { size: 11, align: 'center', color: TEAL })
+    })
+    const gap = (bottom - zoom.gene - 14) / 4
+    VARIANTS.forEach((pair, i) => {
+      const y = zoom.gene + 14 + gap * (i + 0.5)
+      const on = phase(time, ZOOM + 1.2 + i * 0.7, ZOOM + 1.8 + i * 0.7)
+      const base = y + (narrow ? 6 : 2)
+      pen.fillStyle = rgba(INK, 0.16 * z)
+      pen.fillRect(exons[0].x, base - 0.5, exons[8].x + exons[8].w - exons[0].x, 1)
+      for (const e of exons) pen.fillRect(e.x, base - 3, e.w, 6)
+      if (narrow) text(pen, exons[0].x, y - 8, L(`환자 ${i + 1}`, `Patient ${i + 1}`), z, { size: 11.5, weight: 600 })
+      else text(pen, gx + 12, base + 4, L(`환자 ${i + 1}`, `Patient ${i + 1}`), z, { size: 12.5, weight: 600 })
+      pair.forEach(([c, name], k) => {
+        const x = at(c)
+        pen.fillStyle = rgba(RED, on)
+        pen.beginPath()
+        pen.arc(x, base, 4.6, 0, 7)
+        pen.fill()
+        pen.strokeStyle = rgba([255, 255, 255], on)
+        pen.lineWidth = 1.2
+        pen.stroke()
+        const after = k && x < W - 66
+        text(pen, x + (after ? 8 : -8), base + 4, name, on, { size: 12, weight: 600, align: after ? 'left' : 'right', color: [168, 66, 46], halo: 4 })
+      })
+    })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 580] : [722, 520]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < FILTER[0] - 0.2) return L('Miller 증후군 환자 네 사람의 엑솜이다. 열성 질환은 유전자 두 벌이 모두 바뀌어야 생긴다. 그래서 단백질을 바꾸는 변이가 둘 이상인 유전자를 눈금으로 표시했다. 한 사람에 2,800개쯤이다.', 'Exomes of four people with Miller syndrome. A recessive disease needs changes in both gene copies, so each tick marks a gene with two or more protein-changing variants. Each person has about 2,800.')
+      if (time < MEET[0] - 0.3) return L('다른 사람들에게서 이미 발견된 변이를 뺀다. 드문 변이가 둘 이상인 유전자는 한 사람에 31~45개만 남는다.', 'Variants already seen in other people are removed. Only 31 to 45 genes per patient still have two or more rare variants.')
+      if (time < MEET[1] - 0.3) return L('원인 유전자는 환자 모두에게서 후보여야 한다. 환자 1의 후보를 환자 2와 견주면 9개가 겹친다.', 'The causal gene should be a candidate in every patient. Comparing patient 1 with patient 2 leaves 9 shared genes.')
+      if (time < MEET[2] - 0.3) return L('9개를 환자 3과 견주면 하나만 남는다.', 'Comparing those 9 with patient 3 leaves only one.')
+      if (time < ZOOM - 0.2) return L('환자 4에게서도 그 유전자가 후보이다. 16번 염색체의 DHODH이다.', 'The same gene is a candidate in patient 4 as well. It is DHODH on chromosome 16.')
+      return L('네 사람 모두 DHODH에 드문 변이가 둘씩 있다. 수와 변이는 Ng et al. (2010)의 값이고, 다른 유전자의 자리는 임의로 그렸다.', 'All four carry two rare variants in DHODH. Counts and variants are from Ng et al. (2010). Positions of the other genes are drawn at random.')
+    },
+    alt: ({ L }) =>
+      L(
+        'Miller 증후군 환자 네 사람의 후보 유전자를 염색체를 따라 그렸다. 드문 변이가 둘 이상인 유전자는 한 사람에 31~45개이다. 두 사람이 함께 가진 것은 9개, 세 사람이 함께 가진 것은 16번 염색체의 DHODH 하나이다. 네 사람 모두 DHODH에 변이가 둘씩 있다.',
+        'Candidate genes of four people with Miller syndrome along the chromosomes. Each person has 31 to 45 genes with two or more rare variants. Two people share 9, and three share only DHODH on chromosome 16. All four carry two variants in DHODH.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

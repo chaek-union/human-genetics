@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A deletion of three exons in WES and in WGS</title>
+</head>
+<body>
+<noscript><img src="missing-exons.png" alt="WES has no reads both at a poorly captured exon and at three deleted exons; WGS shows the deleted stretch and reads that join its two ends" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 6장. 엑손 세 개의 결실을 WES와 WGS가 읽는 차이.
+ *
+ * 유전자는 본보기로 만든 것이다(엑손 6개, 3.4 kb). 환자가 가진 이 유전자의 사본은 하나뿐이고(남성의 X 염색체)
+ * 엑손 3~5가 인트론의 두 끊김점 사이에서 통째로 빠져 있다. 리드는 이어진 환자 DNA에서 무작위로 나와
+ * 기준 서열의 제자리에 놓인다. 엑손 1은 DNA가 있지만 GC가 많아 탐침으로 잡히지 않는다.
+ * 이은 자리를 지나는 WGS 리드는 둘로 나뉘어 양쪽 끊김점에 놓인다. 가로는 같은 축척이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const GREY = [128, 144, 147]
+  const MARK = [255, 205, 72]
+  const SPLIT = [214, 106, 84]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const SPAN = 3400
+  const EXONS = [[250, 390], [800, 930], [1350, 1500], [1900, 2030], [2440, 2590], [2990, 3130]]
+  const DEL = [1140, 2780]
+  const GONE = DEL[1] - DEL[0]
+  const LEN = 150
+  const WGS = 18 // 사본이 하나인 유전자이므로 30~40X의 절반쯤
+  const WES = 54
+
+  const LOSE = 3
+  const RAIN = [[7, 11.6], [17.4, 22.4]]
+  const ASK = 12.4
+  const FIND = 23.4
+  const JOIN = 25.4
+  const END = 32
+  const FALL = 0.9
+
+  let P
+
+  function stack(reads) {
+    const rows = []
+    for (const r of reads) {
+      let k = 0
+      while (rows[k] && rows[k].some((q) => r.lo < q.hi + 8 && q.lo < r.hi + 8)) k++
+      ;(rows[k] ||= []).push(r)
+      r.row = k
+    }
+    return rows.length
+  }
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 540 : 500
+    const x0 = narrow ? 12 : 18
+    const u = (W - 2 * x0) / SPAN
+    const random = seeded(4)
+    const whole = SPAN - GONE // 환자 DNA의 길이
+    // 환자 DNA의 좌표를 기준 서열의 토막으로 옮긴다.
+    const parts = (a) => {
+      const b = a + LEN
+      if (b <= DEL[0]) return [[a, b]]
+      if (a >= DEL[0]) return [[a + GONE, b + GONE]]
+      return [[a, DEL[0]], [DEL[1], b + GONE]]
+    }
+    const make = (a, k) => {
+      const bits = parts(a)
+      const split = bits.length > 1 && Math.min(DEL[0] - a, a + LEN - DEL[0]) >= 25
+      const shown = bits.length > 1 && !split ? [bits[DEL[0] - a > LEN / 2 ? 0 : 1]] : bits
+      return { a, bits: shown, split, lo: shown[0][0], hi: shown[shown.length - 1][1], t: mix(RAIN[k][0], RAIN[k][1] - FALL, random()) }
+    }
+    const wgs = []
+    for (let i = 0; i < Math.round(((whole + 2 * LEN) * WGS) / LEN); i++) wgs.push(make(-LEN + Math.floor(random() * (whole + LEN)), 1))
+    const wes = []
+    const baits = EXONS.map(([a, b], i) => ({ a, b, i })).filter(({ i }) => i === 1 || i === 5)
+    let on = 0
+    while (on < WES * 270) {
+      const len = 180 + Math.floor(random() * 90)
+      const a = Math.floor(random() * (whole + 300)) - 150
+      const over = Math.max(...baits.map((e) => {
+        const back = e.i === 5 ? GONE : 0
+        return Math.min(a + len, e.b - back) - Math.max(a, e.a - back)
+      }))
+      if (over < 60) continue
+      const r = make(random() < 0.5 ? a : a + len - LEN, 0)
+      if (r.split) continue
+      wes.push(r)
+      for (const e of baits) for (const [p, q] of r.bits) on += Math.max(0, Math.min(q, e.b) - Math.max(p, e.a))
+    }
+    // 나뉜 리드는 아래쪽 줄에 모아 읽기 쉽게 한다.
+    wgs.sort((a, b) => b.split - a.split || a.t - b.t)
+    wes.sort((a, b) => a.t - b.t)
+    const rows = [stack(wes), stack(wgs)]
+    const gene = narrow ? 40 : 38
+    const dna = narrow ? 88 : 86
+    const first = dna + (narrow ? 28 : 28)
+    const head = narrow ? 24 : 22
+    const pitch = (H - first - 2 * head - 28 - 14) / (rows[0] + rows[1])
+    const base = [first + head + rows[0] * pitch, H - 16]
+    const panels = [
+      { list: wes, top: first, base: base[0], rows: rows[0] },
+      { list: wgs, top: base[1] - rows[1] * pitch - head, base: base[1], rows: rows[1] },
+    ]
+    P = { W, H, narrow, x0, u, gene, dna, panels, pitch, whole, font: view.font }
+  }
+
+  const X = (p) => P.x0 + p * P.u
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = 0, back = '255,255,255' } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = halo
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(${back},${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /** 환자의 DNA 한 구간. 기준 좌표 a~b를 dx만큼 옮겨 그린다. */
+  function strand(pen, a, b, dx, y, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    const [p, q] = [X(a) + dx, X(b) + dx]
+    pen.strokeStyle = rgba(GREY, 0.65)
+    pen.lineWidth = 1
+    pen.beginPath()
+    for (let x = p + 2; x < q; x += 4) {
+      pen.moveTo(x, y - 4.5)
+      pen.lineTo(x, y + 4.5)
+    }
+    pen.stroke()
+    const line = (m, n, c, w) => {
+      pen.fillStyle = rgba(c, 1)
+      for (const d of [-4.5, 4.5]) pen.fillRect(m, y + d - w / 2, n - m, w)
+    }
+    line(p, q, GREY, 1.9)
+    for (const [c, d] of EXONS) if (d > a && c < b) line(X(c) + dx, X(d) + dx, TEAL, 3.4)
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, gene, dna, panels, pitch } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const left = X(0) - 6
+    const right = X(SPAN) + 6
+    const find = phase(time, FIND, FIND + 0.8)
+    const join = phase(time, JOIN, JOIN + 0.8)
+    const ask = phase(time, ASK, ASK + 0.7) * (1 - phase(time, RAIN[1][0] - 0.6, RAIN[1][0]) * (1 - find))
+
+    for (const p of panels) {
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.2)'
+      pen.shadowBlur = 10
+      pen.shadowOffsetY = 3
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(left, p.top, right - left, p.base - p.top + 6, 4)
+      pen.fill()
+      pen.restore()
+      pen.fillStyle = rgba(TEAL, 0.1)
+      for (const [a, b] of EXONS) pen.fillRect(X(a), p.top, X(b) - X(a), p.base - p.top + 6)
+    }
+    // WES의 빈 엑손
+    const [E, G] = panels
+    const hole = (a, b, v) => {
+      pen.fillStyle = rgba(MARK, 0.5 * v)
+      pen.fillRect(X(a), E.top, X(b) - X(a), E.base - E.top + 6)
+    }
+    if (ask > 0) for (const i of [0, 2, 3, 4]) hole(...EXONS[i], ask)
+    // WGS에서 드러난 결실
+    if (find > 0) {
+      pen.fillStyle = rgba(MARK, 0.42 * find)
+      pen.fillRect(X(DEL[0]), G.top, X(DEL[1]) - X(DEL[0]), G.base - G.top + 6)
+    }
+
+    // 기준 유전자
+    pen.fillStyle = rgba(INK, 0.6)
+    pen.fillRect(left, gene - 1, right - left, 2)
+    EXONS.forEach(([a, b], i) => {
+      pen.fillStyle = rgba(TEAL, 1)
+      pen.fillRect(X(a), gene - 7, X(b) - X(a), 14)
+      text(pen, (X(a) + X(b)) / 2, gene - 13, narrow ? (i ? `${i + 1}` : L('엑손 1', 'Exon 1')) : L(`엑손 ${i + 1}`, `Exon ${i + 1}`), 1, { size: 12, weight: 600, align: 'center', color: TEAL })
+    })
+
+    // 환자의 DNA: 가운데가 빠지고 두 끝이 이어진다.
+    const drop = phase(time, LOSE, LOSE + 1.6)
+    const close = phase(time, LOSE + 1.3, LOSE + 2.8)
+    const dx = -GONE * P.u * close
+    strand(pen, 0, DEL[0], 0, dna, 1)
+    strand(pen, DEL[1], SPAN, dx, dna, 1)
+    strand(pen, DEL[0], DEL[1], 0, dna + 34 * drop, 1 - phase(time, LOSE + 0.7, LOSE + 1.7))
+    if (close >= 1) {
+      pen.fillStyle = rgba(SPLIT, 1)
+      pen.fillRect(X(DEL[0]) - 1.2, dna - 10, 2.4, 20)
+    }
+    EXONS.forEach(([a, b], i) => {
+      const cut = i > 1 && i < 5
+      text(pen, (X(a) + X(b)) / 2 + (i > 4 ? dx : 0), dna + 19 + (cut ? 34 * drop : 0), `${i + 1}`, cut ? 1 - phase(time, LOSE + 0.7, LOSE + 1.7) : 1, { size: 11.5, weight: 600, align: 'center', color: TEAL })
+    })
+    text(pen, X(SPAN) + 4, dna + 4, L('환자의 DNA', 'Patient’s DNA'), close, { size: 12.5, weight: 600, align: 'right' })
+    if (!narrow) text(pen, X(DEL[0]) + 8, dna - 11, L('이어진 자리', 'Joined here'), close, { size: 12, color: [178, 78, 58] })
+
+    // 리드
+    panels.forEach((p, k) => {
+      const h = Math.max(1.4, pitch - 1.1)
+      for (const r of p.list) {
+        if (time < r.t) continue
+        const e = clamp((time - r.t) / FALL)
+        const s = e * e * (3 - 2 * e)
+        const y = mix(dna, p.base - (r.row + 0.5) * pitch, s)
+        const hot = r.split && k ? join : 0
+        const c = [0, 1, 2].map((i) => mix((k ? [96, 136, 134] : [84, 118, 150])[i], SPLIT[i], hot))
+        pen.fillStyle = rgba(c, mix(0.9, mix(0.68, 1, hot), e))
+        const lo = Math.max(0, r.a)
+        let used = 0
+        for (const [a, b] of r.bits) {
+          const from = X(r.bits.length > 1 ? r.a + used : a >= DEL[1] ? a - GONE : a)
+          used += b - a
+          const x = Math.max(left, mix(from, X(a), s))
+          pen.fillRect(x, y - h / 2, Math.min(right, mix(from, X(a), s) + (b - a) * P.u) - x - 0.8, h)
+        }
+        if (r.split && k && e >= 1 && join > 0) {
+          pen.strokeStyle = rgba(SPLIT, 0.55 * join)
+          pen.lineWidth = 0.9
+          pen.beginPath()
+          pen.moveTo(X(DEL[0]), y)
+          pen.lineTo(X(DEL[1]), y)
+          pen.stroke()
+        }
+      }
+      pen.fillStyle = rgba(INK, 0.75)
+      pen.fillRect(left, p.base, right - left, 1.6)
+    })
+
+    // 이름표
+    const mid = (X(DEL[0]) + X(DEL[1])) / 2
+    text(pen, mid, E.top + 18, L('WES: 포획한 엑손', 'WES: captured exons'), phase(time, LOSE + 2.2, LOSE + 2.9), { size: 13, weight: 700, align: 'center', halo: 5 })
+    text(pen, mid, G.top + 18, L('WGS: 전체 유전체', 'WGS: whole genome'), 1, { size: 13, weight: 700, align: 'center', halo: 5 })
+    if (ask > 0) {
+      const y = E.base - 12
+      for (const i of [0, 2, 3, 4]) text(pen, (X(EXONS[i][0]) + X(EXONS[i][1])) / 2, y - (narrow ? 0 : 2), '?', ask * (1 - find), { size: narrow ? 18 : 24, weight: 700, align: 'center' })
+      text(pen, X(EXONS[0][0]) + (narrow ? -14 : -26), E.base - 10, narrow ? L('잡히지 않음', 'Not caught') : L('잡히지 않음', 'Not captured'), find, { size: 12, weight: 600, halo: 4 })
+      text(pen, mid, E.base - 10, L('DNA가 없음', 'DNA missing'), find, { size: 12, weight: 600, align: 'center', halo: 4 })
+    }
+    text(pen, mid, G.top + 38, L('엑손 3~5 결실', 'Exons 3–5 deleted'), find, { size: 13, weight: 700, align: 'center', color: [120, 84, 0], halo: 4, back: '255,246,217' })
+    text(pen, mid, G.base - (narrow ? 8 : 9) - pitch * (Math.max(...G.list.filter((r) => r.split).map((r) => r.row)) + 1), L('두 끝을 잇는 리드', 'Reads that join both ends'), join, { size: 12, weight: 600, align: 'center', color: [168, 66, 46], halo: 4, back: '255,246,217' })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 540] : [722, 500]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < RAIN[0][0] - 0.4) return L('본보기 유전자이다. 이 남자아이는 X 염색체에 있는 이 유전자를 한 벌만 가졌는데, 엑손 3~5가 통째로 빠지고 양쪽 끝이 이어졌다.', 'An example gene on the X chromosome. This boy has only one copy, and in it exons 3 to 5 are gone and the two ends are joined.')
+      if (time < ASK - 0.2) return L('WES에서는 탐침이 잡은 조각만 읽는다. 엑손 3~5는 DNA가 없어 잡을 것이 없다.', 'WES reads only the pieces that probes catch. For exons 3 to 5 there is no DNA to catch.')
+      if (time < RAIN[1][0] - 0.5) return L('그런데 엑손 1에도 리드가 없다. GC가 많은 엑손은 DNA가 있어도 잘 잡히지 않는다. WES의 빈칸만 보아서는 둘을 구별하기 어렵다.', 'But exon 1 has no reads either. A GC-rich exon can escape capture even when its DNA is present. The gap alone does not show which of the two happened.')
+      if (time < JOIN - 0.4) return L('WGS는 포획하지 않고 모두 읽는다. 엑손 1과 인트론에는 리드가 있고, 빠진 구간만 양쪽 끝이 뚜렷하게 비어 있다.', 'WGS skips capture and reads everything. Exon 1 and the introns are covered. Only the deleted stretch is empty, with a sharp edge on each side.')
+      return L('이어진 자리를 지나는 리드(붉은색)는 둘로 나뉘어 빈 구간의 양쪽 끝에 붙는다. 그래서 WGS는 결실과 그 경계를 함께 찾는다. 모의 데이터.', 'Reads that cross the joined point (red) split and match both sides of the gap. WGS thus finds the deletion and its edges. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '엑손 3~5가 빠진 유전자를 WES와 WGS로 읽는다. WES에서는 잡히지 않은 엑손 1과 빠진 엑손 3~5가 똑같이 비어 보인다. WGS에서는 빠진 구간만 비어 있고, 그 양쪽 끝을 잇는 리드가 결실의 경계를 보여 준다.',
+        'A gene missing exons 3 to 5 is read by WES and WGS. In WES the poorly captured exon 1 and the deleted exons look equally empty. In WGS only the deleted stretch is empty, and reads joining its two sides mark the edges of the deletion.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How biotin probes and a magnet keep only the exons</title>
+</head>
+<body>
+<noscript><img src="exome-capture.png" alt="Only the DNA pieces that overlap exons remain after probes, magnetic beads and washing" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 6장. 엑손 포획.
+ *
+ * 여러 세포에서 온 같은 DNA 구간(DHODH, GRCh38 16번 염색체, Ensembl ENST00000219240)이 조각난다.
+ * 엑손과 60염기 이상 겹친 조각에만 비오틴 탐침이 붙고, 스트렙타비딘 구슬과 자석이 그 조각만 붙든다.
+ * 나머지는 피펫으로 씻겨 나간다. 남은 조각을 원래 자리에 놓으면 엑손 둘레만 남는다.
+ * 유전자 구간과 조각의 길이는 같은 축척이고, 구슬과 시험관은 축척이 다르다.
+ * 자르는 자리는 난수로 정하고 붙는 조각과 개수는 거기서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const GREY = [128, 144, 147]
+  const BEAD = [104, 84, 70]
+  const BIOTIN = [150, 112, 168]
+  const PROBE = [214, 106, 84]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const EXONS = [
+    { n: 5, a: 72021124, b: 72021311 },
+    { n: 6, a: 72022362, b: 72022475 },
+    { n: 7, a: 72023165, b: 72023318 },
+  ]
+  const TARGET = 'CAGTCCTGGTGAA' // 엑손 6의 실제 서열 한 토막
+  const COPIES = 5
+  const NEED = 60 // 탐침이 붙으려면 겹쳐야 하는 길이(염기)
+
+  const CUT = 2.8
+  const DROP = [4.2, 6.6]
+  const HYB = [8.2, 12.4]
+  const BEADS = [13.4, 16.2]
+  const MAGNET = [17.4, 20]
+  const WASH = [21, 24.6]
+  const BACK = [26, 28.4]
+  const END = 32
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 612 : 496
+    const [from, to] = narrow ? [72022060, 72023440] : [72020560, 72023470]
+    const x0 = narrow ? 12 : 16
+    const u = (W - 2 * x0) / (to - from)
+    const exons = EXONS.filter((e) => e.a > from)
+    const row = (r) => 48 + r * 13
+    const card = { x: x0 - 6, y: 8, w: W - 2 * x0 + 12, h: 104 }
+    const tube = narrow ? { x: 24, y: 140, w: 214, h: 268 } : { x: 66, y: 142, w: 262, h: 338 }
+    tube.cone = narrow ? 70 : 92
+    const magnet = narrow ? { x: tube.x + tube.w + 5, y: tube.y + 78, w: 34, h: 116 } : { x: tube.x + tube.w + 6, y: tube.y + 96, w: 38, h: 136 }
+    const lens = narrow ? { x: 8, y: 430, w: 334, h: 172 } : { x: 392, y: 164, w: 316, h: 178 }
+
+    const random = seeded(narrow ? 21 : 8)
+    const pieces = []
+    for (let r = 0; r < COPIES; r++) {
+      let a = from - Math.floor(random() * 160)
+      while (a < to) {
+        const len = 150 + Math.floor(random() * 130)
+        const b = a + len
+        const hit = exons.map((e) => ({ e, a: Math.max(a, e.a), b: Math.min(b, e.b) })).filter((h) => h.b - h.a >= NEED)[0]
+        pieces.push({ r, a, b, whole: a >= from && b <= to, hit: a >= from && b <= to ? hit : undefined })
+        a = b
+      }
+    }
+    const inside = pieces.filter((p) => p.whole)
+    const kept = inside.filter((p) => p.hit)
+    // 시험관 속 자리: 서로 너무 가깝지 않은 자리를 고른다.
+    const half = (y) => {
+      const k = clamp((y - (tube.y + tube.h - tube.cone)) / tube.cone)
+      return mix(tube.w / 2, tube.w * 0.14, k ** 1.25)
+    }
+    const spots = []
+    for (const p of inside) {
+      let best
+      for (let i = 0; i < 60; i++) {
+        const y = mix(tube.y + 48, tube.y + tube.h - 22, random())
+        const w = half(y) - ((p.b - p.a) * u) / 2 - 7
+        const x = tube.x + tube.w / 2 + (random() * 2 - 1) * Math.max(0, w)
+        const near = Math.min(...spots.map((s) => Math.hypot((s.x - x) * 0.45, s.y - y)), 99)
+        if (!best || near > best.near) best = { x, y, near }
+      }
+      spots.push(best)
+      Object.assign(p, { x: best.x, y: best.y, tilt: (random() - 0.5) * 0.7, wob: random() * 7, fall: mix(DROP[0], DROP[1] - 1.1, random()) })
+    }
+    // 구슬: 가까운 조각끼리 묶는다.
+    const R = narrow ? 11 : 12
+    const count = Math.ceil(kept.length / 2)
+    const sorted = [...kept].sort((a, b) => a.y - b.y)
+    const beads = Array.from({ length: count }, (_, i) => {
+      const own = sorted.filter((_, k) => Math.floor(k / 2) === i)
+      const y = own.reduce((s, p) => s + p.y, 0) / own.length
+      const x = own.reduce((s, p) => s + p.x, 0) / own.length
+      const wy = mix(magnet.y + 4, magnet.y + magnet.h - 4, count > 1 ? i / (count - 1) : 0.5)
+      const col = i % 2
+      const b = { x, y, wx: tube.x + tube.w - R - 3 - col * (R * 1.7), wy, t: mix(BEADS[0], BEADS[1] - 1.3, i / Math.max(1, count - 1)), own }
+      own.forEach((p, k) => {
+        p.bead = b
+        p.side = k ? 1 : -1
+        // 비오틴은 바깥으로 남는 꼬리가 짧은 쪽 끝에 있다.
+        const near = Math.min(p.hit.b, p.hit.a + 120)
+        p.flip = p.hit.a - p.a < p.b - near
+        p.tag = p.flip ? p.hit.a : near
+      })
+      return b
+    })
+    sorted.forEach((p, i) => (p.bind = mix(HYB[0], HYB[1] - 1.2, i / (sorted.length - 1))))
+    P = { W, H, narrow, from, to, u, x0, exons, row, card, tube, magnet, lens, pieces, inside, kept, beads, half, R, font: view.font }
+  }
+
+  const X = (p) => P.x0 + (p - P.from) * P.u
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function sheet(pen, { x, y, w, h }, alpha = 1) {
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = 12
+    pen.shadowOffsetY = 4
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 5)
+    pen.fill()
+    pen.restore()
+  }
+
+  /** DNA 조각. 엑손에 해당하는 부분은 청록이다. single이 1이면 한 가닥만 남는다. */
+  function strand(pen, a, b, cx, cy, tilt, single, alpha) {
+    const w = (b - a) * P.u - 1.6
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(cx, cy)
+    pen.rotate(tilt)
+    const parts = [[0, w, GREY]]
+    for (const e of P.exons) {
+      const p = clamp((e.a - a) / (b - a)) * w
+      const q = clamp((e.b + 1 - a) / (b - a)) * w
+      if (q - p > 0.5) parts.push([p, q, TEAL])
+    }
+    pen.beginPath()
+    for (let x = 2; x < w; x += 4) {
+      pen.moveTo(x - w / 2, -2.6)
+      pen.lineTo(x - w / 2, mix(2.6, 0.6, single))
+    }
+    pen.strokeStyle = rgba(GREY, 0.6)
+    pen.lineWidth = 1
+    pen.stroke()
+    for (const [p, q, c] of parts) {
+      const thick = c === TEAL ? 2.7 : 1.7
+      pen.fillStyle = c === TEAL ? rgba(c, 1) : rgba(c, 1)
+      pen.fillRect(p - w / 2, -2.8 - thick / 2, q - p, thick)
+      if (single < 1) {
+        pen.globalAlpha = alpha * (1 - single)
+        pen.fillRect(p - w / 2, 2.8 - thick / 2, q - p, thick)
+        pen.globalAlpha = alpha
+      }
+    }
+    pen.restore()
+  }
+
+  /** 탐침: 엑손과 겹친 자리에 놓이는 짧은 줄과 끝의 비오틴 */
+  function probe(pen, p, cx, cy, tilt, off, alpha) {
+    if (alpha <= 0) return
+    const w = (p.b - p.a) * P.u
+    const a = (p.hit.a - p.a) * P.u - w / 2
+    const b = (Math.min(p.hit.b, p.hit.a + 120) - p.a) * P.u - w / 2
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(cx, cy + off)
+    pen.rotate(tilt)
+    pen.fillStyle = rgba(PROBE, 1)
+    pen.fillRect(a, 0.6, b - a, 2.6)
+    const at = p.flip ? a : b
+    pen.fillStyle = rgba(BIOTIN, 1)
+    pen.beginPath()
+    pen.arc(at, 4.6, 3, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+  function bead(pen, x, y, r, alpha) {
+    pen.save()
+    pen.globalAlpha = alpha
+    const g = pen.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r)
+    g.addColorStop(0, rgba([178, 156, 138], 1))
+    g.addColorStop(1, rgba(BEAD, 1))
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+
+  function tubePath(pen) {
+    const { x, y, w, h, cone } = P.tube
+    const bottom = y + h
+    const cx = x + w / 2
+    pen.beginPath()
+    pen.moveTo(x, y)
+    pen.lineTo(x, bottom - cone)
+    pen.bezierCurveTo(x + 6, bottom - cone * 0.45, cx - w * 0.17, bottom, cx, bottom)
+    pen.bezierCurveTo(cx + w * 0.17, bottom, x + w - 6, bottom - cone * 0.45, x + w, bottom - cone)
+    pen.lineTo(x + w, y)
+  }
+
+  /** 조각의 시각별 자리 */
+  function place(p, time) {
+    const home = { x: (X(p.a) + X(p.b)) / 2, y: P.row(p.r), tilt: 0 }
+    const fall = phase(time, p.fall, p.fall + 1.1)
+    const drift = 2.2 * Math.sin(time * 1.3 + p.wob)
+    let at = { x: p.x + drift, y: p.y + 1.6 * Math.cos(time * 1.1 + p.wob), tilt: p.tilt + 0.05 * Math.sin(time + p.wob) }
+    if (p.hit) {
+      const b = p.bead
+      const e = phase(time, b.t, b.t + 1.3)
+      const m = phase(time, MAGNET[0] + 0.9, MAGNET[1])
+      const w = (p.b - p.a) * P.u
+      // 구슬에 붙으면 비오틴 쪽이 구슬에 닿는다.
+      const bx = mix(b.x, b.wx, m)
+      const by = mix(b.y, b.wy, m)
+      const lean = mix(p.side * 0.4, p.side * 0.2, m) + (p.flip ? Math.PI : 0)
+      // 구슬 둘레의 닿는 점에 비오틴이 오도록 조각을 놓는다.
+      const ax = (p.tag - p.a) * P.u - w / 2
+      const held = { x: bx - P.R * 0.86 - ax * Math.cos(lean) + 4.6 * Math.sin(lean), y: by - p.side * P.R * 0.5 - ax * Math.sin(lean) - 4.6 * Math.cos(lean), tilt: lean }
+      at = { x: mix(at.x, held.x, e), y: mix(at.y, held.y, e), tilt: mix(at.tilt, held.tilt, e) }
+    } else {
+      // 피펫 끝으로 빨려 들어간다.
+      const s = clamp((time - mix(WASH[0] + 0.5, WASH[1] - 0.9, clamp((p.y - P.tube.y - 40) / (P.tube.h - 60)))) / 0.8)
+      if (s > 0) {
+        const t = tip()
+        const k = Math.min(1, s * 1.5)
+        const up = clamp(s * 3 - 1.7)
+        at = { x: mix(mix(at.x, t.x, k * k), t.x + (t.x1 - t.x), up), y: mix(mix(at.y, t.y, k * k), t.y1, up), tilt: mix(at.tilt, -1.75, k), gone: clamp((s - 0.45) / 0.3) }
+      }
+    }
+    const back = p.hit ? phase(time, BACK[0] + p.r * 0.12, BACK[1] - 0.6 + p.r * 0.12) : 0
+    // 시험관 입구를 지나도록 옆으로 먼저 가고 나서 내려간다. 돌아올 때는 그 길을 거꾸로 간다.
+    const go = Math.min(fall, 1 - back)
+    const lane = P.tube.y - 34
+    const curve = (a, c, b) => (1 - go) ** 3 * a + 3 * go * (1 - go) * c + go ** 3 * b
+    const x = curve(home.x, at.x, at.x)
+    const y = curve(home.y, lane, at.y)
+    const tilt = mix(mix(0, at.tilt, fall), 0, back)
+    return { x, y, tilt, alpha: 1 - (at.gone || 0), fall, back }
+  }
+  const tip = () => {
+    const { tube } = P
+    return { x: tube.x + tube.w * 0.47, y: tube.y + tube.h - 16, x1: tube.x + tube.w * 0.3, y1: P.card.y + 60 }
+  }
+
+  function lensView(pen, time, L) {
+    const { lens, narrow } = P
+    const show = phase(time, HYB[0] - 0.8, HYB[0])
+    if (show <= 0) return
+    sheet(pen, lens, show)
+    pen.save()
+    pen.globalAlpha = show
+    pen.beginPath()
+    pen.roundRect(lens.x, lens.y, lens.w, lens.h, 5)
+    pen.clip()
+    const s = narrow ? 16 : 15
+    const x = lens.x + (narrow ? 16 : 18)
+    const y = lens.y + 122
+    const n = TARGET.length
+    const tile = (cx, cy, ch) => {
+      pen.fillStyle = rgba(BASE[ch], 1)
+      pen.beginPath()
+      pen.roundRect(cx - s / 2 + 0.7, cy - 9, s - 1.4, 18, 2)
+      pen.fill()
+      pen.fillStyle = '#fff'
+      pen.font = `700 12px ${P.font}`
+      pen.textAlign = 'center'
+      pen.fillText(ch, cx, cy + 4.3)
+    }
+    const come = phase(time, HYB[0] + 0.2, HYB[0] + 2.6)
+    const py = y - mix(62, 27, come)
+    const px = mix(46, 0, come)
+    // 조각의 뼈대와 탐침의 뼈대
+    pen.lineWidth = 3
+    pen.strokeStyle = rgba(TEAL, 1)
+    pen.beginPath()
+    pen.moveTo(lens.x, y + 11)
+    pen.lineTo(lens.x + lens.w, y + 11)
+    pen.stroke()
+    pen.strokeStyle = rgba(PROBE, 1)
+    pen.beginPath()
+    pen.moveTo(x + px, py - 11)
+    pen.lineTo(x + px + n * s, py - 11)
+    pen.stroke()
+    ;[...TARGET].forEach((ch, i) => {
+      const cx = x + (i + 0.5) * s
+      const joined = phase(time, HYB[0] + 2.4 + i * 0.09, HYB[0] + 2.7 + i * 0.09)
+      if (joined > 0) {
+        pen.strokeStyle = rgba(INK, 0.7 * joined)
+        pen.lineWidth = 1.1
+        pen.beginPath()
+        for (const d of ch === 'G' || ch === 'C' ? [-3, 0, 3] : [-2, 2]) {
+          pen.moveTo(cx + d, y - 9)
+          pen.lineTo(cx + d, y - 18)
+        }
+        pen.stroke()
+      }
+      tile(cx, y, ch)
+      tile(cx + px, py, PAIR[ch])
+    })
+    // 비오틴과 구슬
+    const bx = x + px + n * s
+    const qx = bx + 22
+    pen.strokeStyle = rgba(BIOTIN, 1)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.moveTo(bx, py - 11)
+    pen.quadraticCurveTo(bx + 8, py - 18, qx - 5, py - 11)
+    pen.stroke()
+    const dock = phase(time, BEADS[0], BEADS[0] + 1.6)
+    const br = 52
+    const gx = mix(lens.x + lens.w + br + 30, qx + br + 3, dock)
+    if (dock > 0) {
+      bead(pen, gx, py - 11, br, 1)
+      // 스트렙타비딘: 비오틴이 들어맞는 홈
+      pen.fillStyle = rgba([92, 126, 178], 1)
+      pen.beginPath()
+      pen.arc(gx - br - 1, py - 11, 9, 0, 7)
+      pen.fill()
+    }
+    pen.fillStyle = rgba(BIOTIN, 1)
+    pen.beginPath()
+    pen.arc(qx, py - 11, 5.6, 0, 7)
+    pen.fill()
+    text(pen, lens.x + 12, y + 32, L('DNA 조각의 엑손 6', 'DNA piece, exon 6'), 1, { size: 12, weight: 600, color: TEAL })
+    const lab = phase(time, HYB[0] + 1.4, HYB[0] + 2.4)
+    text(pen, x, y - 27 - 26, L('탐침', 'Probe'), lab, { size: 12, weight: 600, color: [178, 78, 58] })
+    text(pen, qx + 4, y - 27 - 26, L('비오틴', 'Biotin'), lab * (1 - dock), { size: 12, weight: 600, color: BIOTIN, align: 'center' })
+    const lx = lens.x + lens.w - 12
+    text(pen, lx, y + 32, L('자성 구슬', 'Magnetic bead'), dock, { size: 12, weight: 600, align: 'right', color: BEAD })
+    text(pen, lx, lens.y + 21, L('스트렙타비딘이 비오틴을 붙든다', 'Streptavidin holds biotin'), dock, { size: 12, align: 'right' })
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, tube, magnet, card, pieces, inside, kept, beads, exons, narrow, R } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const wash = phase(time, WASH[0] + 0.6, WASH[1] - 0.2)
+    // 용액
+    pen.save()
+    tubePath(pen)
+    pen.closePath()
+    pen.fillStyle = 'rgba(255,255,255,0.55)'
+    pen.fill()
+    pen.clip()
+    const level = mix(tube.y + 30, tube.y + tube.h - 5, wash)
+    pen.fillStyle = 'rgba(150,196,208,0.42)'
+    pen.fillRect(tube.x, level, tube.w, tube.h)
+    pen.fillStyle = 'rgba(92,140,156,0.5)'
+    pen.fillRect(tube.x, level, tube.w, 1.4)
+    pen.restore()
+
+    // 피펫
+    const inn = phase(time, WASH[0] - 0.4, WASH[0] + 0.5) * (1 - phase(time, WASH[1] - 0.1, WASH[1] + 0.7))
+    const t = tip()
+    if (inn > 0) {
+      const dy = (1 - inn) * -(tube.h + 60)
+      const dx = ((t.x1 - t.x) * -dy) / (t.y - t.y1)
+      pen.save()
+      pen.translate(dx, dy)
+      pen.beginPath()
+      pen.moveTo(t.x - 3, t.y)
+      pen.lineTo(t.x + 3, t.y)
+      pen.lineTo(t.x1 + 21, t.y1)
+      pen.lineTo(t.x1 - 21, t.y1)
+      pen.closePath()
+      pen.fillStyle = 'rgba(255,255,255,0.8)'
+      pen.fill()
+      pen.fillStyle = `rgba(150,196,208,${0.5 * phase(time, WASH[0] + 0.5, WASH[0] + 1.2)})`
+      pen.fill()
+      pen.strokeStyle = rgba(INK, 0.55)
+      pen.lineWidth = 1.3
+      pen.stroke()
+      pen.restore()
+    }
+
+    // 자석
+    const mag = phase(time, MAGNET[0], MAGNET[0] + 1)
+    if (mag > 0) {
+      const mx = mix(W + 10, magnet.x, mag)
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.3)'
+      pen.shadowBlur = 8
+      pen.shadowOffsetY = 3
+      pen.fillStyle = rgba([196, 74, 62], 1)
+      pen.beginPath()
+      pen.roundRect(mx, magnet.y, magnet.w, magnet.h, 3)
+      pen.fill()
+      pen.restore()
+      pen.fillStyle = rgba([222, 228, 230], 1)
+      pen.fillRect(mx, magnet.y, 9, magnet.h)
+      pen.save()
+      pen.translate(mx + magnet.w / 2 + 8, magnet.y + magnet.h / 2)
+      pen.rotate(-Math.PI / 2)
+      text(pen, 0, 0, L('자석', 'Magnet'), 1, { size: 13, weight: 700, align: 'center', color: [255, 255, 255] })
+      pen.restore()
+    }
+
+    // 조각이 나오고 돌아가는 유전자 구간
+    sheet(pen, card)
+    pen.save()
+    pen.beginPath()
+    pen.rect(card.x, card.y, card.w, card.h)
+    pen.clip()
+    for (const e of exons) {
+      pen.fillStyle = rgba(TEAL, 0.12)
+      pen.fillRect(X(e.a), 36, X(e.b + 1) - X(e.a), 72)
+      text(pen, (X(e.a) + X(e.b)) / 2, 30, L(`엑손 ${e.n}`, `Exon ${e.n}`), 1, { size: 12, weight: 600, align: 'center', color: TEAL })
+    }
+    if (!narrow) text(pen, card.x + 10, 30, 'DHODH', 1, { size: 12.5, weight: 600 })
+    text(pen, (X(exons[0].b) + X(exons[1].a)) / 2, 30, L('인트론', 'Intron'), 1, { size: 12, align: 'center', color: [104, 120, 123] })
+    const cut = phase(time, CUT, CUT + 0.6)
+    for (const p of pieces) {
+      if (p.whole) {
+        const gone = phase(time, p.fall, p.fall + 0.5)
+        strand(pen, p.a, p.b, (X(p.a) + X(p.b)) / 2, P.row(p.r), 0, 0, 0.13 * gone)
+      } else strand(pen, p.a, p.b, (X(p.a) + X(p.b)) / 2, P.row(p.r), 0, 0, mix(1, 0.13, phase(time, DROP[0], DROP[1])))
+    }
+    // 아직 잘리지 않은 이음매
+    if (cut < 1)
+      for (const p of pieces) {
+        pen.fillStyle = rgba(GREY, 1 - cut)
+        for (const d of [-2.8, 2.8]) pen.fillRect(X(p.b) - 1.6, P.row(p.r) + d - 0.85, 3.2, 1.7)
+      }
+    pen.restore()
+
+    // 조각과 탐침
+    const single = phase(time, 7, 7.8)
+    const draw = (p) => {
+      const at = place(p, time)
+      if (at.alpha <= 0) return
+      if (p.hit) {
+        const on = phase(time, p.bind, p.bind + 1.1)
+        const left = 1 - phase(time, BACK[0] - 0.4, BACK[0] + 0.2)
+        probe(pen, p, at.x, at.y, at.tilt, (1 - on) * -46, Math.min(clamp(on * 3), left))
+      }
+      strand(pen, p.a, p.b, at.x, at.y, at.tilt, single * (1 - at.back), at.alpha)
+    }
+    inside.filter((p) => !p.hit).forEach(draw)
+    kept.forEach(draw)
+
+    // 구슬
+    for (const b of beads) {
+      const e = phase(time, b.t - 0.5, b.t + 0.9)
+      if (e <= 0) continue
+      const m = phase(time, MAGNET[0] + 0.9, MAGNET[1])
+      bead(pen, mix(b.x, b.wx, m), mix(mix(tube.y - 6, b.y, e), b.wy, m), R, clamp(e * 4))
+    }
+
+    // 시험관 벽
+    pen.save()
+    tubePath(pen)
+    pen.strokeStyle = rgba([96, 122, 128], 0.9)
+    pen.lineWidth = 2.4
+    pen.lineJoin = 'round'
+    pen.stroke()
+    pen.fillStyle = rgba([96, 122, 128], 0.9)
+    pen.beginPath()
+    pen.roundRect(tube.x - 8, tube.y - 4, 16, 5, 2.5)
+    pen.roundRect(tube.x + tube.w - 8, tube.y - 4, 16, 5, 2.5)
+    pen.fill()
+    pen.restore()
+
+    lensView(pen, time, L)
+
+    // 남은 조각의 수
+    const done = phase(time, BACK[1], BACK[1] + 0.8)
+    const nx = narrow ? tube.x + tube.w / 2 - 16 : 550
+    const ny = narrow ? tube.y + 92 : 396
+    text(pen, nx, ny, L(`${inside.length}개 중 ${kept.length}개가 남았다`, `${kept.length} of ${inside.length} pieces kept`), done, { size: narrow ? 13 : 16, weight: 700, align: 'center' })
+    if (!narrow) text(pen, nx, ny + 23, L('이제 이 조각만 시퀀싱한다', 'Only these go to the sequencer'), done, { size: 13, align: 'center' })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 612] : [722, 496]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < DROP[0] - 0.4) return L('여러 세포에서 온 DHODH 유전자의 같은 구간이다. DNA는 무작위 자리에서 끊어진다.', 'The same stretch of the DHODH gene, from several cells. The DNA is broken at random places.')
+      if (time < HYB[0] - 0.6) return L('조각이 한 시험관에 섞인다. 엑손(청록)을 담은 조각보다 인트론만 있는 조각(회색)이 많다. 두 가닥은 서로 떼어 놓는다.', 'All pieces mix in one tube. Pieces with only intron (grey) outnumber pieces that contain exon (teal). The two strands are then separated.')
+      if (time < BEADS[0] - 0.4) return L('비오틴이 달린 탐침은 엑손의 염기와 짝을 이루는 서열이다. 그래서 엑손이 넉넉히 든 조각에만 붙는다.', 'Each probe carries biotin and has the bases that pair with an exon. It sticks only to pieces that hold enough of the exon to pair with.')
+      if (time < WASH[0] - 0.4) return L('자성 구슬의 스트렙타비딘이 비오틴을 붙든다. 자석을 대면 구슬이 탐침과 엑손 조각을 끌고 벽으로 간다.', 'Streptavidin on magnetic beads grips the biotin. A magnet then pulls the beads to the wall, together with the probes and exon pieces.')
+      if (time < BACK[0] - 0.3) return L('자석이 구슬을 붙들고 있는 동안 용액을 빼낸다. 탐침이 붙지 않은 조각은 씻겨 나간다.', 'While the magnet holds the beads, the liquid is removed. Pieces without a probe have nothing to hold them and are washed away.')
+      return L('붙들렸던 조각을 떼어 유전자 위 제자리에 놓았다. 엑손과 바로 옆 인트론 일부만 남고, 인트론 가운데는 비어 있다.', 'The held pieces are released and shown here at their places in the gene. Exons remain, with a little of the intron beside them. The middle of each intron is empty.')
+    },
+    alt: ({ L }) =>
+      L(
+        'DHODH 유전자의 DNA 조각 가운데 엑손이 있는 조각에만 비오틴 탐침이 붙는다. 스트렙타비딘을 입힌 자성 구슬과 자석이 그 조각을 붙들고 나머지는 씻겨 나간다. 유전자 위에 다시 놓으면 엑손 둘레에만 조각이 남는다.',
+        'Biotin probes pair only with DNA pieces of the DHODH gene that contain exon. Streptavidin-coated magnetic beads and a magnet hold those pieces while the rest is washed away. Placed back on the gene, the remaining pieces cover only the exons and their edges.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
