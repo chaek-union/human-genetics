@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do a GWAS signal and an eQTL signal share one causal variant?</title>
+</head>
+<body>
+<noscript><img src="colocalization.png" alt="One GWAS peak compared SNP by SNP with the eQTL signals of two nearby genes" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * GWAS 신호와 eQTL 신호가 하나의 인과 변이에서 나왔는지 견주는 colocalization.
+ *
+ * 한 구역의 SNP 60개를 가진 사람을 만들고(조상 일배체형 10개를 재조합으로 이어 붙인다) 모든 값을 여기서 계산한다.
+ *   GWAS 2,000명: 27번째 SNP가 형질을 바꾼다. 유전자 A의 eQTL 400명: 같은 27번째 SNP. 유전자 B: 34번째 SNP.
+ *   SNP마다 직선을 맞춰 얻은 -log10 P가 점의 높이다. 두 SNP의 r²는 약 0.27이다.
+ * 점 하나가 SNP 하나다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  let P
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+  function paper(pen, x, y, w, h, a = 1) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.16)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 4)
+    pen.fill()
+    pen.restore()
+  }
+  function line(pen, x1, y1, x2, y2, color, width = 1, dash = []) {
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.setLineDash(dash)
+    pen.beginPath()
+    pen.moveTo(x1, y1)
+    pen.lineTo(x2, y2)
+    pen.stroke()
+    pen.setLineDash([])
+  }
+  function dot(pen, x, y, r, color) {
+    pen.fillStyle = color
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+  }
+  /** 염기 하나. glow는 지금 보는 곳의 노란빛이다. */
+  function tile(pen, base, x, y, a = 1, glow = 0, s = 1) {
+    if (a <= 0) return
+    if (glow > 0) {
+      pen.fillStyle = rgba(MARK, 0.95 * glow * a)
+      pen.beginPath()
+      pen.roundRect(x - 12 * s, y - 13 * s, 24 * s, 26 * s, 5)
+      pen.fill()
+    }
+    pen.fillStyle = rgba(BASE[base], a)
+    pen.beginPath()
+    pen.roundRect(x - 8 * s, y - 9 * s, 16 * s, 18 * s, 3)
+    pen.fill()
+    text(pen, base, x, y + 0.5, { size: 12 * s, weight: 700, color: [255, 255, 255], a, align: 'center' })
+  }
+  /** DNA 한 가닥과 유전자 하나. x에서 w만큼 이어지고 유전자는 gx에서 gw만큼 차지한다. */
+  function dna(pen, x, y, w, gx, gw, { a = 1, gene = TEAL, start = true, h = 14 } = {}) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 5
+    pen.shadowOffsetY = 1.5
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y - 4, w, 8, 4)
+    pen.fill()
+    pen.shadowColor = 'transparent'
+    pen.fillStyle = rgba(INK, 0.28)
+    pen.fillRect(x + 4, y - 0.75, w - 8, 1.5)
+    pen.fillStyle = rgba(gene)
+    pen.beginPath()
+    pen.roundRect(gx, y - h / 2, gw, h, 2)
+    pen.fill()
+    if (start) {
+      // 전사가 시작하는 자리의 꺾인 화살표
+      pen.strokeStyle = rgba(gene)
+      pen.lineWidth = 1.5
+      pen.beginPath()
+      pen.moveTo(gx + 1, y - h / 2)
+      pen.lineTo(gx + 1, y - h / 2 - 6)
+      pen.lineTo(gx + 11, y - h / 2 - 6)
+      pen.moveTo(gx + 8, y - h / 2 - 9)
+      pen.lineTo(gx + 11, y - h / 2 - 6)
+      pen.lineTo(gx + 8, y - h / 2 - 3)
+      pen.stroke()
+    }
+    pen.restore()
+  }
+  /** mRNA 한 분자. (x, y)는 왼쪽 끝이다. */
+  function mrna(pen, x, y, w, a = 1, color = [214, 106, 84]) {
+    if (a <= 0 || w <= 1) return
+    pen.strokeStyle = rgba(color, a)
+    pen.lineWidth = 1.8
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let i = 0; i <= w; i += 1.5) pen.lineTo(x + i, y + 2 * Math.sin(i * 0.62))
+    pen.stroke()
+    pen.lineCap = 'butt'
+    dot(pen, x, y, 2.1, rgba(color, a))
+  }
+  function person(pen, x, y, color, a = 1, s = 1) {
+    if (a <= 0) return
+    dot(pen, x, y - 9 * s, 5.2 * s, rgba(color, a))
+    pen.beginPath()
+    pen.roundRect(x - 8 * s, y - 2 * s, 16 * s, 15 * s, [7 * s, 7 * s, 2, 2])
+    pen.fill()
+  }
+  const normal = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r())
+  /** 최소제곱 직선 */
+  function fit(x, y) {
+    const n = x.length
+    let mx = 0, my = 0, xx = 0, xy = 0, yy = 0
+    for (let i = 0; i < n; i++) { mx += x[i] / n; my += y[i] / n }
+    for (let i = 0; i < n; i++) { xx += (x[i] - mx) ** 2; xy += (x[i] - mx) * (y[i] - my); yy += (y[i] - my) ** 2 }
+    return { b: xy / xx, a: my - (xy / xx) * mx, my, mx, r2: (xy * xy) / (xx * yy) }
+  }
+  const RED = [204, 84, 62]
+  const BLUE = [76, 108, 170]
+  const M = 60
+  const CAUSAL = 26
+  const OTHER = 33
+  const DATA = (() => {
+    const make = (same) => {
+      const r = seeded(37)
+      const F = 10
+      const founders = Array.from({ length: F }, () => Array(M).fill(0))
+      const branches = [[0, 1, 2, 3, 4], [0, 1, 2], [3, 4], [5, 6, 7], [5, 6], [8, 9], [0, 1, 2, 3, 4, 5, 6, 7]]
+      for (let m = 0; m < M; m++) {
+        const q = m === CAUSAL ? branches[1] : m === OTHER ? branches[0] : branches[Math.floor(r() * branches.length)]
+        for (const k of q) founders[k][m] = 1
+        if (m !== CAUSAL && m !== OTHER && r() < 0.45) founders[Math.floor(r() * F)][m] ^= 1
+      }
+      const jump = Array.from({ length: M }, (_, i) => (i === 13 || i === 46 ? 0.45 : 0.03))
+      const haplotype = () => {
+        let k = Math.floor(r() * F)
+        return founders[k].map((_, i) => {
+          if (r() < jump[i]) k = Math.floor(r() * F)
+          return founders[k][i]
+        })
+      }
+      const people = (n) => Array.from({ length: n }, () => {
+        const a = haplotype(), b = haplotype()
+        return a.map((v, i) => v + b[i])
+      })
+      const test = (G, cause, effect) => {
+        const y = G.map((g) => effect * g[cause] + normal(r))
+        return Array.from({ length: M }, (_, i) => {
+          const { r2 } = fit(G.map((g) => g[i]), y)
+          return r2 > 0 ? score(Math.sqrt((r2 * (G.length - 2)) / (1 - r2))) : 0
+        })
+      }
+      const cases = people(2000), tissue = people(400)
+      return { gwas: test(cases, CAUSAL, 0.2), eqtl: test(tissue, same ? CAUSAL : OTHER, 0.5) }
+    }
+    return [make(true), make(false)]
+  })()
+  /** z값의 양측 -log10 P (Abramowitz와 Stegun 7.1.26) */
+  function score(z) {
+    const t = 1 / (1 + (0.3275911 * z) / Math.SQRT2)
+    const e = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t
+    return (z * z / 2 - Math.log(e)) / Math.LN10
+  }
+  const place = (() => {
+    const r = seeded(5)
+    return Array.from({ length: M }, (_, i) => (i + 0.5 + 0.6 * (r() - 0.5)) / M)
+  })()
+  const TOP = 13.2
+
+  const T = { gwas: 0.5, eqtl: 5, scan: 9.6, scanned: 16.6, lead: 17.2, cause: 21.5, end: 27 }
+
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 560, cols: [28, 194], w: 148, top: 44, h: 116, mid: 34, sy: 384, sh: 128, r: 2.7 }
+      : { narrow, W: 722, H: 500, cols: [16, 372], w: 334, top: 44, h: 112, mid: 34, sy: 348, sh: 118, r: 3.4 }
+    P.dna = P.top + P.h + P.mid / 2
+    P.bot = P.top + P.h + P.mid
+  }
+
+  function diamond(pen, x, y, r, color, a) {
+    if (a <= 0) return
+    pen.beginPath()
+    pen.moveTo(x, y - r); pen.lineTo(x + r, y); pen.lineTo(x, y + r); pen.lineTo(x - r, y)
+    pen.closePath()
+    pen.fillStyle = rgba(color, a)
+    pen.fill()
+    pen.strokeStyle = `rgba(255,255,255,${a})`
+    pen.lineWidth = 1.2
+    pen.stroke()
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const { w, h } = P
+
+    DATA.forEach((d, c) => {
+      const x0 = P.cols[c]
+      const X = (i) => x0 + 6 + place[i] * (w - 12)
+      const up = (v) => P.top + h - 4 - (v / TOP) * (h - 12)
+      const down = (v) => P.bot + 4 + (v / TOP) * (h - 12)
+      const e1 = phase(time, T.eqtl - 0.6, T.eqtl)
+      const name = c ? 'B' : 'A'
+
+      paper(pen, x0, P.top, w, h)
+      paper(pen, x0, P.bot, w, h, e1)
+      text(pen, P.narrow ? L('질병 GWAS (−log₁₀ P)', 'Disease GWAS (−log₁₀ P)') : L('질병의 GWAS (−log₁₀ P)', 'GWAS of a disease (−log₁₀ P)'), x0, P.top - 12, { size: P.narrow ? 12 : 13, weight: 600, color: RED })
+      if (!c || !P.narrow) text(pen, P.narrow ? L('점 하나가 SNP 하나', '') : L('점 하나가 SNP 하나', 'one dot = one SNP'), x0 + w, P.top - 12, { size: 11, a: P.narrow ? 0 : 0.85, align: 'right' })
+      text(pen, L(`유전자 ${name}의 eQTL`, `eQTL of gene ${name}`), x0, P.bot + h + 14, { size: 13, weight: 600, color: BLUE, a: e1 })
+
+      // 염색체의 이 구역과 두 유전자
+      line(pen, x0, P.dna, x0 + w, P.dna, rgba(INK, 0.5), 1.5)
+      for (let i = 0; i < M; i++) line(pen, X(i), P.dna - 3.5, X(i), P.dna + 3.5, rgba(INK, 0.5), 1)
+      ;[['A', 0.1], ['B', 0.72]].forEach(([g, at], k) => {
+        const on = k === c ? 1 : 0.28
+        const gw = P.narrow ? 26 : 44
+        pen.fillStyle = rgba(TEAL, k === c ? 1 : 0.4)
+        pen.beginPath()
+        pen.roundRect(x0 + at * w, P.dna - 8, gw, 16, 2)
+        pen.fill()
+        text(pen, P.narrow ? g : L(`유전자 ${g}`, `gene ${g}`), x0 + at * w + gw / 2, P.dna + 0.5, { size: 11, weight: 600, color: [255, 255, 255], align: 'center', a: Math.max(on, 0.9) })
+      })
+
+      // 훑으며 비교하는 자리
+      const scan = clamp((time - T.scan) / (T.scanned - T.scan)) * M
+      const scanning = time > T.scan && time < T.scanned + 0.2
+      if (scanning) {
+        const i = Math.min(M - 1, Math.floor(scan))
+        pen.fillStyle = rgba(MARK, 0.55)
+        pen.fillRect(X(i) - 4, P.top, 8, P.bot + h - P.top)
+      }
+
+      // 아래 비교 그림
+      const sa = phase(time, T.scan - 1, T.scan - 0.3)
+      const side = P.narrow ? w : 226
+      const sx = x0 + (P.narrow ? 0 : 54)
+      const SX = (v) => sx + 8 + (v / TOP) * (side - 16)
+      const SY = (v) => P.sy + P.sh - 8 - (v / TOP) * (P.sh - 16)
+      paper(pen, sx, P.sy, side, P.sh, sa)
+      text(pen, L(`유전자 ${name}의 eQTL 신호 →`, `eQTL signal, gene ${name} →`), sx + side / 2, P.sy + P.sh + 13, { size: 11, weight: 600, color: BLUE, a: sa, align: 'center' })
+      pen.save()
+      pen.translate(sx - 11, P.sy + P.sh / 2)
+      pen.rotate(-Math.PI / 2)
+      text(pen, L('GWAS 신호 →', 'GWAS signal →'), 0, 0, { size: 11, weight: 600, color: RED, a: sa, align: 'center' })
+      pen.restore()
+
+      const lead = phase(time, T.lead, T.lead + 0.5)
+      const best = d.gwas.indexOf(Math.max(...d.gwas))
+      const peak = d.eqtl.indexOf(Math.max(...d.eqtl))
+      const dim = 1 - 0.55 * phase(time, T.lead, T.lead + 0.6)
+      for (let i = 0; i < M; i++) {
+        const g = phase(time, T.gwas + place[i] * 3.2, T.gwas + place[i] * 3.2 + 0.7)
+        const e = phase(time, T.eqtl + place[i] * 2.8, T.eqtl + place[i] * 2.8 + 0.7)
+        const x = X(i)
+        if (g > 0) dot(pen, x, up(d.gwas[i] * g), P.r, rgba(RED, 0.8 * dim))
+        if (e > 0) dot(pen, x, down(d.eqtl[i] * e), P.r, rgba(BLUE, 0.8 * dim))
+        // 두 높이를 읽어 아래 그림의 한 점으로 옮긴다
+        const t0 = mix(T.scan, T.scanned, i / M)
+        const u = phase(time, t0, t0 + 0.7)
+        if (u > 0) {
+          const px = mix(x, SX(d.eqtl[i]), u)
+          const py = mix(down(d.eqtl[i]), SY(d.gwas[i]), u)
+          dot(pen, px, py, P.r, rgba(INK, 0.7 * dim))
+          if (u < 1) dot(pen, px, py, P.r + 2.5, rgba(MARK, 0.7 * (1 - u)))
+        }
+      }
+
+      // GWAS와 eQTL에서 가장 강한 SNP
+      if (lead > 0) {
+        const ring = (x, y, color, r) => {
+          dot(pen, x, y, P.r + 0.4, rgba(color, lead))
+          pen.strokeStyle = rgba(color, lead)
+          pen.lineWidth = 2
+          pen.beginPath()
+          pen.arc(x, y, r, 0, 7)
+          pen.stroke()
+        }
+        const cause = phase(time, T.cause, T.cause + 0.6)
+        line(pen, X(best), up(d.gwas[best]) + 7, X(best), down(d.eqtl[best]) - 7, rgba(RED, 0.7 * lead), 1.3, [4, 3])
+        if (peak !== best) line(pen, X(peak), up(d.gwas[peak]) + 7, X(peak), down(d.eqtl[peak]) - 7, rgba(BLUE, 0.7 * lead), 1.3, [4, 3])
+        const marks = peak === best ? [[best, RED, 7.5], [best, BLUE, 10.5]] : [[best, RED, 7.5], [peak, BLUE, 7.5]]
+        for (const [i, color, r] of marks) {
+          ring(X(i), up(d.gwas[i]), color, r)
+          ring(X(i), down(d.eqtl[i]), color, r)
+          ring(SX(d.eqtl[i]), SY(d.gwas[i]), color, r)
+        }
+        // 모의 자료를 만들 때 정한 인과 변이
+        const list = c ? [[CAUSAL, RED], [OTHER, BLUE]] : [[CAUSAL, [128, 84, 150]]]
+        for (const [i, color] of list) {
+          if (cause > 0) dot(pen, X(i), P.dna, 11, rgba(MARK, 0.9 * cause))
+          diamond(pen, X(i), P.dna, mix(14, 7.5, cause), color, cause)
+        }
+        const s = c ? L('인과 변이가 둘', 'two causal variants') : L('인과 변이가 하나', 'one causal variant')
+        pen.font = `700 13px ${P.font}`
+        const tw = pen.measureText(s).width
+        const tx = P.narrow ? x0 : x0 + w - tw
+        const ty = P.narrow ? P.bot + h + 34 : P.bot + h + 14
+        text(pen, s, tx, ty, { size: 13, weight: 700, a: cause })
+      }
+    })
+    if (P.narrow) text(pen, L('점 하나가 SNP 하나', 'one dot = one SNP'), P.W - 8, 12, { size: 11, a: 0.85, align: 'right' })
+    text(pen, L('모의 데이터', 'Simulated data'), P.W - 8, P.H - 9, { size: 11, a: 0.7, align: 'right' })
+  }
+
+  function caption(time, { L }) {
+    if (time < T.eqtl - 0.4) return L('질병 GWAS의 봉우리다. 이 구역에는 유전자 A와 B가 있지만 GWAS만으로는 어느 유전자가 관여하는지 알 수 없다. (왼쪽과 오른쪽은 같은 자료다)', 'A peak from a disease GWAS. Genes A and B both lie here, and GWAS alone cannot say which one matters. (Left and right show the same data.)')
+    if (time < T.scan - 0.8) return L('같은 SNP들로 두 유전자의 발현도 검정한다. 둘 다 이 구역에 eQTL 봉우리가 있어서 겹쳐 보인다.', 'Test the same SNPs against expression of each gene. Both genes have an eQTL peak here, so both seem to overlap the GWAS peak.')
+    if (time < T.lead) return L('SNP마다 두 신호의 세기를 견준다. 위아래의 높이를 읽어 아래 그림의 점 하나로 옮긴다.', 'Compare the two signals SNP by SNP. The height above and the depth below become one dot in the lower plot.')
+    if (time < T.cause) return L('유전자 A에서는 GWAS에서 가장 강한 SNP가 eQTL에서도 가장 강하다. 유전자 B에서는 서로 다른 SNP가 가장 강하고 점들이 두 갈래로 갈라진다.', 'For gene A, the strongest GWAS SNP is also the strongest eQTL. For gene B, different SNPs come first and the dots split into two arms.')
+    return L('A의 두 신호는 한 변이에서 나왔고, B의 신호는 LD로 이어진 다른 변이에서 나왔다. colocalization은 이 둘을 구별해 A를 후보로 남긴다. (모의 데이터)', 'One variant drives both signals for A. For B, a different variant in LD drives the eQTL. Colocalization tells these apart and keeps A as the candidate gene. (Simulated data)')
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 560] : [722, 500]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('같은 GWAS 봉우리를 두 유전자의 eQTL 신호와 견준다. 유전자 A에서는 같은 SNP가 두 신호에서 가장 강하고 점들이 한 줄로 놓인다. 유전자 B에서는 서로 다른 SNP가 가장 강하고 점들이 두 갈래로 갈라진다.', 'One GWAS peak compared with the eQTL signals of two genes. For gene A the same SNP is strongest in both and the dots follow one line. For gene B different SNPs are strongest and the dots split into two arms.'),
+  })
+})()
+</script>
+</body>
+</html>

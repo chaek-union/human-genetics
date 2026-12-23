@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where cis and trans QTLs fall on a genome-by-genome map</title>
+</head>
+<body>
+<noscript><img src="cis-trans-map.png" alt="A map of variant position against gene position, with cis QTLs on the diagonal and trans QTLs off it" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * cis와 trans QTL이 유전체 지도에서 놓이는 자리. 가로축은 변이의 위치, 세로축은 그 변이가 조절하는 유전자의 위치다
+ * (본문의 Niu et al. 2025 그림 b와 같은 축과 색).
+ *
+ * cis: 유전자 A에서 50 kb 떨어진 인핸서의 변이가 A의 mRNA만 줄인다. 두 위치가 거의 같아 대각선에 찍힌다.
+ * trans: 전사인자 유전자의 변이가 전사인자의 양을 줄이고, 다른 염색체에 있는 표적 유전자 넷의 mRNA가 함께 준다.
+ *        변이의 위치는 하나이므로 네 점이 한 세로줄에 놓인다.
+ * 염색체 길이는 GRCh38의 실제 값이다. 유전자와 변이의 위치, 나머지 점은 모의 자료다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  let P
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+  function paper(pen, x, y, w, h, a = 1) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.16)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 4)
+    pen.fill()
+    pen.restore()
+  }
+  function line(pen, x1, y1, x2, y2, color, width = 1, dash = []) {
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.setLineDash(dash)
+    pen.beginPath()
+    pen.moveTo(x1, y1)
+    pen.lineTo(x2, y2)
+    pen.stroke()
+    pen.setLineDash([])
+  }
+  function dot(pen, x, y, r, color) {
+    pen.fillStyle = color
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+  }
+  /** 염기 하나. glow는 지금 보는 곳의 노란빛이다. */
+  function tile(pen, base, x, y, a = 1, glow = 0, s = 1) {
+    if (a <= 0) return
+    if (glow > 0) {
+      pen.fillStyle = rgba(MARK, 0.95 * glow * a)
+      pen.beginPath()
+      pen.roundRect(x - 12 * s, y - 13 * s, 24 * s, 26 * s, 5)
+      pen.fill()
+    }
+    pen.fillStyle = rgba(BASE[base], a)
+    pen.beginPath()
+    pen.roundRect(x - 8 * s, y - 9 * s, 16 * s, 18 * s, 3)
+    pen.fill()
+    text(pen, base, x, y + 0.5, { size: 12 * s, weight: 700, color: [255, 255, 255], a, align: 'center' })
+  }
+  /** DNA 한 가닥과 유전자 하나. x에서 w만큼 이어지고 유전자는 gx에서 gw만큼 차지한다. */
+  function dna(pen, x, y, w, gx, gw, { a = 1, gene = TEAL, start = true, h = 14 } = {}) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 5
+    pen.shadowOffsetY = 1.5
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y - 4, w, 8, 4)
+    pen.fill()
+    pen.shadowColor = 'transparent'
+    pen.fillStyle = rgba(INK, 0.28)
+    pen.fillRect(x + 4, y - 0.75, w - 8, 1.5)
+    pen.fillStyle = rgba(gene)
+    pen.beginPath()
+    pen.roundRect(gx, y - h / 2, gw, h, 2)
+    pen.fill()
+    if (start) {
+      // 전사가 시작하는 자리의 꺾인 화살표
+      pen.strokeStyle = rgba(gene)
+      pen.lineWidth = 1.5
+      pen.beginPath()
+      pen.moveTo(gx + 1, y - h / 2)
+      pen.lineTo(gx + 1, y - h / 2 - 6)
+      pen.lineTo(gx + 11, y - h / 2 - 6)
+      pen.moveTo(gx + 8, y - h / 2 - 9)
+      pen.lineTo(gx + 11, y - h / 2 - 6)
+      pen.lineTo(gx + 8, y - h / 2 - 3)
+      pen.stroke()
+    }
+    pen.restore()
+  }
+  /** mRNA 한 분자. (x, y)는 왼쪽 끝이다. */
+  function mrna(pen, x, y, w, a = 1, color = [214, 106, 84]) {
+    if (a <= 0 || w <= 1) return
+    pen.strokeStyle = rgba(color, a)
+    pen.lineWidth = 1.8
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let i = 0; i <= w; i += 1.5) pen.lineTo(x + i, y + 2 * Math.sin(i * 0.62))
+    pen.stroke()
+    pen.lineCap = 'butt'
+    dot(pen, x, y, 2.1, rgba(color, a))
+  }
+  function person(pen, x, y, color, a = 1, s = 1) {
+    if (a <= 0) return
+    dot(pen, x, y - 9 * s, 5.2 * s, rgba(color, a))
+    pen.beginPath()
+    pen.roundRect(x - 8 * s, y - 2 * s, 16 * s, 15 * s, [7 * s, 7 * s, 2, 2])
+    pen.fill()
+  }
+  const normal = (r) => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r())
+  /** 최소제곱 직선 */
+  function fit(x, y) {
+    const n = x.length
+    let mx = 0, my = 0, xx = 0, xy = 0, yy = 0
+    for (let i = 0; i < n; i++) { mx += x[i] / n; my += y[i] / n }
+    for (let i = 0; i < n; i++) { xx += (x[i] - mx) ** 2; xy += (x[i] - mx) * (y[i] - my); yy += (y[i] - my) ** 2 }
+    return { b: xy / xx, a: my - (xy / xx) * mx, my, mx, r2: (xy * xy) / (xx * yy) }
+  }
+  const CIS = [204, 62, 62]
+  const TRANS = [62, 84, 140]
+  // GRCh38 1~22번 염색체의 길이(Mb)
+  const LEN = [248.96, 242.19, 198.3, 190.21, 181.54, 170.81, 159.35, 145.14, 138.39, 133.8, 135.09, 133.28, 114.36, 107.04, 101.99, 90.34, 83.26, 80.37, 58.62, 64.44, 46.71, 50.82]
+  const TOTAL = LEN.reduce((a, b) => a + b)
+  const START = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0) / TOTAL)
+  const place = (chr, f) => START[chr - 1] + (f * LEN[chr - 1]) / TOTAL
+  const GENE = { name: 'A', chr: 5, at: place(5, 0.55) }
+  const TF = { chr: 12, at: place(12, 0.4) }
+  const TARGETS = [{ name: 'B', chr: 2, f: 0.6 }, { name: 'C', chr: 7, f: 0.35 }, { name: 'D', chr: 15, f: 0.5 }, { name: 'E', chr: 19, f: 0.6 }]
+  TARGETS.forEach((t) => (t.at = place(t.chr, t.f)))
+
+  const random = seeded(11)
+  const REST = []
+  for (let i = 0; i < 88; i++) {
+    const v = random()
+    REST.push({ x: v, y: v, cis: true })
+  }
+  const spots = [place(3, 0.3), place(17, 0.5)]
+  for (let i = 0; i < 44; i++) {
+    const x = i < 9 ? spots[0] : i < 16 ? spots[1] : random()
+    let y = mix(0.02, 0.98, random())
+    while (Math.abs(y - x) < 0.05) y = mix(0.02, 0.98, random())
+    REST.push({ x, y, cis: false })
+  }
+  for (let i = 0; i < 9; i++) REST.push({ x: TF.at, y: mix(0.08, 0.92, random()), cis: false })
+
+  const T = { cis: 0.3, swap: 2.4, map: 4, fly: 4.6, meet: 5.7, tf: 8.6, bind: 10.2, swap2: 13, fly2: 16, meet2: 17.2, rest: 20.4, full: 24, end: 27 }
+
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 668, cis: { x: 14, y: 72, w: 200 }, tf: { x: 14, y: 156, w: 176 }, genes: [[14, 238], [184, 238], [14, 292], [184, 292]], gw: 152,
+          map: { x: 44, y: 348, w: 292 }, mrna: 12 }
+      : { narrow, W: 722, H: 460, cis: { x: 16, y: 84, w: 200 }, tf: { x: 16, y: 214, w: 176 }, genes: [[16, 326], [184, 326], [16, 398], [184, 398]], gw: 152,
+          map: { x: 382, y: 40, w: 326 }, mrna: 12 }
+    P.map.h = narrow ? 272 : 370
+  }
+  const mx = (v) => P.map.x + v * P.map.w
+  const my = (v) => P.map.y + P.map.h * (1 - v)
+
+  /** 전사인자. 두 덩이가 붙은 단백질로 그린다. */
+  function factor(pen, x, y, a) {
+    if (a <= 0) return
+    pen.fillStyle = rgba([150, 112, 168], a)
+    for (const d of [-4, 4]) {
+      pen.beginPath()
+      pen.ellipse(x + d, y, 5.6, 6.6, d * 0.06, 0, 7)
+      pen.fill()
+    }
+  }
+  /** 유전자 위에 쌓이는 mRNA. before개에서 after개로 준다. */
+  function output(pen, x, y, born, drop, time, before, after) {
+    for (let m = 0; m < before; m++) {
+      const a = phase(time, born + m * 0.16, born + m * 0.16 + 0.4)
+      const gone = m >= after ? phase(time, drop + (before - m) * 0.14, drop + (before - m) * 0.14 + 0.5) : 0
+      mrna(pen, x + (m % 3) * 22, y - Math.floor(m / 3) * 9 - gone * 7, 16 * a, 1 - gone)
+    }
+  }
+  /** 위치를 축으로 옮기는 표지 */
+  function marker(pen, sx, sy, ex, ey, u, color, side) {
+    if (u <= 0) return
+    const x = mix(sx, ex, u)
+    const y = mix(sy, ey, u) - Math.sin(u * Math.PI) * 18
+    pen.fillStyle = rgba(color)
+    pen.beginPath()
+    if (side === 'x') { pen.moveTo(x, y); pen.lineTo(x - 5, y + 8); pen.lineTo(x + 5, y + 8) }
+    else { pen.moveTo(x, y); pen.lineTo(x - 8, y - 5); pen.lineTo(x - 8, y + 5) }
+    pen.fill()
+    if (u < 1) dot(pen, x, y, 8, rgba(MARK, 0.6 * (1 - u * u)))
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const { cis: C, tf: F, map: M } = P
+
+    /* cis */
+    const ca = phase(time, T.cis, T.cis + 0.6)
+    text(pen, 'cis', C.x, C.y - 50, { size: 15, weight: 700, color: CIS, a: ca, style: 'italic' })
+    text(pen, L('변이와 유전자가 가까이 있다', 'variant close to its gene'), C.x + 28, C.y - 49.5, { size: 12, a: ca })
+    const cg = C.x + 122
+    dna(pen, C.x, C.y, C.w, cg, 60, { a: ca })
+    text(pen, L('유전자 A', 'gene A'), cg + 30, C.y + 17, { size: 12, weight: 600, a: ca, align: 'center' })
+    text(pen, L('5번 염색체', 'chr 5'), C.x + C.w + 8, C.y + 0.5, { size: 11, a: 0.85 * ca })
+    // 인핸서 자리
+    pen.fillStyle = rgba([92, 126, 178], 0.25 * ca)
+    pen.fillRect(C.x + 12, C.y - 8, 42, 16)
+    text(pen, L('인핸서', 'enhancer'), C.x + 33, C.y + 17, { size: 11, a: ca, align: 'center' })
+    const swapped = time > T.swap
+    tile(pen, swapped ? 'G' : 'A', C.x + 33, C.y, ca, phase(time, T.swap - 0.5, T.swap) * (1 - phase(time, T.swap + 1.2, T.swap + 2)))
+    line(pen, C.x + 58, C.y - 16, cg - 4, C.y - 16, rgba(INK, 0.5 * ca), 1)
+    text(pen, '50 kb', (C.x + 54 + cg) / 2, C.y - 25, { size: 11, a: ca, align: 'center' })
+    output(pen, cg + 16, C.y - 17, 0.9, T.swap + 0.4, time, 6, 2)
+
+    /* trans */
+    const ta = phase(time, T.tf, T.tf + 0.6)
+    text(pen, 'trans', F.x, F.y - 48 + (P.narrow ? 6 : 0), { size: 15, weight: 700, color: TRANS, a: ta, style: 'italic' })
+    text(pen, L('변이가 다른 염색체의 유전자를 바꾼다', 'variant acts on other chromosomes'), F.x + 42, F.y - 47.5 + (P.narrow ? 6 : 0), { size: 12, a: ta })
+    dna(pen, F.x, F.y, F.w, F.x + 58, 96, { a: ta, gene: [150, 112, 168] })
+    text(pen, L('전사인자 유전자', 'transcription factor gene'), F.x + 58, F.y + 17, { size: 12, weight: 600, a: ta })
+    text(pen, L('12번 염색체', 'chr 12'), F.x + F.w + 8, F.y + 0.5, { size: 11, a: 0.85 * ta })
+    const swapped2 = time > T.swap2
+    tile(pen, swapped2 ? 'T' : 'C', F.x + 104, F.y, ta, phase(time, T.swap2 - 0.5, T.swap2) * (1 - phase(time, T.swap2 + 1.2, T.swap2 + 2)))
+    TARGETS.forEach((g, n) => {
+      const [x, y] = P.genes[n]
+      const a = phase(time, T.tf + 0.5 + n * 0.12, T.tf + 1.1 + n * 0.12)
+      dna(pen, x, y, P.gw - 40, x + 50, 52, { a, h: 12 })
+      text(pen, L(`유전자 ${g.name}`, `gene ${g.name}`), x + 76, y + 15, { size: 12, weight: 600, a, align: 'center' })
+      text(pen, L(`${g.chr}번`, `chr ${g.chr}`), x + P.gw - 34, y + 0.5, { size: 11, a: 0.85 * a })
+      // 전사인자는 둘씩 붙고, 변이 뒤에는 넷 가운데 셋이 자리를 비운다
+      for (let k = 0; k < 2; k++) {
+        const s = T.bind + n * 0.15 + k * 0.5
+        const u = phase(time, s, s + 1)
+        if (u <= 0) continue
+        const stays = k === 0 && n === 1
+        const off = stays ? 0 : phase(time, T.swap2 + 0.5 + 0.12 * n + 0.2 * k, T.swap2 + 1.3 + 0.12 * n + 0.2 * k)
+        const tx = x + 15 + k * 17
+        factor(pen, mix(F.x + 90 + n * 14, tx, u), mix(F.y + 24, y - 8, u), clamp((time - s) / 0.25) * (1 - off))
+      }
+      output(pen, x + 70, y - 14, T.bind + 1.4 + n * 0.15, T.swap2 + 1.3 + n * 0.12, time, 5, 1 + (n === 1))
+    })
+    const la = phase(time, T.bind - 0.8, T.bind - 0.2)
+    factor(pen, F.x + 214, F.y + 24, la)
+    text(pen, L('전사인자', 'the protein'), F.x + 228, F.y + 24.5, { size: 11, color: [118, 82, 138], weight: 600, a: la })
+
+    /* 지도 */
+    const ma = phase(time, T.map, T.map + 0.6)
+    if (ma <= 0) return
+    paper(pen, M.x, M.y, M.w, M.h, ma)
+    START.forEach((s, i) => {
+      if (i % 2 === 0) {
+        pen.fillStyle = rgba(INK, 0.045 * ma)
+        pen.fillRect(mx(s), M.y, (LEN[i] / TOTAL) * M.w, M.h)
+        pen.fillRect(M.x, my(s + LEN[i] / TOTAL), M.w, (LEN[i] / TOTAL) * M.h)
+      }
+      if ([1, 3, 5, 7, 9, 12, 15, 19].includes(i + 1)) {
+        const mid = s + LEN[i] / TOTAL / 2
+        text(pen, String(i + 1), mx(mid), M.y + M.h + 17, { size: 11, a: ma, align: 'center' })
+        text(pen, String(i + 1), M.x - 12, my(mid), { size: 11, a: ma, align: 'right' })
+      }
+    })
+    text(pen, L('변이의 위치 (염색체)', 'Variant position (chromosome)'), M.x + M.w / 2, M.y + M.h + 34, { size: 12, weight: 600, a: ma, align: 'center' })
+    text(pen, L('조절받는 유전자의 위치 (염색체)', 'Position of the affected gene (chromosome)'), M.x - (P.narrow ? 30 : 26), M.y - 13, { size: 12, weight: 600, a: ma })
+
+    // 나머지 QTL
+    for (const q of REST) {
+      const a = clamp((time - mix(T.rest, T.full, q.x)) / 0.25)
+      if (a > 0) dot(pen, mx(q.x), my(q.y), 2.7, rgba(q.cis ? CIS : TRANS, a * 0.7))
+    }
+    const trace = (v, g, sx, sy, gx, gy, t0, t1, color, first) => {
+      const u = phase(time, t0, t0 + 0.9)
+      if (first) marker(pen, sx, sy, mx(v), M.y + M.h, u, color, 'x')
+      marker(pen, gx, gy, M.x, my(g), u, color, 'y')
+      const k = phase(time, t1, t1 + 0.9)
+      const fade = 1 - 0.75 * phase(time, t1 + 1.6, t1 + 2.4)
+      if (k > 0) {
+        line(pen, mx(v), M.y + M.h, mx(v), mix(M.y + M.h, my(g), k), rgba(color, 0.7 * fade), 1.3, [4, 3])
+        line(pen, M.x, my(g), mix(M.x, mx(v), k), my(g), rgba(color, 0.7 * fade), 1.3, [4, 3])
+      }
+      const d = phase(time, t1 + 0.8, t1 + 1.1)
+      if (d > 0) {
+        const glow = 1 - phase(time, t1 + 1.4, t1 + 2.6)
+        dot(pen, mx(v), my(g), 5 + 6 * glow, rgba(MARK, 0.9 * glow))
+        dot(pen, mx(v), my(g), 4.8 * d, rgba(color))
+      }
+    }
+    trace(GENE.at, GENE.at, C.x + 33, C.y, cg + 30, C.y, T.fly, T.meet, CIS, true)
+    TARGETS.forEach((g, n) => trace(TF.at, g.at, F.x + 104, F.y, P.genes[n][0] + 76, P.genes[n][1], T.fly2 + n * 0.1, T.meet2 + n * 0.45, TRANS, n === 0))
+
+    const label = (s, x, y, color, a, align) => {
+      if (a <= 0) return
+      pen.font = `600 12px ${P.font}`
+      const w = pen.measureText(s).width
+      pen.fillStyle = `rgba(255,255,255,${0.88 * a})`
+      pen.fillRect(align === 'right' ? x - w - 3 : x - 3, y - 9, w + 6, 18)
+      text(pen, s, x, y, { size: 12, weight: 600, color, a, align })
+    }
+    label(L('A', 'A'), mx(GENE.at) + 9, my(GENE.at) + 9, CIS, phase(time, T.meet + 1, T.meet + 1.4), 'left')
+    TARGETS.forEach((g, n) => label(g.name, mx(TF.at) + 9, my(g.at), TRANS, phase(time, T.meet2 + 1 + n * 0.45, T.meet2 + 1.4 + n * 0.45), 'left'))
+    const z = phase(time, T.full, T.full + 0.6)
+    label(L('대각선: cis', 'diagonal: cis'), mx(0.975), my(0.66), CIS, z, 'right')
+    label(L('세로줄: 여러 유전자를 바꾸는 한 자리', 'column: one locus, many genes'), mx(TF.at) - 9, my(0.035), TRANS, z, 'right')
+    text(pen, L('모의 데이터', 'Simulated data'), M.x + M.w, M.y - 13, { size: 11, align: 'right', a: 0.8 * phase(time, T.rest, T.rest + 0.5) })
+  }
+
+  function caption(time, { L }) {
+    if (time < T.map) return L('인핸서의 염기 하나가 바뀌면 가까운 유전자 A의 mRNA가 줄어든다. 이런 변이가 cis-eQTL이다.', 'Change one base in an enhancer and the nearby gene A makes less mRNA. This variant is a cis-eQTL.')
+    if (time < T.tf) return L('변이의 위치를 가로축에, 유전자의 위치를 세로축에 놓는다. 두 위치가 거의 같으므로 점이 대각선에 찍힌다.', 'Put the variant on the horizontal axis and its gene on the vertical axis. The two positions are nearly equal, so the dot lands on the diagonal.')
+    if (time < T.swap2 - 0.5) return L('전사인자는 단백질이므로 다른 염색체의 유전자에도 붙는다. 전사인자 유전자 하나가 여러 유전자의 mRNA를 늘린다.', 'A transcription factor is a protein, so it can bind genes on other chromosomes. One such gene drives mRNA from many others.')
+    if (time < T.fly2) return L('전사인자 유전자의 변이가 전사인자의 양을 줄이면 표적 유전자의 mRNA가 모두 줄어든다. 이런 변이가 trans-eQTL이다.', 'A variant that lowers the amount of the factor lowers mRNA from every target. This variant is a trans-eQTL.')
+    if (time < T.rest) return L('변이의 자리는 하나이고 유전자의 자리는 넷이다. 그래서 점 네 개가 대각선 밖의 한 세로줄에 놓인다.', 'There is one variant position but four gene positions. The four dots line up in one column, off the diagonal.')
+    return L('유전체 전체의 QTL을 찍으면 cis는 대각선을 이루고 trans는 흩어진다. 세로줄은 많은 유전자를 함께 바꾸는 trans-eQTL 집중 자리다. (모의 데이터)', 'Plot QTLs from the whole genome: cis QTLs draw the diagonal and trans QTLs scatter. A column marks a trans-eQTL hotspot. (Simulated data)')
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 668] : [722, 460]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('가로축은 변이의 위치, 세로축은 유전자의 위치다. 가까운 유전자를 바꾸는 cis-eQTL은 대각선에 놓이고, 전사인자 유전자의 변이 하나가 다른 염색체의 유전자 여럿을 바꾸는 trans-eQTL은 한 세로줄에 놓인다.', 'Variant position on the horizontal axis and gene position on the vertical axis. Cis-eQTLs fall on the diagonal. One variant in a transcription factor gene changes several genes on other chromosomes and forms a vertical column.'),
+  })
+})()
+</script>
+</body>
+</html>

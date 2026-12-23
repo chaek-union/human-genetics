@@ -60,6 +60,14 @@ If β₁ is significantly different from zero, you've found a QTL.
 
 In practice, you add covariates to control for confounding factors—things like sex, age, sequencing batch, or population structure. These can create spurious associations if not accounted for.
 
+<iframe src="../assets/animations/genotype-expression-line.html" title="How genotype counts and expression become an eQTL slope" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
+
+![How genotype counts and expression become an eQTL slope](../assets/animations/genotype-expression-line.png)
+
+</iframe>
+
+The animation follows the *APOE* example from genotype to effect size. Three people show where the numbers 0, 1 and 2 come from: each chromosome copy makes its own mRNA, and in this example a copy with G makes less. Then 100 people are measured and a least-squares line is fitted, so its slope is β₁. The last part asks whether chance could give the same slope. The genotypes are dealt out again at random 200 times, and every shuffled slope is recorded. This is the idea behind the permutation-based thresholds described under Multiple testing below. All values are simulated.
+
 ### Cis vs trans QTLs
 
 QTLs come in two flavors:
@@ -67,6 +75,14 @@ QTLs come in two flavors:
 **Cis-QTLs** are variants located near the gene they regulate—usually within ±1 megabase. These are the easiest to detect and interpret. If a SNP is 50 kb upstream of a gene and affects its expression, it's probably in a promoter or enhancer.
 
 **Trans-QTLs** are variants that affect genes far away—on different chromosomes or many megabases distant. These are much weaker and harder to find. Trans-QTLs often work through intermediate factors, like transcription factors or signaling molecules. For example, a variant in a transcription factor gene might affect the expression of hundreds of downstream target genes.
+
+<iframe src="../assets/animations/cis-trans-map.html" title="Where cis and trans QTLs fall on a genome-by-genome map" loading="lazy" style="display:block;width:100%;height:558px;margin:1.5em 0 1em;border:0">
+
+![Where cis and trans QTLs fall on a genome-by-genome map](../assets/animations/cis-trans-map.png)
+
+</iframe>
+
+The animation shows why cis and trans QTLs look so different on a genome-wide map. A cis variant and its gene share almost the same position, so their dot falls on the diagonal. A variant in a transcription factor gene has one position but affects genes on many chromosomes, so its dots form a vertical column. The axes and colors match panel (b) of the pQTL figure from Niu et al. later in this chapter. Chromosome lengths are real, and the genes, variants and QTL positions are simulated.
 
 ### Multiple testing
 
@@ -139,6 +155,14 @@ The study analyzed ~109,000 participants and tested over 14,000 known pQTLs for 
 What's striking is that **40% of these POEs showed antagonistic effects**—the maternal and paternal alleles pushed traits in opposite directions. For example, at one locus, the maternal allele increased triglycerides while the paternal allele decreased them.
 
 This matters because standard additive models miss these effects. If you average over maternal and paternal contributions, you underestimate the true variance explained by genetics.
+
+<iframe src="../assets/animations/parent-of-origin.html" title="Same genotype, different protein level, depending on the parent" loading="lazy" style="display:block;width:100%;height:591px;margin:1.5em 0 1em;border:0">
+
+![Same genotype, different protein level, depending on the parent](../assets/animations/parent-of-origin.png)
+
+</iframe>
+
+The animation compares two children with the same genotype, AG. Because only the paternal copy of *IGF2* is expressed, G changes the protein level only when it comes from the father. The same thing appears in many people: the AG group is really two groups, and a line fitted to the number of G copies runs between them. At a locus with opposite parental effects, that line is flat and the association disappears until the group is split by parent. The data are simulated, and the effects are drawn much larger than those found in real studies.
 
 The findings were replicated in the Estonian Biobank (~85,000 people) and Norwegian MoBa cohort (~42,000 offspring), with **~87% of associations confirmed**.
 
@@ -227,6 +251,14 @@ Here's the workflow:
 4. **If they colocalize, you have strong evidence that dysregulation of *APOE* and *CLU* mediates Alzheimer's risk**
 
 This approach has identified causal genes for hundreds of GWAS loci. Without QTL data, GWAS can only point to a genomic region—it can't tell you which gene in that region actually matters.
+
+<iframe src="../assets/animations/colocalization.html" title="Do a GWAS signal and an eQTL signal share one causal variant?" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
+
+![Do a GWAS signal and an eQTL signal share one causal variant?](../assets/animations/colocalization.png)
+
+</iframe>
+
+The animation compares one GWAS peak with the eQTL signals of two nearby genes. Both genes have an eQTL in the region, so overlap alone cannot separate them. Comparing the signals SNP by SNP does: for gene A the same variant is strongest in both, and for gene B the GWAS and the eQTL point to different variants in linkage disequilibrium. The genotypes and P values are simulated, so the causal variants are known. In real data they are not known, and a colocalization test instead estimates the probability that the two signals share one. Even a high probability does not prove that the gene causes the disease, because one variant can affect several traits independently.
 
 **Mendelian randomization** takes this further. It uses genetic variants as instrumental variables to test whether changing a molecular trait causally affects disease risk. For example, if raising *APOE* protein levels reduces Alzheimer's risk, that suggests APOE is a therapeutic target.
 
