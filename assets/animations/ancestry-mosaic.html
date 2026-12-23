@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How admixture turns chromosomes into a mosaic of two ancestries</title>
+</head>
+<body>
+<noscript><img src="ancestry-mosaic.png" alt="Chromosomes of eight great-grandparents from two populations are passed down to four siblings, whose chromosomes are different mosaics of both ancestries" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 21장. 혼합(admixture)과 조상 비율.
+ *
+ * 증조부모 여덟 명 가운데 다섯은 집단 A, 셋은 집단 B에서 왔다. 부모는 두 염색체 사본을 교차로 섞어 하나를
+ * 만들어 물려준다. 세대가 지날수록 조상 조각이 짧아지고, 같은 부모의 네 형제자매도 서로 다른 모자이크와
+ * 조상 비율을 갖는다. 염색체 한 쌍만 그렸다. 교차 수(전달마다 1~3번)와 자리는 난수로 정하고, 비율은 조각의
+ * 길이를 더해 계산한다.
+ */
+(() => {
+  const { mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const POP = [[92, 126, 178], [214, 106, 84]]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const FROM = [0, 1, 1, 0, 0, 1, 0, 0] // 증조부모의 집단. 0은 A, 1은 B
+  const SEED = 279 // 미리 찾아 둔 난수 씨앗
+
+  const BORN = [null, [3.6, 3.6, 3.6, 3.6], [7.6, 9.4], [12, 14.2, 16.4, 18.6]] // 아이마다 전달이 시작되는 시각
+  const RESULT = 21.2
+  const END = 29
+
+  /* ---- 모의 전달. 사본 = [[끝 위치, 집단], ...] ---- */
+  const cut = (copy, a, b) => {
+    const out = []
+    let last = 0
+    for (const [q, p] of copy) {
+      const lo = Math.max(last, a)
+      const hi = Math.min(q, b)
+      if (hi > lo) out.push([hi, p])
+      last = q
+    }
+    return out
+  }
+  const family = (() => {
+    const r = seeded(SEED)
+    const gamete = (parent) => {
+      const n = 1 + (r() < 0.45) + (r() < 0.12)
+      const cross = []
+      while (cross.length < n) {
+        const v = 0.06 + 0.88 * r()
+        if (cross.every((u) => Math.abs(u - v) > 0.14)) cross.push(v)
+      }
+      cross.sort((a, b) => a - b)
+      let side = r() < 0.5 ? 0 : 1
+      const copy = []
+      const pieces = [] // 부모의 어느 사본에서 온 조각인지
+      let at = 0
+      for (const e of [...cross, 1]) {
+        let lo = at
+        for (const [q, p] of cut(parent.copies[side], at, e)) {
+          pieces.push({ lo, hi: q, pop: p, side })
+          lo = q
+          if (copy.length && copy.at(-1)[1] === p) copy.at(-1)[0] = q
+          else copy.push([q, p])
+        }
+        at = e
+        side = 1 - side
+      }
+      return { copy, cross, pieces }
+    }
+    const child = (a, b, ia, ib) => {
+      const got = [gamete(a), gamete(b)]
+      return { copies: got.map((g) => g.copy), got, parents: [ia, ib] }
+    }
+    const g0 = FROM.map((p) => ({ copies: [[[1, p]], [[1, p]]] }))
+    const g1 = [0, 1, 2, 3].map((i) => child(g0[2 * i], g0[2 * i + 1], 2 * i, 2 * i + 1))
+    const g2 = [0, 1].map((i) => child(g1[2 * i], g1[2 * i + 1], 2 * i, 2 * i + 1))
+    const g3 = [0, 1, 2, 3].map(() => child(g2[0], g2[1], 0, 1))
+    return [g0, g1, g2, g3]
+  })()
+  const shareA = (person) =>
+    person.copies.reduce((sum, copy) => {
+      let last = 0
+      for (const [q, p] of copy) {
+        if (p === 0) sum += q - last
+        last = q
+      }
+      return sum
+    }, 0) / 2
+  const percent = family[3].map((p) => Math.round(100 * shareA(p)))
+  const tree = 100 * FROM.filter((p) => p === 0).length / FROM.length // 가계도로 기대되는 A의 비율
+
+  /* ---- 배치 ---- */
+  let P
+  function setup({ narrow, font }) {
+    const W = narrow ? 350 : 722
+    const H = narrow ? 594 : 530
+    const left = narrow ? 14 : 148
+    const right = W - (narrow ? 14 : 20)
+    const cell = (right - left) / 8
+    const rows = narrow ? [84, 212, 340, 474] : [62, 180, 298, 416]
+    const xs = [FROM.map((_, i) => left + cell * (i + 0.5))]
+    xs.push([0, 1, 2, 3].map((i) => left + cell * (2 * i + 1)))
+    xs.push([0, 1].map((i) => left + cell * (4 * i + 2)))
+    xs.push([0, 1, 2, 3].map((i) => left + cell * (2 * i + 1)))
+    P = { W, H, left, right, rows, xs, narrow, font, len: narrow ? 58 : 62, wide: narrow ? 9.5 : 12, gap: narrow ? 7 : 9 }
+  }
+
+  /* ---- 그리는 도구 ---- */
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  /** 가운데가 잘록한 염색체의 윤곽 */
+  function outline(pen, x, y) {
+    const { len, wide } = P
+    const w = wide / 2
+    const c = y + len * 0.42
+    pen.beginPath()
+    pen.moveTo(x - w, y + w)
+    pen.arc(x, y + w, w, Math.PI, 0)
+    pen.lineTo(x + w, c - 5)
+    pen.quadraticCurveTo(x + w, c - 1.5, x + w * 0.55, c)
+    pen.quadraticCurveTo(x + w, c + 1.5, x + w, c + 5)
+    pen.lineTo(x + w, y + len - w)
+    pen.arc(x, y + len - w, w, 0, Math.PI)
+    pen.lineTo(x - w, c + 5)
+    pen.quadraticCurveTo(x - w, c + 1.5, x - w * 0.55, c)
+    pen.quadraticCurveTo(x - w, c - 1.5, x - w, c - 5)
+    pen.closePath()
+  }
+  /** 염색체의 lo~hi 구간 하나 */
+  function piece(pen, x, y, lo, hi, pop, lift = 0) {
+    const { len, wide } = P
+    pen.save()
+    pen.beginPath()
+    pen.rect(x - wide, y + len * lo, wide * 2, len * (hi - lo) + 0.3)
+    pen.clip()
+    if (lift > 0) {
+      pen.shadowColor = `rgba(28,52,56,${0.4 * lift})`
+      pen.shadowBlur = 6
+    }
+    outline(pen, x, y)
+    pen.fillStyle = rgba(POP[pop], 1)
+    pen.fill()
+    pen.restore()
+  }
+  function chromosome(pen, x, y, copy) {
+    let last = 0
+    for (const [q, p] of copy) {
+      piece(pen, x, y, last, q, p)
+      last = q
+    }
+  }
+  function head(pen, x, y, alpha) {
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.fillStyle = '#c3d0d0'
+    pen.beginPath()
+    pen.arc(x, y - 13, 7, 0, 7)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.strokeStyle = '#c3d0d0'
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    const w = P.gap + P.wide / 2 + 5
+    pen.roundRect(x - w, y - 5, 2 * w, P.len + 10, 9)
+    pen.fill()
+    pen.stroke()
+    pen.restore()
+  }
+  const at = (gen, i, c) => [P.xs[gen][i] + (c ? P.gap : -P.gap), P.rows[gen]]
+
+  function paint(pen, time, view) {
+    const { W, H, rows, xs, narrow, len, left, gap, wide } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    // 가계도의 선
+    pen.lineWidth = 1.2
+    const side = gap + wide / 2 + 6
+    family.forEach((people, gen) => {
+      if (!gen) return
+      people.forEach((p, i) => {
+        const a = phase(time, BORN[gen][i] - 0.3, BORN[gen][i] + 0.3)
+        if (a <= 0) return
+        const first = gen < 3 || i === 0 // 형제자매는 부모의 선을 함께 쓴다
+        const [m, f] = p.parents.map((k) => xs[gen - 1][k])
+        const y = rows[gen - 1] + len / 2
+        const mid = (m + f) / 2
+        const fork = rows[gen] - 31
+        pen.strokeStyle = rgba(INK, 0.45 * a)
+        pen.beginPath()
+        if (first) {
+          pen.moveTo(m + side, y)
+          pen.lineTo(f - side, y)
+          pen.moveTo(mid, y)
+          pen.lineTo(mid, fork)
+        }
+        // 가로선은 앞의 형제가 그어 둔 데까지만 잇는다.
+        const near = gen < 3 ? mid : i === 1 ? xs[gen][1] : i === 3 ? xs[gen][2] : mid
+        pen.moveTo(near, fork)
+        pen.lineTo(xs[gen][i], fork)
+        pen.lineTo(xs[gen][i], rows[gen] - 21)
+        pen.stroke()
+      })
+    })
+
+    const names = [L('증조부모', 'Great-grandparents'), L('조부모', 'Grandparents'), L('부모', 'Parents'), L('네 형제자매', 'Four siblings')]
+    family.forEach((people, gen) => {
+      const seen = (i) => (gen ? phase(time, BORN[gen][i] - 0.2, BORN[gen][i] + 0.4) : 1)
+      const y = rows[gen]
+      if (narrow) text(pen, gen % 3 ? 175 : 14, y - [49, 24, 24, 38][gen], names[gen], seen(0), { size: 12, weight: 700, align: gen % 3 ? 'center' : 'left' })
+      else {
+        text(pen, 18, y + 20, names[gen], seen(0), { size: 13, weight: 700 })
+        if (gen === 0) {
+          text(pen, 18, y + 39, L('집단 A 5명', '5 from population A'), 1, { size: 12, weight: 600, color: POP[0].map((v) => v * 0.85) })
+          text(pen, 18, y + 56, L('집단 B 3명', '3 from population B'), 1, { size: 12, weight: 600, color: POP[1].map((v) => v * 0.85) })
+        }
+      }
+      people.forEach((p, i) => {
+        head(pen, xs[gen][i], y, seen(i))
+        if (gen === 0) text(pen, xs[0][i], y - 24, FROM[i] ? 'B' : 'A', 1, { size: 12, weight: 700, align: 'center', color: POP[FROM[i]].map((v) => v * 0.85) })
+        // 전달이 끝난 사본만 제자리에 그린다. 옮겨 가는 사본은 아래에서 맨 위에 그린다.
+        if (!gen || time >= BORN[gen][i] + 1.9) p.copies.forEach((c, k) => chromosome(pen, ...at(gen, i, k), c))
+      })
+    })
+    if (narrow) {
+      text(pen, 336, rows[0] - 49, L('집단 B 3명', '3 from B'), 1, { size: 12, weight: 600, align: 'right', color: POP[1].map((v) => v * 0.85) })
+      text(pen, 336 - pen.measureText(L('집단 B 3명', '3 from B')).width - 12, rows[0] - 49, L('집단 A 5명', '5 from A'), 1, { size: 12, weight: 600, align: 'right', color: POP[0].map((v) => v * 0.85) })
+    }
+
+    // 지금 물려주는 사본: 교차 자리에서 두 사본이 바뀌어 이어지며 아이에게 내려간다.
+    family.forEach((people, gen) => {
+      if (!gen) return
+      people.forEach((p, i) => {
+        const t = time - BORN[gen][i]
+        if (t <= 0 || t >= 1.9) return
+        const e = phase(t, 0.55, 1.85)
+        const join = phase(t, 0.55, 1.1)
+        // 증조부모의 두 사본은 조상이 같아서 교차해도 달라지는 것이 없다. 표시하지 않는다.
+        const mark = gen === 1 ? 0 : phase(t, 0, 0.25) * (1 - phase(t, 1.1, 1.6))
+        p.got.forEach((g, k) => {
+          const from = p.parents[k]
+          for (const q of g.cross) {
+            const [x, y] = [xs[gen - 1][from], rows[gen - 1] + len * q]
+            pen.fillStyle = rgba(MARK, mark)
+            pen.beginPath()
+            pen.roundRect(x - side + 2, y - 2, 2 * side - 4, 4, 2)
+            pen.fill()
+          }
+          const [bx, by] = at(gen, i, k)
+          for (const s of g.pieces) {
+            const [ax, ay] = at(gen - 1, from, s.side)
+            const x = mix(ax, xs[gen - 1][from], join)
+            piece(pen, mix(x, bx, e), mix(ay, by, e), s.lo, s.hi, s.pop, phase(t, 0.3, 0.6))
+          }
+        })
+      })
+    })
+
+    // 형제자매마다 두 사본에서 A와 B의 길이를 더한다.
+    percent.forEach((v, i) => {
+      const a = phase(time, RESULT + 0.25 * i, RESULT + 0.25 * i + 0.5)
+      const x = xs[3][i]
+      const y = rows[3] + len + 26
+      const w = narrow ? 58 : 84
+      pen.globalAlpha = a
+      pen.fillStyle = rgba(POP[0], 1)
+      pen.fillRect(x - w / 2, y - 11, (w * v) / 100, 6)
+      pen.fillStyle = rgba(POP[1], 1)
+      pen.fillRect(x - w / 2 + (w * v) / 100, y - 11, w * (1 - v / 100), 6)
+      pen.globalAlpha = 1
+      text(pen, x - w / 2, y + 10, `${v}% A`, a, { size: narrow ? 11.5 : 13, weight: 700, color: POP[0].map((c) => c * 0.85) })
+      if (!narrow) text(pen, x + w / 2, y + 10, `${100 - v}% B`, a, { size: 13, weight: 700, align: 'right', color: POP[1].map((c) => c * 0.85) })
+      else text(pen, x - w / 2, y + 25, `${100 - v}% B`, a, { size: 11.5, weight: 700, color: POP[1].map((c) => c * 0.85) })
+    })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 594] : [722, 530]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < BORN[1][0]) return L('오래 떨어져 살던 두 집단 A와 B의 사람들이 만났다. 사람마다 같은 염색체 한 쌍을 그렸다.', 'People from two long-separated populations, A and B, have met. One pair of chromosomes is drawn for each person.')
+      if (time < BORN[2][0]) return L('A와 B 사이에서 태어난 아이는 A에서 온 사본 하나와 B에서 온 사본 하나를 가진다.', 'A child of an A parent and a B parent has one whole copy from each population.')
+      if (time < BORN[3][0]) return L('다음 세대부터 섞인다. 부모의 두 사본은 노란 자리에서 교차하고, 이어 붙은 사본 하나가 아이에게 간다.', 'Mixing starts in the next generation. A parent’s two copies cross over at the yellow marks, and one joined copy goes to the child.')
+      if (time < RESULT) return L('같은 부모라도 아이마다 교차 자리와 받는 조각이 다르다. 세대가 지날수록 조상 조각은 짧아진다.', 'The same parents pass on different pieces each time. With every generation, the ancestry segments get shorter.')
+      return L(
+        `네 형제자매의 증조부모는 똑같이 A 5명, B 3명(A ${tree}%)이지만, 이 염색체 쌍에서 A의 비율은 ${Math.min(...percent)}%에서 ${Math.max(...percent)}%까지 다르다. 조상은 비율로 나타내는 것이지 사람을 나누는 칸이 아니다. 모의 데이터.`,
+        `All four siblings have the same great-grandparents, five from A and three from B (${tree}% A). Yet on this chromosome pair, their A ancestry ranges from ${Math.min(...percent)}% to ${Math.max(...percent)}%. Ancestry is a proportion, not a box. Simulated data.`
+      )
+    },
+    alt: ({ L }) =>
+      L(
+        `집단 A에서 온 다섯 명과 집단 B에서 온 세 명의 염색체가 세 세대를 거쳐 네 형제자매에게 전해진다. 교차로 섞여 저마다 다른 모자이크가 되고, A의 비율은 ${percent.join('%, ')}%이다.`,
+        `Chromosomes of five great-grandparents from population A and three from population B pass through three generations to four siblings. Crossovers turn them into different mosaics with ${percent.join('%, ')}% A ancestry.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>

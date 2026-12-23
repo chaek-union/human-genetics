@@ -65,6 +65,14 @@ Founder effects happen when a new population is established by a small number of
 
 The Finnish population exemplifies founder effects and bottlenecks. The population descended from approximately 4,000 founders about 4,000 years ago, followed by a major bottleneck in the 17th century when one-third of the population perished during famine ([Peltonen et al. 1999, Human Molecular Genetics](https://academic.oup.com/hmg/article/8/10/1913/619654)). These events created the Finnish Disease Heritage—36 mostly recessive genetic disorders that are far more common in Finland than elsewhere ([Norio 2003, Human Genetics](https://link.springer.com/article/10.1007/s00439-003-0964-x)). Each disease is typically caused by a single founder mutation that drifted to high frequency during population expansion. This demonstrates how founder effects combined with isolation can dramatically reshape a population's genetic landscape.
 
+The animation below follows this process on a small scale. Six people leave a source population that holds six rare recessive variants, and only two of the variants leave with them. As the new population grows, chance removes one of the two and raises the other. The new population ends up as large as the source, with fewer kinds of variants but one that is far more common, and some people now inherit two copies of it.
+
+<iframe src="../assets/animations/founder-effect.html" title="How a few founders make a rare disease variant common" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
+
+![How a few founders make a rare disease variant common](../assets/animations/founder-effect.png)
+
+</iframe>
+
 ### Population Bottlenecks
 
 Population bottlenecks occur when a population's size drops sharply—due to disease, famine, or migration—and then recovers. During the bottleneck, rare alleles are lost just by chance, because only a few individuals survive to reproduce. The recovered population has less genetic diversity than before. Bottlenecks leave signatures in the genome: fewer rare variants, longer stretches of linkage disequilibrium, and reduced overall diversity.
@@ -72,6 +80,14 @@ Population bottlenecks occur when a population's size drops sharply—due to dis
 ### Admixture
 
 Admixture is the mixing of previously separated populations. When two groups that have been isolated for thousands of years start interbreeding, their offspring inherit a mosaic of alleles from both ancestries. For example, many African Americans have both West African and European ancestry due to historical admixture. Latino populations often show a mix of Indigenous American, European, and African ancestries.
+
+The animation below traces one pair of chromosomes through a family whose great-grandparents came from two populations. A child of parents from different populations has one whole copy from each. From the next generation on, crossovers join pieces of both ancestries into a single copy, and the pieces get shorter over time. The four siblings at the bottom have the same great-grandparents, yet each carries a different mosaic and a different ancestry percentage.
+
+<iframe src="../assets/animations/ancestry-mosaic.html" title="How admixture turns chromosomes into a mosaic of two ancestries" loading="lazy" style="display:block;width:100%;height:653px;margin:1.5em 0 1em;border:0">
+
+![How admixture turns chromosomes into a mosaic of two ancestries](../assets/animations/ancestry-mosaic.png)
+
+</iframe>
 
 ### Selection and Local Adaptation
 
@@ -106,6 +122,14 @@ Think of it like finding the best vantage points to photograph a crowd. PCA iden
 In genetics, PC1 might separate African from non-African ancestry because that's the biggest split in human history (the out-of-Africa migration). PC2 might separate European from East Asian ancestry. PC3 might capture finer substructure within continents.
 
 When you plot individuals on PC1 vs PC2, you get a scatterplot. Each dot is a person. People with similar ancestry cluster together. People with different ancestry are far apart.
+
+The animation below runs a real PCA on simulated genotypes. Every SNP gets a weight, and a person's position on an axis is the sum of genotype times weight over all SNPs. With random weights, everyone lands in nearly the same place. PC1 is the set of weights that spreads people out the most, and PC2 is the next widest spread that is uncorrelated with PC1. The group labels are added only at the end, because PCA never uses them.
+
+<iframe src="../assets/animations/genotype-pca.html" title="How PCA turns a genotype matrix into a map of people" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
+
+![How PCA turns a genotype matrix into a map of people](../assets/animations/genotype-pca.png)
+
+</iframe>
 
 ### Uniform Manifold Approximation and Projection (UMAP)
 
@@ -178,6 +202,14 @@ Understanding population structure isn't just academic. It has real implications
 This is the biggest practical concern. Imagine you're running a GWAS to find variants associated with type 2 diabetes. If your cases include more people of one ancestry than your controls, any variant that differs in frequency between ancestries will appear "associated" with diabetes—even if it has nothing to do with the disease. It's a false positive caused by population structure. 
 
 Researchers include principal components (PCs) as covariates in their analysis to adjust for ancestry-related allele frequency differences. Without this correction, GWAS results would be full of spurious findings.
+
+The animation below shows how such a false positive arises, using invented numbers. The variant has nothing to do with diabetes, but it is common in population A and rare in population B, and the cases include more people from A. Pooled together, cases and controls look different. Compared within the same ancestry, the difference disappears.
+
+<iframe src="../assets/animations/ancestry-confounding.html" title="How population structure creates a false association" loading="lazy" style="display:block;width:100%;height:561px;margin:1.5em 0 1em;border:0">
+
+![How population structure creates a false association](../assets/animations/ancestry-confounding.png)
+
+</iframe>
 
 ### Tracing Human History
 

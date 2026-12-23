@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How PCA turns a genotype matrix into a map of people</title>
+</head>
+<body>
+<noscript><img src="genotype-pca.png" alt="A genotype matrix with SNP weights beside a plot of PC1 against PC2, in which people from three groups form three clusters and people of mixed ancestry lie between them" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 21장. 유전형 행렬의 주성분 분석.
+ *
+ * 54명의 SNP 1,000개 유전형(0, 1, 2)을 모의로 만들고, 이 화면에서 실제로 주성분 분석을 한다.
+ * SNP마다 가중치를 두고 유전형에 곱해 더하면 한 사람이 점 하나가 된다. 무작위 가중치에서는 모두 한곳에
+ * 모이고, 퍼짐(분산)이 가장 커지는 가중치가 PC1, PC1과 무관하면서 그다음으로 커지는 것이 PC2이다.
+ *
+ * 모의 데이터: 조상 빈도에서 집단 A가 먼저 갈라지고, 나머지에서 B와 C가 갈라진다(표류를 정규분포로 흉내).
+ * 집단마다 16명, 두 집단의 조상을 섞어 가진 사람 6명. 계산에는 집단 이름을 쓰지 않는다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const HUE = [[92, 126, 178], [214, 106, 84], [58, 142, 128]]
+  const PLAIN = [128, 146, 148]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const SNPS = 1000
+  const EACH = 16
+
+  const ONE = [3.8, 8]
+  const ALL = 8.6
+  const TURN = [11.6, 16.6] // 무작위 가중치에서 PC1로
+  const SECOND = [17.8, 21.4]
+  const COLOR = 22.8
+  const END = 31
+
+  /* ---- 모의 유전형과 주성분 분석 ---- */
+  const data = (() => {
+    const r = seeded(5)
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r())
+    const drift = (p, F) => Math.max(0.02, Math.min(0.98, p + gauss() * Math.sqrt(F * p * (1 - p))))
+    const freq = [[], [], []]
+    for (let j = 0; j < SNPS; j++) {
+      const p = 0.1 + 0.8 * r()
+      const out = drift(p, 0.1)
+      freq[0].push(drift(p, 0.07))
+      freq[1].push(drift(out, 0.07))
+      freq[2].push(drift(out, 0.07))
+    }
+    const people = [] // 사람마다 세 집단의 조상 비율
+    for (let g = 0; g < 3; g++) for (let i = 0; i < EACH; i++) people.push([0, 1, 2].map((k) => +(k === g)))
+    people.push([0.5, 0.5, 0], [0.25, 0.75, 0], [0.5, 0, 0.5], [0.7, 0, 0.3], [0, 0.5, 0.5], [0, 0.3, 0.7])
+    for (let i = people.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1))
+      ;[people[i], people[j]] = [people[j], people[i]]
+    }
+    const geno = people.map((m) =>
+      Array.from({ length: SNPS }, (_, j) => {
+        let n = 0
+        for (let c = 0; c < 2; c++) {
+          let u = r()
+          let k = 0
+          while (k < 2 && u > m[k]) u -= m[k++]
+          n += r() < freq[k][j]
+        }
+        return n
+      })
+    )
+    const N = people.length
+    const mean = Array.from({ length: SNPS }, (_, j) => geno.reduce((s, g) => s + g[j], 0) / N)
+    const X = geno.map((g) => g.map((v, j) => v - mean[j]))
+    const dot = (a, b) => {
+      let s = 0
+      for (let i = 0; i < a.length; i++) s += a[i] * b[i]
+      return s
+    }
+    // 사람 사이의 공분산 행렬에서 거듭제곱법으로 앞의 두 고유벡터를 구한다.
+    const K = X.map((a) => X.map((b) => dot(a, b)))
+    const found = []
+    for (let c = 0; c < 2; c++) {
+      let v = Array.from({ length: N }, () => r() - 0.5)
+      for (let it = 0; it < 300; it++) {
+        let w = K.map((row) => dot(row, v))
+        for (const q of found) {
+          const d = dot(w, q)
+          w = w.map((x, i) => x - d * q[i])
+        }
+        const size = Math.hypot(...w)
+        v = w.map((x) => x / size)
+      }
+      found.push(v)
+    }
+    const unit = (w) => {
+      const size = Math.hypot(...w)
+      return w.map((x) => x / size)
+    }
+    const load = found.map((v) => unit(Array.from({ length: SNPS }, (_, j) => X.reduce((s, x, i) => s + x[j] * v[i], 0))))
+    const noise = unit(Array.from({ length: SNPS }, gauss))
+    const weights = [noise, ...load] // 무작위, PC1, PC2
+    return { people, geno, X, N, weights, score: weights.map((w) => X.map((x) => dot(x, w))), angle: Math.acos(dot(noise, load[0])) }
+  })()
+  const { people, geno, X, N, weights, score, angle } = data
+  /** 무작위 가중치에서 PC1로 도는 비율. 단위 벡터를 유지한다. */
+  const turn = (t) => [Math.sin((1 - t) * angle) / Math.sin(angle), Math.sin(t * angle) / Math.sin(angle)]
+  const pure = (m) => m.indexOf(1)
+
+  /* ---- 배치 ---- */
+  let P
+  function setup({ narrow, font }) {
+    const W = narrow ? 350 : 722
+    const H = narrow ? 480 : 500
+    const cols = narrow ? 17 : 36
+    const cw = narrow ? 6.6 : 8.2
+    const ch = narrow ? 5.4 : 6.2
+    const x0 = narrow ? 16 : 28
+    const y0 = narrow ? 136 : 130
+    const plot = narrow ? [142, y0, 198, N * ch] : [348, y0, 356, N * ch]
+    const unit = narrow ? 10.4 : 19.2
+    // 표에는 1,000개 가운데 고르게 뽑은 SNP만 그린다.
+    const shown = Array.from({ length: cols }, (_, k) => Math.floor(((k + 0.5) * SNPS) / cols))
+    const span = (s) => (Math.min(...s) + Math.max(...s)) / 2
+    P = {
+      W, H, narrow, font, cols, cw, ch, x0, y0, plot, unit, shown,
+      cx: plot[0] + plot[2] / 2, cy: plot[1] + plot[3] / 2, mid: [span(score[1]), span(score[2])],
+      strip: narrow ? [58, 104] : [56, 102], one: N * 0.45 | 0,
+    }
+  }
+  const rowY = (i) => P.y0 + P.ch * (i + 0.5)
+  const dotX = (s, k) => P.cx + P.unit * (s - P.mid[0] * k)
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  const SHADE = ['#ffffff', '#9cc0bf', '#2d6a6a']
+
+  /** 사람의 색. 두 집단의 조상을 가진 사람은 비율대로 나눈 원으로 그린다. */
+  function person(pen, x, y, r, m, color) {
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fillStyle = rgba(PLAIN, 1)
+    pen.fill()
+    if (color > 0) {
+      let from = -Math.PI / 2
+      m.forEach((v, k) => {
+        if (!v) return
+        pen.beginPath()
+        if (v < 1) pen.moveTo(x, y)
+        pen.arc(x, y, r, from, from + 2 * Math.PI * v)
+        pen.fillStyle = rgba(HUE[k], color)
+        pen.fill()
+        from += 2 * Math.PI * v
+      })
+    }
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.strokeStyle = '#fff'
+    pen.lineWidth = 0.9
+    pen.stroke()
+  }
+  /** SNP마다의 가중치. 위는 더하는 쪽, 아래는 빼는 쪽 */
+  function strip(pen, y, value, alpha, name, lit) {
+    if (alpha <= 0) return
+    const { x0, cw, cols } = P
+    pen.fillStyle = rgba(INK, 0.4 * alpha)
+    pen.fillRect(x0, y - 0.4, cols * cw, 0.8)
+    for (let k = 0; k < cols; k++) {
+      const h = Math.max(-20, Math.min(20, value(k) * 230))
+      pen.fillStyle = rgba(TEAL, alpha)
+      pen.fillRect(x0 + k * cw + 1, Math.min(y, y - h), cw - 2, Math.abs(h))
+    }
+    text(pen, x0 + cols * cw + (P.narrow ? 9 : 11), y + 4, name, alpha, { size: P.narrow ? 12 : 13, weight: 700 })
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, cols, cw, ch, x0, y0, plot, unit, shown, cx, cy, mid, strip: sy, one } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const t = phase(time, ...TURN)
+    const [a, b] = turn(t)
+    const up = phase(time, ...SECOND)
+    const color = phase(time, COLOR, COLOR + 0.8)
+    const start = phase(time, ONE[0] - 0.6, ONE[0])
+
+    // 흰 바탕 둘
+    for (const [x, y, w, h] of [[x0 - 3, y0 - 3, cols * cw + 6, N * ch + 6], [plot[0], y0 - 3, plot[2], plot[3] + 6]]) {
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.2)'
+      pen.shadowBlur = 9
+      pen.shadowOffsetY = 2.5
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(x, y, w, h, 3)
+      pen.fill()
+      pen.restore()
+    }
+
+    // 유전형 행렬: 한 줄이 한 사람, 한 칸이 SNP 하나
+    text(pen, x0 - 3, 20, narrow ? L(`${N}명의 유전형`, `Genotypes, ${N} people`) : L(`${N}명의 유전형 (SNP 1,000개 가운데 ${cols}개)`, `Genotypes of ${N} people (${cols} of 1,000 SNPs drawn)`), 1, { size: 13, weight: 700 })
+    const filled = clamp(time / 2.4) * (N + 6)
+    for (let i = 0; i < N; i++) {
+      const v = clamp((filled - i) / 6)
+      if (v <= 0) continue
+      pen.globalAlpha = v
+      for (let k = 0; k < cols; k++) {
+        const g = geno[i][shown[k]]
+        if (!g) continue
+        pen.fillStyle = SHADE[g]
+        pen.fillRect(x0 + k * cw + 0.4, y0 + i * ch + 0.4, cw - 0.8, ch - 0.8)
+      }
+      pen.globalAlpha = 1
+    }
+    // 0, 1, 2의 뜻
+    const ly = y0 + N * ch + (narrow ? 22 : 24)
+    ;[0, 1, 2].forEach((g) => {
+      const x = x0 - 2 + g * (narrow ? 26 : 32)
+      pen.fillStyle = SHADE[g]
+      pen.strokeStyle = rgba(INK, 0.35)
+      pen.lineWidth = 0.7
+      pen.fillRect(x, ly - 9.5, 10, 10)
+      pen.strokeRect(x, ly - 9.5, 10, 10)
+      text(pen, x + 13.5, ly, String(g), 1, { size: 12, weight: 600 })
+    })
+    if (narrow) text(pen, x0 - 2, ly + 17, L('대체 대립유전자 수', 'alternate alleles'), 1, { size: 11.5 })
+    else text(pen, x0 + 100, ly, L('대체 대립유전자의 수', 'copies of the alternate allele'), 1, { size: 12 })
+
+    // 가중치
+    const name = t < 0.02 ? L('무작위 가중치', 'Random weights') : t < 0.98 ? L('더 퍼지는 쪽으로', 'Spreading out') : L('PC1 가중치', 'PC1 weights')
+    strip(pen, sy[0], (k) => a * weights[0][shown[k]] + b * weights[1][shown[k]], start, name)
+    strip(pen, sy[1], (k) => weights[2][shown[k]], phase(time, SECOND[0] - 0.8, SECOND[0]), L('PC2 가중치', 'PC2 weights'))
+
+    // 점 그림의 축
+    text(pen, plot[0] + plot[2], 20, L('점 하나가 한 사람', 'One dot is one person'), phase(time, ONE[0], ONE[0] + 0.6), { size: 13, weight: 700, align: 'right' })
+    const axis = phase(time, TURN[1] - 0.4, TURN[1] + 0.4)
+    text(pen, plot[0] + plot[2] - 2, ly, 'PC1 →', axis, { size: 13, weight: 700, align: 'right' })
+    text(pen, plot[0] + 8, y0 + 15, '↑ PC2', phase(time, SECOND[1] - 0.6, SECOND[1]), { size: 13, weight: 700 })
+
+    // 한 사람의 줄을 훑으며 (유전형 × 가중치)를 더한다.
+    const scan = clamp((time - ONE[0] - 0.7) / (ONE[1] - ONE[0] - 1.3))
+    const focus = phase(time, ONE[0], ONE[0] + 0.5) * (1 - phase(time, ALL - 0.4, ALL + 0.2))
+    const upto = Math.round(scan * SNPS)
+    const at = (i) => {
+      const s = a * score[0][i] + b * score[1][i]
+      return [dotX(s, b), mix(rowY(i), cy - unit * (score[2][i] - mid[1]), up)]
+    }
+
+    // 줄과 점을 잇는 선
+    const thread = 1 - phase(time, SECOND[0], SECOND[0] + 0.7)
+    for (let i = 0; i < N; i++) {
+      const seen = i === one ? phase(time, ONE[0] + 0.5, ONE[0] + 0.8) : phase(time, ALL + 0.022 * i, ALL + 0.022 * i + 0.4)
+      if (seen <= 0 || thread <= 0) continue
+      pen.fillStyle = rgba(INK, 0.16 * seen * thread)
+      pen.fillRect(plot[0], rowY(i) - 0.35, (at(i)[0] - plot[0]) * seen, 0.7)
+    }
+    // 점
+    const r = narrow ? 3.7 : 5
+    for (let i = 0; i < N; i++) {
+      if (i === one && time < ALL) continue
+      const seen = i === one ? 1 : phase(time, ALL + 0.022 * i, ALL + 0.022 * i + 0.4)
+      if (seen <= 0) continue
+      const [x, y] = at(i)
+      pen.globalAlpha = seen
+      person(pen, mix(plot[0], x, seen), y, r + (pure(people[i]) < 0 ? 1.4 * color : 0), people[i], color)
+      pen.globalAlpha = 1
+    }
+    if (focus > 0) {
+      const h = mix(ch, 17, focus)
+      const y = rowY(one)
+      pen.save()
+      pen.globalAlpha = focus
+      pen.shadowColor = 'rgba(28,52,56,0.35)'
+      pen.shadowBlur = 8
+      pen.fillStyle = '#fff'
+      pen.fillRect(x0 - 3, y - h / 2, cols * cw + 6, h)
+      pen.restore()
+      for (let k = 0; k < cols; k++) {
+        const g = geno[one][shown[k]]
+        const lit = scan > 0 && scan * cols >= k + 0.5
+        pen.fillStyle = lit ? rgba(MARK, focus) : rgba([233, 238, 238], focus)
+        pen.fillRect(x0 + k * cw + 0.3, y - h / 2 + 1, cw - 0.6, h - 2)
+        text(pen, x0 + (k + 0.5) * cw, y + 4, String(g), focus, { size: narrow ? 10.5 : 11.5, weight: 600, align: 'center' })
+      }
+      if (scan > 0 && scan < 1) {
+        // 지금 곱하는 SNP
+        const x = x0 + scan * cols * cw
+        pen.fillStyle = rgba(MARK, 0.55)
+        pen.fillRect(x - cw / 2, sy[0] - 21, cw, y - sy[0] + 21 - h / 2)
+      }
+      let sum = 0
+      for (let j = 0; j < upto; j++) sum += X[one][j] * weights[0][j]
+      if (time < ALL) person(pen, dotX(sum, 0), y, r + 1.5, people[one], 0)
+      if (!narrow) text(pen, plot[0] + plot[2] - 12, y - 14, L('유전형 × 가중치의 합', 'sum of genotype × weight'), focus, { size: 12, align: 'right' })
+    }
+
+    // 집단의 이름과 색
+    if (color > 0) {
+      for (let i = 0; i < N; i++) {
+        let y = y0 + i * ch
+        people[i].forEach((v, k) => {
+          pen.fillStyle = rgba(HUE[k], color)
+          pen.fillRect(x0 - (narrow ? 10 : 13), y + 0.4, narrow ? 5 : 7, (ch - 0.8) * v)
+          y += (ch - 0.8) * v
+        })
+      }
+      ;[0, 1, 2].forEach((k) => {
+        const own = people.map((m, i) => i).filter((i) => pure(people[i]) === k)
+        const xs = own.map((i) => at(i)[0])
+        const ys = own.map((i) => at(i)[1])
+        // A는 무리의 아래에, 왼쪽에 몰린 B와 C는 무리의 오른쪽에 적는다.
+        const [x, y] = k ? [Math.max(...xs) + 12, ys.reduce((s, v) => s + v, 0) / ys.length + (k === 1 ? -4 : 5)] : [(Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys) + 21]
+        text(pen, x, y, L(`집단 ${'ABC'[k]}`, `Group ${'ABC'[k]}`), color, { size: narrow ? 12 : 14, weight: 700, align: k ? 'left' : 'center', color: HUE[k].map((v) => v * 0.85) })
+      })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 480] : [722, 500]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < ONE[0] - 0.4) return L('한 줄이 한 사람, 한 칸이 SNP 하나이다. 칸의 0, 1, 2는 그 사람이 가진 대체 대립유전자의 수이다. 집단 이름은 적혀 있지 않다.', 'Each row is one person and each column one SNP. The value 0, 1, or 2 counts alternate alleles. No group names are given.')
+      if (time < ALL) return L('SNP마다 가중치를 하나씩 둔다. 한 사람의 유전형에 가중치를 곱해 1,000개를 모두 더하면 그 사람의 위치가 하나 정해진다.', 'Give every SNP a weight. Multiply a person’s genotypes by the weights, add up all 1,000 products, and the person gets one position on a line.')
+      if (time < TURN[0]) return L('모두 같은 방법으로 놓는다. 가중치가 무작위이면 누구나 비슷한 자리에 모인다.', 'Everyone is placed the same way. With random weights, all people land in almost the same spot.')
+      if (time < SECOND[0] - 0.4) return L('PCA는 사람들이 가장 넓게 퍼지는 가중치를 찾는다. 그 가중치로 만든 축이 PC1이다.', 'PCA looks for the weights that spread people out the most. The axis made with those weights is PC1.')
+      if (time < COLOR - 0.2) return L('PC1과 상관이 없으면서 그다음으로 넓게 퍼지는 축이 PC2이다. 이제 한 사람이 두 축 위의 점 하나가 된다.', 'PC2 is the next widest spread that is uncorrelated with PC1. Each person is now a dot on two axes.')
+      return L('이제야 집단의 색을 칠한다. PCA는 유전형만 보고 비슷한 사람을 모았다. 두 집단의 조상을 함께 가진 사람(두 색 점)은 그 사이에 놓이고, 뚜렷한 경계는 없다. 모의 데이터.', 'Only now are the groups colored in. PCA used genotypes alone, yet similar people sit together. People with ancestry from two groups (two-colored dots) fall in between, with no sharp boundary. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '54명의 유전형 행렬에 SNP별 가중치를 곱해 더하면 한 사람이 점 하나가 된다. 무작위 가중치에서는 점이 한곳에 모이고, PC1과 PC2 가중치에서는 세 집단이 갈라지며 혼합 조상을 가진 사람은 그 사이에 놓인다.',
+        'Multiplying the genotypes of 54 people by SNP weights and adding them up turns each person into one dot. Random weights leave the dots bunched together. PC1 and PC2 weights separate three groups, with people of mixed ancestry between them.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

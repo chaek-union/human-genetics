@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How population structure creates a false association</title>
+</head>
+<body>
+<noscript><img src="ancestry-confounding.png" alt="A variant looks more common in cases than in controls when everyone is pooled, but has the same frequency in cases and controls within each population" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 21장. 집단 구조가 만드는 거짓 연관.
+ *
+ * 변이의 빈도는 집단 A에서 60%, 집단 B에서 20%이고 병과는 관계가 없다. 환자군에는 A가, 대조군에는 B가
+ * 많이 들어왔다. 모두 합쳐 비교하면 환자군에서 변이가 많아 보이지만, 같은 집단끼리 비교하면 차이가 없다.
+ * 사람마다 염색체 사본 둘을 그리고 비율은 사본을 세어 구한다. P값은 사본 수의 2x2 표에 대한 카이제곱 검정이다.
+ * 집단 안의 유전형 수는 하디-바인베르크 비율에 맞춰 정했다.
+ */
+(() => {
+  const { mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const POP = [[92, 126, 178], [214, 106, 84]]
+  const GREY = [128, 146, 148]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => Math.round(mix(v, b[i], t)))
+
+  const COUNT = [3.8, 7.6]
+  const CLAIM = 8.2
+  const COLOR = 12
+  const SORT = [15.4, 18.4]
+  const AGAIN = 18.8
+  const END = 28
+
+  // [집단][환자군 0, 대조군 1] = 변이 사본이 2, 1, 0개인 사람 수
+  const PEOPLE = [[[16, 22, 7], [5, 8, 2]], [[1, 4, 10], [2, 14, 29]]]
+
+  const data = (() => {
+    const random = seeded(12)
+    const shuffle = (list) => {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1))
+        ;[list[i], list[j]] = [list[j], list[i]]
+      }
+      return list
+    }
+    const arms = [0, 1].map((arm) => {
+      const all = []
+      PEOPLE.forEach((byArm, pop) => {
+        const own = []
+        byArm[arm].forEach((n, k) => {
+          for (let i = 0; i < n; i++) own.push({ pop, arm, copies: k === 0 ? [1, 1] : k === 1 ? (random() < 0.5 ? [1, 0] : [0, 1]) : [0, 0] })
+        })
+        shuffle(own).forEach((p, i) => all.push(Object.assign(p, { nth: i })))
+      })
+      return shuffle(all)
+    })
+    const tally = (list) => [list.reduce((s, p) => s + p.copies[0] + p.copies[1], 0), 2 * list.length]
+    const pooled = arms.map(tally)
+    const split = [0, 1].map((pop) => arms.map((a) => tally(a.filter((p) => p.pop === pop))))
+    const [[a, n], [c, m]] = pooled
+    const chi = ((n + m) * (a * (m - c) - c * (n - a)) ** 2) / (n * m * (a + c) * (n + m - a - c))
+    // 자유도 1인 카이제곱의 꼬리 확률. 표준정규분포를 수치로 적분한다.
+    let tail = 0
+    const z = Math.sqrt(chi)
+    for (let x = z; x < z + 10; x += 0.001) tail += 0.001 * Math.exp(-((x + 0.0005) ** 2) / 2)
+    return { arms, pooled, split, p: (2 * tail) / Math.sqrt(2 * Math.PI) }
+  })()
+  const rate = ([a, n]) => a / n
+  const pc = (t) => `${Math.round(100 * rate(t))}%`
+
+  let P
+  function setup({ narrow, font }) {
+    const W = narrow ? 350 : 722
+    const H = narrow ? 500 : 440
+    const cw = narrow ? 17.2 : 21
+    const ch = narrow ? 22.6 : 28
+    const s = narrow ? 0.79 : 0.98
+    const w = narrow ? 163 : 200
+    const row = 5 * ch + (narrow ? 20 : 24)
+    const cards = narrow ? [[8, 34, w, 2 * row + 8], [179, 34, w, 2 * row + 8]] : [[16, 42, w, 2 * row + 10], [228, 42, w, 2 * row + 10]]
+    const seat = (arm, n, i, top) => {
+      const [x, , ww] = cards[arm]
+      const r = Math.floor(i / 9)
+      const inRow = Math.min(9, n - 9 * r)
+      return [x + ww / 2 + ((i % 9) - (inRow - 1) / 2) * cw, top + (r + 0.5) * ch]
+    }
+    data.arms.forEach((list, arm) =>
+      list.forEach((p, i) => {
+        const [, y, , h] = cards[arm]
+        p.from = seat(arm, 60, i, y + (h - 7 * ch) / 2)
+        p.to = seat(arm, PEOPLE[p.pop][arm].reduce((a, b) => a + b), p.nth, y + p.pop * row + (narrow ? 20 : 25))
+      })
+    )
+    // 막대 그림: 모두 합친 것, 집단 A, 집단 B
+    const plots = narrow
+      ? [{ x: 14, y: 462, w: 92, h: 100 }, { x: 134, y: 462, w: 92, h: 100 }, { x: 244, y: 462, w: 92, h: 100 }]
+      : [{ x: 452, y: 42 + 1.5 * row + 8, w: 112, h: 100 }, { x: 594, y: 42 + row - 10, w: 112, h: 100 }, { x: 594, y: 42 + 2 * row + 2, w: 112, h: 100 }]
+    P = { W, H, narrow, font, s, row, cards, plots }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function chromo(pen, x, y, s, has, lit = 0, alpha = 1) {
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(x, y)
+    pen.scale(s, s)
+    pen.fillStyle = '#fff'
+    pen.strokeStyle = rgba(TEAL, 0.7)
+    pen.lineWidth = 0.7
+    pen.beginPath()
+    pen.roundRect(-2.1, -7, 4.2, 14, 2.1)
+    pen.fill()
+    pen.stroke()
+    if (has) {
+      if (lit > 0) {
+        pen.fillStyle = rgba(MARK, lit)
+        pen.fillRect(-4.4, -4.6, 8.8, 8)
+      }
+      pen.fillStyle = rgba(INK, 1)
+      pen.fillRect(-3, -2.7, 6, 4.2)
+    }
+    pen.restore()
+  }
+  function person(pen, x, y, s, tone) {
+    pen.save()
+    pen.translate(x, y)
+    pen.scale(s, s)
+    pen.fillStyle = tone
+    pen.beginPath()
+    pen.arc(0, -9.4, 3.6, 0, 7)
+    pen.roundRect(-7.8, -5, 15.6, 18, 5)
+    pen.fill()
+    pen.restore()
+  }
+  /** 환자군과 대조군의 막대 한 쌍. grown은 [환자군, 대조군]이 자란 정도 */
+  function pair(pen, plot, values, grown, colors, alpha, title, view, note) {
+    if (alpha <= 0) return
+    const { L } = view
+    const { narrow } = P
+    const { x, y, w, h } = plot
+    const bw = narrow ? 32 : 38
+    const base = y - (narrow ? 0 : 18)
+    pen.fillStyle = rgba(INK, 0.45 * alpha)
+    pen.fillRect(x, base, w, 1)
+    text(pen, x + w / 2, base - h - (narrow ? 24 : 16), title, alpha, { size: narrow ? 12 : 13, weight: 700, align: 'center' })
+    values.forEach((v, i) => {
+      const cx = x + w * (i ? 0.75 : 0.25)
+      const full = rate(v) / 0.7
+      const bh = h * full * grown[i]
+      pen.fillStyle = rgba(colors[i], alpha)
+      pen.fillRect(cx - bw / 2, base - bh, bw, bh)
+      text(pen, cx, base - bh - 5, `${Math.round(100 * rate(v) * grown[i])}%`, alpha * phase(grown[i], 0.9, 1), { size: narrow ? 13 : 16, weight: 700, align: 'center' })
+      text(pen, cx, base + 14, i ? L('대조군', 'Controls') : L('환자군', 'Cases'), alpha, { size: narrow ? 11 : 12, align: 'center' })
+    })
+    if (note) text(pen, x + w / 2, base + (narrow ? 30 : 31), note.str, note.alpha, { size: narrow ? 11.5 : 12.5, weight: 700, align: 'center' })
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, s, row, cards, plots, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const color = phase(time, COLOR, COLOR + 0.9)
+
+    cards.forEach(([x, y, w, h], arm) => {
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.2)'
+      pen.shadowBlur = 9
+      pen.shadowOffsetY = 2.5
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(x, y, w, h, 5)
+      pen.fill()
+      pen.restore()
+      text(pen, x, y - 11, arm ? L('대조군 60명', 'Controls: 60 people') : L('환자군 60명', 'Cases: 60 people'), 1, { size: narrow ? 12 : 13, weight: 700 })
+      ;[0, 1].forEach((pop) => {
+        const n = PEOPLE[pop][arm].reduce((a, b) => a + b)
+        const name = 'AB'[pop]
+        text(pen, x + 9, y + pop * row + 17, narrow ? L(`집단 ${name} ${n}명`, `Population ${name}: ${n}`) : L(`집단 ${name} ${n}명`, `Population ${name}: ${n} people`), phase(time, SORT[1] - 0.5, SORT[1] + 0.2), { size: narrow ? 11.5 : 12.5, weight: 700, color: POP[pop].map((v) => v * 0.85) })
+      })
+    })
+
+    // 사람과 염색체 두 사본. 변이가 있는 사본이 하나씩 세어져 막대로 간다.
+    const plot = plots[0]
+    const flights = []
+    const grown = [0, 0]
+    data.arms.forEach((list, arm) => {
+      let nth = 0
+      const total = data.pooled[arm][0]
+      list.forEach((p) => {
+        // 앞줄에 설 사람부터 차례로 걷는다.
+        const go = SORT[0] + (1.6 * p.nth) / 45
+        const sorted = phase(time, go, go + 1.3)
+        const x = mix(p.from[0], p.to[0], sorted)
+        const y = mix(p.from[1], p.to[1], sorted)
+        person(pen, x, y, s, rgba(blend([216, 225, 225], blend(POP[p.pop], [255, 255, 255], 0.35), color), 1))
+        p.copies.forEach((has, c) => {
+          const cx = x + (c ? 3.5 : -3.5) * s
+          const cy = y + 4 * s
+          let lit = 0
+          if (has) {
+            const t0 = mix(COUNT[0], COUNT[1] - 1, nth++ / total)
+            const e = phase(time, t0, t0 + 0.9)
+            lit = phase(time, t0 - 0.2, t0) * (1 - phase(time, t0 + 0.5, t0 + 1.1))
+            if (e >= 1) grown[arm] += 1 / total
+            else if (e > 0) {
+              const bx = plot.x + plot.w * (arm ? 0.75 : 0.25)
+              const by = plot.y - (narrow ? 0 : 18) - (plot.h * rate(data.pooled[arm]) * nth) / total / 0.7
+              flights.push([mix(cx, bx, e), mix(cy, by, e) - 24 * Math.sin(Math.PI * e)])
+            }
+          }
+          chromo(pen, cx, cy, s, has, lit)
+        })
+      })
+    })
+
+    // 막대 그림
+    const claim = phase(time, CLAIM, CLAIM + 0.6)
+    const again = phase(time, AGAIN, AGAIN + 1.2)
+    const seen = phase(time, AGAIN - 0.5, AGAIN)
+    const drop = phase(time, AGAIN + 1.4, AGAIN + 2)
+    pair(pen, plot, data.pooled, grown, [GREY, GREY], phase(time, COUNT[0] - 0.6, COUNT[0]), narrow ? L('모두 합쳐', 'Everyone') : L('모두 합쳐 비교', 'Everyone pooled'), view, { str: `P = ${data.p.toFixed(3)}`, alpha: claim })
+    ;[0, 1].forEach((pop) => {
+      const name = 'AB'[pop]
+      pair(pen, plots[pop + 1], data.split[pop], [again, again], [POP[pop], POP[pop]], seen, narrow ? L(`집단 ${name}끼리`, `Within ${name}`) : L(`집단 ${name}끼리 비교`, `Within ${name}`), view, narrow ? { str: L('차이 없음', 'No difference'), alpha: drop } : null)
+      if (!narrow && drop > 0) text(pen, plots[pop + 1].x + plots[pop + 1].w / 2, plots[pop + 1].y + 12, L('차이 없음', 'No difference'), drop, { size: 12.5, weight: 700, align: 'center' })
+    })
+    for (const [x, y] of flights) chromo(pen, x, y, s, 1, 0.9)
+
+    // 띠의 뜻
+    const ly = H - (narrow ? 0 : 18)
+    if (!narrow) {
+      chromo(pen, 24, ly - 4, 1, 1)
+      text(pen, 34, ly, L('검은 띠: 조사하는 변이가 있는 염색체 사본', 'Dark band: a chromosome copy with the tested variant'), 1, { size: 12 })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 440]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      const { pooled, split } = data
+      if (time < COUNT[0] - 0.2) return L('2형 당뇨병 환자 60명과 병이 없는 60명이 있다. 사람마다 염색체 사본이 둘이고, 검은 띠가 조사하는 변이이다.', 'Here are 60 people with type 2 diabetes and 60 without. Each has two chromosome copies, and the dark band is the variant being tested.')
+      if (time < CLAIM) return L('변이가 있는 사본을 군마다 120개 가운데서 센다.', 'Count the copies that carry the variant, out of 120 in each group.')
+      if (time < COLOR) return L(`환자군은 ${pc(pooled[0])}, 대조군은 ${pc(pooled[1])}이다. 이 변이가 당뇨병과 연관된 것처럼 보인다.`, `The variant is on ${pc(pooled[0])} of copies in cases but ${pc(pooled[1])} in controls. It looks associated with diabetes.`)
+      if (time < SORT[0]) return L('조상에 따라 색을 칠하면 까닭이 보인다. 환자군에는 집단 A(파랑)가, 대조군에는 집단 B(붉은색)가 많이 들어왔다.', 'Color everyone by ancestry and the reason appears. Cases are mostly from population A (blue), controls mostly from population B (red).')
+      if (time < AGAIN) return L('같은 조상끼리 다시 모아 비교한다.', 'Regroup people so that each comparison stays within one ancestry.')
+      return L(
+        `집단 A에서는 양쪽 모두 ${pc(split[0][0])}, 집단 B에서는 양쪽 모두 ${pc(split[1][0])}이다. 연관은 병이 아니라 조상의 차이에서 왔다. GWAS에서 주성분을 공변량으로 넣는 것도 이렇게 조상이 비슷한 사람끼리 비교하려는 것이다. 만든 예시.`,
+        `Within A both groups have ${pc(split[0][0])}, and within B both have ${pc(split[1][0])}. The association came from ancestry, not from disease. Adding PCs as covariates in a GWAS serves the same purpose: comparing people of similar ancestry. Invented example.`
+      )
+    },
+    alt: ({ L }) =>
+      L(
+        '환자군과 대조군을 모두 합치면 변이의 비율이 50%와 30%로 달라 보인다. 환자군에는 집단 A가, 대조군에는 집단 B가 많다. 같은 집단 안에서 비교하면 집단 A는 양쪽 모두 60%, 집단 B는 양쪽 모두 20%로 차이가 없다.',
+        'Pooled together, cases carry the variant on 50% of copies and controls on 30%. Cases are mostly from population A and controls mostly from population B. Within population A both groups have 60%, and within population B both have 20%.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
