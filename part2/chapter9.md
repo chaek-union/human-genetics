@@ -14,8 +14,8 @@ Where did they come from?
 
 Understanding this distinction is crucial for genetics, medicine, and evolution. This chapter explores both.
 
-![Figure 9-1: Two Sources of Genetic Variants](../assets/figures/fig9-1.png)
-**Figure 9-1: Two sources of genetic variants: inherited vs de novo.** Inherited variants (approximately 99.98%) are present in parents and transmitted across generations following Mendelian segregation. De novo variants (approximately 0.02%) arise for the first time in the child during gametogenesis or early embryonic development, representing new mutations not present in either parent.
+![Figure 9-1. Two sources of genetic variants: inherited vs de novo](../assets/figures/fig9-1_v2.png)
+**Figure 9-1: Two sources of genetic variants: inherited vs *de novo*.** Pedigree symbols represent mother (circle), father (square), and unaffected child (white diamond). *(a) Inherited variants* (~99.98% of variants, ~4–5 million per genome; navy) are present in parents and transmitted across generations via Mendelian segregation. *(b) De novo variants* (~0.02%, ~50–200 per genome; coral) arise for the first time in the child during gametogenesis or early embryonic development, are absent in both parents, and are identified by trio sequencing. Coral here highlights newly arisen mutations rather than sequencing errors or pathogenicity.
 
 ---
 
@@ -58,8 +58,8 @@ At each position, you and a sibling each randomly received one parental chromoso
 
 Average: 50% IBD, but actual sharing varies (45-55% typical range)
 
-![Figure 9-2: Mendelian Segregation and Identity by Descent](../assets/figures/fig9-2.png)
-**Figure 9-2: Mendelian segregation and identity by descent (IBD).** During meiosis, each parent randomly transmits one of their two chromosomes at every position (50% chance for each). Siblings inherit different combinations of parental chromosomes, resulting in shared (IBD) and non-shared chromosome segments. On average, siblings share 50% of their genome IBD, but the actual proportion varies (typically 45-55%) due to random segregation.
+![Figure 9-2. Mendelian segregation and identity by descent](../assets/figures/fig9-2_v2.png)
+**Figure 9-2: Mendelian segregation and identity by descent (IBD).** *(a)* During meiosis, each parent randomly transmits one of their two chromosomes (`M1`/`M2` maternal, `P1`/`P2` paternal; 50% each), yielding four equally likely combinations (25% each). At the *CFTR* locus (`M1=A`, `M2=G`, `P1=P2=G`), a child inherits `A/G` (50%) or `G/G` (50%). *(b)* Comparing two siblings across autosomal loci illustrates the three IBD states: sharing both parental copies (`IBD = 2`, 25%), sharing one maternal or paternal copy (`IBD = 1`, 50% total), or sharing neither copy (`IBD = 0`, 25%). Across the genome, siblings share an average of 50% IBD (typical range 45–55%).
 
 ### Recombination: Shuffling Between Generations
 
@@ -77,8 +77,8 @@ Position 200-250 Mb: From maternal grandmother
 - Explains sibling diversity
 - ~1-2 crossovers per chromosome per generation
 
-![Figure 9-3: Recombination Creates Mosaic Chromosomes](../assets/figures/fig9-3.png)
-**Figure 9-3: Recombination creates mosaic chromosomes.** During meiosis, crossing-over events exchange segments between the two parental chromosomes (one from grandmother, one from grandfather). The resulting transmitted chromosome is a mosaic containing segments from both grandparents. Recombination creates novel allele combinations and contributes to sibling genetic diversity, with approximately 1-2 crossover events per chromosome per generation.
+![Figure 9-3. Recombination creates mosaic chromosomes](../assets/figures/fig9-3_v2.png)
+**Figure 9-3: Recombination creates mosaic chromosomes.** Illustrative example of chromosome 1 (`0–250 Mb`) undergoing two meiotic crossovers at 50 Mb and 200 Mb between the mother's maternal grandmother (navy) and maternal grandfather (amber) homologs. The transmitted chromosome 1 is a three-segment mosaic (`0–50 Mb` grandmother, `50–200 Mb` grandfather, `200–250 Mb` grandmother). Human chromosomes average approximately 1–2 crossovers per chromosome per generation, creating novel allele combinations and sibling diversity.
 
 <iframe src="../assets/animations/grandparent-mosaic.html" title="How recombination mixes two grandparents into one chromosome, and how two siblings compare" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -158,8 +158,8 @@ Studying where and when mutations occur teaches us about replication errors and 
 
 Each division = opportunity for replication errors.
 
-![Figure 9-4: The Paternal Age Effect on De Novo Mutations](../assets/figures/fig9-4.png)
-**Figure 9-4: The paternal age effect on de novo mutations.** Males show a strong age-dependent increase in de novo mutations due to continuous spermatogenesis throughout life, with cell divisions occurring approximately every 16 days. In contrast, females show minimal age effect because oogenesis involves a fixed number of cell divisions (approximately 23) completed before birth, with oocytes arrested until ovulation. Each cell division represents an opportunity for DNA replication errors, explaining why paternal age is the dominant factor in de novo mutation rate (approximately 1.5 mutations per year of father's age vs approximately 0.4 per year of mother's age).
+![Figure 9-4. The paternal age effect on de novo mutations](../assets/figures/fig9-4_v2.png)
+**Figure 9-4: The paternal age effect on *de novo* mutations.** *(a)* Continuous spermatogenesis after puberty accumulates germline cell divisions across age (~150 at age 20 to ~430 at age 50, amber), whereas oogenesis completes a fixed ~23 divisions before birth with oocytes arrested until ovulation (navy). *(b)* Additional *de novo* mutations accumulated after parental age 20 based on Jonsson et al. (2017; 1,548 trios, 75–81% paternal origin): paternal age drives a strong increase (+1.51 mutations/year, 95% CI 1.45–1.57), whereas maternal age exerts a weaker but significant effect (+0.37 mutations/year, 95% CI 0.32–0.43). Shaded bands show slope 95% confidence intervals propagated from the age-20 baseline.
 
 <iframe src="../assets/animations/parental-age.html" title="How new mutations build up in sperm and eggs between parental ages 20 and 40" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 

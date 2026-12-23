@@ -6,9 +6,9 @@ When the Human Genome Project finished in 2003, it was an extraordinary achievem
 
 The method used was **Sanger sequencing**, developed in the 1970s by Frederick Sanger (who won his second Nobel Prize for it). Sanger sequencing is remarkably accurate error rates of less than 0.1% but it has a fundamental limitation: it reads one DNA fragment at a time.
 
-![The bottleneck of Sanger sequencing](../assets/figures/ch5_fig1.png)
+![The bottleneck of Sanger sequencing](../assets/figures/ch5_fig1_v2.png)
 
-**Figure 5-1. The Bottleneck of Sanger Sequencing**. *Sanger sequencing processes DNA fragments sequentially, one at a time. This serial approach created a major bottleneck for large-scale genomic studies. While a single fragment can be read accurately, sequencing an entire genome requires processing billions of fragments in series, making the process extremely time-consuming and expensive.*
+**Figure 5-1. The Bottleneck of Sanger Sequencing**. *(a) Sanger sequencing processes DNA fragments sequentially, one fragment per reaction (<0.1% error per read). (b) Scaling this serial workflow to a 3 billion bp human genome required >10 years and ~$300 million in the Human Genome Project (completed in 2003).*
 
 ![Sanger sequencing method](https://microbenotes.com/wp-content/uploads/2023/02/Sanger-Sequencing.jpg)
 
@@ -26,9 +26,9 @@ The field needed a revolution: faster sequencing, cheaper sequencing, more seque
 
 The key innovation of NGS is simple but powerful: **parallelization**. Instead of reading one DNA fragment at a time, NGS reads millions of fragments simultaneously.
 
-![Massive parallel sequencing concept](../assets/figures/ch5_fig3.png)
+![Massive parallel sequencing concept](../assets/figures/ch5_fig3_v2.png)
 
-**Figure 5-3. The Core Innovation of NGS: Massive Parallelization**. *The fundamental difference between Sanger sequencing and NGS is parallelization. While Sanger sequencing processes fragments one at a time (like one person copying a book), NGS sequences millions of fragments simultaneously (like millions of people copying different parts at once). This parallel approach dramatically reduced sequencing time from years to days.*
+**Figure 5-3. The Core Innovation of NGS: Massive Parallelization**. *Comparison of (a) serial Sanger sequencing and (b) massively parallel next-generation sequencing (NGS). Processing millions of fragments simultaneously reduced human genome sequencing from >10 years and ~$300 million to ~$1,000 by 2014 (a 300,000-fold reduction) and $600–$1,000 in hours to days today.*
 
 Let's return to our book transcription analogy. Instead of one person copying sentences sequentially, imagine you have a million people, each transcribing a different sentence at the same time. Suddenly, what took years can be done in days.
 
@@ -59,9 +59,9 @@ Two related but distinct concepts measure how thoroughly we've sequenced a genom
 
 **Depth** (or coverage depth) tells us how many times, on average, each base was sequenced. If we sequence a genome at 30× depth (pronounced "30-times depth"), each base position is covered by an average of 30 different reads.
 
-![Coverage and depth explained](../assets/figures/ch5_fig4.png)
+![Coverage and depth explained](../assets/figures/ch5_fig4_v2.png)
 
-**Figure 5-4. Reads, Coverage, and Depth Explained**. *Coverage refers to what proportion of the genome has been sequenced at least once. Depth indicates how many times each position was sequenced on average. Higher depth provides greater confidence in distinguishing real variants from sequencing errors.*
+**Figure 5-4. Reads, Coverage, and Depth Explained**. *(a) Coverage measures the fraction of the reference genome sequenced at least once (>=1x) versus uncovered gaps. (b) Depth indicates how many overlapping reads cover each base: at 2x depth a single differing base (1 of 2 reads) is ambiguous, whereas at 30x depth a sequencing error (1 of 30 reads) is cleanly distinguished from a real variant (20 of 30 reads).*
 
 Why does depth matter? Because sequencing isn't perfect. Every technology makes occasional errors, and biological samples can contain multiple DNA molecules with slight differences. By sequencing each position multiple times, we can distinguish real genetic variants from sequencing errors through statistical confidence. A variant supported by 20 out of 30 reads is much more credible than one supported by 1 out of 2 reads.
 
@@ -104,9 +104,9 @@ After alignment, you can identify **variants** positions where the sequenced DNA
 
 NGS platforms fall into two main categories: **second-generation** (short-read, high-throughput) and **third-generation** (long-read, single-molecule). Each has distinct strengths and uses.
 
-![Why read length matters](../assets/figures/ch5_fig5.png)
+![Why read length matters](../assets/figures/ch5_fig5_v2.png)
 
-**Figure 5-5. Why Read Length Matters**. *Short reads struggle to span repetitive genomic regions, leaving gaps and ambiguities in assembly. Long reads can span entire repetitive regions in a single read, providing unambiguous sequence information. This difference is critical for resolving complex genomic structures like centromeres, telomeres, and segmental duplications.*
+**Figure 5-5. Why Read Length Matters**. *(a) Short reads (Illumina, 150–300 bp) cannot span long repetitive arrays, leaving ambiguous repeat reads and assembly gaps. (b) PacBio HiFi reads (15–20 kb) and (c) Oxford Nanopore ultra-long reads (up to >1 Mb) bridge repeats into both unique flanking regions, enabling continuous assembly of complex loci.*
 
 ### Illumina: The Workhorse of Genomics (Second-Generation)
 

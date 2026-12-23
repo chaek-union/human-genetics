@@ -23,7 +23,7 @@ Finding those needle-in-a-haystack variants requires **annotation** (adding mean
 3. **POPULATION**: Common or rare?
 4. **CLINICAL**: Known disease association?
 
-![Figure 7-1. The four core questions of variant annotation. Each variant must be evaluated across four dimensions: genomic location, functional consequence, population frequency, and clinical relevance.](../assets/figures/chapter7_fig1.png)
+![Figure 7-1. The four core questions of variant annotation: (a) genomic location (for example, *CFTR* exon 11), (b) functional consequence (for example, p.Gly542* stop-gain), (c) population frequency (common vs rare), and (d) clinical relevance across the five-tier classification spectrum.](../assets/figures/chapter7_fig1_v2.png)
 
 <iframe src="../assets/animations/variant-annotation.html" title="Four variants in CFTR get their location, effect, population frequency and clinical classification" loading="lazy" style="display:block;width:100%;height:595px;margin:1.5em 0 1em;border:0">
 
@@ -110,7 +110,7 @@ Variants are classified on a five-tier scale: **Pathogenic** (causes disease) â†
 
 The animation shows a real case from ClinVar, *SCN1A* p.Ala104Asp. In 2018 a laboratory classified it as a VUS: nobody in the population data carried it, prediction tools disagreed, and no patient with it had been described. In 2020 a hospital in Argentina reported the variant in a child with Dravet syndrome ([Juanes et al. 2020](https://doi.org/10.1016/j.yebeh.2020.107322)). It was de novo, meaning that neither parent carried it. The laboratory reviewed the evidence again in 2021 and changed the classification to Pathogenic. The variant itself never changed. Only the evidence about it did.
 
-![Figure 7-2. The three-tier variant database system. dbSNP catalogs known variants, gnomAD provides population frequencies, and ClinVar offers clinical interpretations.](../assets/figures/chapter7_fig2.png)
+![Figure 7-2. The three-tier variant database system. dbSNP (>1.1 billion cataloged variants, e.g. rs429358) asks whether a variant has been seen before, gnomAD (140,000+ individuals) provides population allele frequencies, and ClinVar provides evidence-based five-tier clinical classifications.](../assets/figures/chapter7_fig2_v2.png)
 
 ## Predicting Variant Pathogenicity
 
@@ -124,7 +124,7 @@ For variants not yet in ClinVar, computational tools predict likely effects:
 
 **Important limitation:** These are *predictions*, not proof. Functional studies or clinical evidence are required for confirmation.
 
-![Figure 7-3. Integration of multiple evidence sources for variant interpretation. Clinical interpretation requires convergence of population data, databases, computational predictions, and patient phenotype.](../assets/figures/chapter7_fig3.png)
+![Figure 7-3. Integration of multiple evidence sources for clinical variant interpretation. Reliable five-tier classification requires convergence of population frequency (gnomAD and global biobanks), clinical databases (ClinVar), patient phenotype (*de novo* or family segregation), and computational predictions (CADD, REVEL, AlphaMissense; dashed arrow indicates supportive evidence only, not standalone proof).](../assets/figures/chapter7_fig3_v2.png)
 
 ## Genomic Annotation: The Reference Framework
 
@@ -162,7 +162,7 @@ Biobanks are large collections of DNA samples linked to detailed health informat
 
 **Patient:** 4-year-old with developmental delays, seizures, abnormal brain MRI.
 
-![Figure 7-4. The variant filtering funnel. Starting from millions of variants, sequential filtering through annotation, population frequency, clinical databases, computational prediction, and phenotype matching narrows down to the causal variant.](../assets/figures/chapter7_fig4.png)
+![Figure 7-4. Diagnostic variant filtering in a 4-year-old patient with seizures. (a) Log10-scale reduction in remaining candidate variants across five steps from 25,000 whole-exome variants down to 1 causal variant. (b) Corresponding workflow steps: whole-exome sequencing, functional annotation (VEP + ANNOVAR; ~200 variants), frequency and database filtering (ClinVar + gnomAD <0.5%; 40 variants), phenotype prioritization (3 genes), and computational prediction (CADD 32, REVEL 0.89) identifying a *de novo* *SCN1A* variant causing Dravet syndrome.](../assets/figures/chapter7_fig4_v2.png)
 
 **Diagnostic workflow:**
 

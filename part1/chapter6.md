@@ -38,9 +38,9 @@ This high concentration of disease variants in exons created an opportunity: if 
 
 Before diving into details, let's see how these approaches compare:
 
-![Figure 6-1. WES vs WGS: What Do You See?](../assets/figures/chapter6_fig1_wes_vs_wgs.png)
+![Figure 6-1. WES vs WGS: What Do You See?](../assets/figures/chapter6_fig1_wes_vs_wgs_v2.png)
 
-**Figure 6-1. WES vs WGS: What Do You See?** *WES targets only the coding regions (exons), capturing about 1-2% of the genome where most disease-causing variants reside. WGS sequences the entire genome, including exons, introns, and regulatory regions, providing complete coverage but at higher cost and complexity.*
+**Figure 6-1. WES vs WGS: What Do You See?** *(a) Whole-exome sequencing (WES, navy reads) captures coding exons (~1–2% of the genome, 30–50 Mb, ~6 GB per sample) at high depth (100–150x), leaving non-coding and regulatory regions uncaptured. (b) Whole-genome sequencing (WGS, teal reads) covers 100% of the 3.2 Gb genome (~90–100 GB per sample) uniformly at 30–40x depth, capturing coding, non-coding, regulatory, and structural variants. Double slashes (`//`) indicate scale breaks (not to scale).*
 
 | Feature | Whole-Exome Sequencing (WES) | Whole-Genome Sequencing (WGS) |
 |---------|------------------------------|--------------------------------|
@@ -89,9 +89,9 @@ The animation below follows DNA pieces from one stretch of the *DHODH* gene thro
 
 **Figure 6-2. WES Process with Target Capture.** *After DNA extraction and fragmentation, biotinylated probes (baits) bind specifically to exonic sequences. Streptavidin-coated magnetic beads capture these probe-bound fragments, physically separating exons from introns and intergenic regions. This targeted enrichment concentrates sequencing effort on the protein-coding regions. Source: [Microbe Notes](https://microbenotes.com/whole-exome-sequencing/)*
 
-![Figure 6-3. Why Target Capture Works   and Why It Fails](../assets/figures/chapter6_fig3_target_capture.png)
+![Figure 6-3. Why Target Capture Works and Why It Fails](../assets/figures/chapter6_fig3_target_capture_v2.png)
 
-**Figure 6-3. Why Target Capture Works   and Why It Fails.** *Top: When exons are intact, capture probes bind efficiently and generate high-depth sequencing data. Bottom: Structural variants like deletions or duplications prevent probe binding, leaving these regions undetected in WES data. This fundamental limitation explains why WES misses 5-10% of pathogenic variants that WGS can detect.*
+**Figure 6-3. Why Target Capture Works and Why It Fails.** *(a) When exons are intact, biotinylated capture probes hybridize cleanly and produce high-depth WES read coverage across all targeted exons. (b) When a structural deletion removes Exons 2–3, probes cannot bind and yield zero reads—an absence indistinguishable from poor capture in WES alone. This limitation explains why WES misses 5–10% of pathogenic variants that WGS can detect.*
 
 **Commercial capture kits** from companies like Agilent SureSelect, Illumina TruSeq, and Twist Bioscience each target slightly different exon sets with varying capture efficiencies. Not all exons capture equally well regions with extreme GC content, repetitive sequences, or complex secondary structures often have coverage gaps.
 
@@ -187,9 +187,9 @@ WGS opens up the study of non-coding variants, which make up 98% of the genome. 
 
 Whether you're sequencing a whole genome or just the exome, the basic workflow is similar with one key difference for WES: target capture to isolate exons. This section walks through the laboratory and computational steps that transform a blood sample into a list of genetic variants.
 
-![Figure 6-5. From Reads to Variants: The Computational Pipeline](../assets/figures/chapter6_fig5_pipeline.png)
+![Figure 6-5. From Reads to Variants: The Computational Pipeline](../assets/figures/chapter6_fig5_pipeline_v2.png)
 
-**Figure 6-5. From Reads to Variants: The Computational Pipeline.** *After sequencing generates millions of reads, a series of computational steps transforms raw data into clinically actionable variants: quality control removes low-quality bases, alignment maps reads to the reference genome, variant calling identifies differences, filtering removes artifacts, and annotation adds biological context.*
+**Figure 6-5. From Reads to Variants: The Computational Pipeline.** *Six sequential computational steps transform millions to billions of raw sequencing reads into annotated clinical variants: (1) quality control (FastQC, adapter trimming, Q20–Q40), (2) alignment to the reference genome (BWA / Minimap2 -> BAM), (3) PCR duplicate marking (Picard), (4) variant calling (GATK, FreeBayes, DeepVariant -> VCF), (5) quality filtering (depth >=10–20x, Q >=20–30, allele balance), and (6) functional and clinical annotation (VEP, ANNOVAR, SnpEff, ClinVar, gnomAD, CADD).*
 
 ---
 
@@ -486,9 +486,9 @@ Initial variant calls contain false positives. Filtering removes artifacts based
 
 ## The Clinical Decision Tree: Which Test to Order?
 
-![Figure 6-6. Clinical Decision Tree: WES or WGS?](../assets/figures/chapter6_fig6_decision_tree.png)
+![Figure 6-6. Clinical Decision Tree: WES or WGS?](../assets/figures/chapter6_fig6_decision_tree_v2.png)
 
-**Figure 6-6. Clinical Decision Tree: WES or WGS?** *This flowchart guides clinical decision-making for genetic testing. Start with WES for suspected Mendelian disorders with known coding variants. Move to WGS when WES is negative, structural variants are suspected, or the phenotype is complex or atypical.*
+**Figure 6-6. Clinical Decision Tree: WES or WGS?** *Clinical testing pathways comparing WES (navy dot) and WGS (teal dot). Start with WES (25–50% diagnostic yield) for suspected Mendelian coding disorders; transition to WGS (+10–30% additional yield among WES-negative cases) when WES is negative, or start directly with WGS (30–55% rare-disease yield overall) when the phenotype is complex or atypical or when structural variants are suspected.*
 
 ### Start with WES if:
 

@@ -7,11 +7,11 @@ When Mendel crossed purple and white pea plants, he observed predictable pattern
 When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You get *millions of differences* from the reference genome. Understanding these differences is the foundation of modern genetics. This chapter explains what variants are, how we classify them, and what effects they have.
 
 
-![Figure 8-1](../assets/figures/figure-8-1-genetic-variant.png)
+![Figure 8-1. What Is a Genetic Variant?](../assets/figures/figure-8-1-genetic-variant_v2.png)
 
 **Figure 8-1. What Is a Genetic Variant?**
 
-*A genetic variant is a difference in DNA sequence between an individual's genome and the reference genome. The reference genome shows the standard sequence, while the individual's DNA contains a single base change (G→T) at one position—this is a variant. Every human genome contains approximately 4-5 million such variants.*
+*(a) A genetic variant is a difference in DNA sequence between an individual's genome and the reference genome (grey), shown here as a single base change (G > T, highlighted in navy). Every human genome contains approximately 4–5 million variants (~1 every 600–800 bases). (b) Relationship among neutral terminology: all variants include rare or new mutations (often disease-causing, e.g., *CFTR*) and common polymorphisms (>1% frequency, usually benign, e.g., *ABO*, including SNPs).*
 
 ---
 
@@ -49,11 +49,11 @@ In this chapter, we use "variant" as the default neutral term.
 Understanding variants requires multiple perspectives. The same variant can be described by its size, location, and effect:
 
 
-![Figure 8-2](../assets/figures/figure-8-2-classification-framework.png)
+![Figure 8-2. The Variant Classification Framework](../assets/figures/figure-8-2-classification-framework_v2.png)
 
 **Figure 8-2. The Variant Classification Framework**
 
-*Genetic variants can be classified from four different perspectives: by size (SNV, indel, or structural variant), by genomic location (coding, non-coding, or regulatory), by functional effect (synonymous, missense, or loss-of-function), and by population frequency (common or rare). The same variant can be described using all four classification systems simultaneously.*
+*The same genetic variant can be described simultaneously across four lenses: (a) by size (SNV 1 bp in navy, indel 1–50 bp in amber, structural variant >50 bp in teal), (b) by genomic location (2% coding exons versus 98% non-coding and regulatory regions), (c) by functional effect (synonymous, missense, or loss-of-function), and (d) by population frequency across the 1% threshold (rare <1% versus common >1%). Panels (b)–(d) use neutral monochrome diagrams so color identifies variant size exclusively.*
 
 ### Quick Overview Table
 
@@ -118,7 +118,11 @@ Variant:   ...ATGCAAAGATCG... (AAA inserted)
 - Translocations (DNA moved between chromosomes)
 - Copy number variants (CNVs)
 
-![Figure 8-3](../assets/figures/variant-type.png)
+![Figure 8-3. Variants by Size: SNVs, Indels, and Structural Variants](../assets/figures/variant-type_v2.png)
+
+**Figure 8-3. Variants by Size: SNVs, Indels, and Structural Variants**
+
+*Comparison of the three major size classes against a grey reference sequence: (a) single nucleotide variants (SNVs, 1 bp, navy; ~4–5 million per genome), (b) insertions and deletions (indels, 1–50 bp, amber; ~400,000–500,000 per genome, shown with a 3 bp deletion and 3 bp insertion), and (c) structural variants (>50 bp, teal, with a cyan partner chromosome for translocation; ~1,000–2,000 per genome, spanning deletions, duplications, inversions, and translocations).*
 
 **Impact:** ~1,000-2,000 SVs per person, affecting more total bases than all SNVs combined
 
@@ -205,11 +209,11 @@ Protein: Met-His-Ala-Leu-Lys
 ### Visual: Frameshift vs In-Frame
 
 
-![Figure 8-4](../assets/figures/figure-8-4-frameshift-vs-inframe.png)
+![Figure 8-4. Frameshift vs In-Frame Indel](../assets/figures/figure-8-4-frameshift-vs-inframe_v2.png)
 
 **Figure 8-4. Frameshift vs In-Frame Indel (Protein Consequences)**
 
-*The critical difference between frameshift and in-frame indels. Left panel: A 1-base deletion causes a frameshift—the reading frame shifts, producing wrong amino acids and often a premature stop codon, resulting in a truncated, non-functional protein. Right panel: A 3-base deletion is in-frame—the reading frame is preserved, removing only one amino acid while keeping the rest of the protein intact. This difference (divisible by 3 or not) determines whether the protein is completely disrupted or partially functional.*
+*Comparison from the shared normal reading frame (`ATG|CAT|GCA|TTG|AAA`, grey, encoding Met-His-Ala-Leu-Lys): (a) a 1 bp deletion (`T` of `CAT`) shifts the downstream reading frame (coral), generating altered amino acids and a premature `TGA` stop codon that yields a truncated, non-functional protein (e.g., Duchenne muscular dystrophy); (b) a 3 bp deletion (`GCA`) preserves the downstream reading frame (teal), removing a single alanine residue while keeping the rest of the protein intact (e.g., *EGFR* deletions in lung cancer).*
 
 ```
 Normal:      ATG|CAT|GCA|TTG|AAA
@@ -298,11 +302,11 @@ When you sequence a genome and find millions of variants, you need a systematic 
 
 
 
-![Figure 8-5](../assets/figures/figure-8-5-filtering-funnel.png)
+![Figure 8-5. The Clinical Variant Filtering Funnel](../assets/figures/figure-8-5-filtering-funnel_v2.png)
 
 **Figure 8-5. The Clinical Variant Filtering Funnel**
 
-*From millions to causality: the systematic approach to identifying disease-causing variants. Starting with 4-5 million detected variants, clinicians apply sequential filters based on population frequency, genomic location, gene relevance, functional effect prediction, and inheritance patterns. Each filter dramatically reduces the number of candidates, ultimately narrowing down to 1-3 likely causal variants that explain the patient's phenotype.*
+*(a) Log10-scale approximate candidate variant count ranges across sequential whole-genome filtering steps, narrowing from ~4–5 million detected variants (grey range bars) to 1–3 likely causal variants (coral). (b) Row-aligned filtering criteria: population frequency (>1% removed), genomic location (coding + splice sites), gene relevance (phenotype match), effect prediction (LoF or pathogenic missense), and inheritance with family data.*
 
 ```
 ~4-5 million variants detected
