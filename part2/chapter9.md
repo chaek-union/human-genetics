@@ -80,6 +80,14 @@ Position 200-250 Mb: From maternal grandmother
 ![Figure 9-3: Recombination Creates Mosaic Chromosomes](../assets/figures/fig9-3.png)
 **Figure 9-3: Recombination creates mosaic chromosomes.** During meiosis, crossing-over events exchange segments between the two parental chromosomes (one from grandmother, one from grandfather). The resulting transmitted chromosome is a mosaic containing segments from both grandparents. Recombination creates novel allele combinations and contributes to sibling genetic diversity, with approximately 1-2 crossover events per chromosome per generation.
 
+<iframe src="../assets/animations/grandparent-mosaic.html" title="How recombination mixes two grandparents into one chromosome, and how two siblings compare" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
+
+![How recombination mixes two grandparents into one chromosome, and how two siblings compare](../assets/animations/grandparent-mosaic.png)
+
+</iframe>
+
+The animation follows the example above. In a cell that forms an egg, the mother's two copies of chromosome 1 are duplicated, pair up, and exchange segments at 50 and 200 Mb. Only one of the four resulting chromatids enters the egg. The next egg goes through the same steps with a crossover at a different position, so a second child receives a different combination. Placing the two children's chromosomes side by side shows where both inherited DNA from the same grandparent. Those stretches are identical by descent.
+
 ### Common vs. Rare Inherited Variants
 
 | Feature | Common Variants (>1%) | Rare Variants (<1%) |
@@ -102,6 +110,14 @@ Position 200-250 Mb: From maternal grandmother
 - **Sometimes postzygotic:** In early embryonic divisions (→ mosaicism)
 
 **How many:** ~50-200 per person, depending on sequencing technology and what's counted
+
+<iframe src="../assets/animations/mosaic-embryo.html" title="Which cells carry a mutation that came with the sperm, and one that arose after fertilization" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
+
+![Which cells carry a mutation that came with the sperm, and one that arose after fertilization](../assets/animations/mosaic-embryo.png)
+
+</iframe>
+
+The animation compares the two origins. A mutation already present in the sperm is copied into every cell of the embryo, so about half of the child's sequencing reads carry it. A mutation that arises in one cell at the four-cell stage passes only to that cell's descendants. If all four cells contribute equally to the body, a quarter of the cells carry the mutation on one of their two chromosome copies, and about one read in eight shows it.
 
 ### Why They Matter
 
@@ -144,6 +160,14 @@ Each division = opportunity for replication errors.
 
 ![Figure 9-4: The Paternal Age Effect on De Novo Mutations](../assets/figures/fig9-4.png)
 **Figure 9-4: The paternal age effect on de novo mutations.** Males show a strong age-dependent increase in de novo mutations due to continuous spermatogenesis throughout life, with cell divisions occurring approximately every 16 days. In contrast, females show minimal age effect because oogenesis involves a fixed number of cell divisions (approximately 23) completed before birth, with oocytes arrested until ovulation. Each cell division represents an opportunity for DNA replication errors, explaining why paternal age is the dominant factor in de novo mutation rate (approximately 1.5 mutations per year of father's age vs approximately 0.4 per year of mother's age).
+
+<iframe src="../assets/animations/parental-age.html" title="How new mutations build up in sperm and eggs between parental ages 20 and 40" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
+
+![How new mutations build up in sperm and eggs between parental ages 20 and 40](../assets/animations/parental-age.png)
+
+</iframe>
+
+The animation counts the mutations added after age 20. Each time a sperm stem cell divides, one daughter cell goes on to form sperm and the other remains a stem cell. A copying error in the remaining cell is therefore passed to every sperm made later, and new errors are added on top of it. Egg cells wait without dividing and gain mutations more slowly. The rates are those reported by Jonsson et al. (2017), described in the next section: 1.51 mutations per year of the father's age and 0.37 per year of the mother's age.
 
 ---
 
@@ -322,6 +346,14 @@ De novo candidates:
 - Sequencing errors (especially at low coverage)
 - Parental mosaicism (mutation in some parental cells)
 - Poor reference alignment in complex regions
+
+<iframe src="../assets/animations/trio-de-novo.html" title="How reads from a child and both parents separate a de novo variant from inherited variants and errors" loading="lazy" style="display:block;width:100%;height:600px;margin:1.5em 0 1em;border:0">
+
+![How reads from a child and both parents separate a de novo variant from inherited variants and errors](../assets/animations/trio-de-novo.png)
+
+</iframe>
+
+The animation applies these filters to four positions where the child seems to carry a new base. The first variant is also present in the mother, although her first few reads happen to miss it, which is why read depth matters. The second appears in a single read and is a sequencing error. The third is present in a small fraction of the father's reads, so he is a mosaic and could pass it on again. Only the fourth is seen in about half of the child's reads and in none of the reads from either parent.
 
 ---
 

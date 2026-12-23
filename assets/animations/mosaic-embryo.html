@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the timing of a new mutation decides which cells carry it</title>
+</head>
+<body>
+<noscript><img src="mosaic-embryo.png" alt="A mutation from the sperm is in every cell of the embryo. A mutation that arises at the four-cell stage is in a quarter of the cells" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 9장. 정자에서 온 새 변이와 수정 뒤에 생긴 새 변이.
+ *
+ * 왼쪽 정자는 새 변이 G를 이미 가지고 있어서 배아의 모든 세포가 물려받는다. 오른쪽은 세포가 넷일 때
+ * 한 세포에서 A가 G로 바뀌어, 그 세포의 자손만 G를 가진다(16개 가운데 4개). 세포마다 염색체 사본이
+ * 두 개이므로 G의 비율은 8/16과 2/16이다. 리드는 세포와 사본을 난수로 뽑아 만들고 개수는 거기서 센다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], G: [214, 150, 20] }
+  const DAD = [92, 126, 178]
+  const MOM = [150, 112, 168]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => Math.round(mix(v, b[i], t)))
+  const TAU = Math.PI * 2
+
+  // 시각(초)
+  const MEET = [0.8, 3.4]
+  const SPLIT = [4.6, 6.4, 10.8, 12.6] // 1→2, 2→4, 4→8, 8→16
+  const SPAN = 1.2
+  const STRIKE = 8.6 // 오른쪽 배아에서 변이가 생기는 때
+  const READS = [15.2, 21.6]
+  const FLY = 0.8
+  const END = 27
+  const DEPTH = 30
+
+  /* 배아 안의 세포 자리. 반지름 1인 원 안에서 서로 밀어내게 하여 정한다. */
+  const SIZE = [0.74, 0.47, 0.4, 0.3, 0.222]
+  const STAGE = [[{ x: 0, y: 0 }]]
+  const random = seeded(12)
+  for (let s = 1; s <= 4; s++) {
+    const r = SIZE[s]
+    const cells = STAGE[s - 1].flatMap((c, i) => {
+      const a = [0, 1.571, 0.7, 2.2][s - 1] + (s > 2 ? random() * TAU : 0)
+      return [1, -1].map((d) => ({ x: c.x + d * 0.1 * Math.cos(a), y: c.y + d * 0.1 * Math.sin(a), from: i }))
+    })
+    for (let k = 0; k < 4000; k++) {
+      for (let i = 0; i < cells.length; i++) {
+        const p = cells[i]
+        for (let j = 0; j < i; j++) {
+          const q = cells[j]
+          const [dx, dy] = [p.x - q.x, p.y - q.y]
+          const d = Math.hypot(dx, dy) || 0.001
+          const push = Math.max(0, 1.98 * r - d) * 0.25
+          p.x += (dx / d) * push
+          p.y += (dy / d) * push
+          q.x -= (dx / d) * push
+          q.y -= (dy / d) * push
+        }
+      }
+      for (const p of cells) {
+        const d = Math.hypot(p.x, p.y)
+        const max = 0.97 - r
+        if (d > max) {
+          p.x *= max / d
+          p.y *= max / d
+        }
+      }
+    }
+    STAGE.push(cells)
+  }
+  /* 그 세포가 변이를 가졌는가. 오른쪽은 4세포기의 HIT 세포와 그 자손만 가진다. */
+  const HIT = 1
+  const carries = (side, s, i) => {
+    if (!side) return true
+    if (s < 2) return false
+    while (s > 2) i = STAGE[s--][i].from
+    return i === HIT
+  }
+
+  /* 리드 30개. 세포와 염색체 사본을 고르게 뽑는다. 개수는 뽑힌 결과에서 센다. */
+  const SAMPLE = [0, 1].map((side) => {
+    for (let seed = 1; ; seed++) {
+      const r = seeded(seed * 7 + side)
+      const reads = Array.from({ length: DEPTH }, () => {
+        const cell = Math.floor(r() * 16)
+        const dad = r() < 0.5
+        return { cell, base: dad && carries(side, 4, cell) ? 'G' : 'A' }
+      })
+      const n = reads.filter((q) => q.base === 'G').length
+      if (n === (side ? 4 : 15)) return { reads, n } // 기대값(15개와 3.75개)에 가장 가까운 표본
+    }
+  })
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { W: 350, H: 540, R: 76, c: [[92, 132], [92, 392]], grid: [[196, 92], [196, 352]], cols: 6, tile: 24, title: [[14, 28], [14, 288]], left: 'left' }
+      : { W: 722, H: 480, R: 110, c: [[180, 166], [520, 166]], grid: [[30, 352], [370, 352]], cols: 15, tile: 20, title: [[180, 32], [520, 32]], left: 'center' }
+    P.narrow = narrow
+    P.font = font
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12.5, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, x, y, s, base, alpha = 1) {
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.fillStyle = rgba(BASE[base])
+    pen.beginPath()
+    pen.roundRect(x - s / 2, y - s / 2, s, s, s * 0.16)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${s * 0.72}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, x, y + s * 0.26)
+    pen.restore()
+  }
+
+  /** 염색체 하나. mark가 있으면 G 자리에 띠가 있다. */
+  function chrom(pen, x, y, h, hue, mark, letter) {
+    const w = h * 0.23
+    pen.fillStyle = rgba(hue)
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y - h / 2, w, h * 0.44, w / 2)
+    pen.roundRect(x - w / 2, y - h * 0.09, w, h * 0.59, w / 2)
+    pen.fill()
+    if (mark > 0) {
+      const b = Math.max(h * 0.17, 3)
+      pen.fillStyle = rgba(BASE.G, mark)
+      pen.fillRect(x - w / 2 - 1.5, y + h * 0.13, w + 3, b)
+      if (letter) tile(pen, x + w / 2 + 11, y + h * 0.13 + b / 2, 17, 'G', mark)
+    }
+  }
+  function cell(pen, x, y, r, mut, glow, big) {
+    pen.fillStyle = rgba(blend([250, 243, 238], [250, 222, 160], mut))
+    pen.strokeStyle = rgba(blend([150, 118, 104], [176, 120, 20], mut))
+    pen.lineWidth = Math.max(1.3, r * 0.03)
+    pen.beginPath()
+    pen.arc(x, y, r, 0, TAU)
+    pen.fill()
+    pen.stroke()
+    if (glow > 0) {
+      pen.strokeStyle = rgba(MARK, glow)
+      pen.lineWidth = 5
+      pen.beginPath()
+      pen.arc(x, y, r + 3, 0, TAU)
+      pen.stroke()
+    }
+    const h = Math.min(r * 1.02, 54)
+    chrom(pen, x - h * 0.24, y, h, MOM, 0)
+    chrom(pen, x + h * 0.24, y, h, DAD, mut, big && mut > 0)
+  }
+
+  function sperm(pen, x, y, a, s, mark, time) {
+    pen.save()
+    pen.translate(x, y)
+    pen.rotate(a)
+    pen.strokeStyle = rgba([120, 100, 92], 0.9)
+    pen.lineWidth = 2
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let i = 0; i <= 30; i++) pen.lineTo(-13 * s - i * 1.7 * s, Math.sin(i * 0.42 - time * 11) * 4.2 * s * (i / 30 + 0.12))
+    pen.stroke()
+    pen.fillStyle = 'rgb(247,238,232)'
+    pen.strokeStyle = rgba([150, 118, 104])
+    pen.lineWidth = 1.5
+    pen.beginPath()
+    pen.ellipse(0, 0, 17 * s, 11.5 * s, 0, 0, TAU)
+    pen.fill()
+    pen.stroke()
+    pen.rotate(Math.PI / 2)
+    chrom(pen, 0, 0, 22 * s, DAD, mark)
+    pen.restore()
+  }
+
+  /** 세포마다 지금의 자리와 크기 */
+  function cellsAt(time) {
+    let s = 0
+    while (s < 4 && time >= SPLIT[s]) s++
+    const e = s ? phase(time, SPLIT[s - 1], SPLIT[s - 1] + SPAN) : 1
+    return STAGE[s].map((c, i) => {
+      const from = s ? STAGE[s - 1][c.from] : c
+      return { s, i, x: mix(from.x, c.x, e), y: mix(from.y, c.y, e), r: mix(SIZE[Math.max(0, s - 1)], SIZE[s], phase(e, 0, 0.8)) }
+    })
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, R, cols, tile: T } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const cells = cellsAt(time)
+    const join = phase(time, MEET[1] - 0.5, MEET[1] + 0.4)
+
+    ;[0, 1].forEach((side) => {
+      const [cx, cy] = P.c[side]
+      text(pen, ...P.title[side], side ? L('수정 뒤에 생긴 변이', 'Mutation after fertilization') : L('정자에서 온 변이', 'Mutation already in the sperm'), 1, { size: 14, weight: 700, align: P.left })
+
+      // 투명대
+      pen.fillStyle = 'rgba(255,255,255,0.55)'
+      pen.strokeStyle = 'rgba(150,132,122,0.45)'
+      pen.lineWidth = 5
+      pen.beginPath()
+      pen.arc(cx, cy, R, 0, TAU)
+      pen.fill()
+      pen.stroke()
+
+      // 세포
+      const strike = side ? phase(time, STRIKE, STRIKE + 0.5) : 1
+      const used = time > READS[0] - 0.2
+      if (time < SPLIT[0]) {
+        const r = SIZE[0] * R
+        pen.fillStyle = 'rgb(250,243,238)'
+        pen.strokeStyle = 'rgb(150,118,104)'
+        pen.lineWidth = 2
+        const m = side ? 0 : join
+        pen.fillStyle = rgba(blend([250, 243, 238], [250, 222, 160], m))
+        pen.strokeStyle = rgba(blend([150, 118, 104], [176, 120, 20], m))
+        pen.beginPath()
+        pen.arc(cx, cy, r, 0, TAU)
+        pen.fill()
+        pen.stroke()
+        const h = 54
+        chrom(pen, cx - h * 0.24, cy, h, MOM, 0)
+        if (join > 0) {
+          pen.save()
+          pen.globalAlpha = join
+          chrom(pen, cx + h * 0.24, cy, h, DAD, side ? 0 : 1, !side)
+          pen.restore()
+        }
+      } else {
+        for (const c of cells) {
+          const has = carries(side, c.s, c.i)
+          const mut = has ? (side && c.s === 2 ? strike : 1) : 0
+          const glow = side && c.s === 2 && c.i === HIT ? flash(time, STRIKE, 2.2) : 0
+          cell(pen, cx + c.x * R, cy + c.y * R, c.r * R * 0.985, mut, glow, c.s <= 1 || (c.s === 2 && P.narrow === false))
+        }
+      }
+
+      // 정자
+      const run = clamp((time - MEET[0]) / (MEET[1] - MEET[0]))
+      if (join < 1) {
+        const a = P.narrow ? Math.PI : Math.PI * 0.82
+        const far = mix(P.narrow ? 2.6 : 1.75, 0.52, run * run * (3 - 2 * run)) * R
+        pen.save()
+        pen.globalAlpha = 1 - join
+        sperm(pen, cx - Math.cos(a) * far, cy - Math.sin(a) * far, a, P.narrow ? 1.05 : 1.25, side ? 0 : 1, time)
+        pen.restore()
+      }
+
+      // 염기가 바뀌는 순간
+      if (side) {
+        const say = phase(time, STRIKE - 0.5, STRIKE) * (1 - phase(time, SPLIT[2] - 0.5, SPLIT[2]))
+        if (say > 0) {
+          const c = STAGE[2][HIT]
+          const [x, y] = P.narrow ? [200, cy - 8] : [cx + R + 14, cy + c.y * R]
+          pen.save()
+          pen.globalAlpha = say
+          tile(pen, x + 9, y, 18, 'A')
+          text(pen, x + 24, y + 5, '→', 1, { size: 15, weight: 700 })
+          tile(pen, x + 51, y, 18, 'G', phase(time, STRIKE, STRIKE + 0.3))
+          pen.restore()
+        }
+      }
+
+      // 세포 수
+      const n = cells.length
+      const mine = cells.filter((c) => carries(side, c.s, c.i) && (!side || c.s > 2 || strike > 0.5)).length
+      const y = cy + R + (P.narrow ? 26 : 27)
+      if (time > MEET[1] + 0.4)
+        text(pen, cx, y, L(`세포 ${n}개 중 ${mine}개에 G`, `G in ${mine} of ${n} cell${n > 1 ? 's' : ''}`), phase(time, MEET[1] + 0.4, MEET[1] + 1), { size: 13, weight: 600, align: 'center' })
+
+      // 리드
+      const { reads } = SAMPLE[side]
+      const [gx, gy] = P.grid[side]
+      const at = (k) => [gx + T * ((k % cols) + 0.5), gy + T * (Math.floor(k / cols) + 0.5)]
+      const wait = P.narrow ? 0 : 0.4 // 좁은 배치에서는 이 자리로 정자가 지나간다
+      const open = wait + (1 - wait) * phase(time, READS[0] - 0.9, READS[0] - 0.2)
+      // 정렬: G를 앞에 모은다.
+      const sort = phase(time, READS[1] + 0.5, READS[1] + 1.6)
+      const rank = reads.map((q, k) => [q.base === 'G' ? 0 : 1, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+      const place = []
+      rank.forEach(([, k], i) => (place[k] = i))
+      if (open > 0) {
+        pen.strokeStyle = rgba(INK, 0.25 * open)
+        pen.fillStyle = `rgba(255,255,255,${0.8 * open})`
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.roundRect(gx - 4, gy - 4, cols * T + 8, (DEPTH / cols) * T + 8, 4)
+        pen.fill()
+        pen.stroke()
+        text(pen, gx - 3, gy - 12, L('아이의 리드 30개', P.narrow ? '30 reads, child' : '30 reads from the child at this position'), open, { size: 12, weight: 600 })
+      }
+      let count = 0
+      let landed = 0
+      reads.forEach((q, k) => {
+        const t = mix(READS[0], READS[1] - FLY, k / (DEPTH - 1))
+        if (time < t) return
+        const e = phase(time, t, t + FLY)
+        if (e >= 1) {
+          landed++
+          if (q.base === 'G') count++
+        }
+        const c = STAGE[4][q.cell]
+        const [x1, y1] = [cx + c.x * R, cy + c.y * R]
+        const [ax, ay] = at(k)
+        const [bx, by] = at(place[k])
+        const [x2, y2] = [mix(ax, bx, sort), mix(ay, by, sort)]
+        tile(pen, mix(x1, x2, e), mix(y1, y2, e), T - 2.5, q.base)
+      })
+      if (landed && used) {
+        const pct = Math.round((100 * count) / landed)
+        const str = time > READS[1] ? L(`G ${count}개 (${pct}%)`, `${count} reads with G (${pct}%)`) : L(`G ${count}개`, `${count} with G`)
+        text(pen, P.narrow ? gx - 3 : gx + (cols * T) / 2, gy + (DEPTH / cols) * T + (P.narrow ? 26 : 30), str, 1, { size: P.narrow ? 13 : 15, weight: 700, align: P.narrow ? 'left' : 'center', color: [150, 100, 6] })
+      }
+    })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 540] : [722, 480]),
+    setup,
+    paint,
+    caption(time, { L, narrow }) {
+      const [k1, k2, e1, e2] = narrow ? ['위', '아래', 'top', 'bottom'] : ['왼쪽', '오른쪽', 'left', 'right']
+      if (time < SPLIT[0]) return L(`${k1} 정자의 염색체(파랑)에는 새 변이 G가 있고, ${k2} 정자에는 없다. 난자의 염색체(보라)와 만나 두 사본이 된다.`, `The ${e1} sperm carries a new G on its chromosome (blue); the ${e2} one does not. Each joins the egg’s chromosome (purple).`)
+      if (time < STRIKE - 0.5) return L(`세포는 나뉠 때마다 자기 DNA를 복제해 나누어 준다. ${k1} 배아에서는 G가 모든 세포로 전해진다.`, `At each division a cell copies its DNA for both daughters. In the ${e1} embryo, every cell inherits the G.`)
+      if (time < SPLIT[2]) return L(`${k2} 배아에서는 세포가 넷일 때 한 세포에서 A가 G로 바뀐다.`, `In the ${e2} embryo, an A changes to G in one cell at the four-cell stage.`)
+      if (time < READS[0] - 0.4) return L('이제 그 세포의 자손만 G를 가진다. 한 몸에 유전형이 다른 세포가 섞인 상태가 모자이크이다.', 'From now on, only that cell’s descendants carry the G. A body built from cells with different genotypes is a mosaic.')
+      if (time < READS[1] + 0.4) return L('아이의 DNA를 읽으면 여러 세포의 두 사본에서 리드가 무작위로 나온다.', 'Sequencing the child draws reads at random from both chromosome copies of many cells.')
+      return L('정자에서 온 변이는 리드의 절반쯤에 나타난다. 세포 넷 중 하나에서 생긴 변이는 여덟에 하나쯤에만 나타난다. 모의 데이터.', 'A mutation from the sperm appears in about half of the reads. One that arose in one of four cells appears in only about one in eight. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '정자에서 온 변이는 배아의 세포 16개 모두에 있고 리드 30개 중 15개에 나타난다. 4세포기에 한 세포에서 생긴 변이는 16개 중 4개 세포에만 있고 리드 30개 중 4개에 나타난다.',
+        'A mutation from the sperm is present in all 16 cells of the embryo and in 15 of 30 reads. A mutation that arose in one cell at the four-cell stage is present in 4 of 16 cells and in 4 of 30 reads.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

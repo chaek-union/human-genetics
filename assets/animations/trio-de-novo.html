@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How reads from a child and both parents reveal a de novo variant</title>
+</head>
+<body>
+<noscript><img src="trio-de-novo.png" alt="Sequencing reads of a child, mother and father at four positions. Only one variant is seen in half of the child's reads and in none of the parents' reads" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 9장. 트리오에서 새 변이를 가리는 과정.
+ *
+ * 아이에게 참조와 다른 염기가 보이는 네 자리에 아이, 어머니, 아버지의 리드가 30개씩 쌓인다.
+ *   1 어머니에게서 물려받은 변이. 어머니의 처음 네 리드에는 우연히 보이지 않는다
+ *   2 시퀀싱 오류. 아이의 리드 하나에만 있다
+ *   3 아버지의 일부 세포에 있던 변이(부모 모자이크)
+ *   4 새 변이. 아이의 리드 절반에 있고 부모의 리드에는 없다
+ * 리드의 자리와 염기는 난수로 정하고, 화면의 개수는 그 리드에서 센다. 거르는 기준은 본문의 표와 같다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const DEPTH = 30
+  const FEW = 4
+  const LEN = 150 // 리드 길이(염기)
+
+  /* n은 아이, 어머니, 아버지의 변이 리드 수 */
+  const SITES = [
+    { ref: 'A', alt: 'G', n: [14, 16, 0] },
+    { ref: 'C', alt: 'A', n: [1, 0, 0] },
+    { ref: 'G', alt: 'T', n: [16, 0, 3] },
+    { ref: 'C', alt: 'T', n: [15, 0, 0] },
+  ]
+  // 시각(초)
+  const CHILD = [0.8, 6.2]
+  const MOTHER = [10.4, 12.2, 14.4, 18.2] // 처음 네 리드, 나머지 리드
+  const FATHER = [20.4, 24.2]
+  const JUDGE = [18.9, 7.6, 25.2, 28]
+  const END = 32
+  const DROP = 0.45
+
+  const random = seeded(41)
+  const READS = SITES.map((site, s) =>
+    site.n.map((n, who) => {
+      // 변이 리드가 들어가는 순서를 섞는다.
+      const list = Array.from({ length: DEPTH }, (_, i) => i < n)
+      for (let i = DEPTH - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1))
+        ;[list[i], list[j]] = [list[j], list[i]]
+      }
+      if (s === 0 && who === 1) {
+        // 어머니의 처음 네 리드는 모두 참조와 같다(두 사본에서 고르면 16번에 한 번 있는 일).
+        for (let i = 0; i < FEW; i++) if (list[i]) {
+          const j = list.findIndex((v, k) => k >= FEW && !v)
+          ;[list[i], list[j]] = [false, true]
+        }
+      }
+      return list.map((alt, i) => {
+        const wob = 0.25 * random()
+        const t =
+          who === 0 ? mix(CHILD[0], CHILD[1] - DROP, (i + wob) / DEPTH)
+          : who === 2 ? mix(FATHER[0], FATHER[1] - DROP, (i + wob) / DEPTH)
+          : i < FEW ? mix(MOTHER[0], MOTHER[1] - DROP, i / (FEW - 1))
+          : mix(MOTHER[2], MOTHER[3] - DROP, (i - FEW + wob) / (DEPTH - FEW))
+        return { alt, t, start: -Math.floor(8 + random() * (LEN - 16)) }
+      })
+    })
+  )
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { W: 350, H: 504, x: [10, 94, 178, 262], w: 78, top: [70, 200, 330], pitch: 2.9, head: 24, verdict: 451, cw: 11, label: null }
+      : { W: 722, H: 500, x: [102, 256, 410, 564], w: 142, top: [56, 190, 324], pitch: 3.5, head: 28, verdict: 474, cw: 12, label: 18 }
+    P.narrow = narrow
+    P.font = font
+    P.h = P.pitch * DEPTH
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12.5, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, x, y, s, base) {
+    pen.fillStyle = rgba(BASE[base])
+    pen.beginPath()
+    pen.roundRect(x - s / 2, y - s / 2, s, s, 3)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${s * 0.72}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, x, y + s * 0.26)
+  }
+  function symbol(pen, who, x, y, r) {
+    pen.fillStyle = '#fff'
+    pen.strokeStyle = rgba(INK)
+    pen.lineWidth = 1.6
+    pen.beginPath()
+    if (who === 1) pen.arc(x, y, r, 0, Math.PI * 2)
+    else if (who === 2) pen.rect(x - r, y - r, 2 * r, 2 * r)
+    else {
+      pen.moveTo(x, y - r - 2)
+      pen.lineTo(x + r + 2, y)
+      pen.lineTo(x, y + r + 2)
+      pen.lineTo(x - r - 2, y)
+      pen.closePath()
+    }
+    pen.fill()
+    pen.stroke()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, x, w, top, pitch, h, cw, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const names = [L('아이', 'Child'), L('어머니', 'Mother'), L('아버지', 'Father')]
+    names.forEach((name, who) => {
+      if (narrow) {
+        symbol(pen, who, x[0] + 7, top[who] - 13, 5)
+        text(pen, x[0] + 20, top[who] - 8.5, name, 1, { size: 13, weight: 700 })
+      } else {
+        symbol(pen, who, 28, top[who] + h / 2 - 5, 8)
+        text(pen, 44, top[who] + h / 2, name, 1, { size: 14, weight: 700 })
+      }
+    })
+
+    SITES.forEach((site, s) => {
+      const cx = x[s] + w / 2
+      const out = s === 3 ? 0 : phase(time, JUDGE[s] + 1.4, JUDGE[s] + 2.2)
+      const win = s === 3 ? phase(time, JUDGE[3], JUDGE[3] + 0.7) : 0
+
+      if (win > 0) {
+        pen.fillStyle = rgba(MARK, 0.55 * win)
+        pen.beginPath()
+        pen.roundRect(x[s] - 5, 6, w + 10, P.verdict + (narrow ? 26 : 14) - 6 + 4, 8)
+        pen.fill()
+      }
+      pen.save()
+      pen.globalAlpha = 1 - 0.62 * out
+      // 자리와 바뀐 염기
+      const ts = narrow ? 17 : 18
+      tile(pen, cx - (narrow ? 20 : 24), P.head, ts, site.ref)
+      text(pen, cx, P.head + 5, '→', 1, { size: 14, weight: 700, align: 'center' })
+      tile(pen, cx + (narrow ? 20 : 24), P.head, ts, site.alt)
+
+      names.forEach((_, who) => {
+        const y0 = top[who]
+        pen.fillStyle = 'rgba(255,255,255,0.45)'
+        pen.fillRect(x[s], y0, w, h)
+        const reads = READS[s][who]
+        let depth = 0
+        let alt = 0
+        reads.forEach((q, i) => {
+          if (time < q.t) return
+          const e = phase(time, q.t, q.t + DROP)
+          if (e >= 1) {
+            depth++
+            if (q.alt) alt++
+          }
+          const y = y0 + h - pitch * (i + 1) - (1 - e) * 16
+          const a = Math.max(x[s], cx + q.start * (narrow ? 0.62 : 1))
+          const b = Math.min(x[s] + w, cx + (q.start + LEN) * (narrow ? 0.62 : 1))
+          pen.fillStyle = `rgba(150,172,174,${0.75 * e})`
+          pen.fillRect(a, y, b - a, pitch - 0.9)
+          pen.fillStyle = q.alt ? rgba(BASE[site.alt], e) : `rgba(255,255,255,${0.95 * e})`
+          pen.fillRect(cx - cw / 2, y - (q.alt ? 0.45 : 0), cw, q.alt ? pitch : pitch - 0.9)
+        })
+        if (depth) {
+          const str = L(`${depth}개 중 ${alt}개`, `${alt} of ${depth}`)
+          if (narrow) text(pen, cx, y0 + h + 13, str, 1, { size: 11, weight: alt ? 700 : 400, align: 'center' })
+          else {
+            text(pen, cx, y0 + h + 15, str, 1, { size: 12, weight: alt ? 700 : 400, align: 'center' })
+          }
+        }
+      })
+      pen.restore()
+
+      // 판정
+      const say = phase(time, JUDGE[s], JUDGE[s] + 0.5)
+      const words = [
+        [L('어머니에게서', 'From the'), L('물려받음', 'mother')],
+        [L('시퀀싱', 'Sequencing'), L('오류', 'error')],
+        [L('아버지의', 'Mosaic'), L('모자이크', 'father')],
+        [L('새 변이', 'De novo'), L('후보', 'candidate')],
+      ][s].filter(Boolean)
+      const style = { size: s === 3 ? 15 : 13, weight: 700, align: 'center', color: s === 3 ? INK : [150, 70, 48] }
+      if (narrow) words.forEach((word, i) => text(pen, cx, P.verdict + 6 + 16 * i, word, say, { ...style, size: s === 3 ? 13.5 : 12 }))
+      else text(pen, cx, P.verdict, words.join(' '), say, style)
+    })
+
+    // 지금 견주는 자리
+    const ring = (s, who, from, to) => {
+      const a = phase(time, from, from + 0.4) * (1 - phase(time, to, to + 0.4))
+      if (a <= 0) return
+      pen.strokeStyle = rgba(MARK, a)
+      pen.lineWidth = 3.5
+      pen.beginPath()
+      pen.roundRect(x[s] - 2, top[who] - 2, w + 4, h + 4, 5)
+      pen.stroke()
+    }
+    ring(1, 0, CHILD[1] + 0.3, JUDGE[1] + 1.8)
+    ring(0, 1, MOTHER[1] - 0.2, JUDGE[0] + 1)
+    ring(2, 2, FATHER[1] - 0.2, JUDGE[2] + 1.6)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 504] : [722, 500]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < CHILD[1] + 0.3) return L('아이에게 참조 유전체와 다른 염기가 보이는 네 자리이다. 회색 막대 하나가 리드 하나이고, 가운데의 색칠된 칸이 다른 염기이다.', 'Four positions where the child shows a base unlike the reference. Each gray bar is one read; a colored cell in the middle marks the different base.')
+      if (time < MOTHER[0] - 0.3) return L('두 번째 자리에서는 아이의 리드 30개 가운데 하나만 다르다. 사본 두 개 중 하나의 변이라면 절반쯤이어야 하므로 시퀀싱 오류로 본다.', 'At the second position only 1 of the child’s 30 reads differs. A variant on one of two copies should be in about half, so this is a sequencing error.')
+      if (time < MOTHER[2] - 0.2) return L('이제 어머니를 읽는다. 첫 번째 자리의 리드 네 개에는 우연히 변이가 없다. 여기서 멈추면 새 변이로 잘못 부른다.', 'Now the mother. Her first four reads at the first position happen to miss the variant. Stopping here would call it de novo by mistake.')
+      if (time < FATHER[0] - 0.3) return L('충분히 읽으면 어머니에게도 그 변이가 있다. 물려받은 변이이므로 뺀다.', 'With enough depth, the mother turns out to carry it too. The child inherited it, so it is removed.')
+      if (time < JUDGE[3] - 0.3) return L('세 번째 변이는 아버지의 리드 30개 중 3개에 있다. 아버지의 일부 세포에 이미 있던 변이이므로 다음 아이도 물려받을 수 있다.', 'The third variant is in 3 of the father’s 30 reads. Some of his cells already had it, so another child could inherit it as well.')
+      return L('네 번째 자리만 남는다. 아이의 리드 절반에 있고 어머니와 아버지의 리드에는 하나도 없는 변이가 새 변이 후보이다. 모의 데이터.', 'Only the fourth position is left: in half of the child’s reads and in none from either parent. That is the de novo candidate. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '네 자리에서 아이, 어머니, 아버지의 리드 30개씩을 견준다. 첫 번째 변이는 어머니에게도 있고, 두 번째는 아이의 리드 하나에만 있는 오류이며, 세 번째는 아버지의 리드 3개에 있다. 네 번째만 아이의 리드 15개에 있고 부모에게는 없어서 새 변이 후보로 남는다.',
+        'Thirty reads each from the child, mother and father are compared at four positions. The first variant is also in the mother, the second is an error in a single read of the child, and the third is in 3 of the father’s reads. Only the fourth, in 15 of the child’s reads and in no parental read, remains as the de novo candidate.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

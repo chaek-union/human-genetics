@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How new mutations build up in sperm and eggs with parental age</title>
+</head>
+<body>
+<noscript><img src="parental-age.png" alt="The chromosome sets of a sperm and an egg at parental ages 20, 30 and 40, with the new mutations added since age 20" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 9장. 아버지 나이 효과.
+ *
+ * 정자를 만드는 줄기세포는 나뉠 때마다 하나는 줄기세포로 남고 하나는 정자가 된다. 남은 세포가 자기 DNA를
+ * 다시 복제하므로 한 번 생긴 변이는 뒤의 모든 정자에 남고 그 위에 새 변이가 더해진다. 난자가 될 세포는
+ * 출생 전에 분열을 마치고 기다린다. 더해지는 속도는 본문의 Jonsson et al. (2017) 값(아버지 한 살에 1.51개,
+ * 어머니 한 살에 0.37개)이고 20세 뒤에 더해진 변이만 센다. 변이의 자리는 염색체 길이에 비례한 난수다.
+ * 분열은 실제로 약 16일에 한 번이므로 한 해에 한 번만 그린다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const NEW = [206, 78, 52]
+  const BODY = [150, 118, 104]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const TAU = Math.PI * 2
+
+  const RATE = [1.51, 0.37] // 아버지, 어머니
+  const AGES = [20, 30, 40]
+  // 상염색체 22개와 X의 길이(Mb, GRCh38)
+  const SIZE = [249, 242, 198, 190, 182, 171, 159, 145, 138, 134, 135, 133, 114, 107, 102, 90, 83, 80, 59, 64, 47, 51, 156]
+  const TOTAL = SIZE.reduce((a, b) => a + b)
+
+  const RUN = [4.2, 22.4] // 20세에서 40세까지
+  const END = 27
+  const ageAt = (t) => mix(20, 40, clamp((t - RUN[0]) / (RUN[1] - RUN[0])))
+  const timeOf = (age) => mix(RUN[0], RUN[1], (age - 20) / 20)
+
+  /* 변이마다 생긴 나이와 자리 */
+  const MUTS = RATE.map((rate, who) => {
+    const random = seeded(who ? 5 : 3)
+    return Array.from({ length: Math.round(rate * 20) }, (_, i) => {
+      let p = random() * TOTAL
+      let c = 0
+      while (p > SIZE[c]) p -= SIZE[c++]
+      return { age: 20 + (i + 0.55) / rate, chr: c, at: mix(0.06, 0.94, p / SIZE[c]) }
+    })
+  })
+  const upTo = (who, age) => MUTS[who].filter((m) => m.age <= age).length
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { W: 350, H: 600, row: [0, 300], cell: [66, 94], r: 50, set: [82, 40], cols: [62, 175, 288], bar: [100, 50], top: 188, lane: 170, pass: 84, count: 278, head: 24, from: 118 }
+      : { W: 722, H: 480, row: [0, 240], cell: [102, 128], r: 74, set: [118, 58], cols: [292, 460, 628], bar: [138, 66], top: 116, lane: 88, pass: 60, count: 224, head: 28, from: 176 }
+    P.narrow = narrow
+    P.font = font
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12.5, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /** 염색체 23개 한 벌. 띠 하나가 새 변이 하나다. (x, y)는 왼쪽 위 */
+  function genome(pen, x, y, w, h, who, age, time, alpha = 1) {
+    const step = w / 23
+    const bw = step * 0.66
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.fillStyle = 'rgb(168,190,192)'
+    pen.beginPath()
+    SIZE.forEach((s, i) => pen.roundRect(x + step * i + (step - bw) / 2, y, bw, (h * s) / 249, bw / 2))
+    pen.fill()
+    for (const m of MUTS[who]) {
+      if (m.age > age) continue
+      const cx = x + step * (m.chr + 0.5)
+      const cy = y + (h * SIZE[m.chr] * m.at) / 249
+      const glow = time === undefined ? 0 : flash(time, timeOf(m.age), 1.1)
+      if (glow > 0) {
+        pen.fillStyle = rgba(MARK, glow)
+        pen.beginPath()
+        pen.arc(cx, cy, 7, 0, TAU)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(NEW)
+      pen.fillRect(cx - bw / 2 - 1, cy - 1.25, bw + 2, 2.5)
+    }
+    pen.restore()
+  }
+
+  function sperm(pen, x, y, s, time, tail = 1, alpha = 1) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.translate(x, y)
+    pen.strokeStyle = rgba(BODY)
+    pen.lineWidth = 1.8
+    pen.lineCap = 'round'
+    if (tail > 0.05) {
+      pen.beginPath()
+      for (let i = 0; i <= 26; i++) pen.lineTo(-11 * s - i * 1.6 * s * tail, Math.sin(i * 0.45 - time * 10) * 3.6 * s * (i / 26 + 0.1))
+      pen.stroke()
+    }
+    pen.fillStyle = 'rgb(247,238,232)'
+    pen.beginPath()
+    pen.ellipse(0, 0, 14 * s, mix(13, 8.5, tail) * s, 0, 0, TAU)
+    pen.fill()
+    pen.stroke()
+    pen.fillStyle = 'rgb(168,190,192)'
+    pen.beginPath()
+    pen.ellipse(1 * s, 0, 8 * s, 4.6 * s, 0, 0, TAU)
+    pen.fill()
+    pen.restore()
+  }
+  function egg(pen, x, y, r, alpha = 1) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.fillStyle = 'rgba(255,255,255,0.75)'
+    pen.strokeStyle = 'rgba(150,132,122,0.5)'
+    pen.lineWidth = Math.max(2, r * 0.07)
+    pen.beginPath()
+    pen.arc(x, y, r, 0, TAU)
+    pen.fill()
+    pen.stroke()
+    pen.fillStyle = 'rgb(250,240,232)'
+    pen.strokeStyle = rgba(BODY)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.arc(x, y, r * 0.86, 0, TAU)
+    pen.fill()
+    pen.stroke()
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, cell, r, set, cols, bar, top, lane, pass, count, head, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    pen.fillStyle = 'rgba(38,56,58,0.14)'
+    pen.fillRect(14, P.row[1], W - 28, 1)
+    const age = ageAt(time)
+    const shown = Math.floor(age + 1e-6)
+
+    ;[0, 1].forEach((who) => {
+      const y0 = P.row[who]
+      const [cx, cy] = [cell[0], y0 + cell[1]]
+      text(pen, 14, y0 + head, who ? L('어머니', 'Mother') : L('아버지', 'Father'), 1, { size: 15, weight: 700 })
+      const sub = who ? L('난자가 될 세포: 분열 없이 기다린다', 'Egg cell: waits without dividing') : L('정자를 만드는 줄기세포: 계속 나뉜다', 'Sperm stem cell: keeps dividing')
+      text(pen, narrow ? 72 : 76, y0 + head - 0.5, sub, 1, { size: 12.5 })
+
+      // 왼쪽의 큰 세포
+      if (who) egg(pen, cx, cy, r + 5)
+      else {
+        // 한 해에 한 번 그리는 분열. 딸세포 하나가 떨어져 나가 정자가 된다.
+        const each = (RUN[1] - RUN[0]) / 20
+        for (let k = 0; k <= 20; k++) {
+          const t = timeOf(20 + k)
+          const park = AGES.indexOf(20 + k)
+          const dt = time - t + each * 0.75
+          if (dt < 0) continue
+          const out = phase(dt, 0, 0.75)
+          const swim = Math.max(0, dt - 0.6)
+          const x0 = cx + mix(r * 0.55, r + 16, out)
+          const stop = park < 0 ? Infinity : cols[park] + 12
+          const lift = mix(cy - r * 0.1, y0 + pass, phase(dt, 0.2, 1))
+          // 20, 30, 40세의 정자는 자기 칸으로 내려가 멈춘다.
+          const drop = park < 0 ? 0 : narrow ? phase(dt, 0.9, 2.1) : phase(x0 + 128 * swim, stop - 80, stop)
+          const ly = mix(lift, y0 + lane, drop)
+          const x = narrow && park >= 0 ? mix(x0, stop, phase(dt, 0.6, 2.1)) : x0 + 128 * swim
+          if (x > W + 60 && park < 0) continue
+          sperm(pen, Math.min(x, stop), ly, narrow ? 0.9 : 1.15, x >= stop - 0.5 ? 0 : time, phase(dt, 0.55, 1.2), clamp(dt / 0.2) * (park < 0 ? 0.6 : 1))
+        }
+        const squeeze = (() => {
+          const f = ((time - RUN[0] + each * 0.75) / each) % 1
+          return time > RUN[0] - each * 0.75 && time < RUN[1] ? Math.sin(Math.PI * clamp(f * 1.5)) : 0
+        })()
+        pen.fillStyle = 'rgb(250,240,232)'
+        pen.strokeStyle = rgba(BODY)
+        pen.lineWidth = 2
+        pen.beginPath()
+        pen.ellipse(cx, cy, r * (1 + 0.045 * squeeze), r * (1 - 0.03 * squeeze), 0, 0, TAU)
+        pen.fill()
+        pen.stroke()
+      }
+      genome(pen, cx - set[0] / 2, cy - set[1] * 0.42, set[0], set[1], who, age, time)
+      text(pen, cx, cy - set[1] * 0.42 - 9, L(`${shown}세`, `Age ${shown}`), 1, { size: narrow ? 14 : 17, weight: 700, align: 'center' })
+
+      // 20, 30, 40세의 정자와 난자
+      AGES.forEach((a, i) => {
+        const x = cols[i]
+        const t = timeOf(a)
+        const wait = 1 - phase(time, t + 0.6, t + 1.2)
+        const got = phase(time, t + (who ? 0.4 : narrow ? 1.6 : 1.2 + 0.9 * i), t + (who ? 1.1 : narrow ? 2.3 : 1.9 + 0.9 * i))
+        if (who) egg(pen, mix(cx, x, phase(time, t - 0.1, t + 1)), mix(cy, y0 + (narrow ? lane : lane - 14), phase(time, t - 0.1, t + 1)), narrow ? 12 : 20, phase(time, t - 0.1, t + 0.3))
+        const gy = y0 + top
+        // 빈자리
+        if (got < 1) {
+          pen.strokeStyle = rgba(INK, 0.16 * (1 - got))
+          pen.lineWidth = 1
+          pen.setLineDash([3, 3])
+          pen.strokeRect(x - bar[0] / 2, gy, bar[0], bar[1])
+          pen.setLineDash([])
+        }
+        genome(pen, x - bar[0] / 2, gy, bar[0], bar[1], who, a, undefined, got)
+        const n = upTo(who, a)
+        text(pen, x, y0 + top + bar[1] + (narrow ? 17 : 17), who ? L(`${a}세의 난자`, `Egg at ${a}`) : L(`${a}세의 정자`, `Sperm at ${a}`), Math.max(0.45, got), { size: 12, weight: 600, align: 'center' })
+        text(pen, x, y0 + count - (narrow ? 0 : 3), i ? `+${n}` : L('기준', narrow ? 'Start' : 'Starting point'), got, { size: i ? 20 : 13, weight: 700, align: 'center', color: i ? [176, 60, 38] : INK })
+      })
+    })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 600] : [722, 480]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < RUN[0] - 0.4) return L('세포 안의 막대 23개는 정자나 난자 하나에 들어가는 염색체 한 벌이다. 20세에서 시작해 그 뒤에 더해지는 새 변이(붉은 띠)만 센다.', 'The 23 bars are the chromosome set that one sperm or egg receives. We start at age 20 and count only the new mutations (red bands) added after that.')
+      if (time < timeOf(26)) return L('정자를 만드는 줄기세포는 나뉠 때마다 DNA를 복제한다. 하나는 정자가 되고 하나는 줄기세포로 남아 다시 복제된다. 실제로는 약 16일마다 나뉜다.', 'The stem cell copies its DNA at every division. One daughter becomes sperm, the other stays and is copied again. Real divisions come about every 16 days.')
+      if (time < timeOf(33)) return L('복제 오류는 남은 줄기세포에 그대로 쌓인다. 30세의 정자는 그때까지 쌓인 변이를 모두 가지고 간다.', 'Copying errors stay in the stem cell and pile up. A sperm made at 30 takes along everything gathered so far.')
+      if (time < RUN[1] + 1.6) return L('난자가 될 세포는 어머니가 태어나기 전에 DNA 복제를 마쳤다. 기다리는 동안에도 변이가 생기지만 훨씬 느리다.', 'Egg cells finished copying their DNA before the mother was born. Mutations still appear while they wait, but much more slowly.')
+      return L(`40세의 정자에는 20세의 정자보다 새 변이가 ${upTo(0, 40)}개쯤 많고, 난자에는 ${upTo(1, 40)}개쯤 많다. 한 살에 1.51개와 0.37개꼴이다(Jonsson et al., 2017). 변이의 자리는 모의 데이터이다.`, `Sperm at 40 carry about ${upTo(0, 40)} more new mutations than at 20; eggs carry about ${upTo(1, 40)} more. That is 1.51 and 0.37 per year (Jonsson et al., 2017). Positions are simulated.`)
+    },
+    alt: ({ L }) =>
+      L(
+        `정자를 만드는 줄기세포는 계속 나뉘어 새 변이가 20세보다 30세에 ${upTo(0, 30)}개, 40세에 ${upTo(0, 40)}개 많아진다. 난자가 될 세포는 분열하지 않고 기다리며 30세에 ${upTo(1, 30)}개, 40세에 ${upTo(1, 40)}개만 많아진다.`,
+        `The sperm stem cell keeps dividing, so sperm gain ${upTo(0, 30)} new mutations by age 30 and ${upTo(0, 40)} by age 40, counted from age 20. The egg cell waits without dividing and gains only ${upTo(1, 30)} and ${upTo(1, 40)}.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>
