@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A DNA strand passing through a nanopore changes the electric current</title>
+</head>
+<body>
+<noscript><img src="nanopore-current.png" alt="A single DNA strand moves through a protein pore in a membrane, and the current through the pore steps to a new level for each base, which software turns into letters" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 5장. 나노포어가 DNA를 전류로 읽는 과정.
+ *
+ * 막에 박힌 단백질 구멍으로 이온이 지나며 전류가 흐른다. 모터 단백질이 두 가닥 DNA를 풀어 한 가닥만 한 염기씩
+ * 내려보낸다. 구멍의 좁은 곳에 든 다섯 염기가 이온의 길을 막는 정도에 따라 전류의 높이가 달라진다. 전류는
+ * 다섯 염기의 값에 가중치를 곱해 더한 모의 모형으로 계산하고, 이온은 전류를 적분한 만큼 움직인다. 그래서 전류가
+ * 낮으면 이온도 느리게 지난다. 그래프의 가로축은 시간이고 단계 아래의 글자는 그때 좁은 곳 가운데에 있던 염기다.
+ * 아래쪽 전극이 양극이므로 음이온과 DNA는 내려가고 양이온은 올라온다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const GREY = [150, 164, 166]
+  const MOTOR = [150, 112, 168]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' }
+  const rgba = ([r, g, b], a) => `rgba(${r | 0},${g | 0},${b | 0},${a})`
+
+  const SEQ = 'GATCTGACGTACTCAG'
+  const N = SEQ.length
+  const TAIL = 14 // 화면 위쪽으로 이어지는 뒷부분
+  const LEAD = 6 // 맨 앞의 어댑터
+  const FULL = SEQ + 'TCGATGCATGACCT'
+  const END = 30
+  const WEIGHT = [0.07, 0.16, 0.54, 0.16, 0.07] // 좁은 곳의 다섯 자리
+  const VALUE = { A: 1, C: 0.36, G: 0.7, T: 0.02, x: 0.5 } // 모의 모형의 값
+  const OPEN = 1.4 // 아무것도 막지 않을 때의 전류
+  const at = (i) => (i < 0 || i >= FULL.length ? 'x' : FULL[i])
+  /** 좁은 곳의 가운데에 i번째 염기가 있을 때의 전류 */
+  const level = (i) => WEIGHT.reduce((s, w, j) => s + w * VALUE[at(i + 2 - j)], 0)
+
+  const ENTER = 3.8 // 가닥이 구멍에 들어온다
+  const HOLD = [2.7, 2.1, 1.9, 1.5] // 처음 네 염기는 천천히
+  const FAST = 0.98
+  const STEP = []
+  for (let i = 0, t = 6.6; i < N; i++) {
+    STEP.push(t)
+    t += HOLD[i] ?? FAST
+  }
+  const LAST = STEP[N - 1] + FAST
+  const MOVE = 0.4 // 한 칸 움직이는 시간
+
+  /** 좁은 곳 가운데에 있는 염기의 번호(연속값) */
+  function position(time) {
+    let u = mix(-13, -1, phase(time, ENTER - 2.2, STEP[0] - 1.1))
+    for (const [i, t] of STEP.entries()) u += phase(time, t, t + Math.min(MOVE, 0.4)) * (i >= 0 ? 1 : 0)
+    return u
+  }
+  function current(time) {
+    const u = position(time)
+    const i = Math.floor(u)
+    const blocked = mix(level(i), level(i + 1), phase(u - i, 0.35, 0.65))
+    return mix(OPEN, blocked, phase(u, -LEAD - 2.4, -LEAD - 1.4))
+  }
+  // 흐른 전하량. 이온의 위치가 이 값을 따른다.
+  const DT = 0.02
+  const CHARGE = [0]
+  for (let t = 0; t < END; t += DT) CHARGE.push(CHARGE[CHARGE.length - 1] + current(t) * DT)
+  const charge = (time) => CHARGE[Math.min(CHARGE.length - 1, Math.round(time / DT))]
+  // 측정 잡음
+  const NOISE = (() => {
+    const random = seeded(4)
+    return Array.from({ length: 2400 }, () => (random() + random() + random() - 1.5) * 0.045)
+  })()
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const random = seeded(12)
+    const W = narrow ? 350 : 722
+    const H = narrow ? 536 : 456
+    const pitch = narrow ? 14 : 17
+    const cx = narrow ? 128 : 172
+    const cy = narrow ? 206 : 268 // 좁은 곳의 가운데
+    const chart = narrow ? { x: 24, y: 388, w: 312, h: 108 } : { x: 384, y: 66, w: 312, h: 262 }
+    const ions = Array.from({ length: narrow ? 16 : 22 }, (_, i) => ({
+      plus: i % 2 === 0,
+      offset: (i + random() * 0.7) / (narrow ? 16 : 22),
+      side: i % 4 < 2 ? -1 : 1,
+      spread: 0.25 + random() * 0.75,
+      wob: random() * 6.3,
+    }))
+    P = { W, H, pitch, cx, cy, chart, ions, narrow, font: view.font, k: narrow ? 0.82 : 1, span: narrow ? [12, 244] : [26, 318], top: 44, base: narrow ? 344 : 420 }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 5
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(216,230,235,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha, w, h, size) {
+    if (alpha <= 0) return
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 2.5)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+
+  /** 구멍의 안쪽 반지름. y는 좁은 곳의 가운데에서 잰 높이 */
+  function bore(y) {
+    const { k, pitch } = P
+    const half = 2.5 * pitch
+    const lane = 20 * k
+    if (y < -half) return mix(lane, 44 * k, clamp((-half - y) / (34 * k)))
+    if (y > half) return mix(lane, 31 * k, clamp((y - half) / (26 * k)))
+    return lane
+  }
+
+  function pore(pen) {
+    const { cx, cy, k, pitch, span } = P
+    const half = 2.5 * pitch
+    const [t, b] = [cy - half - 36 * k, cy + half + 30 * k]
+    // 지질 이중층
+    const m = [cy - 4 * k, cy + 38 * k]
+    for (let x = span[0] + 5; x < span[1]; x += 9.5 * k) {
+      if (Math.abs(x - cx) < 72 * k) continue
+      pen.strokeStyle = rgba([196, 178, 132], 1)
+      pen.lineWidth = 1.5
+      pen.beginPath()
+      for (const d of [-1.8, 1.8]) {
+        pen.moveTo(x + d, m[0] + 3)
+        pen.lineTo(x + d * 1.3, (m[0] + m[1]) / 2 - 1.5)
+        pen.moveTo(x + d, m[1] - 3)
+        pen.lineTo(x + d * 1.3, (m[0] + m[1]) / 2 + 1.5)
+      }
+      pen.stroke()
+      pen.fillStyle = rgba([178, 156, 100], 1)
+      pen.beginPath()
+      pen.arc(x, m[0], 4 * k, 0, 7)
+      pen.arc(x, m[1], 4 * k, 0, 7)
+      pen.fill()
+    }
+    // 단백질 구멍의 단면
+    for (const s of [-1, 1]) {
+      pen.beginPath()
+      for (let y = t; y <= b; y += 2) pen.lineTo(cx + s * bore(y - cy), y)
+      pen.quadraticCurveTo(cx + s * 50 * k, b + 6, cx + s * 56 * k, b - 12 * k)
+      pen.lineTo(cx + s * 60 * k, cy - 6 * k)
+      pen.bezierCurveTo(cx + s * 92 * k, cy - 20 * k, cx + s * 88 * k, t + 6 * k, cx + s * 66 * k, t - 3 * k)
+      pen.quadraticCurveTo(cx + s * 52 * k, t - 7 * k, cx + s * bore(t - cy), t)
+      pen.closePath()
+      pen.fillStyle = rgba([120, 164, 164], 1)
+      pen.fill()
+      pen.strokeStyle = rgba(TEAL, 1)
+      pen.lineWidth = 1.6
+      pen.stroke()
+    }
+    return { t, b, m }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, pitch, cx, cy, chart, ions, narrow, k, span, base } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const u = position(time)
+    const q = charge(time)
+    const half = 2.5 * pitch
+    const inside = phase(u, -3, 0)
+
+    // ---- 왼쪽: 막과 구멍
+    const top = P.top
+    pen.fillStyle = 'rgba(205,224,230,0.6)'
+    pen.beginPath()
+    pen.roundRect(span[0], top, span[1] - span[0], base - top, 5)
+    pen.fill()
+    const box = pore(pen)
+    // 좁은 곳
+    pen.fillStyle = rgba(MARK, 0.75 * inside)
+    pen.fillRect(cx - 19 * k, cy - half, 38 * k, half * 2)
+
+    // 이온: 구멍 밖에서는 넓게 퍼지고 구멍에서는 가닥의 양옆으로 지난다.
+    const clear = phase(u, -LEAD - 2.4, -LEAD - 1) // 가닥이 있으면 옆으로 비켜난다
+    const ion = (x, y, plus, a) => {
+      const r = 5.2 * k
+      pen.fillStyle = `rgba(255,255,255,${a})`
+      pen.strokeStyle = rgba(INK, a)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.arc(x, y, r, 0, 7)
+      pen.fill()
+      pen.stroke()
+      pen.beginPath()
+      pen.moveTo(x - r * 0.52, y)
+      pen.lineTo(x + r * 0.52, y)
+      if (plus) {
+        pen.moveTo(x, y - r * 0.52)
+        pen.lineTo(x, y + r * 0.52)
+      }
+      pen.stroke()
+    }
+    for (const o of ions) {
+      const p = (((q * 0.2 + o.offset) % 1) + 1) % 1
+      const y = mix(top + 12, base - 12, o.plus ? 1 - p : p)
+      const far = clamp((Math.abs(y - cy) - half - 30 * k) / (60 * k))
+      const room = bore(y - cy)
+      const near = o.side * mix(room * 0.45 * (o.spread - 0.6) * 2, room - 5.5 * k, clear)
+      const wide = o.side * mix(34 * k, 92 * k, o.spread)
+      const x = cx + mix(near, wide, far * far * (3 - 2 * far)) + 3 * far * Math.sin(time * 2 + o.wob)
+      const a = Math.min(1, p * 12, (1 - p) * 12)
+      ion(x, y, o.plus, a)
+    }
+
+    // ---- DNA: 모터 위는 두 가닥, 아래는 한 가닥
+    const [w, h] = [pitch * 1.02, pitch - 2.2]
+    const split = cy - half - 58 * k // 모터의 가운데
+    pen.save()
+    pen.beginPath()
+    pen.rect(span[0], top, span[1] - span[0], base - top)
+    pen.clip()
+    const yOf = (i) => cy + (u - i) * pitch
+    const slide = (y) => cx - (w / 2 + 0.5) * (1 - clamp((y - split + 26 * k) / (30 * k)))
+    pen.strokeStyle = rgba(GREY, 1)
+    pen.lineWidth = 4
+    pen.beginPath()
+    for (let i = -LEAD; i < FULL.length + 12; i++) pen.lineTo(i < 0 ? cx : slide(yOf(i)), yOf(i))
+    pen.stroke()
+    for (let i = -LEAD; i < FULL.length + 12; i++) {
+      const y = yOf(i)
+      if (y < top - 20 || y > base + 20) continue
+      const b = i >= 0 ? FULL[((i % FULL.length) + FULL.length) % FULL.length] : null
+      const open = clamp((y - split + 26 * k) / (30 * k)) // 0: 두 가닥, 1: 떨어져 나감
+      const x = b ? cx - (w / 2 + 0.5) * (1 - open) : cx
+      if (b) {
+        tile(pen, x, y, b, 1, w, h, narrow ? 11 : 13)
+        const y2 = y - 26 * k * open
+        const x2 = cx + w / 2 + 0.5 + 44 * k * open * open
+        tile(pen, x2, y2, PAIR[b], 1 - open, w, h, narrow ? 11 : 13)
+      } else {
+        pen.fillStyle = rgba(GREY, 1)
+        pen.beginPath()
+        pen.roundRect(cx - w * 0.4, y - h / 2, w * 0.8, h, 4)
+        pen.fill()
+      }
+    }
+    pen.restore()
+    // 모터 단백질. 가닥과 함께 구멍 위에 내려앉는다.
+    const my = Math.min(split, yOf(9.5))
+    if (my > top) {
+      pen.fillStyle = rgba(MOTOR, 0.62)
+      pen.strokeStyle = rgba(MOTOR, 1)
+      pen.lineWidth = 1.6
+      pen.beginPath()
+      pen.ellipse(cx - 16 * k, my + 2 * k, 26 * k, 21 * k, 0.3, 0, 7)
+      pen.fill()
+      pen.stroke()
+      pen.beginPath()
+      pen.ellipse(cx + 17 * k, my + 4 * k, 23 * k, 19 * k, -0.35, 0, 7)
+      pen.fill()
+      pen.stroke()
+    }
+    // 이름표
+    text(pen, span[0], 28, L('막에 박힌 나노포어', 'A nanopore in a membrane'), 1, { size: 13, weight: 700 })
+    const lx = narrow ? 254 : span[0] + 8
+    if (!narrow) {
+      text(pen, lx - 4, box.m[1] + 21, L('막', 'Membrane'), 1, { size: 12, weight: 600, halo: true })
+      text(pen, cx + 62, box.b + 8, L('단백질 구멍', 'Protein pore'), 1, { size: 12, weight: 600, halo: true })
+      text(pen, cx + 48, my + 8, L('모터 단백질', 'Motor protein'), clamp((my - top) / 30), { size: 12, weight: 600, halo: true })
+      ion(span[0] + 7, base + 18, true, 1)
+      ion(span[0] + 22, base + 18, false, 1)
+      text(pen, span[0] + 34, base + 22, L('전류를 나르는 이온', 'Ions that carry the current'), 1, { size: 12 })
+    } else {
+      text(pen, lx, box.m[0] + 6, L('막', 'Membrane'), 1, { size: 11.5, weight: 600 })
+      text(pen, lx, split + 6, L('모터 단백질', 'Motor protein'), clamp((my - top) / 30), { size: 11.5, weight: 600 })
+      text(pen, lx, box.b - 4, L('단백질 구멍', 'Protein pore'), 1, { size: 11.5, weight: 600 })
+      ion(lx + 6, base - 44, true, 1)
+      ion(lx + 20, base - 44, false, 1)
+      text(pen, lx, base - 24, L('전류를 나르는', 'Ions carrying'), 1, { size: 11.5 })
+      text(pen, lx, base - 9, L('이온', 'the current'), 1, { size: 11.5 })
+    }
+
+    // ---- 오른쪽: 전류
+    const { x: X0, y: Y0, w: CW, h: CH } = chart
+    const lead = 46 // 가닥이 들어오기 전과 어댑터의 폭
+    const cell = (CW - lead) / N
+    /** 시각을 가로 위치로 바꾼다. 염기 하나가 같은 폭을 차지하도록 구간마다 늘인다. */
+    const X = (t) => {
+      if (t < STEP[0]) return X0 + (lead * t) / STEP[0]
+      let i = 0
+      while (i < N - 1 && t >= STEP[i + 1]) i++
+      const d = (STEP[i + 1] ?? LAST) - STEP[i]
+      return X0 + lead + cell * (i + clamp((t - STEP[i]) / d))
+    }
+    const Y = (c) => Y0 + CH - 12 - ((c - 0.05) / (OPEN - 0.05)) * (CH - (narrow ? 34 : 46))
+    text(pen, narrow ? 12 : X0 - 4, Y0 - (narrow ? 12 : 38), L('구멍을 지나는 전류', 'Current through the pore'), 1, { size: 13, weight: 700 })
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 7
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.fillRect(X0, Y0, CW, CH)
+    pen.restore()
+    // 지금 읽는 단계
+    const stop = Math.min(time, LAST)
+    let n = -1
+    STEP.forEach((t, i) => { if (time >= t) n = i })
+    if (n >= 0 && time < LAST) {
+      pen.fillStyle = rgba(MARK, 0.5)
+      pen.fillRect(X0 + lead + cell * n, Y0, X(stop) - X0 - lead - cell * n, CH)
+    }
+    pen.strokeStyle = rgba(INK, 0.1)
+    pen.lineWidth = 1
+    pen.beginPath()
+    for (let i = 0; i <= n + 1 && i <= N; i++) {
+      pen.moveTo(X0 + lead + cell * i, Y0)
+      pen.lineTo(X0 + lead + cell * i, Y0 + CH)
+    }
+    pen.stroke()
+    pen.strokeStyle = rgba(INK, 1)
+    pen.lineWidth = narrow ? 1.3 : 1.6
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    for (let x = X0, t = 0, s = 0; t <= stop; s++) {
+      pen.lineTo(x, Y(current(t) + NOISE[s % NOISE.length]))
+      // 화면에서 1.1 단위마다 한 번 잰다.
+      const speed = t < STEP[0] ? lead / STEP[0] : cell / ((STEP[n1(t) + 1] ?? LAST) - STEP[n1(t)])
+      t += 1.1 / speed
+      x = X(t)
+    }
+    pen.lineTo(X(stop), Y(current(stop)))
+    pen.stroke()
+    if (time < LAST) {
+      pen.fillStyle = rgba(INK, 1)
+      pen.beginPath()
+      pen.arc(X(stop), Y(current(stop)), 3.6, 0, 7)
+      pen.fill()
+    }
+    text(pen, X0 + (narrow ? 4 : 5), Y(OPEN) - (narrow ? 6 : 11), L('빈 구멍', 'Open pore'), phase(time, 0.4, 1), { size: 11 })
+    pen.save()
+    pen.translate(X0 - 9, Y0 + CH / 2)
+    pen.rotate(-Math.PI / 2)
+    text(pen, 0, 0, L('전류', 'Current'), 1, { size: 11.5, align: 'center' })
+    pen.restore()
+    text(pen, X0 + CW, Y0 - (narrow ? 12 : 10), L('시간 →', 'Time →'), 1, { size: 11.5, align: 'right' })
+
+    // 소프트웨어가 단계를 글자로 바꾼다.
+    const ty = Y0 + CH + (narrow ? 20 : 28)
+    for (let i = 0; i <= n; i++) {
+      const done = (STEP[i + 1] ?? LAST) - 0.05
+      const e = phase(time, done - 0.4, done)
+      const x = X0 + lead + cell * (i + 0.5)
+      if (e > 0) tile(pen, x, mix(Y(level(i)), ty, e), SEQ[i], e, cell - 2, narrow ? 19 : 23, narrow ? 12 : 13)
+    }
+    text(pen, narrow ? 12 : X0 - 4, ty + 5, L('리드', 'Read'), phase(time, STEP[1] - 0.6, STEP[1]), { size: 13, weight: 700 })
+    if (!narrow) {
+      const note = phase(time, STEP[4], STEP[4] + 0.8)
+      text(pen, X0 + lead, ty + 38, L('전류의 단계마다 염기 하나. 가닥이 지나는 동안 읽힌다.', 'One base per step, while the strand is moving'), note, { size: 12 })
+    }
+  }
+  /** 시각 t의 단계 번호 */
+  function n1(t) {
+    let i = 0
+    while (i < N - 1 && t >= STEP[i + 1]) i++
+    return i
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 536] : [722, 456]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < ENTER - 0.6) return L('막의 양쪽에 전압을 걸면 이온이 단백질 구멍을 지나며 전류가 흐른다.', 'A voltage across the membrane drives ions through the protein pore, and this flow is the electric current.')
+      if (time < STEP[0]) return L('모터 단백질이 DNA 두 가닥을 풀어 한 가닥만 구멍으로 보낸다. 가닥이 길을 막으므로 이온이 덜 지나고 전류가 떨어진다.', 'A motor protein unzips the DNA and feeds one strand into the pore. The strand gets in the way of the ions, so the current drops.')
+      if (time < STEP[3]) return L('좁은 곳에는 염기 다섯 개쯤이 함께 들어 있다. 가닥이 한 염기만큼 내려가면 막는 정도가 달라져 전류가 새 높이로 바뀐다.', 'About five bases sit in the narrow part (yellow) at once. When the strand moves down by one base, they block the ions differently and the current steps to a new level.')
+      if (time < LAST) return L('소프트웨어가 전류의 높이를 차례로 견주어 염기를 알아낸다. 빛도, 사본도 필요하지 않다.', 'Software works out the bases from the sequence of current levels. No light and no copies of the DNA are needed.')
+      return L('가닥이 이어지는 한 계속 읽을 수 있어서 100만 염기가 넘는 리드도 나온다. 모의 데이터.', 'Reading goes on for as long as the strand does, so a read can exceed one million bases. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '모터 단백질이 DNA 한 가닥을 막에 박힌 단백질 구멍으로 한 염기씩 내려보낸다. 구멍을 지나는 이온의 양이 달라져 전류가 계단처럼 바뀌고, 단계마다 염기 하나가 읽혀 리드가 된다.',
+        'A motor protein feeds one DNA strand through a protein pore in a membrane, one base at a time. The flow of ions changes with the bases in the pore, so the current moves in steps, and each step is read as one base.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

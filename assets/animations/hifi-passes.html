@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PacBio HiFi sequencing reads one circular molecule again and again</title>
+</head>
+<body>
+<noscript><img src="hifi-passes.png" alt="A polymerase at the bottom of a tiny well copies a circular DNA molecule. Ten passes with scattered mistakes are combined into one correct consensus sequence" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 5장. PacBio HiFi 리드.
+ *
+ * 두 가닥 DNA의 양 끝을 고리 어댑터로 이으면 한 줄로 이어진 원이 된다. 우물(ZMW) 바닥에 붙은 중합효소가 이 원을
+ * 돌며 염기를 붙이고, 붙을 때마다 나는 빛을 바닥의 검출기가 읽는다. 한 바퀴에 두 가닥을 한 번씩 지나므로 홀수 번째
+ * 통과는 왼쪽에서 오른쪽으로, 짝수 번째 통과는 반대 가닥을 오른쪽에서 왼쪽으로 읽는다. 짝수 번째 통과의 염기는
+ * 상보 염기로 바꾸어 적는다. 통과마다 난수로 염기를 놓치거나 잘못 읽고, 합의 서열은 자리마다 다수결로 계산한다.
+ * 원의 염기 수(14)와 오류율(약 13%)은 보기 쉽게 정한 값이다. 실제 분자는 15,000~20,000염기이다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const GREY = [150, 164, 166]
+  const POL = [150, 112, 168]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' }
+  const rgba = ([r, g, b], a) => `rgba(${r | 0},${g | 0},${b | 0},${a})`
+
+  const SEQ = 'GATCCTGAGTCATG'
+  const N = SEQ.length
+  const GAP = 3 // 고리 어댑터의 길이
+  const LAP = 2 * (N + GAP) // 원 전체의 염기 수
+  const PASSES = 10
+  const RATE = 0.13
+  const END = 32
+  // 통과마다 시작 시각과 걸리는 시간. 첫 두 통과는 천천히 보여 준다.
+  const TAKES = [7.6, 4.6, 1.5, 1.3, 1.2, 1.1, 1.05, 1.0, 1.0, 1.0]
+  const REST = [0.9, 0.7, 0.25, 0.2, 0.18, 0.16, 0.15, 0.15, 0.15, 0.15] // 어댑터를 지나는 시간
+  const START = []
+  TAKES.reduce((t, d, i) => ((START[i] = t), t + d + REST[i]), 3.4)
+  const DONE = START[PASSES - 1] + TAKES[PASSES - 1]
+  /** 통과 p의 k번째 염기(읽는 순서)가 붙는 시각 */
+  const when = (p, k) => START[p] + (TAKES[p] * (k + 1)) / N
+
+  /** 통과마다 자리별로 읽은 글자. null은 놓친 염기 */
+  function readings() {
+    for (let seed = 509; seed < 50000; seed++) { // 미리 찾아 둔 난수 씨앗
+      const random = seeded(seed)
+      const rows = Array.from({ length: PASSES }, () =>
+        [...SEQ].map((b) => {
+          if (random() >= RATE) return b
+          if (random() < 0.6) return null
+          return 'ACGT'.replace(b, '')[Math.floor(random() * 3)]
+        })
+      )
+      const bad = rows.map((r) => r.filter((b, i) => b !== SEQ[i]))
+      if (bad[0].length !== 2 || !bad[0].includes(null) || bad[0].every((b) => b === null)) continue
+      if (rows[0][0] !== SEQ[0] || rows[0][1] !== SEQ[1] || rows[1].slice(-3).some((b, i) => b !== SEQ[N - 3 + i])) continue
+      if (bad.some((b) => !b.length || b.length > 3)) continue
+      if ([...SEQ].some((b, i) => rows.filter((r) => r[i] === b).length < 7)) continue
+      // 처음 다섯 통과의 오류는 서로 다른 자리에 있고, 같은 자리의 같은 오류는 되풀이되지 않는다.
+      if ([...SEQ].some((b, i) => rows.slice(0, 5).filter((r) => r[i] !== b).length > 1)) continue
+      if ([...SEQ].some((b, i) => rows.some((r, p) => r[i] && r[i] !== b && rows.some((q, o) => o > p && q[i] === r[i])))) continue
+      return rows
+    }
+  }
+  const ROWS = readings()
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 554 : 458
+    const pitch = narrow ? 12.6 : 16
+    const r = narrow ? 30 : 38
+    const straight = (LAP * pitch - 2 * Math.PI * r) / 2
+    const cx = narrow ? 92 : 166
+    const bottom = narrow ? 236 : 300 // 중합효소가 있는 고리의 가장 낮은 곳
+    const table = narrow ? { x: 40, y: 306, w: 21.4, h: 15.6 } : { x: 392, y: 50, w: 22, h: 26 }
+    P = { W, H, pitch, r, straight, cx, bottom, table, narrow, font: view.font, k: narrow ? 0.8 : 1 }
+  }
+
+  /** 원 위의 자리. s는 중합효소에서 잰 길이이고 양수가 앞으로 읽을 쪽이다. */
+  function on(s, inset = 0) {
+    const { r, straight, cx, bottom } = P
+    const whole = 2 * straight + 2 * Math.PI * r
+    let d = ((s % whole) + whole) % whole
+    const R = r - inset
+    const cy = bottom - r
+    const q = (Math.PI * r) / 2
+    if (d < q) return [cx + R * Math.sin(d / r), cy + R * Math.cos(d / r)]
+    d -= q
+    if (d < straight) return [cx + R, cy - d]
+    d -= straight
+    if (d < 2 * q) return [cx + R * Math.cos(d / r), cy - straight - R * Math.sin(d / r)]
+    d -= 2 * q
+    if (d < straight) return [cx - R, cy - straight + d]
+    d -= straight
+    return [cx - R * Math.cos(d / r), cy + R * Math.sin(d / r)]
+  }
+
+  /** 주형의 i번째 자리. 어댑터이면 null */
+  function template(i) {
+    const j = ((i % LAP) + LAP) % LAP
+    if (j < N) return PAIR[SEQ[j]]
+    if (j < N + GAP) return null
+    if (j < 2 * N + GAP) return SEQ[N - 1 - (j - N - GAP)]
+    return null
+  }
+  /** 지금까지 지나온 주형의 자리 수 */
+  function travelled(time) {
+    if (time < START[0]) return 0
+    let p = 0
+    while (p < PASSES - 1 && time >= START[p + 1]) p++
+    const base = p * (N + GAP)
+    const local = time - START[p]
+    if (local < TAKES[p]) {
+      const step = TAKES[p] / N
+      const k = Math.floor(local / step)
+      const f = local / step - k
+      return base + k + (p < 2 ? phase(f, 0.25, 0.85) : f)
+    }
+    if (p === PASSES - 1) return base + N
+    return base + N + GAP * clamp((local - TAKES[p]) / REST[p])
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha, w, h, size, { pale = false, ring = 0 } = {}) {
+    if (alpha <= 0) return
+    pen.globalAlpha = alpha
+    pen.fillStyle = pale ? '#fff' : rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 2.5)
+    pen.fill()
+    if (pale) {
+      pen.strokeStyle = rgba(BASE[base], 0.75)
+      pen.lineWidth = 1.1
+      pen.stroke()
+    }
+    if (ring) {
+      pen.strokeStyle = rgba(INK, ring)
+      pen.lineWidth = 2
+      pen.stroke()
+    }
+    pen.fillStyle = pale ? rgba(BASE[base].map((v) => v * 0.85), 1) : '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+
+  function well(pen, time, view, glow, color) {
+    const { cx, bottom, r, narrow, k } = P
+    const half = r + (narrow ? 15 : 24)
+    const top = bottom - (narrow ? 84 : 116)
+    const floor = bottom + 13 * k
+    const [a, b] = narrow ? [12, 176] : [26, 314]
+    // 바닥에서만 비치는 빛
+    const g = pen.createLinearGradient(0, floor, 0, floor - 62 * k)
+    g.addColorStop(0, rgba(MARK, 0.75))
+    g.addColorStop(1, rgba(MARK, 0))
+    pen.fillStyle = g
+    pen.fillRect(cx - half, floor - 62 * k, half * 2, 62 * k)
+    if (glow > 0) {
+      const q = pen.createRadialGradient(cx, bottom - 4, 0, cx, bottom - 4, 58 * k)
+      q.addColorStop(0, rgba(color, 0.9 * glow))
+      q.addColorStop(1, rgba(color, 0))
+      pen.fillStyle = q
+      pen.fillRect(cx - half, bottom - 62 * k, half * 2, floor - bottom + 62 * k)
+    }
+    // 금속 막과 유리
+    pen.fillStyle = rgba([88, 104, 108], 1)
+    pen.beginPath()
+    pen.roundRect(a, top, cx - half - a, floor - top, [3, 5, 0, 3])
+    pen.roundRect(cx + half, top, b - cx - half, floor - top, [5, 3, 3, 0])
+    pen.fill()
+    pen.fillStyle = rgba([176, 200, 206], 1)
+    pen.fillRect(a, floor, b - a, 13 * k)
+    // 검출기
+    pen.fillStyle = rgba(INK, 1)
+    pen.beginPath()
+    pen.roundRect(cx - 34 * k, floor + 16 * k, 68 * k, 13 * k, 3)
+    pen.fill()
+    pen.fillStyle = glow > 0.05 ? rgba(color, 0.35 + 0.65 * glow) : 'rgba(255,255,255,0.2)'
+    pen.fillRect(cx - 28 * k, floor + 19.5 * k, 56 * k, 6 * k)
+    const { L } = view
+    const white = [255, 255, 255]
+    if (!narrow) {
+      text(pen, a + 10, top + 20, L('작은 우물', 'A tiny well'), 1, { size: 12, weight: 600, color: white })
+      text(pen, a + 10, top + 36, '(ZMW)', 1, { size: 12, color: white })
+      text(pen, cx + 42, floor + 27, L('검출기', 'Detector'), 1, { size: 12 })
+      pen.strokeStyle = '#fff'
+      pen.lineWidth = 1.4
+      pen.beginPath()
+      pen.moveTo(cx + half + 9, bottom - 5)
+      pen.lineTo(cx + 28, bottom - 5)
+      pen.stroke()
+      text(pen, cx + half + 12, bottom - 1, L('중합효소', 'Polymerase'), 1, { size: 12, weight: 600, color: white })
+    } else {
+      text(pen, a + 1, top - 6, 'ZMW', 1, { size: 11.5, weight: 600 })
+      text(pen, cx + 34, floor + 26, L('검출기', 'Detector'), 1, { size: 11 })
+    }
+    return { floor, top, half }
+  }
+
+  /** 검출기가 본 빛. 지난 몇 초가 왼쪽으로 흘러간다. */
+  function trace(pen, time, view) {
+    const { narrow } = P
+    const { L } = view
+    const [x, y, w, h] = narrow ? [192, 176, 144, 58] : [26, 384, 288, 48]
+    text(pen, x, y - 8, L('검출기가 본 빛', 'Light at the detector'), 1, { size: 12, weight: 600 })
+    pen.fillStyle = '#fff'
+    pen.fillRect(x, y, w, h)
+    const span = 5 // 초
+    pen.save()
+    pen.beginPath()
+    pen.rect(x, y, w, h)
+    pen.clip()
+    pen.strokeStyle = rgba(INK, 0.35)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.moveTo(x, y + h - 7)
+    pen.lineTo(x + w, y + h - 7)
+    pen.stroke()
+    const X = (t) => x + w - 12 - ((time - t) / span) * w
+    for (let p = 0; p < PASSES; p++) {
+      for (let k = 0; k < N; k++) {
+        const t = when(p, k)
+        if (t > time || X(t) < x - 12) continue
+        const col = p % 2 ? N - 1 - k : k
+        const called = ROWS[p][col]
+        if (!called) continue
+        const base = p % 2 ? PAIR[called] : called
+        const rise = phase(time, t, t + 0.12)
+        const wide = Math.min(9, (TAKES[p] / N / span) * w * 0.5)
+        pen.fillStyle = rgba(BASE[base], 1)
+        const top = y + h - 7 - (h - (p < 2 ? 25 : 16)) * rise
+        pen.fillRect(X(t) - wide / 2, top, wide, y + h - 7 - top)
+        if (p < 2) text(pen, X(t), y + 14, base, rise, { size: 11, weight: 700, align: 'center', color: BASE[base].map((v) => v * 0.85) })
+      }
+    }
+    pen.restore()
+    pen.strokeStyle = rgba(INK, 0.25)
+    pen.strokeRect(x, y, w, h)
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, pitch, r, cx, bottom, table, narrow, k: K } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const u = travelled(time)
+    // 지금의 통과와 가장 가까운 빛
+    let pass = 0
+    while (pass < PASSES - 1 && time >= START[pass + 1]) pass++
+    let glow = 0
+    let color = MARK
+    for (let k = 0; k < N; k++) {
+      const col = pass % 2 ? N - 1 - k : k
+      const called = ROWS[pass][col]
+      const t = when(pass, k)
+      if (!called || time < t || time > t + 0.6) continue
+      const v = flash(time, t, 0.45) * (pass < 2 ? 1 : 0.35)
+      if (v > glow) {
+        glow = v
+        color = BASE[pass % 2 ? PAIR[called] : called]
+      }
+    }
+    const box = well(pen, time, view, glow, color)
+
+    // ---- 원형 DNA
+    const ts = narrow ? [12.5, 12.5, 11] : [15, 15, 12]
+    pen.strokeStyle = rgba(GREY, 0.9)
+    pen.lineWidth = narrow ? 3 : 3.5
+    pen.beginPath()
+    for (let s = 0; s <= LAP; s += 0.5) pen.lineTo(...on(s * pitch))
+    pen.stroke()
+    const first = Math.round(u) - LAP / 2
+    for (let i = first; i < first + LAP; i++) {
+      const [x, y] = on((i - u + 0.5) * pitch)
+      const b = template(i)
+      if (b) tile(pen, x, y, b, 1, ...ts, { pale: true })
+      else {
+        pen.fillStyle = rgba(GREY, 1)
+        pen.beginPath()
+        pen.arc(x, y, ts[0] * 0.46, 0, 7)
+        pen.fill()
+      }
+    }
+    // 새로 붙은 염기. 몇 염기 뒤에서 떨어져 나간다.
+    const inset = narrow ? 13 : 16
+    const made = Math.floor(u + 1e-6)
+    for (let i = Math.max(0, made - 7); i < made; i++) {
+      const b = template(i)
+      const s = i - u + 0.5
+      const [x, y] = on(s * pitch, inset)
+      const fade = clamp((7 + s) / 3)
+      if (b) tile(pen, x, y, PAIR[b], fade, ts[0] * 0.86, ts[1] * 0.86, 11)
+      else {
+        pen.fillStyle = rgba(INK, 0.6 * fade)
+        pen.beginPath()
+        pen.arc(x, y, ts[0] * 0.36, 0, 7)
+        pen.fill()
+      }
+    }
+    // 들어오는 뉴클레오타이드(천천히 읽는 두 통과)
+    if (time > START[0] - 0.5 && pass < 2) {
+      for (let k = 0; k < N; k++) {
+        const t = when(pass, k)
+        const d = (TAKES[pass] / N) * 0.95
+        if (time < t - d || time >= t) continue
+        const b = PAIR[template(pass * (N + GAP) + k)]
+        const e = phase(time, t - d, t)
+        const side = k % 2 ? -1 : 1
+        const x = mix(cx + side * r * 0.42, cx, e)
+        const y = mix(box.top - 8, bottom - inset, e)
+        pen.fillStyle = rgba(BASE[b], 0.9)
+        pen.strokeStyle = '#fff'
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.arc(x + 8 * K, y - 8 * K, 4 * K, 0, 7)
+        pen.fill()
+        pen.stroke()
+        tile(pen, x, y, b, clamp(e * 6), ts[0] * 0.86, ts[1] * 0.86, 11)
+      }
+    }
+    // 중합효소
+    pen.save()
+    pen.fillStyle = rgba(POL, 0.5)
+    pen.strokeStyle = rgba(POL, 1)
+    pen.lineWidth = 1.6
+    pen.beginPath()
+    const w = 25 * K
+    pen.moveTo(cx - w, box.floor)
+    pen.bezierCurveTo(cx - w * 1.5, bottom - 24 * K, cx - w * 0.7, bottom - 36 * K, cx - w * 0.42, bottom - 27 * K)
+    pen.bezierCurveTo(cx - w * 0.2, bottom - 20 * K, cx + w * 0.2, bottom - 20 * K, cx + w * 0.42, bottom - 27 * K)
+    pen.bezierCurveTo(cx + w * 0.7, bottom - 36 * K, cx + w * 1.5, bottom - 24 * K, cx + w, box.floor)
+    pen.closePath()
+    pen.fill()
+    pen.stroke()
+    pen.restore()
+    // 이름표
+    const intro = 1 - phase(time, START[0] + 1.2, START[0] + 2)
+    const [tx, ty] = on(LAP * pitch * 0.5)
+    if (!narrow) {
+      text(pen, 26, 28, L('원으로 이은 DNA 분자 하나', 'One DNA molecule, closed into a circle'), 1, { size: 13, weight: 700 })
+      text(pen, cx + r + 16, ty + 62, L('두 가닥을 고리로 이었다', 'Two strands joined'), intro, { size: 12 })
+      text(pen, cx + r + 16, ty + 78, L('(회색이 고리)', 'by loops (grey)'), intro, { size: 12 })
+    } else {
+      text(pen, 192, 32, L('원으로 이은', 'One DNA molecule,'), 1, { size: 12.5, weight: 700 })
+      text(pen, 192, 48, L('DNA 분자 하나', 'closed into a circle'), 1, { size: 12.5, weight: 700 })
+      text(pen, 192, 74, L('회색: 두 가닥을', 'Grey: loops that'), 1, { size: 11.5 })
+      text(pen, 192, 89, L('이은 고리', 'join the two strands'), 1, { size: 11.5 })
+      text(pen, 192, 111, L('보라색: 중합효소', 'Purple: polymerase'), 1, { size: 11.5 })
+    }
+    trace(pen, Math.min(time, DONE + 0.3), view)
+
+    // ---- 통과마다 읽은 서열
+    const { x: X0, y: Y0, w: tw, h: th } = table
+    const judge = phase(time, DONE + 0.5, DONE + 1.3)
+    const size = narrow ? 11 : 13
+    text(pen, narrow ? 12 : X0 - 34, Y0 - (narrow ? 9 : 22), L('한 번 지날 때마다 읽은 서열', 'The sequence read on each pass'), 1, { size: 13, weight: 700 })
+    const votes = Array.from({ length: N }, () => ({}))
+    for (let p = 0; p < PASSES; p++) {
+      const y = Y0 + th * (p + 0.5)
+      const on1 = time >= START[p] - 0.1
+      text(pen, X0 - (narrow ? 20 : 21), y + 4, String(p + 1), on1 ? 1 : 0.35, { size: narrow ? 11 : 12, weight: on1 ? 600 : 400, align: 'right' })
+      text(pen, X0 - (narrow ? 11 : 11), y + 4, p % 2 ? '←' : '→', on1 ? 0.75 : 0.25, { size: 12, align: 'center' })
+      pen.fillStyle = `rgba(255,255,255,${on1 ? 0.75 : 0.4})`
+      pen.fillRect(X0, y - th / 2 + 1, tw * N, th - 2)
+    }
+    for (let p = 0; p < PASSES; p++) {
+      const y = Y0 + th * (p + 0.5)
+      for (let k = 0; k < N; k++) {
+        const c = p % 2 ? N - 1 - k : k
+        const t = when(p, k)
+        if (time < t) continue
+        const called = ROWS[p][c]
+        const x = X0 + tw * (c + 0.5)
+        const wrong = called !== SEQ[c]
+        const fly = p < 2 ? phase(time, t + 0.08, t + 0.62) : 1
+        if (fly >= 1) votes[c][called] = (votes[c][called] || 0) + 1
+        if (!called) {
+          const v = p < 2 ? fly : 1
+          pen.strokeStyle = rgba(INK, v)
+          pen.lineWidth = 1.4
+          pen.setLineDash([3, 2.4])
+          pen.strokeRect(x - tw / 2 + 2, y - th / 2 + 2, tw - 4, th - 4)
+          pen.setLineDash([])
+          continue
+        }
+        // 반대 가닥에서 읽은 염기는 날아가는 동안 상보 염기로 바뀐다.
+        const flip = p === 1 ? clamp((fly - 0.35) / 0.3) : 1
+        const letter = p % 2 && flip < 0.5 ? PAIR[called] : called
+        const squeeze = p === 1 ? Math.max(0.12, Math.abs(1 - 2 * flip)) : 1
+        const from = [cx, bottom - 12]
+        const X = mix(from[0], x, fly)
+        const Y = mix(from[1], y, fly) - (narrow ? 0 : 40) * Math.sin(Math.PI * fly)
+        tile(pen, X, Y, letter, wrong ? 1 : mix(1, 0.38, judge), (tw - 2.5) * squeeze, th - (narrow ? 2.4 : 5), size, { ring: wrong ? (p < 2 ? clamp(fly * 3 - 2) : 1) : 0 })
+      }
+    }
+
+    // ---- 합의 서열: 자리마다 가장 많이 읽힌 염기
+    const cy = Y0 + th * PASSES + (narrow ? 40 : 52)
+    const shown = phase(time, START[1] + TAKES[1], START[2] + 0.6)
+    text(pen, narrow ? 12 : X0 - 34, cy - (narrow ? 17 : 21), L('자리마다 가장 많이 읽힌 염기(HiFi 리드)', narrow ? 'Most frequent base = HiFi read' : 'The most frequent base at each position: the HiFi read'), shown, { size: 13, weight: 700 })
+    if (shown > 0) {
+      const big = narrow ? 19 : 26
+      if (judge > 0) {
+        pen.fillStyle = rgba(MARK, 0.85 * judge)
+        pen.fillRect(X0 - 4, cy - big / 2 - 4, tw * N + 8, big + 8)
+      }
+      votes.forEach((v, c) => {
+        const x = X0 + tw * (c + 0.5)
+        const ranked = Object.entries(v).sort((a, b) => b[1] - a[1])
+        const best = ranked.find(([b]) => b !== 'null')
+        if (!best) return
+        const tied = ranked.length > 1 && ranked[0][1] === ranked[1][1]
+        if (tied || ranked[0][0] === 'null') {
+          pen.fillStyle = `rgba(255,255,255,${shown})`
+          pen.fillRect(x - tw / 2 + 1.2, cy - big / 2, tw - 2.4, big)
+          text(pen, x, cy + 5, '?', shown, { size: 13, weight: 700, align: 'center' })
+          return
+        }
+        tile(pen, x, cy, best[0], shown, tw - 2.4, big, narrow ? 12 : 15)
+        text(pen, x, cy + big / 2 + (narrow ? 15 : 18), String(best[1]), judge, { size: 11, align: 'center' })
+      })
+      text(pen, narrow ? 12 : X0 - 34, cy + big / 2 + (narrow ? 30 : 35), L(`숫자: ${PASSES}번 가운데 이 염기로 읽힌 횟수`, `Numbers: passes out of ${PASSES} that agree`), judge, { size: 11.5 })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 554] : [722, 458]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < START[0]) return L('DNA 두 가닥의 양 끝을 고리로 이으면 끝이 없는 원이 된다. 이 분자 하나를 우물 바닥의 중합효소가 붙잡고 있다.', 'Joining the ends of the two DNA strands with loops makes a circle with no end. A single polymerase, fixed to the bottom of a well, holds this one molecule.')
+      if (time < START[1] - 0.4) return L('염기가 붙을 때마다 그 염기의 색으로 빛이 난다. 분자가 하나뿐이라 빛을 놓치거나(점선) 잘못 읽기도(굵은 테두리) 한다.', 'Each added base gives a flash in its own color. With only one molecule to watch, some flashes are missed (dashed) or misread (dark outline).')
+      if (time < START[2]) return L('고리를 돌면 반대 가닥을 거꾸로 읽는다. 표에는 짝이 되는 염기로 바꾸어 적는다.', 'Around the loop, the polymerase reads the other strand in the opposite direction. The table shows those bases as their partners.')
+      if (time < DONE + 0.5) return L('원에는 끝이 없으므로 같은 분자를 계속 다시 읽는다. 오류는 지날 때마다 다른 자리에 생긴다.', 'Because the circle has no end, the same molecule is read again and again. The mistakes fall in different places each time.')
+      return L('어느 한 번도 완벽하지 않지만, 자리마다 다수결로 정하면 모든 염기가 맞는다. 길면서도 정확한 HiFi 리드는 이렇게 나온다. 모의 데이터.', 'No single pass is perfect, but a vote at each position gets every base right. This is how a HiFi read is both long and accurate. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '우물 바닥의 중합효소가 원형 DNA 분자를 돌며 염기를 붙이고 그때마다 빛이 난다. 열 번 지나며 읽은 서열에는 저마다 다른 자리에 오류가 있지만, 자리마다 다수결로 정한 HiFi 리드에는 오류가 없다.',
+        'A polymerase at the bottom of a well travels around a circular DNA molecule, giving a flash for each added base. Each of the ten passes has mistakes in different places, but the HiFi read decided by a vote at each position has none.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

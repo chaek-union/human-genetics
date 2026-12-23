@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illumina sequencing reads one base from every cluster in each cycle</title>
+</head>
+<body>
+<noscript><img src="sbs-cycles.png" alt="One cluster of identical DNA copies seen from the side, a photo of the flow cell, and the reads obtained by following each spot through ten photos" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 5장. Illumina의 합성하며 읽기(sequencing by synthesis).
+ *
+ * 왼쪽은 플로 셀에 붙은 클러스터 하나를 옆에서 본 모습이다. 같은 조각의 사본들이 한 주기에 염기를 하나씩만
+ * 붙이고, 붙은 염기의 형광을 사진으로 찍은 뒤 형광을 떼어 낸다. 오른쪽 사진은 플로 셀을 위에서 찍은 것이고
+ * 점 하나가 클러스터 하나다. 한 점의 색을 주기 순서로 이으면 리드가 된다. 프라이머는 유리에서 먼 끝에 붙고
+ * 합성은 유리 쪽으로 나아간다. 주형은 리드의 상보 서열로 계산한다. 서열은 모두 지어낸 것이다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const GREY = [150, 164, 166]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' }
+  const rgba = ([r, g, b], a) => `rgba(${r | 0},${g | 0},${b | 0},${a})`
+
+  const CYCLES = 10
+  const FIRST_READ = 'TGACCATGCA' // 옆에서 보는 클러스터의 리드
+  const END = 32
+  // 주기마다 걸리는 시간(초). 처음 둘은 천천히 보여 준다.
+  const TAKES = [8.2, 5, 2.6, 1.7, 1.5, 1.4, 1.3, 1.3, 1.3, 1.3]
+  const STARTS = TAKES.map((_, i) => 3.4 + TAKES.slice(0, i).reduce((a, b) => a + b, 0))
+  // 한 주기 안의 순서(비율)
+  const BIND = [0.04, 0.32]
+  const SHOT = 0.44
+  const NOTE = [0.56, 0.72]
+  const CLEAVE = [0.78, 0.97]
+  const at = (c, f) => STARTS[c] + TAKES[c] * f
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const random = seeded(narrow ? 21 : 8)
+    const W = narrow ? 350 : 722
+    const H = narrow ? 529 : 468
+    const photo = narrow ? [194, 40, 142, 238] : [374, 44, 324, 190]
+    const R = narrow ? 9.5 : 10.5
+    const track = narrow ? 5 : 6
+    const want = narrow ? 13 : 24
+    // 점들이 서로 겹치지 않게 놓는다.
+    const spots = []
+    for (let tries = 0; spots.length < want && tries < 9000; tries++) {
+      const s = { x: photo[0] + 20 + random() * (photo[2] - 40), y: photo[1] + 18 + random() * (photo[3] - 36) }
+      if (spots.some((q) => Math.hypot(q.x - s.x, q.y - s.y) < (narrow ? 35 : 37))) continue
+      spots.push(s)
+    }
+    spots.forEach((s, i) => {
+      s.read = i ? Array.from({ length: CYCLES }, () => 'ACGT'[Math.floor(random() * 4)]).join('') : FIRST_READ
+    })
+    // 추적하는 점의 번호는 위에서 아래로 매긴다. 1번은 옆에서 보는 클러스터다.
+    const followed = spots.slice(0, track).sort((a, b) => a.y - b.y)
+    followed.forEach((s, i) => (s.n = i + 1))
+    const swap = followed.findIndex((s) => s.read === FIRST_READ)
+    ;[followed[0].read, followed[swap].read] = [followed[swap].read, followed[0].read]
+
+    const pitch = narrow ? 17.4 : 21
+    const top = narrow ? 104 : 142 // 첫 염기의 위쪽
+    const lanes = narrow ? [40, 95, 150] : [58, 136, 214, 292]
+    const glass = top + pitch * CYCLES + (narrow ? 22 : 40)
+    const table = narrow ? { x: 40, y: 377, w: 30.4, h: 28 } : { x: 402, y: 290, w: 30, h: 27 }
+    // 떠다니는 뉴클레오타이드: 주기마다 새로 들어왔다가 씻겨 나간다.
+    const free = Array.from({ length: narrow ? 6 : 9 }, (_, i) => ({
+      x: lanes[0] - 14 + random() * (lanes[lanes.length - 1] - lanes[0] + 28),
+      y: top + random() * pitch * CYCLES * 0.9,
+      base: 'ACGT'[i % 4], w: 0.5 + random() * 0.8, p: random() * 6.3,
+    }))
+    P = { W, H, photo, R, spots, followed, pitch, top, lanes, glass, table, free, narrow, font: view.font, mid: (lanes[0] + lanes[lanes.length - 1]) / 2 }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha, w, h, size, pale = false) {
+    if (alpha <= 0) return
+    pen.globalAlpha = alpha
+    pen.fillStyle = pale ? '#fff' : rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 2.5)
+    pen.fill()
+    if (pale) {
+      pen.strokeStyle = rgba(BASE[base], 0.75)
+      pen.lineWidth = 1.2
+      pen.stroke()
+    }
+    pen.fillStyle = pale ? rgba(BASE[base].map((v) => v * 0.85), 1) : '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+  /** 형광 꼬리표. 빛나는 공 하나가 짧은 선으로 염기에 달려 있다. */
+  function tag(pen, x, y, base, alpha, glow, r) {
+    if (alpha <= 0) return
+    if (glow > 0) {
+      const g = pen.createRadialGradient(x, y, 0, x, y, r * 4.6)
+      g.addColorStop(0, rgba(BASE[base], 0.85 * glow))
+      g.addColorStop(1, rgba(BASE[base], 0))
+      pen.fillStyle = g
+      pen.fillRect(x - r * 5, y - r * 5, r * 10, r * 10)
+    }
+    pen.fillStyle = rgba(BASE[base], alpha)
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+    pen.strokeStyle = `rgba(255,255,255,${0.9 * alpha})`
+    pen.lineWidth = 1.4
+    pen.stroke()
+  }
+  function badge(pen, x, y, n, alpha, dark = true) {
+    pen.fillStyle = dark ? rgba(INK, alpha) : `rgba(255,255,255,${alpha})`
+    pen.beginPath()
+    pen.arc(x, y, 8, 0, 7)
+    pen.fill()
+    text(pen, x, y + 4, String(n), alpha, { size: 11, weight: 700, align: 'center', color: dark ? [255, 255, 255] : INK })
+  }
+
+  function camera(pen, x, y, k, lit) {
+    pen.save()
+    pen.translate(x, y)
+    pen.scale(k, k)
+    pen.fillStyle = rgba(INK, 1)
+    pen.beginPath()
+    pen.roundRect(-34, -24, 68, 30, 5)
+    pen.roundRect(-14, -31, 24, 10, 3)
+    pen.fill()
+    pen.fillStyle = rgba([84, 104, 106], 1)
+    pen.beginPath()
+    pen.moveTo(-17, 6)
+    pen.lineTo(17, 6)
+    pen.lineTo(13, 20)
+    pen.lineTo(-13, 20)
+    pen.fill()
+    pen.fillStyle = rgba(lit > 0.02 ? MARK : [190, 206, 208], 1)
+    pen.beginPath()
+    pen.ellipse(0, 20, 13, 3.6, 0, 0, 7)
+    pen.fill()
+    pen.fillStyle = rgba(MARK, Math.max(0.25, lit))
+    pen.beginPath()
+    pen.arc(24, -15, 3, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, photo, R, spots, followed, pitch, top, lanes, glass, table, free, narrow, mid } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    // 지금의 주기와 그 안의 위치
+    let now = -1
+    STARTS.forEach((s, c) => { if (time >= s) now = c })
+    const f = now < 0 ? 0 : clamp((time - STARTS[now]) / TAKES[now])
+    const taken = STARTS.filter((_, c) => time >= at(c, SHOT)).length // 찍은 사진 수
+    const slow = now < 2
+    const shine = now < 0 ? 0 : Math.max(flash(time, at(now, SHOT) - 0.05, slow ? 1.5 : 0.7), 0)
+    const [tw, th] = narrow ? [16, 15] : [19, 18]
+    const letter = narrow ? 11 : 13
+
+    // ---- 왼쪽: 클러스터 하나를 옆에서 본 모습
+    const camY = narrow ? 58 : 73
+    if (shine > 0.02) {
+      const g = pen.createLinearGradient(0, camY + 18, 0, glass)
+      g.addColorStop(0, rgba(MARK, 0.5 * shine))
+      g.addColorStop(1, rgba(MARK, 0.05 * shine))
+      pen.fillStyle = g
+      pen.beginPath()
+      pen.moveTo(mid - 11, camY + 18)
+      pen.lineTo(mid + 11, camY + 18)
+      pen.lineTo(lanes[lanes.length - 1] + 30, glass)
+      pen.lineTo(lanes[0] - 30, glass)
+      pen.fill()
+    }
+    // 유리
+    pen.fillStyle = rgba([176, 200, 206], 1)
+    pen.fillRect(lanes[0] - 36, glass, lanes[lanes.length - 1] - lanes[0] + 72, 12)
+    pen.fillStyle = 'rgba(255,255,255,0.75)'
+    pen.fillRect(lanes[0] - 36, glass, lanes[lanes.length - 1] - lanes[0] + 72, 2.5)
+    text(pen, lanes[0] - 36, glass + 28, L('플로 셀의 유리 표면', 'Flow cell surface'), 1, { size: 12 })
+    const dx = tw / 2 + 1
+    for (const x of lanes) {
+      // 어댑터와 프라이머
+      const cap = narrow ? 18 : 26
+      pen.fillStyle = rgba(GREY, 1)
+      pen.fillRect(x - dx - 3, top - cap, 6, glass - top + cap)
+      pen.fillStyle = rgba(GREY, 1)
+      pen.beginPath()
+      pen.roundRect(x - dx - tw / 2, top - cap, tw, cap - 3, 2.5)
+      pen.roundRect(x - dx - tw / 2, top + pitch * CYCLES + 1, tw, glass - top - pitch * CYCLES - 1, 2.5)
+      pen.fill()
+      pen.fillStyle = rgba(INK, 0.8)
+      pen.beginPath()
+      pen.roundRect(x + dx - tw / 2, top - cap, tw, cap - 3, 2.5)
+      pen.fill()
+      for (let k = 0; k < CYCLES; k++) tile(pen, x - dx, top + pitch * (k + 0.5), PAIR[FIRST_READ[k]], 1, tw, th, letter, true)
+    }
+    if (!narrow) text(pen, lanes[0] - 34, top - 32, L('프라이머', 'Primer'), 1 - phase(time, STARTS[0] + 1, STARTS[0] + 2), { size: 11.5 })
+    // 지금 읽는 줄
+    if (now >= 0 && f < 0.98 && time < at(CYCLES - 1, 0.97)) {
+      pen.fillStyle = rgba(MARK, 0.38 * Math.min(1, f * 12))
+      pen.fillRect(lanes[0] - 30, top + pitch * now, lanes[lanes.length - 1] - lanes[0] + 60, pitch)
+      for (const x of lanes) tile(pen, x - dx, top + pitch * (now + 0.5), PAIR[FIRST_READ[now]], 1, tw, th, letter, true)
+    }
+    // 떠다니는 뉴클레오타이드
+    if (now >= 0 && now < 4) {
+      const v = Math.min(phase(f, 0, 0.1), 1 - phase(f, 0.3, 0.42))
+      for (const n of free) {
+        const x = n.x + 13 * Math.sin(time * n.w * 1.7 + n.p) + (f > 0.3 ? 90 * (f - 0.3) : 0)
+        const y = n.y + 11 * Math.cos(time * n.w * 1.3 + n.p * 2)
+        tag(pen, x + tw * 0.78, y - th * 0.45, n.base, 0.75 * v, 0, narrow ? 3.4 : 4)
+        tile(pen, x, y, n.base, 0.75 * v, tw * 0.85, th * 0.85, 11)
+      }
+    }
+    // 붙은 염기
+    for (let c = 0; c <= now; c++) {
+      const base = FIRST_READ[c]
+      lanes.forEach((x, i) => {
+        const go = c < now ? 1 : phase(f, BIND[0] + 0.012 * i, BIND[1] + 0.012 * i)
+        const X = x + dx
+        const Y = top + pitch * (c + 0.5)
+        const fx = mix(X + (i % 2 ? 26 : 34), X, go)
+        const fy = mix(Y - 70 - 9 * i, Y, go)
+        const seen = c < now ? 1 : phase(f, BIND[0], BIND[0] + 0.1)
+        const off = c < now ? 1 : phase(f, CLEAVE[0], CLEAVE[1])
+        const r = narrow ? 4 : 5.2
+        if (off < 1) {
+          const tx = fx + tw * 0.9 + 26 * off
+          const ty = fy - 2 - 34 * off
+          if (off === 0) {
+            pen.strokeStyle = rgba(BASE[base], seen)
+            pen.lineWidth = 1.6
+            pen.beginPath()
+            pen.moveTo(fx, fy)
+            pen.lineTo(tx, ty)
+            pen.stroke()
+          }
+          tag(pen, tx, ty, base, seen * (1 - off), off > 0 ? 0 : Math.max(shine, 0.25 * phase(f, BIND[1], SHOT)), r)
+        }
+        tile(pen, fx, fy, base, seen, tw, th, letter)
+      })
+    }
+    camera(pen, mid, camY, narrow ? 0.7 : 0.9, shine)
+    // 이름표
+    badge(pen, narrow ? 17 : 32, narrow ? 21 : 26, 1, 1)
+    text(pen, narrow ? 30 : 46, narrow ? 25 : 30, L('클러스터 하나를 옆에서 봄', narrow ? 'One cluster, side view' : 'One cluster from the side'), 1, { size: narrow ? 11.5 : 13, weight: 700 })
+
+    // ---- 오른쪽 위: 플로 셀을 위에서 찍은 사진. 찍을 때마다 뒤에 쌓인다.
+    const [px, py, pw, ph] = photo
+    for (let k = Math.min(taken - 1, CYCLES - 1); k > 0; k--) {
+      const d = k * (narrow ? 0.9 : 1.7)
+      pen.fillStyle = '#fff'
+      pen.strokeStyle = rgba(INK, 0.35)
+      pen.lineWidth = 0.7
+      pen.fillRect(px - 4 + d, py - 4 + d, pw + 8, ph + 8)
+      pen.strokeRect(px - 4 + d, py - 4 + d, pw + 8, ph + 8)
+    }
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.28)'
+    pen.shadowBlur = 9
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.fillRect(px - 4, py - 4, pw + 8, ph + 8)
+    pen.restore()
+    pen.fillStyle = '#1b2829'
+    pen.fillRect(px, py, pw, ph)
+    const c = taken - 1
+    const fresh = c < 0 ? 0 : phase(time, at(c, SHOT), at(c, SHOT) + (c < 2 ? 0.6 : 0.2))
+    for (const s of spots) {
+      if (c < 0) {
+        pen.fillStyle = 'rgba(255,255,255,0.13)'
+        pen.beginPath()
+        pen.arc(s.x, s.y, R, 0, 7)
+        pen.fill()
+        continue
+      }
+      const base = s.read[c]
+      const g = pen.createRadialGradient(s.x, s.y, R * 0.3, s.x, s.y, R * 1.75)
+      g.addColorStop(0, rgba(BASE[base], 0.95 * fresh))
+      g.addColorStop(0.5, rgba(BASE[base], 0.75 * fresh))
+      g.addColorStop(1, rgba(BASE[base], 0))
+      pen.fillStyle = g
+      pen.beginPath()
+      pen.arc(s.x, s.y, R * 1.75, 0, 7)
+      pen.fill()
+      pen.fillStyle = rgba(BASE[base], fresh)
+      pen.beginPath()
+      pen.arc(s.x, s.y, R * 0.88, 0, 7)
+      pen.fill()
+      text(pen, s.x, s.y + 4, base, fresh, { size: 11.5, weight: 700, align: 'center', color: [255, 255, 255] })
+    }
+    for (const s of followed) {
+      pen.strokeStyle = '#fff'
+      pen.lineWidth = s.n === 1 ? 2.2 : 1.2
+      pen.beginPath()
+      pen.arc(s.x, s.y, R + 2.5, 0, 7)
+      pen.stroke()
+      badge(pen, s.x - R - 3, s.y - R + 1, s.n, 1, false)
+    }
+    if (shine > 0.5 && time - at(now, SHOT) < 0.12 && now < 2) {
+      pen.fillStyle = 'rgba(255,255,255,0.25)'
+      pen.fillRect(px, py, pw, ph)
+    }
+    const head = c < 0 ? L('위에서 본 플로 셀', narrow ? 'Flow cell, top view' : 'The flow cell from above') : L(`${c + 1}번째 주기의 사진`, `Photo of cycle ${c + 1}`)
+    text(pen, px - 4, narrow ? 25 : 30, head, 1, { size: narrow ? 11.5 : 13, weight: 700 })
+
+    // ---- 오른쪽 아래: 점마다 색을 이어 적은 리드
+    const show = phase(time, at(0, 0.4), at(0, 0.54))
+    text(pen, narrow ? 14 : px - 4, table.y - (narrow ? 25 : 26), L('점마다 읽은 서열(리드)', 'The read from each spot'), show, { size: 13, weight: 700 })
+    for (let k = 0; k < CYCLES; k++) text(pen, table.x + table.w * (k + 0.5), table.y - 8, String(k + 1), show * (k < Math.max(taken, 1) ? 1 : 0.35), { size: 11, align: 'center' })
+    followed.forEach((s, i) => {
+      const y = table.y + table.h * (i + 0.5)
+      if (show > 0) badge(pen, table.x - 14, y, s.n, show)
+      pen.fillStyle = `rgba(255,255,255,${0.65 * show})`
+      pen.fillRect(table.x, y - table.h / 2 + 2, table.w * CYCLES, table.h - 4)
+      for (let k = 0; k < taken; k++) {
+        const e = phase(time, at(k, NOTE[0]) + (k < 2 ? 0.05 * i : 0), at(k, NOTE[1]) + (k < 2 ? 0.05 * i : 0))
+        if (e <= 0) continue
+        const x = table.x + table.w * (k + 0.5)
+        tile(pen, mix(s.x, x, e), mix(s.y, y, e), s.read[k], 1, mix(14, table.w - 3, e), mix(14, table.h - 6, e), narrow ? 12 : 13)
+      }
+    })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 529] : [722, 468]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < STARTS[0]) return L('DNA 조각 하나가 플로 셀 위에서 똑같은 사본 수천 개로 늘어나 클러스터를 이룬다. 위에서 보면 클러스터 하나가 점 하나이다.', 'Each DNA fragment has been copied into a cluster of thousands of identical strands on the flow cell. Seen from above, one cluster is one spot.')
+      if (time < at(0, SHOT)) return L('형광 꼬리표가 달린 네 가지 염기를 흘려 준다. 모든 사본에서 주형과 짝이 맞는 염기가 하나씩만 붙는다.', 'Bases carrying fluorescent tags are washed in. On every copy, exactly one base pairs with the template.')
+      if (time < at(0, CLEAVE[0])) return L('사본들이 같은 색으로 함께 빛나므로 카메라가 볼 수 있다. 사진 한 장이 모든 점의 염기를 하나씩 알려 준다.', 'All copies glow in the same color, bright enough for a camera. One photo gives one base for every spot.')
+      if (time < STARTS[1]) return L('꼬리표를 떼어 내야 다음 염기가 붙을 수 있다. 여기까지가 한 주기이다.', 'The tags are cut off so that the next base can be added. That completes one cycle.')
+      if (time < STARTS[2]) return L('다음 주기에도 한 염기를 붙이고, 사진을 찍고, 꼬리표를 떼어 낸다.', 'The next cycle does the same: add one base, take a photo, cut off the tag.')
+      if (time < at(CYCLES - 1, 0.97)) return L('주기를 되풀이할 때마다 모든 리드가 한 염기씩 함께 길어진다.', 'With every cycle, all the reads grow by one base at the same time.')
+      return L('같은 점의 색을 사진 순서대로 이으면 그 조각의 리드가 된다. 실제로는 수많은 점을 함께, 흔히 150번의 주기 동안 읽는다.', 'The colors of one spot, photo after photo, spell out its read. A real run follows a huge number of spots at once, often for 150 cycles.')
+    },
+    alt: ({ L }) =>
+      L(
+        '왼쪽에서 클러스터의 똑같은 DNA 사본들이 주기마다 형광 염기를 하나씩 붙인다. 카메라가 플로 셀 전체를 찍고 꼬리표가 떨어진다. 오른쪽에서 점마다 열 장의 사진에 나타난 색이 이어져 열 염기 리드가 된다.',
+        'On the left, identical DNA copies in a cluster each add one fluorescent base per cycle, a camera photographs the flow cell, and the tags are removed. On the right, the colors of each spot across ten photos line up into a ten-base read.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

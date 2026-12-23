@@ -65,6 +65,14 @@ Two related but distinct concepts measure how thoroughly we've sequenced a genom
 
 Why does depth matter? Because sequencing isn't perfect. Every technology makes occasional errors, and biological samples can contain multiple DNA molecules with slight differences. By sequencing each position multiple times, we can distinguish real genetic variants from sequencing errors through statistical confidence. A variant supported by 20 out of 30 reads is much more credible than one supported by 1 out of 2 reads.
 
+The animation below follows two positions in one person's DNA. One holds a real variant and the other holds a sequencing error. After two reads they look exactly alike, because at each position one of the two reads differs from the reference. By 30 reads, the variant is present in about half of the reads, while the error still appears only once.
+
+<iframe src="../assets/animations/depth-error-variant.html" title="How sequencing depth separates a real variant from a sequencing error" loading="lazy" style="display:block;width:100%;height:583px;margin:1.5em 0 1em;border:0">
+
+![How sequencing depth separates a real variant from a sequencing error](../assets/animations/depth-error-variant.png)
+
+</iframe>
+
 For most applications, 30× depth is considered the minimum for reliable variant detection in humans.
 
 ### Base Quality Scores
@@ -114,6 +122,14 @@ Illumina sequencing uses a clever method called **sequencing by synthesis**. Her
 
 This happens simultaneously for millions of clusters, generating billions of bases of sequence data in a single run.
 
+The animation below shows one cluster from the side and the whole surface from above. In each cycle, every copy in the cluster gains one base and the camera takes one photo of all the spots. Following a single spot from photo to photo spells out the read for that fragment, and every other spot is read from the same photos.
+
+<iframe src="../assets/animations/sbs-cycles.html" title="How Illumina sequencing reads one base from every cluster in each cycle" loading="lazy" style="display:block;width:100%;height:567px;margin:1.5em 0 1em;border:0">
+
+![How Illumina sequencing reads one base from every cluster in each cycle](../assets/animations/sbs-cycles.png)
+
+</iframe>
+
 ![Illumina Sequencing Principle](https://microbenotes.com/wp-content/uploads/2024/11/Illumina-Sequencing-Steps.jpeg)
 
 **Figure 5-6. Illumina Sequencing by Synthesis (SBS)**. *This diagram illustrates how Illumina sequencing works. (Top) DNA fragments are attached to a flow cell surface and amplified into clusters through bridge amplification. (Middle) During sequencing, fluorescently labeled nucleotides are added one at a time, and a camera captures the color signal from each cluster. (Bottom) The fluorescent tag is cleaved off, allowing the next nucleotide to be added. This cycle repeats to build up the complete sequence. Source: [Microbe Notes](https://microbenotes.com/illumina-sequencing/)*
@@ -153,6 +169,14 @@ The newest PacBio system, **Revio** (released in 2022), contains 25 million ZMWs
 
 PacBio produces what are called **HiFi reads** (High-Fidelity reads). By sequencing each DNA molecule multiple times in a circular fashion (the DNA is formed into a loop), the technology achieves both long read length (~15,000-20,000 base pairs) and high accuracy (>99.9%, or Q30).
 
+The animation below follows one circular molecule through ten passes. Each pass misses or misreads a few bases, but the mistakes fall in different places. Taking the most frequent base at each position therefore gives a sequence that is more accurate than any single pass. The circle here has only 14 bases on each strand so that every base can be seen.
+
+<iframe src="../assets/animations/hifi-passes.html" title="How PacBio HiFi sequencing reads one circular molecule again and again" loading="lazy" style="display:block;width:100%;height:556px;margin:1.5em 0 1em;border:0">
+
+![How PacBio HiFi sequencing reads one circular molecule again and again](../assets/animations/hifi-passes.png)
+
+</iframe>
+
 **Strengths:**
 - **Long, accurate reads**: Resolves repetitive regions that defeat short-read sequencing
 - **Structural variant detection**: Can span and accurately sequence large insertions, deletions, or rearrangements
@@ -181,6 +205,14 @@ The concept:
 3. A single strand of DNA is threaded through the nanopore
 4. As each base passes through, it disrupts the current in a characteristic way
 5. The pattern of current changes reveals the DNA sequence
+
+The animation below shows the strand and the current together. Several neighboring bases sit in the narrowest part of the pore at the same time, so each move by one base changes how strongly the ions are blocked, and the current steps to a new level. Software reads the series of levels and works out the bases while the strand is still moving.
+
+<iframe src="../assets/animations/nanopore-current.html" title="How a DNA strand passing through a nanopore changes the electric current" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
+
+![How a DNA strand passing through a nanopore changes the electric current](../assets/animations/nanopore-current.png)
+
+</iframe>
 
 ![Oxford Nanopore Sequencing Principle](https://microbenotes.com/wp-content/uploads/2024/08/Principle-of-Oxford-Nanopore-Sequencing.jpeg)
 

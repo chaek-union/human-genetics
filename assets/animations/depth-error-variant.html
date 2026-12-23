@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequencing depth separates a real variant from a sequencing error</title>
+</head>
+<body>
+<noscript><img src="depth-error-variant.png" alt="Thirty reads piled over two positions. At one, about half of the reads differ from the reference, a real variant. At the other, a single read differs, a sequencing error" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 5장. 시퀀싱 깊이가 변이와 오류를 가르는 까닭.
+ *
+ * 한 사람의 두 염색체 사본은 왼쪽 자리에서 A와 G로 다르고 오른쪽 자리에서는 똑같이 T이다. 두 사본에서 무작위로
+ * 나온 리드가 참조 유전체에 쌓인다. 처음 두 리드에서는 두 자리 모두 둘 중 하나가 참조와 달라 구별되지 않는다.
+ * 30번 읽으면 변이는 절반쯤으로 남고 오류는 한 번에 그친다. 리드가 나온 사본, 시작 자리와 오류(0.1%)는 난수로
+ * 정하고, 처음 두 리드가 위 조건에 맞는 표본을 고른다. 개수와 막대의 길이는 쌓인 리드에서 센다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a) => `rgba(${r | 0},${g | 0},${b | 0},${a})`
+
+  const LEN = 150 // 리드 길이(염기)
+  const ERROR = 0.001
+  const DEPTH = 30
+  const WIDE = 'GCTTAGCCATGACGTTCAGGATCCTGCTAACGTGAC' // 화면에 보이는 구간. 둘 다 참조 서열이다.
+  const SLIM = 'TAGCCATGCAGGACTGCA'
+
+  const FIRST = [3.8, 6] // 첫 두 리드
+  const FALL = 1.2
+  const LOOK = 7.6
+  const MORE = [13.2, 22.2]
+  const JUDGE = 23.4
+  const END = 31
+
+  let P
+
+  /** 두 자리의 깊이가 모두 30이고, 처음 두 리드에서 두 자리 모두 1/2인 표본 */
+  function sample(ref, site, slip) {
+    const span = ref.length
+    for (let seed = 1; seed < 400000; seed++) {
+      const random = seeded(seed)
+      const reads = []
+      let ok = true
+      for (let i = 0; i < 2 && ok; i++) {
+        const start = -Math.floor(random() * (LEN - span))
+        reads.push({ start, copy: random() < 0.5 ? 0 : 1, errors: [] })
+      }
+      if (reads[0].copy === reads[1].copy) continue
+      const who = random() < 0.5 ? 0 : 1
+      if (who !== 0 || reads[0].copy !== 0) continue // 변이는 둘째 리드에, 오류는 첫째 리드에 있다
+      reads[0].errors.push({ at: slip, base: 'C' })
+      const depth = (p) => reads.filter((r) => r.start <= p && p < r.start + LEN).length
+      while (ok && (depth(site) < DEPTH || depth(slip) < DEPTH)) {
+        const r = { start: Math.floor(random() * (span + LEN - 8)) - LEN + 4, copy: random() < 0.5 ? 0 : 1, errors: [] }
+        for (let k = 0; k < LEN; k++) {
+          if (random() >= ERROR) continue
+          const at = r.start + k
+          const pick = 'ACGT'.replace(ref[at] || 'A', '')[Math.floor(random() * 3)]
+          if (at >= 0 && at < span) r.errors.push({ at, base: pick })
+        }
+        reads.push(r)
+        if (r.errors.some((e) => Math.abs(e.at - site) < 2 || Math.abs(e.at - slip) < 2)) ok = false
+      }
+      if (!ok || depth(site) !== DEPTH || depth(slip) !== DEPTH) continue
+      const alt = reads.filter((r) => r.copy && r.start <= site && site < r.start + LEN).length
+      if (alt < 14 || alt > 17) continue
+      const extra = reads.reduce((s, r) => s + r.errors.length, 0)
+      if (extra < 2 || extra > 3) continue
+      return reads
+    }
+  }
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 500 : 484
+    const ref = narrow ? SLIM : WIDE
+    const unit = narrow ? 18 : 18.2
+    const x0 = (W - ref.length * unit) / 2
+    // 두 자리의 참조 염기는 A와 T이다.
+    const site = narrow ? 5 : 11
+    const slip = narrow ? 14 : 27
+    const letters = [...ref]
+    letters[site] = 'A'
+    letters[slip] = 'T'
+    const reads = sample(letters.join(''), site, slip)
+    const rows = []
+    reads.forEach((r, i) => {
+      let row = 0
+      while (rows[row] && rows[row].some((q) => r.start < q.start + LEN + 1 && q.start < r.start + LEN + 1)) row++
+      ;(rows[row] ||= []).push(r)
+      r.row = row
+      r.t = i < 2 ? FIRST[i] : mix(MORE[0], MORE[1] - FALL * 0.6, ((i - 2) / (reads.length - 3)) ** 0.62)
+      r.fall = i < 2 ? FALL : FALL * 0.6
+    })
+    const floor = H - 84
+    const pitch = Math.min(10.6, (floor - 14 - 92) / rows.length)
+    P = { W, H, ref: letters.join(''), unit, x0, site, slip, reads, floor, pitch, narrow, font: view.font, copies: [34, 72] }
+  }
+
+  const X = (p) => P.x0 + p * P.unit
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha, w, h, size, pale = false) {
+    if (alpha <= 0) return
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(pale ? BASE[base].map((v) => mix(v, 255, 0.62)) : BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 2)
+    pen.fill()
+    pen.fillStyle = pale ? rgba(BASE[base].map((v) => v * 0.7), 1) : '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+  /** 글자가 적힌 서열 한 줄. 두 자리만 색으로 보인다. */
+  function strand(pen, y, at, dark) {
+    const { ref, unit, site, slip } = P
+    pen.fillStyle = dark ? rgba(INK, 1) : '#fff'
+    pen.beginPath()
+    pen.roundRect(X(0) - 6, y - 10, ref.length * unit + 12, 20, 3)
+    pen.fill()
+    if (!dark) {
+      pen.strokeStyle = rgba(TEAL, 1)
+      pen.lineWidth = 1.5
+      pen.stroke()
+    }
+    for (let i = 0; i < ref.length; i++) {
+      if (i === site || i === slip) tile(pen, X(i + 0.5), y, i === site ? at : 'T', 1, unit - 1.5, 20, 14)
+      else text(pen, X(i + 0.5), y + 4.5, ref[i], dark ? 0.85 : 0.75, { size: 12, align: 'center', color: dark ? [255, 255, 255] : INK })
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, ref, unit, site, slip, reads, floor, pitch, narrow, copies } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const look = phase(time, LOOK, LOOK + 0.6)
+    const judge = phase(time, JUDGE, JUDGE + 0.8)
+    const [L0, R0] = [X(0) - 6, X(ref.length) + 6]
+
+    // 견주는 두 자리
+    if (look > 0) {
+      pen.fillStyle = rgba(MARK, 0.6 * look)
+      for (const p of [site, slip]) pen.fillRect(X(p) - 3, copies[1] + 14, unit + 6, floor - copies[1] - 14)
+    }
+
+    // 리드
+    pen.save()
+    pen.beginPath()
+    pen.rect(L0, 0, R0 - L0, H)
+    pen.clip()
+    const counts = { all: [0, 0], alt: [0, 0] }
+    for (const r of reads) {
+      if (time < r.t) continue
+      const e = clamp((time - r.t) / r.fall)
+      const y = mix(copies[r.copy], floor - 14 - pitch * (r.row + 0.5), e * e * (3 - 2 * e))
+      const h = mix(16, pitch - 1.4, phase(e, 0, 0.7))
+      pen.save()
+      if (e < 1) {
+        pen.shadowColor = 'rgba(28,52,56,0.3)'
+        pen.shadowBlur = 8
+        pen.shadowOffsetY = 3
+      }
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(X(r.start), y - h / 2, LEN * unit, h, 2)
+      pen.fill()
+      pen.restore()
+      pen.strokeStyle = rgba(INK, 0.35)
+      pen.lineWidth = 0.7
+      pen.stroke()
+      const size = mix(13, 11, phase(e, 0, 0.7))
+      ;[site, slip].forEach((p, j) => {
+        if (r.start > p || p >= r.start + LEN) return
+        const slipped = r.errors.find((q) => q.at === p)
+        const base = slipped ? slipped.base : j ? 'T' : r.copy ? 'G' : 'A'
+        const odd = base !== (j ? 'T' : 'A')
+        tile(pen, X(p + 0.5), y, base, 1, unit - 1.5, h, size, !odd) // 참조와 같으면 옅게
+        if (e >= 1) {
+          counts.all[j]++
+          if (odd) counts.alt[j]++
+        }
+      })
+      for (const q of r.errors) if (q.at !== slip) tile(pen, X(q.at + 0.5), y, q.base, 1, unit - 1.5, h, size)
+    }
+    pen.restore()
+
+    // 두 염색체 사본과 참조 유전체
+    copies.forEach((y, c) => {
+      const near = Math.max(0, ...reads.filter((r) => r.copy === c).map((r) => flash(time, r.t - 0.1, 0.7)))
+      if (near > 0.02) {
+        pen.fillStyle = rgba(MARK, 0.9 * near)
+        pen.fillRect(L0 - 3, y - 13, R0 - L0 + 6, 26)
+      }
+      strand(pen, y, c ? 'G' : 'A', false)
+      text(pen, L0, y - 14, c ? L('염색체 사본 2', 'Chromosome copy 2') : L('염색체 사본 1', 'Chromosome copy 1'), 1, { size: 12, weight: 600 })
+    })
+    strand(pen, floor, 'A', true)
+    text(pen, L0, floor + 26, L('참조 유전체', narrow ? 'Reference' : 'Reference genome'), narrow ? 1 - look : 1, { size: 12, weight: 600 })
+
+    // 자리마다 참조와 다른 리드의 비율
+    ;[site, slip].forEach((p, j) => {
+      const cx = X(p + 0.5)
+      const [n, a] = [counts.all[j], counts.alt[j]]
+      if (!n || look <= 0) return
+      const w = narrow ? 128 : 170
+      const y = floor + 34
+      const left = clamp((cx - w / 2 - 8) / 1000) ? cx - w / 2 : Math.max(8, cx - w / 2)
+      const x = Math.min(Math.max(narrow ? 12 : 8, left), W - w - (narrow ? 12 : 8))
+      const [refBase, altBase] = j ? ['T', 'C'] : ['A', 'G']
+      const cut = (w * a) / n
+      pen.globalAlpha = look
+      pen.fillStyle = rgba(BASE[altBase], 1)
+      pen.fillRect(x, y, cut, 14)
+      pen.fillStyle = rgba(BASE[refBase], 0.35)
+      pen.fillRect(x + cut, y, w - cut, 14)
+      pen.globalAlpha = 1
+      if (cut > 16) text(pen, x + cut / 2, y + 11.5, altBase, look, { size: 12, weight: 700, align: 'center', color: [255, 255, 255] })
+      text(pen, x + cut + (w - cut) / 2, y + 11.5, refBase, look, { size: 12, weight: 700, align: 'center', color: BASE[refBase].map((v) => v * 0.7) })
+      const said = j ? L(`${altBase}: ${n}개 중 ${a}개`, `${altBase} in ${a} of ${n}`) : L(`${altBase}: ${n}개 중 ${a}개`, `${altBase} in ${a} of ${n}`)
+      text(pen, x, y + 32, said, look, { size: narrow ? 12 : 13, weight: 600 })
+      const verdict = j ? L('오류', 'Error') : L('변이', 'Variant')
+      text(pen, x + w, y + 32, judge > 0 ? verdict : '?', judge > 0 ? judge : look * (1 - phase(time, JUDGE - 0.6, JUDGE)), { size: narrow ? 13 : 14, weight: 700, align: 'right' })
+    })
+    // 지금까지의 깊이
+    if (time > FIRST[0] + FALL) {
+      const n = counts.all[0]
+      if (!narrow) text(pen, R0, floor + 26, L(`깊이 ${n}×`, `Depth ${n}×`), 1, { size: 14, weight: 700, align: 'right' })
+      else text(pen, R0, copies[0] - 14, L(`깊이 ${n}×`, `Depth ${n}×`), 1, { size: 13, weight: 700, align: 'right' })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 484]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < FIRST[0] - 0.2) return L('이 구간에서 한 사람의 두 염색체 사본은 한 자리만 다르다. 한쪽은 A, 다른 쪽은 G이다.', 'In this stretch, the two chromosome copies of one person differ at a single position: one carries A, the other G.')
+      if (time < LOOK) return L('리드가 두 사본에서 하나씩 나와 참조 유전체의 제자리에 놓인다. 흰 막대 하나가 리드 하나이다.', 'One read comes from each copy and is placed where it matches the reference genome. Each white bar is one read.')
+      if (time < MORE[0]) return L('두 번만 읽으면 두 자리가 똑같아 보인다. 어느 쪽이든 리드 둘 중 하나가 참조와 다르다. 하나는 진짜 변이이고 하나는 기계의 오류이다.', 'After two reads, the two marked positions look the same: at each, one read in two differs from the reference. One is a real variant, the other a machine error.')
+      if (time < JUDGE) return L('더 읽는다. 변이는 그 사본에서 나온 리드마다 다시 나타나지만, 오류가 같은 자리에서 되풀이되는 일은 드물다.', 'Keep reading. The variant comes back in every read from that copy, while an error rarely repeats at the same position.')
+      return L('30번 읽으면 갈린다. 리드의 절반쯤에 있는 G는 변이이고, 한 번만 나온 C는 오류이다. 모의 데이터.', 'At 30× they separate. The G in about half of the reads is a variant, and the C seen only once is an error. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '두 염색체 사본에서 나온 리드가 참조 유전체에 쌓인다. 두 번 읽었을 때는 두 자리 모두 리드의 절반이 참조와 다르다. 30번 읽으면 한 자리는 여전히 절반쯤이 달라 변이이고, 다른 자리는 한 개만 달라 오류이다.',
+        'Reads from two chromosome copies pile up on the reference genome. After two reads, half of the reads differ from the reference at both marked positions. After thirty, one position still differs in about half of the reads, a variant, and the other in only one read, an error.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
