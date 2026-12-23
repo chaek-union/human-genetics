@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How long reads are sorted into two haplotypes</title>
+</head>
+<body>
+<noscript><img src="phasing-reads.png" alt="Long reads sorted into two groups by the letters they share, giving two haplotypes" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 4장. 두 염색체에서 섞여 나온 롱리드를 두 일배체형으로 가르는 과정(phasing).
+ *
+ * 한 사람의 두 염색체는 몇 자리에서만 글자가 다르다. 롱리드 하나는 그런 자리를 둘 이상 지난다. 겹치는
+ * 자리의 글자가 같으면 같은 염색체, 다르면 다른 염색체에서 나온 리드이다. 왼쪽 리드부터 이 비교를
+ * 되풀이하면 리드가 두 무리로 갈리고, 무리마다 글자를 이으면 일배체형 하나가 된다. 무리는 리드의
+ * 글자만 견주어 코드가 정하며, 어느 염색체에서 왔는지는 쓰지 않는다. 두 염색체와 리드는 지어낸 것이다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const HAP = [[70, 104, 160], [150, 112, 168]]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const CUTS = [3.6, 7.6] // 리드가 떨어져 나온다
+  const FALL = 1.2
+  const HIDE = 8.6 // 염색체가 가려진다
+  const SORT = 11.4
+  const END = 33.5
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 402 : 412
+    // 두 염색체가 다른 자리(kb)와 글자
+    const region = narrow ? 36 : 62
+    const LEN = narrow ? 17 : 19
+    const all = [[2.6, 'A', 'G'], [8.4, 'C', 'T'], [13.8, 'G', 'A'], [19.6, 'T', 'C'], [25.2, 'C', 'G'], [30.4, 'A', 'T'], [36.6, 'T', 'G'], [42, 'C', 'T'], [47.8, 'G', 'A'], [53.2, 'T', 'C'], [59, 'A', 'G']]
+    const sites = (narrow ? [[2.4, 'A', 'G'], [8, 'C', 'T'], [13.4, 'G', 'A'], [19, 'T', 'C'], [24.4, 'C', 'G'], [33.4, 'A', 'T'], [29, 'T', 'A']].sort((a, b) => a[0] - b[0]) : all).map(([p, a, b]) => ({ p, base: [a, b] }))
+    const per = narrow ? 5 : 9
+    const random = seeded(narrow ? 5 : 8)
+    const reads = []
+    for (const h of [0, 1]) for (let i = 0; i < per; i++) {
+      const s = clamp((i + (i && i < per - 1 ? 0.34 * (random() - 0.5) + (h ? 0.22 : -0.1) : 0)) / (per - 1)) * (region - LEN)
+      const own = sites.map((v, n) => ({ n, base: v.base[h], p: v.p })).filter((v) => v.p > s + 0.7 && v.p < s + LEN - 0.7)
+      reads.push({ h, s, e: s + LEN, own })
+    }
+    reads.sort((a, b) => a.s - b.s || a.h - b.h)
+    // 글자만 견주어 무리를 정한다. 겹치는 자리가 가장 많은 앞 리드와 비교한다.
+    reads.forEach((r, i) => {
+      const before = reads.slice(0, i).map((q, j) => {
+        const shared = r.own.filter((v) => q.own.some((w) => w.n === v.n))
+        const equal = shared.filter((v) => q.own.some((w) => w.n === v.n && w.base === v.base)).length
+        return { q, j, shared: shared.map((v) => v.n), equal }
+      })
+      const best = before.sort((a, b) => b.shared.length - a.shared.length || b.j - a.j)[0]
+      if (!i) r.group = 0
+      else {
+        if (!best.shared.length || (best.equal && best.equal < best.shared.length)) throw Error('가를 수 없는 리드')
+        const mate = before.find((b) => b.shared.length && b.equal === b.shared.length)
+        r.group = best.equal ? best.q.group : 1 - best.q.group
+        r.versus = mate && mate.shared.length ? mate : best
+      }
+    })
+    // 처음 몇 개는 천천히, 나머지는 빠르게
+    let t = SORT
+    reads.forEach((r, i) => {
+      r.sort = t
+      t += i < 1 ? 1.5 : i < 4 ? 1.9 : narrow ? 1.05 : 0.6
+    })
+    const done = t + 0.6
+    const pack = (list, key) => {
+      const rows = []
+      for (const r of list) {
+        let row = 0
+        while (rows[row] && rows[row].some((q) => r.s < q.e + 0.8 && q.s < r.e + 0.8)) row++
+        ;(rows[row] ||= []).push(r)
+        r[key] = row
+      }
+      return rows.length
+    }
+    // 섞여 있을 때의 줄은 두 염색체를 구별하지 않는다.
+    const mixed = pack([...reads].map((r) => [random(), r]).sort((a, b) => a[1].s + 9 * a[0] - b[1].s - 9 * b[0]).map((v) => v[1]), 'row')
+    const deep = Math.max(...[0, 1].map((g) => pack(reads.filter((r) => r.group === g), 'line')))
+    reads.map((r) => [random(), r]).sort((a, b) => a[0] - b[0]).forEach(([, r], i) => (r.t = mix(CUTS[0], CUTS[1], i / (reads.length - 1))))
+    const x0 = narrow ? 13 : 24
+    P = { W, H, narrow, region, LEN, sites, reads, mixed, deep, done, x0, k: (W - 2 * x0) / region, font: view.font }
+    P.ends = [46, H - 38]
+    P.pitch = narrow ? 16.4 : 16.4
+    P.mid = H / 2 + 2
+    P.sum = done + 0.6
+    if (P.sum + 3 > END) throw Error('길이가 모자란다')
+  }
+
+  const X = (p) => P.x0 + p * P.k
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha, w = 13, h = 13, size = 11) {
+    if (alpha <= 0) return
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 2)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+
+  /** 두 가닥으로 그린 염색체 한 벌 */
+  function chromosome(pen, y, color, alpha, to = P.region) {
+    if (alpha <= 0) return
+    const [a, b] = [X(0), X(to)]
+    pen.globalAlpha = alpha
+    pen.fillStyle = '#fff'
+    pen.fillRect(a, y - 7, b - a, 14)
+    pen.strokeStyle = rgba(color, 0.4)
+    pen.lineWidth = 1
+    pen.beginPath()
+    for (let x = a + 3; x < b; x += 5) {
+      pen.moveTo(x, y - 6)
+      pen.lineTo(x, y + 6)
+    }
+    pen.stroke()
+    pen.fillStyle = rgba(color, 1)
+    pen.fillRect(a, y - 8, b - a, 3)
+    pen.fillRect(a, y + 5, b - a, 3)
+    pen.globalAlpha = 1
+  }
+
+  const seat = (r, sorted) => {
+    const { mid, pitch, mixed, chr } = P
+    if (!sorted) return mid + (r.row - (mixed - 1) / 2) * pitch
+    return r.group ? chr[1] - 26 - pitch * r.line : chr[0] + 26 + pitch * r.line
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, region, sites, reads, k, sum, done } = P
+    // 다 갈린 뒤에는 두 무리가 가운데로 모인다.
+    const close = 40 * phase(time, done - 0.2, sum + 0.6)
+    const chr = (P.chr = [P.ends[0] + close, P.ends[1] - close])
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const small = { size: narrow ? 11.5 : 12.5, weight: 600 }
+    const hide = phase(time, HIDE, HIDE + 1)
+    const grow = phase(time, sum, sum + 2.2)
+
+    // 염색체 두 벌. 가려진 뒤에는 빈 윤곽만 남고, 끝에 리드의 글자로 다시 채워진다.
+    for (const h of [0, 1]) {
+      const y = chr[h]
+      if (hide > 0) {
+        pen.strokeStyle = rgba(INK, 0.45 * hide * (1 - grow))
+        pen.lineWidth = 1.2
+        pen.setLineDash([5, 4])
+        pen.strokeRect(X(0), y - 7.5, region * k, 15)
+        pen.setLineDash([])
+      }
+      chromosome(pen, y, HAP[h], 1 - hide)
+      for (const r of reads) {
+        if (r.h !== h) continue
+        const a = time < r.t ? phase(time, r.t - 0.25, r.t) : flash(time, r.t, 0.9)
+        if (a < 0.02 || hide > 0) continue
+        pen.fillStyle = rgba(MARK, 0.7 * a)
+        pen.fillRect(X(r.s), y - 10, (r.e - r.s) * k, 20)
+      }
+      for (const v of sites) tile(pen, X(v.p), y, v.base[h], (1 - hide) * phase(time, 0.9, 1.5), 16, 19, 13)
+      if (grow > 0) chromosome(pen, y, HAP[h], 1, region * grow)
+      const ly = h ? y + 25 : y - 15
+      text(pen, X(0), ly, h ? L('다른 부모에게서 받은 염색체', 'chromosome from the other parent') : L('한 부모에게서 받은 염색체', 'chromosome from one parent'), 1 - hide, small)
+      text(pen, X(0), ly, '?', hide * (1 - phase(time, sum, sum + 0.4)), { size: 15, weight: 700 })
+      text(pen, X(0), ly, L(`일배체형 ${h + 1}`, `Haplotype ${h + 1}`), phase(time, sum, sum + 0.6), { size: narrow ? 13 : 14, weight: 700, color: HAP[h].map((v) => v * 0.85) })
+    }
+
+    // 지금 견주는 리드와 그 상대
+    const now = reads.find((r) => time >= r.sort && time < r.sort + (reads[reads.indexOf(r) + 1]?.sort ?? done) - r.sort)
+    for (const r of [...reads.filter((q) => q !== now), ...(now ? [now] : [])]) {
+      if (time < r.t) continue
+      const i = reads.indexOf(r)
+      const span = (reads[i + 1]?.sort ?? done) - r.sort
+      const fall = phase(time, r.t, r.t + FALL)
+      // 먼저 글자를 견주고, 그 다음에 자기 무리로 간다.
+      const move = phase(time, r.sort + span * 0.42, r.sort + span * 0.98)
+      const y = mix(mix(chr[r.h], seat(r, false), fall), seat(r, true), move)
+      r.y = y
+      const lift = r === now ? 1 : 0
+      const x = X(r.s)
+      const w = (r.e - r.s) * k - 2
+      pen.save()
+      // 움직이는 리드에만 그림자를 준다. 모두에게 주면 재생이 느려진다.
+      if (lift || fall < 1) {
+        pen.shadowColor = 'rgba(28,52,56,0.28)'
+        pen.shadowBlur = 7
+        pen.shadowOffsetY = 3
+      }
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(x, y - 6, w, 12, 3)
+      pen.fill()
+      pen.restore()
+      if (move > 0) {
+        pen.fillStyle = rgba(HAP[r.group], 0.3 * move)
+        pen.fill()
+      }
+      pen.strokeStyle = move > 0.5 ? rgba(HAP[r.group], 1) : rgba(INK, 0.4)
+      pen.lineWidth = lift ? 1.8 : 0.9
+      pen.stroke()
+      // 겹치는 자리의 글자를 노랗게 비춘다.
+      const cmp = now && now.versus && (r === now || r === now.versus.q) ? now.versus.shared : now === r && !now.versus ? r.own.map((v) => v.n) : []
+      const glow = now ? phase(time, now.sort, now.sort + 0.2) * (1 - phase(time, now.sort + ((reads[reads.indexOf(now) + 1]?.sort ?? done) - now.sort) * 0.85, reads[reads.indexOf(now) + 1]?.sort ?? done)) : 0
+      for (const v of r.own) {
+        if (cmp.includes(v.n) && glow > 0) {
+          pen.fillStyle = rgba(MARK, glow)
+          pen.beginPath()
+          pen.roundRect(X(v.p) - 10, y - 9, 20, 18, 4)
+          pen.fill()
+        }
+        tile(pen, X(v.p), y, v.base, 1)
+      }
+    }
+
+    // 견준 결과를 가운데에 적는다.
+    if (now) {
+      const i = reads.indexOf(now)
+      const span = (reads[i + 1]?.sort ?? done) - now.sort
+      const a = phase(time, now.sort + 0.25, now.sort + 0.5) * (1 - phase(time, now.sort + span * 0.8, now.sort + span))
+      const equal = now.versus && now.versus.equal > 0
+      if (i > 0 && i < 4) {
+        const y = seat(now, false)
+        const right = X(now.e) + 8
+        const ty = mix(y, seat(now, true), phase(time, now.sort + span * 0.42, now.sort + span * 0.98))
+        const word = equal ? L('글자가 같다', 'same letters') : L('글자가 다르다', 'different letters')
+        pen.font = `700 ${narrow ? 12 : 13}px ${P.font}`
+        pen.fillStyle = rgba(INK, a)
+        pen.beginPath()
+        pen.roundRect(right, ty - 10, pen.measureText(word).width + 14, 20, 4)
+        pen.fill()
+        text(pen, right + 7, ty + 4.5, word, a, { size: narrow ? 12 : 13, weight: 700, color: [255, 255, 255] })
+      }
+    }
+
+    // 무리마다 글자를 모아 일배체형 하나를 만든다.
+    if (time > sum) for (const h of [0, 1]) sites.forEach((v, n) => {
+      const t = sum + (v.p / region) * 1.9
+      const e = phase(time, t, t + 0.8)
+      if (time < t) return
+      const from = reads.filter((r) => r.group === h && r.own.some((o) => o.n === n)).sort((a, b) => a.line - b.line)[0]
+      const base = from.own.find((o) => o.n === n).base
+      tile(pen, X(v.p), mix(seat(from, true), chr[h], e), base, 1, mix(13, 16, e), mix(13, 19, e), mix(11, 13, e))
+    })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 402] : [722, 412]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < CUTS[0] - 0.3) return L('한 사람은 염색체를 부모에게서 한 벌씩 받는다. 두 벌은 거의 같고 글자를 적은 자리만 다르다.', 'A person inherits one copy of each chromosome from each parent. The two are nearly identical and differ only at the lettered sites.')
+      if (time < HIDE) return L('시퀀서는 두 벌에서 나온 약 20,000염기의 롱리드를 섞어서 읽는다.', 'The sequencer reads long pieces, about 20,000 bases each, from both copies at once.')
+      if (time < SORT) return L('우리 손에는 리드만 남는다. 어느 리드가 어느 염색체에서 왔는지는 적혀 있지 않다.', 'Only the reads are left. Nothing on a read says which chromosome it came from.')
+      if (time < P.sum) return L('겹치는 자리의 글자를 견준다. 글자가 같으면 같은 염색체에서 온 리드이고, 다르면 다른 염색체에서 온 리드이다.', 'Compare the letters where two reads overlap. Same letters mean the same chromosome; different letters mean the other one.')
+      return L('무리마다 글자를 이으면 두 일배체형이 따로 복원된다. 이것이 phasing이다. 47명에게서는 94개가 나온다. 모의 예시.', 'Joining the letters within each group restores the two haplotypes separately. This is phasing; 47 people give 94 haplotypes. Simulated example.')
+    },
+    alt: ({ L }) =>
+      L(
+        '두 염색체에서 섞여 나온 롱리드를 겹치는 자리의 글자로 견주어 두 무리로 가른다. 무리마다 글자를 이으면 두 일배체형이 따로 복원된다.',
+        'Long reads from both chromosomes start out mixed. Comparing the letters where reads overlap sorts them into two groups, and joining the letters in each group restores two separate haplotypes.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

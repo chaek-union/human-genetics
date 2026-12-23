@@ -28,6 +28,14 @@ A **pangenome** is a collection of multiple complete, high-quality genome sequen
 
 **Figure 4-2. Linear Reference vs Pangenome Graph**. A traditional linear reference genome (top) represents DNA as a single path, forcing all variants to be described as deviations from this one sequence. A pangenome graph (bottom) represents DNA as multiple possible paths through the same genomic regions, where each path corresponds to a different haplotype. Branches show where sequences diverge, and paths converge where sequences are identical. This structure naturally captures genetic diversity without forcing one sequence as the "correct" reference.
 
+The animation below builds a small pangenome graph from four sequences of the same region. Letters that all four share merge into one stretch, and the path splits only at a SNP, an insertion, and a deletion. Each sequence remains in the graph as its own path, so following that path returns the original letters.
+
+<iframe src="../assets/animations/pangenome-graph.html" title="How four sequences become one pangenome graph" loading="lazy" style="display:block;width:100%;height:530px;margin:1.5em 0 1em;border:0">
+
+![How four sequences become one pangenome graph](../assets/animations/pangenome-graph.png)
+
+</iframe>
+
 ### The Human Pangenome Reference Consortium (HPRC)
 
 In 2023, the **Human Pangenome Reference Consortium (HPRC)** released the first draft human pangenome ([Liao et al. 2023, Nature](https://www.nature.com/articles/s41586-023-05896-x)). It includes complete, high-quality genome sequences from **47 individuals** carefully selected to represent global genetic diversity:
@@ -99,6 +107,14 @@ The pangenome dramatically improves structural variant detection:
 
 Why such improvement? When you compare someone's DNA to multiple references, you're more likely to find the right match. If someone has a structural variant common in their population, it's probably already in one of the 94 haplotypes.
 
+The animation below follows the short reads of a person who carries an insertion that the reference lacks. On the single reference, reads from inside the insertion have no place to align, and reads at its edges match only in part. When a haplotype with the same insertion adds a branch to the graph, the same reads align along that branch from end to end.
+
+<iframe src="../assets/animations/reads-on-graph.html" title="Reads that find no place on one reference align to the pangenome graph" loading="lazy" style="display:block;width:100%;height:560px;margin:1.5em 0 1em;border:0">
+
+![Reads that find no place on one reference align to the pangenome graph](../assets/animations/reads-on-graph.png)
+
+</iframe>
+
 ---
 
 ## How Was the Pangenome Built?
@@ -121,6 +137,14 @@ Unlike CHM13 (where both chromosome copies are identical), these 47 individuals 
 3. **Resolve structural variants**: Correctly place large insertions, deletions, and rearrangements
 
 The HPRC achieved **phased assemblies** meaning they successfully separated the two haplotypes for each individual. The quality is impressive: the assemblies are nearly as complete as T2T-CHM13, with most gaps only in the most repetitive regions (centromeres and rDNA arrays).
+
+The animation below shows the idea behind phasing. Long reads from the two copies of a chromosome start out mixed together. Where two reads overlap, matching letters at the sites that differ between the copies place them on the same chromosome, and different letters place them on opposite ones. Repeating this comparison separates the reads into two haplotypes.
+
+<iframe src="../assets/animations/phasing-reads.html" title="How long reads are sorted into two haplotypes" loading="lazy" style="display:block;width:100%;height:510px;margin:1.5em 0 1em;border:0">
+
+![How long reads are sorted into two haplotypes](../assets/animations/phasing-reads.png)
+
+</iframe>
 
 ---
 

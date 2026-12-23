@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reads that find no place on one reference align to the pangenome graph</title>
+</head>
+<body>
+<noscript><img src="reads-on-graph.png" alt="Reads from an inserted sequence align to the insertion branch of a pangenome graph" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 4장. 선형 기준에 붙지 못하던 리드가 판게놈 그래프의 갈래에 붙는 과정.
+ *
+ * 이 사람의 DNA에는 기준 서열에 없는 서열(주황)이 끼어 있다. 기준 하나만 있으면 그 안에서 나온 리드는
+ * 붙을 자리가 없고, 경계에 걸친 리드는 한쪽만 맞는다. 같은 삽입을 가진 다른 사람의 일배체형이 더해지면
+ * 기준에 갈래가 생기고 같은 리드가 모두 제자리를 찾는다. 리드의 자리는 난수로 정하고, 어디에 맞는지,
+ * 줄과 개수는 그 자리에서 계산한다. 길이는 모두 같은 축척이다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const HUE = [[92, 126, 178], [214, 106, 84], [150, 112, 168]] // 왼쪽 서열, 끼어든 서열, 오른쪽 서열
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const LEN = 150
+  const DEPTH = 5
+  const RAIN = [3.6, 9.2]
+  const FALL = 1.3
+  const LOOK = 11
+  const OPEN = 14.6 // 기준이 갈라진다
+  const COME = 15.4 // 다른 사람의 일배체형이 들어온다
+  const JOIN = 17.8
+  const AGAIN = [19.8, 24.2]
+  const COUNT = 26
+  const END = 32
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 470 : 462
+    const FL = narrow ? 310 : 510
+    const INS = narrow ? 320 : 420
+    const k = narrow ? 0.31 : 0.44
+    const cut = [0, FL, FL + INS, 2 * FL + INS]
+    const c = narrow ? 18 : 30 // 갈래가 이어지는 틈
+    const x0 = (W - cut[3] * k) / 2
+    const random = seeded(narrow ? 12 : 31)
+    const n = Math.round((cut[3] * DEPTH) / LEN)
+    // 고르게 나누고 조금씩 흔들어 리드의 시작 자리를 정한다.
+    const starts = Array.from({ length: n }, (_, i) => Math.round(clamp((i + 0.2 + 0.6 * random()) / n) * (cut[3] - LEN)))
+    const order = starts.map((s, i) => [random(), i]).sort((a, b) => a[0] - b[0]).map((v) => v[1])
+    const reads = order.map((i, q) => {
+      const s = starts[i]
+      const e = s + LEN
+      const parts = [0, 1, 2].map((g) => [Math.max(s, cut[g]), Math.min(e, cut[g + 1]), g]).filter(([a, b]) => b > a)
+      return { s, e, parts, inside: parts.length === 1 && parts[0][2] === 1, flank: parts.length === 1 && parts[0][2] !== 1, t: mix(RAIN[0], RAIN[1], q / (n - 1)) }
+    })
+    // 선형 기준에서의 자리: 왼쪽 서열은 그대로, 오른쪽 서열은 삽입 길이만큼 당겨진다.
+    const pack = (list, at) => {
+      const rows = []
+      for (const r of list) {
+        const [a, b] = at(r)
+        let row = 0
+        while (rows[row] && rows[row].some(([p, q]) => a < q + 8 && p < b + 8)) row++
+        ;(rows[row] ||= []).push([a, b])
+        r[at.key] = row
+      }
+      return rows.length
+    }
+    const linear = (r) => (r.parts[0][2] === 0 ? [r.s, r.e] : [r.s - INS, r.e - INS])
+    linear.key = 'row1'
+    const home = (r) => [r.s, r.e]
+    home.key = 'row2'
+    const bySite = [...reads].sort((a, b) => a.s - b.s)
+    const h1 = pack(bySite.filter((r) => !r.inside), linear)
+    const lost = bySite.filter((r) => r.inside)
+    home.key = 'row1'
+    const h0 = pack(lost, home)
+    home.key = 'row2'
+    const h2 = pack(bySite, home)
+    bySite.forEach((r, i) => (r.again = mix(AGAIN[0], AGAIN[1], i / (n - 1))))
+    lost.forEach((r, i) => {
+      r.sway = random() * 6
+      r.tilt = 0.12 * (random() - 0.5)
+    })
+    P = { W, H, narrow, FL, INS, k, cut, c, x0, reads, n, lost: lost.length, fit: reads.filter((r) => r.flank).length, h0, h1, h2, font: view.font }
+    P.pitch = narrow ? 8.6 : 9
+    P.bar = narrow ? 6.2 : 6.6
+    P.dna = narrow ? 46 : 44
+    P.ref = H - (narrow ? 44 : 42)
+    P.up = P.ref - (narrow ? 124 : 126) // 갈래의 높이
+    P.wait = narrow ? 158 : 146 // 자리를 찾지 못한 리드가 머무는 곳
+  }
+
+  const X = (p) => P.x0 + p * P.k
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /** 두 가닥 DNA 한 토막 */
+  function duplex(pen, x, y, w, color, alpha = 1, h = 13) {
+    if (alpha <= 0) return
+    pen.globalAlpha = alpha
+    pen.fillStyle = '#fff'
+    pen.fillRect(x, y - h / 2, w, h)
+    pen.strokeStyle = rgba(color, 0.55)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    for (let i = 3; i < w - 1; i += 5) {
+      pen.moveTo(x + i, y - h / 2)
+      pen.lineTo(x + i, y + h / 2)
+    }
+    pen.stroke()
+    pen.fillStyle = rgba(color, 1)
+    pen.fillRect(x, y - h / 2 - 1.4, w, 3.4)
+    pen.fillRect(x, y + h / 2 - 2, w, 3.4)
+    pen.globalAlpha = 1
+  }
+
+  /** 기준의 왼쪽, 오른쪽 토막이 놓이는 가로 이동. open이 1이면 갈래가 들어갈 만큼 벌어진다 */
+  const slide = (g, open) => {
+    const half = (P.INS * P.k) / 2
+    return g === 0 ? mix(half, -P.c, open) : mix(-half, P.c, open)
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, FL, INS, k, cut, c, reads, n, fit, h1, h2, pitch, bar, dna, ref, up, wait } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const small = { size: narrow ? 11.5 : 12, weight: 600 }
+    const dark = HUE[1].map((v) => v * 0.8)
+    const open = phase(time, OPEN, OPEN + 1.6)
+    const join = phase(time, JOIN, JOIN + 1.3)
+    const judge = phase(time, COUNT, COUNT + 0.7)
+
+    // 이 사람의 DNA
+    text(pen, X(0), dna - 15, L('이 사람의 DNA', "This person's DNA"), 1, small)
+    text(pen, X(FL + INS / 2), dna - 15, L('기준에 없는 서열', narrow ? 'not in reference' : 'sequence the reference lacks'), phase(time, 0.8, 1.6), { ...small, align: 'center', color: dark })
+    for (const g of [0, 1, 2]) duplex(pen, X(cut[g]), dna, (cut[g + 1] - cut[g]) * k, HUE[g])
+    for (const r of reads) {
+      const a = time < r.t ? phase(time, r.t - 0.25, r.t) : flash(time, r.t, 0.9)
+      if (a < 0.02) continue
+      pen.fillStyle = rgba(MARK, 0.8 * a)
+      pen.fillRect(X(r.s), dna - 10, LEN * k, 20)
+    }
+
+    // 자리를 찾지 못한 리드가 머무는 곳
+    const stray = phase(time, LOOK, LOOK + 0.6) * (1 - phase(time, OPEN, OPEN + 0.6))
+    if (stray > 0) {
+      const [a, b] = [X(FL) - 7, X(FL + INS) + 7]
+      const top = wait - 12
+      pen.fillStyle = rgba(MARK, 0.75 * stray)
+      pen.beginPath()
+      pen.roundRect(a, top, b - a, P.h0 * (pitch + 3) + 14, 6)
+      pen.fill()
+      text(pen, (a + b) / 2, top + P.h0 * (pitch + 3) + 32, L('붙을 자리가 없는 리드', narrow ? 'no place to align' : 'reads with no place to align'), stray, { ...small, align: 'center' })
+    }
+
+    // 기준과 갈래
+    const halfRef = [X(0) + slide(0, open), X(cut[2]) + slide(2, open)]
+    if (open > 0) {
+      // 삽입 없이 곧장 이어지는 길
+      pen.strokeStyle = rgba(INK, 0.6 * open)
+      pen.lineWidth = 2
+      pen.beginPath()
+      pen.moveTo(halfRef[0] + FL * k, ref)
+      pen.lineTo(halfRef[1], ref)
+      pen.stroke()
+    }
+    const come = phase(time, COME, COME + 2)
+    if (come > 0) {
+      const off = (1 - come) * (W + 40)
+      const y = (g) => (g === 1 ? up : mix(up, ref, join))
+      // 갈래가 갈라지고 만나는 곳
+      if (join > 0) for (const s of [-1, 1]) {
+        const [xa, xb] = s < 0 ? [X(FL) - c, X(FL)] : [X(cut[2]) + c, X(cut[2])]
+        pen.strokeStyle = rgba(HUE[1], 1)
+        pen.lineWidth = 2.4
+        pen.beginPath()
+        pen.moveTo(xa, y(0))
+        pen.bezierCurveTo(mix(xa, xb, 0.9), y(0), mix(xa, xb, 0.1), up, xb, up)
+        pen.stroke()
+      }
+      for (const g of [0, 1, 2]) {
+        const gapNow = g === 1 ? 0 : slide(g, 1) * join
+        if (g !== 1 && join >= 1) continue
+        duplex(pen, X(cut[g]) + gapNow + off, y(g), (cut[g + 1] - cut[g]) * k, HUE[g], g === 1 ? 1 : 1 - phase(time, JOIN + 0.9, JOIN + 1.3))
+      }
+      const label = phase(time, COME + 1, COME + 1.8) * (1 - phase(time, AGAIN[0] - 0.7, AGAIN[0] - 0.2))
+      text(pen, narrow ? X(cut[3]) : W / 2, up - 16, L('다른 사람의 일배체형', "another person's haplotype"), label, { ...small, align: narrow ? 'right' : 'center', halo: true })
+    }
+    duplex(pen, halfRef[0], ref, FL * k, HUE[0])
+    duplex(pen, halfRef[1], ref, FL * k, HUE[2])
+    text(pen, X(0) + slide(0, open), ref + 25, L('기준 서열', 'Reference'), 1 - phase(time, OPEN, OPEN + 0.5), small)
+    text(pen, X(0) - c, ref + 25, L('판게놈 그래프', 'Pangenome graph'), join, small)
+    if (join > 0) {
+      const nm = L('기준의 길', narrow ? 'reference path' : 'reference path: no extra sequence')
+      text(pen, X(FL + INS / 2), ref + 18, nm, join, { size: narrow ? 11.5 : 12, align: 'center' })
+      text(pen, X(FL + INS / 2), up + 25, L(`삽입 ${INS}염기`, narrow ? `insertion, ${INS} bases` : `insertion branch, ${INS} bases`), phase(time, AGAIN[1] + 0.6, AGAIN[1] + 1.4), { ...small, size: narrow ? 11.5 : 13, weight: 700, align: 'center', color: dark })
+    }
+
+    // 리드
+    for (const r of reads) {
+      if (time < r.t) continue
+      const e = phase(time, r.t, r.t + FALL)
+      const again = phase(time, r.again, r.again + 1.1)
+      const g0 = r.parts[0][2]
+      const lit = Math.max(0, 4 * again * (1 - again))
+      const segs = r.parts.map(([a, b, g]) => {
+        // 첫 정렬의 자리
+        let x
+        let y
+        if (r.inside) {
+          const dive = phase(time, r.t + 0.2, r.t + FALL)
+          const back = phase(time, r.t + FALL + 0.25, r.t + FALL + 1.3)
+          const probe = Math.sin(clamp((time - r.t - FALL + 0.3) / 0.9) * Math.PI * 2) * 9
+          const low = ref - 22 - pitch * h1
+          const idle = Math.sin(time * 1.3 + r.sway) * 1.6 * back
+          x = X(a) + probe
+          y = mix(mix(dna, low, dive), wait + r.row1 * (pitch + 3), back) + idle
+        } else {
+          const anchor = g0 === 0 ? 0 : 2
+          x = X(a) + mix(0, slide(anchor, open), e)
+          y = mix(dna, ref - 14 - pitch * r.row1, e)
+        }
+        // 그래프에서의 자리
+        const tx = X(a) + (g === 0 ? -c : g === 2 ? c : 0)
+        const ty = (g === 1 ? up : ref) - 14 - pitch * r.row2
+        return { x: mix(x, tx, again), y: mix(y, ty, again), w: (b - a) * k, g }
+      })
+      // 갈래를 넘는 리드의 이음
+      for (let i = 0; i + 1 < segs.length; i++) {
+        const [p, q] = [segs[i], segs[i + 1]]
+        const xa = p.x + p.w
+        if (q.x - xa < 1) continue
+        pen.strokeStyle = rgba(INK, 0.45 * again)
+        pen.lineWidth = 1.1
+        pen.beginPath()
+        pen.moveTo(xa, p.y)
+        pen.bezierCurveTo(mix(xa, q.x, 0.9), p.y, mix(xa, q.x, 0.1), q.y, q.x, q.y)
+        pen.stroke()
+      }
+      for (const s of segs) {
+        if (lit > 0.05) {
+          pen.fillStyle = rgba(MARK, lit)
+          pen.fillRect(s.x - 2.5, s.y - bar / 2 - 2.5, s.w + 5, bar + 5)
+        }
+        pen.fillStyle = '#fff'
+        pen.fillRect(s.x - 0.8, s.y - bar / 2 - 0.8, s.w + 1.6, bar + 1.6)
+        pen.fillStyle = rgba(HUE[s.g], 1)
+        pen.fillRect(s.x, s.y - bar / 2, s.w, bar)
+      }
+    }
+
+    // 처음부터 끝까지 맞는 리드의 수
+    const down = reads.filter((r) => r.flank && time > r.t + FALL).length
+    const fixed = reads.filter((r) => !r.flank && time > r.again + 1.1).length
+    const born = phase(time, RAIN[0] + 1, RAIN[0] + 1.6)
+    const ty = narrow ? 100 : 112
+    const big = narrow ? 21 : 27
+    const num = String(down + fixed)
+    text(pen, X(0), ty, num, born, { size: big, weight: 700 })
+    pen.font = `700 ${big}px ${P.font}`
+    const nw = pen.measureText(num).width
+    text(pen, X(0) + nw + 5, ty, `/ ${n}`, born, { size: narrow ? 14 : 17 })
+    const lines = narrow ? L(['끝까지 맞는', '리드'], ['reads align', 'end to end']) : L(['처음부터 끝까지 맞는 리드'], ['reads align from end to end'])
+    lines.forEach((s, i) => text(pen, X(0), ty + 17 + 14 * i, s, born, { size: narrow ? 11.5 : 12 }))
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 470] : [722, 462]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < RAIN[0] - 0.3) return L('이 사람의 DNA에는 기준 서열에 없는 서열이 끼어 있다. 같은 색은 같은 서열이다.', "This person's DNA carries an inserted sequence that the reference lacks. The same color means the same sequence.")
+      if (time < LOOK) return L('막대 하나가 150염기 리드 하나이다. 리드는 기준에서 같은 서열을 찾아 놓인다.', 'Each bar is one 150-base read. A read is placed where the reference has the same sequence.')
+      if (time < OPEN) return L('끼어든 서열에서 나온 리드는 붙을 자리가 없고, 경계에 걸친 리드는 한쪽만 맞는다. 기준에 없는 서열이라 삽입을 놓치기 쉽다.', 'Reads from the insertion find no place, and reads at its edges fit only in part. The insertion is easy to miss.')
+      if (time < AGAIN[0]) return L('판게놈에는 같은 삽입을 가진 다른 사람의 일배체형이 있다. 그 서열을 더하면 기준에 갈래가 하나 생긴다.', "The pangenome includes another person's haplotype with the same insertion. Adding it gives the reference a second path.")
+      if (time < COUNT) return L('같은 리드를 그래프에 다시 맞춘다. 붙지 못하던 리드가 새 갈래에서 제자리를 찾는다.', 'Align the same reads to the graph. Those that had no place now fit on the new branch.')
+      return L('모든 리드가 끝까지 맞고, 이 사람이 삽입을 가졌다는 것이 드러난다. 모의 데이터.', 'Now every read aligns from end to end, and the insertion this person carries is visible. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '기준 서열에 없는 삽입에서 나온 리드는 선형 기준에 붙지 못한다. 같은 삽입을 가진 다른 사람의 일배체형이 더해져 그래프에 갈래가 생기면 같은 리드가 모두 그 갈래에 붙는다.',
+        'Reads from an insertion that the reference lacks cannot align to the linear reference. Once a haplotype with the same insertion adds a branch to the graph, the same reads all align along that branch.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

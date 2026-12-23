@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How four sequences become one pangenome graph</title>
+</head>
+<body>
+<noscript><img src="pangenome-graph.png" alt="Four DNA sequences merged into one graph that branches at a SNP, an insertion and a deletion" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 4장. 여러 사람의 서열이 모여 판게놈 그래프가 되는 과정.
+ *
+ * 같은 자리의 서열 네 개(기준 하나와 일배체형 셋)를 같은 글자끼리 줄을 맞춘다. 같은 글자는 한 칸으로
+ * 겹치고, 다른 자리에서만 길이 갈라졌다 다시 만난다. 그 뒤 서열마다 자기 길을 따라가면 원래 서열이
+ * 그대로 나온다. 서열은 지어낸 것이고, 어느 칸이 겹치는지와 읽어 낸 서열은 아래 조각에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PATH = [INK, [150, 112, 168], [45, 106, 106], [156, 104, 58]] // 서열마다 길의 색
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // 조각마다 네 서열이 가진 글자. 빈 문자열은 그 서열에 없는 조각이다.
+  const same = (s) => [s, s, s, s]
+  const WIDE = [same('GATC'), ['A', 'G', 'A', 'G'], same('CTG'), ['', '', 'TACA', ''], same('ACT'), ['GGTA', 'GGTA', 'GGTA', ''], same('CATG')]
+  const SLIM = [same('GAT'), ['A', 'G', 'A', 'G'], same('CG'), ['', '', 'TACA', ''], same('CT'), ['GGTA', 'GGTA', 'GGTA', ''], same('CAG')]
+
+  const ALIGN = 4.2
+  const SCAN = [6.6, 9.4]
+  const MERGE = [10.6, 14.6]
+  const WALK = 16
+  const EACH = 3.1
+  const END = 32
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const segs = narrow ? SLIM : WIDE
+    const W = narrow ? 350 : 722
+    const H = narrow ? 462 : 432
+    const cols = [] // 열마다 조각 번호와 네 서열의 글자
+    segs.forEach((seg, s) => {
+      const n = Math.max(...seg.map((v) => v.length))
+      for (let i = 0; i < n; i++) cols.push({ s, base: seg.map((v) => v[i] || '') })
+    })
+    const x0 = narrow ? 10 : 96
+    const cell = (W - x0 - 12) / cols.length
+    const tight = narrow ? 14.4 : 21.4 // 그래프에서 칸의 너비
+    const gap = ((W - x0 - 12) - tight * cols.length) / (segs.length - 1)
+    const lift = narrow ? 32 : 36
+    // 갈래의 높이: SNP는 위아래, 삽입은 위, 결실은 비켜 가는 길이 아래
+    const lane = (s, base) => (s === 1 ? (base === 'A' ? -0.72 : 0.72) * lift : s === 3 ? -1.3 * lift : 0)
+    const mid = narrow ? 128 : 122
+    cols.forEach((c, i) => {
+      c.x = x0 + (i + 0.5) * cell
+      c.gx = x0 + (i + 0.5) * tight + c.s * gap
+      c.t = mix(MERGE[0], MERGE[1] - 1.2, i / (cols.length - 1))
+    })
+    const haps = [0, 1, 2, 3].map((h) => {
+      const own = cols.map((c, i) => ({ c, i, base: c.base[h] })).filter((v) => v.base)
+      own.forEach((v, n) => (v.n = n))
+      return own
+    })
+    P = { W, H, narrow, cols, haps, x0, cell, tight, gap, lift, lane, mid, font: view.font }
+    P.row = (h) => (narrow ? 58 + h * 106 : 58 + h * 98)
+    P.out = (h) => (narrow ? 270 + h * 48 : 262 + h * 42)
+    P.outCell = narrow ? 17 : 24
+    P.start = narrow ? cell / 2 + x0 : x0 + cell / 2
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha, w, h, size) {
+    if (alpha <= 0) return
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 3)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+
+  /** 서열 h의 한 글자가 그 시각에 놓이는 자리. 붙은 서열 -> 줄 맞춤 -> 그래프 */
+  function place(h, v, time) {
+    const { x0, cell, row, mid, lane } = P
+    const a = phase(time, ALIGN, ALIGN + 1.8)
+    const m = phase(time, v.c.t, v.c.t + 1.2)
+    const x = mix(mix(x0 + (v.n + 0.5) * cell, v.c.x, a), v.c.gx, m)
+    return { x, y: mix(row(h), mid + lane(v.c.s, v.base), m), m }
+  }
+  /** 서열 h의 길. 글자 자리를 잇고, 결실을 건너뛰는 길은 아래로 비켜 간다 */
+  function route(h, time) {
+    const { haps, lift, narrow } = P
+    const spread = narrow ? 2.6 : 3.4
+    const pts = []
+    haps[h].forEach((v, i) => {
+      const p = place(h, v, time)
+      const o = (h - 1.5) * spread * p.m
+      const prev = pts[pts.length - 1]
+      if (prev && v.c.s - prev.s === 2 && v.c.s === 6) {
+        const dip = 1.15 * lift * Math.min(p.m, prev.m)
+        const d = P.tight * 1.2
+        pts.push({ x: prev.x + d, y: prev.y + dip, s: 5 }, { x: p.x - d, y: p.y + o + dip, s: 5 })
+      }
+      pts.push({ x: p.x, y: p.y + o, s: v.c.s, m: p.m })
+    })
+    return pts
+  }
+  function trace(pen, pts, ext) {
+    pen.beginPath()
+    pen.moveTo(pts[0].x - ext, pts[0].y)
+    pen.lineTo(pts[0].x, pts[0].y)
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1], pts[i]]
+      const mx = (a.x + b.x) / 2
+      if (Math.abs(a.y - b.y) < 0.5) pen.lineTo(b.x, b.y)
+      else pen.bezierCurveTo(mx, a.y, mx, b.y, b.x, b.y)
+    }
+    const e = pts[pts.length - 1]
+    pen.lineTo(e.x + ext, e.y)
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, cols, haps, cell, tight, mid, lift, row, out, outCell, x0 } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const names = [L('기준 서열', 'Reference'), L('일배체형 1', 'Haplotype 1'), L('일배체형 2', 'Haplotype 2'), L('일배체형 3', 'Haplotype 3')]
+    const born = (h) => phase(time, 0.2 + 0.5 * h, 0.9 + 0.5 * h)
+    const merged = phase(time, MERGE[0], MERGE[0] + 0.8)
+    const done = phase(time, MERGE[1], MERGE[1] + 0.6)
+    const tw = mix(Math.min(cell - 2, 25), tight - 1.4, merged)
+    const th = narrow ? 19 : mix(25, 22, merged)
+    const ts = narrow ? 12 : mix(15, 13.5, merged)
+
+    // 열을 훑으며 네 글자가 같은지 본다.
+    const sweep = clamp((time - SCAN[0]) / (SCAN[1] - SCAN[0])) * cols.length
+    const seen = 1 - merged
+    if (time > SCAN[0] - 0.3 && seen > 0) {
+      cols.forEach((c, i) => {
+        const diff = c.base.some((b) => b !== c.base[0])
+        const now = clamp(1 - Math.abs(sweep - i - 0.5) / 1.1) * phase(time, SCAN[0] - 0.3, SCAN[0]) * (1 - phase(time, SCAN[1], SCAN[1] + 0.4))
+        const a = Math.max(diff && sweep > i ? 0.85 : 0, now * 0.85) * seen
+        if (a <= 0) return
+        pen.fillStyle = rgba(MARK, a)
+        pen.fillRect(c.x - cell / 2, row(0) - 22, cell + 0.5, row(3) - row(0) + 44)
+      })
+    }
+
+    // 지금 따라가는 서열
+    const turn = Math.floor((time - WALK) / EACH)
+    const step = clamp((time - WALK - turn * EACH) / (EACH - 0.7))
+    if (time > WALK && turn < 4) {
+      const pts = route(turn, time)
+      const fade = 1 - phase(time, WALK + (turn + 1) * EACH - 0.45, WALK + (turn + 1) * EACH)
+      const head = mix(pts[0].x - tight, pts[pts.length - 1].x + tight, step)
+      pen.save()
+      pen.beginPath()
+      pen.rect(0, 0, head, H)
+      pen.clip()
+      trace(pen, pts, tight * 0.6)
+      pen.strokeStyle = rgba(MARK, fade)
+      pen.lineWidth = th + 9
+      pen.lineJoin = 'round'
+      pen.stroke()
+      pen.restore()
+    }
+
+    // 길
+    for (let h = 0; h < 4; h++) {
+      const pts = route(h, time)
+      trace(pen, pts, (narrow ? 8 : cell * 0.5) + 3)
+      pen.strokeStyle = rgba(PATH[h], born(h))
+      pen.lineWidth = narrow ? 2 : 2.6
+      pen.stroke()
+    }
+    // 글자. 같은 글자는 한 칸에 겹친다
+    for (let h = 3; h >= 0; h--) for (const v of haps[h]) {
+      const p = place(h, v, time)
+      tile(pen, p.x, p.y, v.base, born(h), tw, th, ts)
+    }
+
+    // 이름
+    names.forEach((name, h) => {
+      const a = born(h) * (1 - merged)
+      if (narrow) text(pen, x0, row(h) - 17, name, a, { size: 12, weight: 600, color: PATH[h], halo: true })
+      else text(pen, x0 - 12, row(h) + 4, name, a, { size: 12, weight: 600, align: 'right', color: PATH[h] })
+    })
+    // 다른 자리의 이름
+    const at = (s) => {
+      const c = cols.filter((v) => v.s === s)
+      return [(c[0].x + c[c.length - 1].x) / 2, (c[0].gx + c[c.length - 1].gx) / 2]
+    }
+    const tags = [[1, L('SNP', 'SNP'), -1.5], [3, L('삽입', 'Insertion'), -1.9], [5, L('결실', 'Deletion'), 1.75]]
+    for (const [s, name, up] of tags) {
+      const [x, gx] = at(s)
+      const i = cols.findIndex((c) => c.s === s)
+      const a = clamp(sweep - i) * (1 - merged)
+      text(pen, x, row(3) + 39, name, a, { size: narrow ? 12 : 13, weight: 700, align: 'center' })
+      text(pen, gx, mid + up * lift + (up > 0 ? 6 : 0), name, done, { size: narrow ? 12 : 13, weight: 700, align: 'center', halo: true })
+    }
+    if (!narrow) text(pen, x0 - 12, mid + 4, L('판게놈', 'Pangenome'), done, { size: 12, weight: 700, align: 'right' })
+    if (!narrow) text(pen, x0 - 12, mid + 19, L('그래프', 'graph'), done, { size: 12, weight: 700, align: 'right' })
+    if (narrow) text(pen, x0, 24, L('판게놈 그래프', 'Pangenome graph'), done, { size: 12.5, weight: 700 })
+
+    // 길을 따라 읽어 낸 서열
+    for (let h = 0; h < 4; h++) {
+      const t0 = WALK + h * EACH
+      const a = phase(time, t0 - 0.3, t0 + 0.2)
+      if (a <= 0) continue
+      const y = out(h)
+      if (narrow) text(pen, x0, y - 14, names[h], a, { size: 12, weight: 600, color: PATH[h] })
+      else text(pen, x0 - 12, y + 4, names[h], a, { size: 12, weight: 600, align: 'right', color: PATH[h] })
+      const first = haps[h][0].c.gx - tight
+      const last = haps[h][haps[h].length - 1].c.gx + tight
+      const sx = narrow ? x0 : x0
+      haps[h].forEach((v) => {
+        const t = t0 + ((v.c.gx - first) / (last - first)) * (EACH - 0.7)
+        const e = phase(time, t, t + 0.55)
+        if (time < t) return
+        const p = place(h, v, time)
+        tile(pen, mix(p.x, sx + (v.n + 0.5) * outCell, e), mix(p.y, y, e), v.base, 1, mix(tw, outCell - 1.6, e), mix(th, narrow ? 18 : 22, e), narrow ? 12 : 13.5)
+      })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 462] : [722, 432]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < ALIGN - 0.2) return L('네 염색체에서 같은 구간의 서열을 가져온다. 하나는 기준 서열이고 셋은 다른 사람들의 일배체형이다.', 'Take the same stretch of DNA from four chromosomes: one reference and three haplotypes from other people.')
+      if (time < MERGE[0] - 0.3) return L('같은 글자끼리 줄을 맞춘다. 대부분은 네 서열이 똑같고 세 곳만 다르다.', 'Line up the matching letters. Most columns are identical in all four, and only three places differ.')
+      if (time < WALK - 0.2) return L('같은 부분은 한 줄로 겹친다. 다른 곳에서만 길이 갈라졌다가 다시 만난다. 이것이 판게놈 그래프이다.', 'Identical stretches merge into one. Only where the sequences differ does the path split and rejoin. This is a pangenome graph.')
+      if (time < WALK + 4 * EACH) return L('서열마다 자기 길이 있다. 길을 끝까지 따라가면 원래 서열이 그대로 나온다.', 'Each sequence is a path through the graph. Follow it from end to end and the original sequence comes back.')
+      return L('그래프 하나가 네 서열을 모두 담는다. 서열은 지어낸 예시이고, 실제 갈래는 한 글자부터 수천 글자 이상까지 다양하다.', 'One graph holds all four sequences. The letters are invented; real branches range from one letter to many thousands.')
+    },
+    alt: ({ L }) =>
+      L(
+        '네 서열이 같은 글자끼리 겹쳐 그래프 하나가 된다. SNP, 삽입, 결실이 있는 세 곳에서만 길이 갈라졌다가 다시 만난다. 서열마다 자기 길을 따라가면 원래 서열이 나온다.',
+        'Four sequences merge into one graph wherever their letters match. The path splits and rejoins at only three places: a SNP, an insertion and a deletion. Following the path of each sequence returns the original letters.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
