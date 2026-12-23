@@ -32,6 +32,14 @@ The mechanism here is **haploinsufficiency**. *KMT2D* encodes a histone methyltr
 When you have a PTV in one copy of *KMT2D*, you lose about half of the enzyme. That doesn't sound too bad, but development is incredibly sensitive to gene dosage. One good copy just can't make enough enzyme to maintain normal gene expression patterns. The result? Abnormal development, particularly affecting the face, skeleton, heart, and brain—the hallmarks of Kabuki syndrome.
 Look at Figure 1 again: most PTVs hit before the SET domain, meaning the truncated protein is missing the key part that does the methylation. Even if the cell tries to make protein from the mutant allele, it's useless. You're left with just the output from one functioning allele, and that's not enough.
 
+<iframe src="../assets/animations/kmt2d-set-domain.html" title="Why a truncated KMT2D protein cannot methylate histones" loading="lazy" style="display:block;width:100%;height:593px;margin:1.5em 0 1em;border:0">
+
+![Why a truncated KMT2D protein cannot methylate histones](../assets/animations/kmt2d-set-domain.png)
+
+</iframe>
+
+The animation above follows one nonsense mutation from the study, K4527X, which was passed from an affected parent to a child in one family. Protein lengths and domain positions are drawn to scale. The ribosome stops at codon 4,527 of 5,537, and the SET domain begins only at about codon 5,400, so even a truncated protein that survives cannot methylate histones. The numbers of enzymes and marked histone tails are illustrative.
+
 This is textbook dominant inheritance: one mutant copy is sufficient to cause disease. The prevalence of de novo mutations explains why most cases are sporadic (parents are unaffected, but the child has the disorder). When mutations are inherited, it's from an affected parent, confirming the dominant pattern. WES, combined with careful filtering and validation, made it possible to nail down *KMT2D* as the culprit gene, showing how dominant PTVs can derail development by disrupting critical molecular processes.
 
 ---
@@ -66,6 +74,14 @@ These opposing effects are illustrated schematically below. In ASD (top), PTVs a
 ![Ben-Shalom et al. 2017, Biological Psychiatry - Figure 2](../assets/figures/BenShalom2017-BiolPsy-Figure2.jpg)
 
 **Figure: Schematic of NaV1.2 channel function in SCN2A variants**. *In ASD, PTVs and missense variants reduce or eliminate sodium current (haploinsufficiency or loss-of-function), decreasing neuronal excitability. In BIFS and EE, missense variants increase sodium current (gain-of-function), making neurons hyperexcitable and causing seizures. Same gene, opposite functional effects, different diseases. Source: Ben-Shalom, R. et al. (2017). Opposing Effects on NaV1.2 Function Underlie Differences Between SCN2A Variants Causing Intellectual Disability or Infantile Seizures. Biological Psychiatry. https://www.biologicalpsychiatryjournal.com/article/S0006-3223(17)30041-0/fulltext. License: CC-BY-NC-ND.*
+
+<iframe src="../assets/animations/scn2a-loss-and-gain.html" title="How two SCN2A variants change neuronal firing in opposite directions" loading="lazy" style="display:block;width:100%;height:585px;margin:1.5em 0 1em;border:0">
+
+![How two SCN2A variants change neuronal firing in opposite directions](../assets/animations/scn2a-loss-and-gain.png)
+
+</iframe>
+
+The animation above gives three model neurons the same input current. C959X leaves half the usual number of channels, so the neuron fires less. R379H ends in a similar loss by another route: the channel is made but carries no current. I1473M, one of the EE variants in the variant map above, makes a channel that opens at a more negative voltage, so the neuron fires more. The voltage traces and spike counts come from a simplified simulation, not from recordings of patient neurons.
 
 Why are these dominant alleles? Because one mutant copy is enough to cause disease. In ASD, you lose half your channel function from PTVs, or the mutant missense protein disrupts things even in the presence of the normal protein. In BIFS and EE, the hyperactive mutant channels throw off the balance even though you still have normal channels from the other allele. The mutant allele dominates the cellular phenotype.
 
@@ -119,6 +135,14 @@ The study found 145 people with pathogenic variants in *RNU4-2* (causing somethi
 ### How They Cause Disease
 
 These variants disrupt RNA structure and function directly. The mutant snRNA is incorporated into spliceosomes, where it interferes with pre-mRNA splicing. For example, the *RNU4-2* n.64_65insT insertion alters the T-loop structure, disrupting how U4 interacts with U6 (another snRNA component). This impairs recognition of splice sites in pre-mRNA, leading to mis-splicing across the genome. The result? Thousands of genes produce abnormal mRNA isoforms, many of which encode nonfunctional proteins or no protein at all.
+
+<iframe src="../assets/animations/rnu4-2-splice-site.html" title="How one extra base in U4 snRNA shifts the choice of 5′ splice site" loading="lazy" style="display:block;width:100%;height:448px;margin:1.5em 0 1em;border:0">
+
+![How one extra base in U4 snRNA shifts the choice of 5′ splice site](../assets/animations/rnu4-2-splice-site.png)
+
+</iframe>
+
+The animation above shows real U4, U6, and *MAP4K4* sequences. *MAP4K4* is one of the genes whose 5′ splice site choice shifts in people with *RNU4-2* variants; the alternative site lies 24 bases downstream, so the exon becomes 24 bases longer. The loop shape is simplified, and the way the extra base loosens the U6 ACAGAGA sequence is a proposed mechanism rather than an observed one. The numbers of mRNAs are illustrative.
 
 RNA sequencing showed that people with *RNU4-2* variants have altered splicing patterns, particularly at 5′ splice sites. Similarly, *RNU5B-1* and *RNU5A-1* variants disrupt U5's role in aligning exons during splicing. Unlike the haploinsufficiency we saw with *KMT2D* or the gain-of-function in *SCN2A*, this is more like throwing a wrench into a complex machine. The mutant snRNA acts as a dominant allele not because there isn't enough functional RNA (there's still one good copy), but because the defective RNA actively disrupts spliceosome function. The result is global splicing errors that particularly affect the developing brain, causing neurodevelopmental disorders like ReNU syndrome.
 Why dominant? One mutant copy of *RNU4-2* produces enough defective snRNA to mess up splicing, even in the presence of normal snRNA from the other allele. The prevalence of de novo mutations explains why these disorders are usually sporadic. The recurrent n.64_65insT insertion shows that this particular change is especially potent—one bad allele is all it takes. This example expands our understanding of dominant alleles beyond proteins to include non-coding RNAs, showing that WES alone isn't enough for comprehensive genetic diagnosis. Genome sequencing is necessary to catch these non-coding culprits.

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a truncated KMT2D protein cannot methylate histones</title>
+</head>
+<body>
+<noscript><img src="kmt2d-set-domain.png" alt="The K4527X copy of KMT2D stops before the SET domain, and a cell with one working copy marks fewer histones than a cell with two" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 10장. KMT2D 절단 변이와 반수체 기능부전.
+ *
+ * 위: 리보솜이 두 사본의 mRNA를 왼쪽에서 오른쪽으로 읽고 단백질이 그만큼 길어진다. 가로 길이는 아미노산
+ * 5,537개에 비례하고 도메인의 자리는 UniProt O14686을 따른다. K4527X는 Ng et al. 2010에서 환자인 부모가
+ * 자녀에게 전한 변이다. 효소의 일을 하는 SET 도메인(5397~5513)은 맨 끝에 있어 멈춘 자리보다 뒤다.
+ * 아래: 온전한 효소만 히스톤 꼬리에 메틸기(me)를 붙인다. 효소와 뉴클레오솜의 수는 설명을 위한 것이다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const RED = [214, 106, 84]
+  const DARKRED = [186, 66, 46]
+  const BLUE = [92, 126, 178]
+  const PURPLE = [150, 112, 168]
+  const MARK = [255, 205, 72]
+  const CHAIN = [150, 178, 178]
+  const BG = [233, 238, 238]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const LENGTH = 5537
+  const STOP = 4527
+  const DOMAINS = [
+    [170, 218, BLUE], [226, 272, BLUE], [276, 323, BLUE], [1377, 1428, BLUE], [1430, 1477, BLUE], [1504, 1559, BLUE], [5090, 5137, BLUE],
+    [5175, 5321, PURPLE], [5397, 5513, RED],
+  ]
+  const READ = [2.4, 11.4] // 리보솜이 정상 mRNA를 다 읽는 동안
+  const HALT = mix(READ[0], READ[1], STOP / LENGTH)
+  const FOLD = [12.6, 14.2]
+  const WORK = 15
+  const VISIT = 3.4 // 효소가 뉴클레오솜 하나에 머무는 시간과 옮겨 가는 시간
+  const COUNT = 8
+  const END = 28
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const x0 = narrow ? 14 : 24
+    P = { W, H: narrow ? 520 : 494, narrow, font: view.font, x0, span: W - 2 * x0, copies: [52, 170], cells: narrow ? [348, 478] : [342, 464], r: narrow ? 12 : 15 }
+    P.pitch = P.span / COUNT
+  }
+  const X = (aa) => P.x0 + (aa / LENGTH) * P.span
+
+  function text(pen, str, x, y, { size = 13, weight = 400, a = 1, align = 'left', color = INK, style = '' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+  /** 유전자 이름만 기울여 쓴다 */
+  function label(pen, str, x, y, options) {
+    for (const part of str.split(/(KMT2D)/)) if (part) x += text(pen, part, x, y, { ...options, style: part === 'KMT2D' ? 'italic' : '' })
+  }
+
+  function ribosome(pen, x, y, a) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.fillStyle = 'rgb(176,190,176)'
+    pen.beginPath()
+    pen.ellipse(x, y + 9, 15, 8, 0, 0, 7)
+    pen.fill()
+    pen.fillStyle = 'rgb(140,160,146)'
+    pen.beginPath()
+    pen.moveTo(x - 19, y + 1)
+    pen.bezierCurveTo(x - 22, y - 23, x + 22, y - 23, x + 19, y + 1)
+    pen.closePath()
+    pen.fill()
+    pen.restore()
+  }
+
+  function stopSign(pen, x, y, r, a) {
+    if (a <= 0) return
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) pen.lineTo(x + r * Math.cos((i + 0.5) * Math.PI / 4), y + r * Math.sin((i + 0.5) * Math.PI / 4))
+    pen.closePath()
+    pen.fillStyle = rgba(DARKRED, a)
+    pen.fill()
+    pen.fillStyle = `rgba(255,255,255,${a})`
+    pen.fillRect(x - r * 0.55, y - 1.3, r * 1.1, 2.6)
+  }
+
+  /** 펼친 단백질. 리보솜이 읽은 데까지만 있다. */
+  function chain(pen, y, read, a) {
+    if (read < 20) return
+    pen.fillStyle = rgba(CHAIN, a)
+    pen.beginPath()
+    pen.roundRect(X(0), y - 3, X(read) - X(0), 6, 3)
+    pen.fill()
+    for (const [from, to, color] of DOMAINS) {
+      if (read <= from) continue
+      const w = X(Math.min(read, to)) - X(from)
+      const tall = color === RED ? 11 : 8
+      pen.fillStyle = rgba(color, a)
+      pen.beginPath()
+      pen.roundRect(X(from), y - tall, Math.max(1, w), 2 * tall, Math.min(2.5, w / 2))
+      pen.fill()
+    }
+  }
+
+  function transcript(pen, time, n, view) {
+    const { L } = view
+    const y = P.copies[n]
+    const variant = n === 1
+    const last = variant ? STOP : LENGTH
+    const read = LENGTH * clamp((time - READ[0]) / (READ[1] - READ[0]))
+    const at = Math.min(read, last)
+    label(pen, variant ? L('KMT2D 변이 사본: K4527X', 'KMT2D copy with K4527X') : L('KMT2D 정상 사본', 'Normal copy of KMT2D'), P.x0, y - 34, { size: 13.5, weight: 600, color: variant ? DARKRED : INK })
+
+    /* mRNA: 코돈 눈금이 있는 가닥 */
+    for (const [from, to, a] of variant ? [[0, STOP, 1], [STOP, LENGTH, 0.35]] : [[0, LENGTH, 1]]) {
+      pen.fillStyle = rgba(TEAL, a)
+      pen.fillRect(X(from), y - 1.2, X(to) - X(from), 2.4)
+      for (let x = X(from) + 3; x < X(to) - 1; x += 6) pen.fillRect(x, y, 1.2, 5)
+    }
+    text(pen, 'mRNA', P.W - P.x0, y - 14, { size: 11, align: 'right', a: 0.8 * (1 - phase(time, READ[1] - 1.2, READ[1] - 0.4) + phase(time, FOLD[0], FOLD[0] + 0.5)) })
+    const gone = variant ? phase(time, HALT + 0.5, HALT + 1.3) : phase(time, READ[1] + 0.1, READ[1] + 0.8)
+    ribosome(pen, X(at), y - 26 * gone, phase(time, 0.8, 1.6) * (1 - gone))
+    if (variant) {
+      const pop = flash(time, HALT, 1.4)
+      if (pop > 0.02) {
+        pen.fillStyle = rgba(MARK, 0.9 * pop)
+        pen.beginPath()
+        pen.arc(X(STOP), y, 17, 0, 7)
+        pen.fill()
+      }
+      stopSign(pen, X(STOP), y, 8, 1)
+    }
+
+    /* 단백질 */
+    const py = y + 28
+    chain(pen, py, at, 1)
+    if (variant) {
+      const miss = phase(time, READ[1] - 0.6, READ[1])
+      if (miss > 0) {
+        pen.setLineDash([3, 3])
+        pen.lineWidth = 1.2
+        pen.strokeStyle = rgba(DARKRED, 0.9 * miss)
+        pen.beginPath()
+        pen.roundRect(X(STOP) + 3, py - 11, X(LENGTH) - X(STOP) - 3, 22, 4)
+        pen.stroke()
+        pen.setLineDash([])
+        text(pen, L('SET 없음', 'no SET domain'), P.W - P.x0, py + 23, { size: 12, weight: 600, align: 'right', color: DARKRED, a: miss })
+      }
+    } else {
+      text(pen, L('SET: 메틸기를 붙이는 부분', 'SET: adds methyl groups'), P.W - P.x0, py + 23, { size: 12, weight: 600, align: 'right', color: DARKRED, a: phase(time, READ[1] - 0.3, READ[1] + 0.2) })
+    }
+    text(pen, L('단백질', 'protein'), P.x0, py + 21, { size: 11, a: 0.8 * phase(time, READ[0] + 0.4, READ[0] + 1) })
+  }
+
+  /** 접힌 효소. 붉은 집게가 SET 도메인이고 bite는 꼬리를 문 정도 */
+  function enzyme(pen, x, y, { set, bite = 0, a = 1, size = 1 }) {
+    if (a <= 0) return
+    pen.save()
+    pen.translate(x, y)
+    pen.scale(size, size)
+    pen.globalAlpha = a
+    if (set) {
+      pen.strokeStyle = rgba(RED)
+      pen.lineWidth = 6
+      pen.lineCap = 'round'
+      const gape = mix(8.5, 5.5, bite)
+      for (const s of [-1, 1]) {
+        pen.beginPath()
+        pen.moveTo(s * 5, 6)
+        pen.quadraticCurveTo(s * (gape + 4), 12, s * gape, 19)
+        pen.stroke()
+      }
+    }
+    pen.fillStyle = rgba(CHAIN)
+    pen.beginPath()
+    pen.moveTo(-17, 1)
+    pen.bezierCurveTo(-19, -14, -5, -17, 2, -13)
+    pen.bezierCurveTo(12, -18, 20, -8, 16, 1)
+    if (set) pen.bezierCurveTo(15, 10, -15, 10, -17, 1)
+    else {
+      pen.bezierCurveTo(15, 6, 9, 3, 6, 8)
+      pen.lineTo(1, 3)
+      pen.lineTo(-4, 9)
+      pen.bezierCurveTo(-9, 5, -16, 8, -17, 1)
+    }
+    pen.fill()
+    pen.fillStyle = rgba(BLUE)
+    for (const [cx, cy] of [[-9, -5], [-1, -7.5]]) {
+      pen.beginPath()
+      pen.arc(cx, cy, 3.4, 0, 7)
+      pen.fill()
+    }
+    if (set) {
+      pen.fillStyle = rgba(PURPLE)
+      pen.beginPath()
+      pen.arc(8, -4, 3.8, 0, 7)
+      pen.fill()
+    }
+    pen.restore()
+  }
+
+  const nucleosome = (n, i) => [P.x0 + (i + 0.5) * P.pitch, P.cells[n]]
+  const tail = (n, i) => {
+    const [x, y] = nucleosome(n, i)
+    return [x + 1, y - P.r - 15]
+  }
+  /** 효소마다 뉴클레오솜 두 곳을 차례로 들른다. 정상 세포는 효소 넷, 변이가 있는 세포는 둘이다. */
+  const TEAMS = [
+    [[0, 1], [2, 3], [4, 5], [6, 7]],
+    [[1, 2], [5, 6]],
+  ]
+  const arrive = (k) => WORK + 0.9 + k * VISIT
+  const marked = (n, i) => {
+    for (const team of TEAMS[n]) if (team.includes(i)) return arrive(team.indexOf(i)) + 1.2 + 0.23 * (i % 4)
+    return Infinity
+  }
+
+  function chromatin(pen, time, n, view) {
+    const { L } = view
+    const a = mix(0.4, 1, phase(time, FOLD[1] - 0.6, WORK)) // 번역하는 동안에는 흐리게 기다린다
+    const base = P.cells[n]
+    const r = P.r
+    text(pen, n ? L('변이 사본이 하나 있는 세포', 'Cell with one K4527X copy') : L('두 사본이 모두 정상인 세포', 'Cell with two normal copies'), P.x0, base - (P.narrow ? 82 : 78), { size: 13.5, weight: 600, a, color: n ? DARKRED : INK })
+    pen.save()
+    pen.globalAlpha = a
+    /* 뉴클레오솜 사이를 잇는 DNA */
+    pen.strokeStyle = rgba(TEAL)
+    pen.lineWidth = 2.6
+    pen.beginPath()
+    pen.moveTo(0, base + r * 0.5)
+    for (let i = 0; i < COUNT; i++) {
+      const [x] = nucleosome(n, i)
+      pen.lineTo(x - r, base + r * 0.3)
+      pen.moveTo(x + r, base + r * 0.3)
+    }
+    pen.lineTo(P.W, base + r * 0.5)
+    pen.stroke()
+    for (let i = 0; i < COUNT; i++) {
+      const [x, y] = nucleosome(n, i)
+      // 히스톤 꼬리
+      const [tx, ty] = tail(n, i)
+      pen.strokeStyle = 'rgb(170,140,96)'
+      pen.lineWidth = 2.4
+      pen.lineCap = 'round'
+      pen.beginPath()
+      pen.moveTo(x - 3, y - r + 4)
+      pen.bezierCurveTo(x - 9, y - r - 6, x + 8, y - r - 7, tx, ty)
+      pen.stroke()
+      // 히스톤 여덟 개 뭉치와 두 바퀴 감긴 DNA
+      pen.fillStyle = 'rgb(222,204,170)'
+      pen.beginPath()
+      pen.ellipse(x, y, r, r * 0.92, 0, 0, 7)
+      pen.fill()
+      pen.lineWidth = 2.6
+      pen.strokeStyle = rgba(TEAL)
+      for (const d of [-0.28, 0.3]) {
+        pen.beginPath()
+        pen.ellipse(x, y + d * r, r + 1.5, r * 0.4, 0, 0.05, Math.PI - 0.05)
+        pen.stroke()
+      }
+    }
+    pen.restore()
+    /* 메틸기 */
+    for (let i = 0; i < COUNT; i++) {
+      const at = marked(n, i)
+      const on = phase(time, at, at + 0.35)
+      if (on <= 0) continue
+      const [tx, ty] = tail(n, i)
+      const pop = flash(time, at, 1.6)
+      pen.fillStyle = rgba(MARK, 0.95 * pop)
+      pen.beginPath()
+      pen.arc(tx, ty - 1, 18, 0, 7)
+      pen.fill()
+      pen.fillStyle = rgba(DARKRED, on)
+      pen.beginPath()
+      pen.roundRect(tx - 11, ty - 8, 22, 14, 7)
+      pen.fill()
+      text(pen, 'me', tx, ty - 0.5, { size: 11, weight: 600, align: 'center', color: [255, 255, 255], a: on })
+    }
+    /* 효소 */
+    TEAMS[n].forEach((team, e) => {
+      const from = [P.x0 + P.span * ((e + 0.5) / TEAMS[n].length), base - 88]
+      const over = (i) => {
+        const [x, y] = tail(n, i)
+        return [x, y - 13]
+      }
+      let [x, y] = from
+      let bite = 0
+      const stops = [from, ...team.map(over)]
+      team.forEach((i, k) => {
+        const u = phase(time, arrive(k) - (k ? 1.1 : 1.3), arrive(k))
+        if (u <= 0) return
+        const [a0, b0] = stops[k]
+        const [a1, b1] = stops[k + 1]
+        x = mix(a0, a1, u)
+        y = mix(b0, b1, u) - (k ? 22 * Math.sin(Math.PI * u) : 0)
+        bite = phase(time, arrive(k) + 0.2, marked(n, i)) * (1 - phase(time, marked(n, i) + 0.35, marked(n, i) + 0.7))
+      })
+      // 일을 마친 뒤 꼬리 위로 물러나 표지가 보이게 한다
+      const rest = phase(time, marked(n, team[1]) + 0.5, marked(n, team[1]) + 1.2)
+      const between = phase(time, marked(n, team[0]) + 0.5, marked(n, team[0]) + 1)
+      y -= (P.narrow ? 13 : 13) * Math.max(rest, between * (1 - phase(time, arrive(1) - 0.5, arrive(1))))
+      enzyme(pen, x, y, { set: true, bite, a: phase(time, WORK - 0.3, WORK + 0.3), size: P.narrow ? 0.72 : 0.88 })
+    })
+    if (n) {
+      /* 짧은 단백질은 메틸기를 붙이지 못한다 */
+      const spots = P.narrow ? [3.5, 7.5] : [3.5, 7.5]
+      spots.forEach((s, e) => {
+        const x = P.x0 + s * P.pitch + 5 * Math.sin(time * 0.9 + e * 2)
+        enzyme(pen, x - (P.narrow && e ? 0 : 0), base - r - 36 + 3 * Math.sin(time * 1.2 + e), { set: false, a: 0.62 * phase(time, WORK, WORK + 0.6), size: P.narrow ? 0.72 : 0.88 })
+      })
+    }
+    const total = Array.from({ length: COUNT }, (_, i) => marked(n, i)).filter((t) => t <= time).length
+    text(pen, L(`메틸화된 히스톤 꼬리 ${total}개`, `${total} tails methylated`), P.W - P.x0, base - (P.narrow ? 82 : 78), { size: 13, weight: 600, align: 'right', a: a * phase(time, arrive(0) + 0.8, arrive(0) + 1.2), color: TEAL })
+  }
+
+  function paint(pen, time, view) {
+    pen.fillStyle = rgba(BG)
+    pen.fillRect(0, 0, P.W, P.H)
+    transcript(pen, time, 0, view)
+    transcript(pen, time, 1, view)
+    /* 단백질이 접혀 세포로 옮겨 간다 */
+    const u = phase(time, FOLD[0], FOLD[1])
+    const seen = phase(time, FOLD[0], FOLD[0] + 0.3) * (1 - phase(time, FOLD[1], FOLD[1] + 0.5))
+    if (seen > 0) for (const n of [0, 1]) enzyme(pen, mix(X(LENGTH) - 60, P.W / 2 + (n ? 60 : -60), u), mix(P.copies[n] + 28, P.cells[1] - 60, u), { set: !n, a: seen })
+    chromatin(pen, time, 0, view)
+    chromatin(pen, time, 1, view)
+  }
+
+  function caption(time, { L }) {
+    if (time < HALT - 0.3) return L('가부키 증후군 환자에게는 KMT2D의 정상 사본과 변이 사본이 하나씩 있다. 리보솜이 두 mRNA를 왼쪽부터 읽으며 단백질을 잇는다.', 'A person with Kabuki syndrome has one normal copy of KMT2D and one variant copy. Ribosomes read both mRNAs from the left and build the protein.')
+    if (time < FOLD[1] - 0.6) return L('K4527X는 4,527번째 코돈을 정지 신호로 바꾼다. 히스톤에 메틸기를 붙이는 SET 도메인은 단백질의 맨 끝에 있어 만들어지지 않는다.', 'K4527X turns codon 4,527 into a stop. The SET domain, which adds methyl groups to histones, sits at the very end and is never made.')
+    if (time < arrive(1) + 1.6) return L('온전한 효소는 붉은 SET 도메인으로 히스톤 꼬리를 물어 메틸기(me)를 붙인다. 짧은 단백질에는 그 부분이 없다.', 'Full-length enzymes grip histone tails with the red SET domain and add methyl groups (me). The short protein has no such part.')
+    return L('일하는 사본이 하나이면 효소가 절반쯤이고 같은 시간에 표지되는 히스톤도 적다. 이것이 반수체 기능부전이다. 개수는 설명을 위한 것이다.', 'With one working copy there is about half the enzyme, and fewer histones are marked in the same time. This is haploinsufficiency. The counts are illustrative.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 520] : [722, 494]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('KMT2D의 K4527X 사본은 SET 도메인에 닿기 전에 번역이 끝난다. 같은 시간에 두 사본이 정상인 세포는 히스톤 꼬리 8개를, 변이 사본이 있는 세포는 4개를 메틸화한다.', 'Translation of the K4527X copy of KMT2D ends before the SET domain. In the same time, a cell with two normal copies methylates 8 histone tails and a cell with one K4527X copy methylates 4.'),
+  })
+})()
+</script>
+</body>
+</html>

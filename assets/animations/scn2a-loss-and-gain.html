@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How two SCN2A variants change neuronal firing in opposite directions</title>
+</head>
+<body>
+<noscript><img src="scn2a-loss-and-gain.png" alt="Sodium channels in a neuron's membrane and its voltage trace: 5 spikes with two normal copies of SCN2A, 3 with C959X in one copy, 11 with I1473M in one copy" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 10장. SCN2A의 기능 상실과 기능 획득.
+ *
+ * 신경세포 막의 NaV1.2 통로가 전압에 따라 열리고 막히는 동안 막전압이 그려진다. 전압과 통로의 상태는
+ * 아래 simulate()의 Hodgkin-Huxley 방식 계산에서 나온다. 세 줄은 받는 자극 전류가 같다.
+ *   정상        : 두 사본 모두 정상
+ *   C959X       : 한 사본이 통로를 만들지 못해 나트륨 전도도가 절반(Ben-Shalom et al. 2017의 모형과 같은 가정)
+ *   I1473M      : 한 사본의 활성화 전압이 14 mV 낮다(Ogiwara et al. 2009: -17.1 -> -31.3 mV)
+ * 전압의 모양과 스파이크 수는 모의 계산이며 환자의 기록이 아니다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const RED = [214, 106, 84]
+  const ION = [214, 150, 20]
+  const MARK = [255, 205, 72]
+  const BG = [233, 238, 238]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const SHIFT = -14 // mV
+  const INPUT = 6 // 자극 전류
+  const [ON, OFF, FROM, TO] = [20, 100, 12, 108] // ms
+  const HALF = 4 // 사본마다 그리는 통로 수
+  const PLAY = [[3.2, 10.4], [11.6, 18.4], [19.6, 27.6]] // 줄마다 재생하는 때(초)
+  const PARK = 28.2 // 줄마다 첫 스파이크로 돌아가 멈추는 때
+  const END = 32
+
+  /* 막전압 계산 */
+  function simulate(normal, variant, shift) {
+    const curve = (v, half, k) => 1 / (1 + Math.exp(-(v - half) / k))
+    const dt = 0.01
+    let v = -72
+    let n = curve(v, -28, 9)
+    let p = curve(v, -38, 8)
+    const kinds = [0, shift].map((s) => ({ s, m: curve(v, -36 + s, 6.5), h: 1 - curve(v, -66, 6) }))
+    const rows = []
+    const spikes = []
+    let up = false
+    for (let i = 0; i * dt < TO + 0.05; i++) {
+      const t = i * dt
+      for (const k of kinds) {
+        k.m += (dt * (curve(v, -36 + k.s, 6.5) - k.m)) / (0.05 + 0.25 * Math.exp(-(((v + 38) / 30) ** 2)))
+        k.h += (dt * (1 - curve(v, -60, 6) - k.h)) / (0.4 + 6 / (1 + Math.exp((v + 50) / 9)))
+      }
+      n += (dt * (curve(v, -28, 9) - n)) / (0.6 + 3 * Math.exp(-(((v + 50) / 30) ** 2)))
+      p += (dt * (curve(v, -38, 8) - p)) / 40
+      const open = kinds.map((k) => k.m ** 3 * k.h)
+      const input = t >= ON && t < OFF ? INPUT : 0
+      v += dt * (input - 100 * (normal * open[0] + variant * open[1]) * (v - 60) - 30 * n ** 4 * (v + 88) - 1.2 * p * (v + 88) - 0.12 * (v + 70))
+      if (v > 0 && !up) spikes.push(t)
+      up = v > 0 || (up && v > -30)
+      if (i % 5 === 0) rows.push({ t, v, open, m: kinds.map((k) => k.m), h: kinds.map((k) => k.h) })
+    }
+    return { rows, spikes }
+  }
+
+  /** 통로가 열려 있는 동안 천천히 재생하도록 재생 시각과 계산 시각을 잇는다. */
+  function warp(rows) {
+    let sum = 0
+    const at = rows.map((r) => {
+      if (r.t < FROM) return 0
+      sum += 1 + 18 * Math.sqrt(Math.max(...r.open))
+      return sum
+    })
+    return at.map((s) => s / sum)
+  }
+
+  const CASES = [
+    { name: ['두 사본 모두 정상', 'Both copies normal'], sim: simulate(0.5, 0.5, 0), kind: 'normal', color: TEAL },
+    { name: ['한 사본에 C959X(자폐): 통로가 생기지 않는다', 'C959X in one copy (autism): no channel is made'], short: ['한 사본에 C959X(자폐)', 'C959X in one copy (autism)'], sim: simulate(0.5, 0, 0), kind: 'missing', color: INK },
+    { name: ['한 사본에 I1473M(뇌전증성 뇌병증): 너무 쉽게 열린다', 'I1473M in one copy (epileptic encephalopathy): opens too easily'], short: ['한 사본에 I1473M(뇌전증성 뇌병증)', 'I1473M in one copy (epileptic encephalopathy)'], sim: simulate(0.5, 0.5, SHIFT), kind: 'gain', color: RED },
+  ]
+  const random = seeded(12)
+  const levels = Array.from({ length: HALF }, (_, i) => 0.012 + 0.006 * ((i * 3) % HALF)) // 통로마다 조금씩 다른 열림 문턱
+  CASES.forEach((c, row) => {
+    c.at = warp(c.sim.rows)
+    const [from, to] = PLAY[row]
+    c.channels = Array.from({ length: 2 * HALF }, (_, i) => {
+      const copy = i % 2
+      const level = levels[i >> 1]
+      const opens = []
+      c.sim.rows.forEach((r, k) => {
+        if (r.t < FROM) return
+        const sec = mix(from, to, c.at[k])
+        const now = r.open[copy] > level
+        const last = opens[opens.length - 1]
+        if (now && (!last || last.done)) opens.push({ a: sec, b: sec })
+        else if (now) last.b = sec
+        else if (last) last.done = true
+      })
+      return { copy, level, opens, x: i }
+    })
+    // 멈춰 보여 줄 순간: 정상과 C959X는 첫 스파이크의 통로가 모두 열린 때, I1473M은 변이 통로만 먼저 열린 때
+    const all = c.channels.filter((q) => !(c.kind === 'missing' && q.copy))
+    c.park = c.sim.rows.findIndex((r) => r.t > ON && all.every((q) => (c.kind === 'gain' && !q.copy ? r.open[0] < 0.006 : r.open[q.copy] > q.level)))
+  })
+  const drift = Array.from({ length: 60 }, () => [random(), random(), random()])
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 646 : 486
+    P = { W, H, narrow, font: view.font, count: narrow ? 6 : 8 }
+    P.rows = CASES.map((_, i) => {
+      if (narrow) {
+        const y = 16 + i * 214
+        return { y, mx: 12, mw: 326, my: y + 72, tx: 12, tw: 326, ty: y + 122, th: 48 }
+      }
+      const y = 18 + i * 154
+      return { y, mx: 22, mw: 360, my: y + 84, tx: 412, tw: 288, ty: y + 32, th: 94 }
+    })
+  }
+
+  function text(pen, str, x, y, { size = 13, weight = 400, a = 1, align = 'left', color = INK } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+
+  function membrane(pen, R, a) {
+    const step = P.narrow ? 7.4 : 8
+    pen.lineWidth = 1
+    for (let x = R.mx + 4; x <= R.mx + R.mw - 3; x += step) {
+      pen.strokeStyle = `rgba(150,168,170,${0.75 * a})`
+      pen.beginPath()
+      for (const s of [-1, 1]) for (const d of [-1.5, 1.5]) {
+        pen.moveTo(x + d, R.my + s * 12)
+        pen.lineTo(x + d, R.my + s * 1.5)
+      }
+      pen.stroke()
+      pen.fillStyle = `rgba(172,188,190,${a})`
+      for (const s of [-1, 1]) {
+        pen.beginPath()
+        pen.arc(x, R.my + s * 14.5, 3.4, 0, 7)
+        pen.fill()
+      }
+    }
+  }
+
+  /** 통로 하나의 단면. gate 0은 닫힘, 1은 열림. sensor는 전압 감지부가 올라간 정도, plug는 비활성화 마개 */
+  function channel(pen, x, y, color, { gate, sensor, plug, a }) {
+    const w = 13
+    const top = y - 27
+    const bottom = y + 25
+    pen.fillStyle = rgba(BG, a)
+    pen.fillRect(x - w - 5, y - 19, 2 * w + 10, 38)
+    for (const s of [-1, 1]) {
+      const inner = s * mix(0.6, 5.2, gate)
+      pen.beginPath()
+      pen.moveTo(x + s * (w + 4), top + 4)
+      pen.quadraticCurveTo(x + s * (w + 3), top, x + s * w, top)
+      pen.lineTo(x + s * 8, top)
+      pen.quadraticCurveTo(x + s * 4, y - 14, x + s * 4.6, y - 2)
+      pen.lineTo(x + inner, y + 13)
+      pen.lineTo(x + inner, bottom - 4)
+      pen.quadraticCurveTo(x + inner + s, bottom, x + inner + s * 5, bottom)
+      pen.lineTo(x + s * w, bottom)
+      pen.quadraticCurveTo(x + s * (w + 4), bottom, x + s * (w + 4), bottom - 4)
+      pen.closePath()
+      pen.fillStyle = rgba(color, a)
+      pen.fill()
+      // 전압 감지부(S4)의 양전하
+      const sy = y + mix(8, -9, sensor)
+      pen.fillStyle = `rgba(255,255,255,${0.95 * a})`
+      pen.beginPath()
+      pen.arc(x + s * 11.2, sy, 4, 0, 7)
+      pen.fill()
+      pen.strokeStyle = rgba(color, a)
+      pen.lineWidth = 1.3
+      pen.beginPath()
+      pen.moveTo(x + s * 11.2 - 2.2, sy)
+      pen.lineTo(x + s * 11.2 + 2.2, sy)
+      pen.moveTo(x + s * 11.2, sy - 2.2)
+      pen.lineTo(x + s * 11.2, sy + 2.2)
+      pen.stroke()
+    }
+    // 안쪽에서 구멍을 막는 마개
+    const px = x + mix(15, 0, plug)
+    const py = bottom + mix(8, 1, plug)
+    pen.strokeStyle = rgba(INK, 0.75 * a)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.moveTo(x + w + 1, bottom - 1)
+    pen.quadraticCurveTo(x + 21, bottom + 12, px, py)
+    pen.stroke()
+    pen.fillStyle = rgba(INK, a)
+    pen.beginPath()
+    pen.arc(px, py, 4.3, 0, 7)
+    pen.fill()
+  }
+
+  function ion(pen, x, y, a, r = 3.6) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(ION, a)
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+  }
+
+  function row(pen, time, i, view) {
+    const { L } = view
+    const c = CASES[i]
+    const R = P.rows[i]
+    const [from, to] = PLAY[i]
+    const lit = mix(0.42, 1, phase(time, from - 0.7, from))
+    const rows = c.sim.rows
+    const parked = time >= PARK
+    let k
+    if (parked) k = c.park
+    else {
+      const u = clamp((time - from) / (to - from))
+      k = c.at.findIndex((s) => s >= u && s > 0)
+      if (time < from) k = rows.findIndex((r) => r.t >= FROM)
+      if (k < 0 || time >= to) k = rows.length - 1
+    }
+    const now = rows[k]
+
+    text(pen, L(...((P.narrow && c.short) || c.name)), R.mx, R.y, { size: P.narrow ? 13.5 : 14, weight: 600, a: lit, color: c.kind === 'normal' ? INK : c.kind === 'gain' ? [176, 72, 52] : INK })
+
+    /* 막 바깥의 나트륨 이온 */
+    const gap = R.mw / P.count
+    for (let j = 0; j < 22; j++) {
+      const [a, b, d] = drift[(j + i * 20) % 60]
+      ion(pen, R.mx + 6 + ((j + 0.2 + 0.6 * a) / 22) * (R.mw - 12) + 2.5 * Math.sin(time * (0.8 + d) + 6 * b), R.my - 38 - 14 * b + 2 * Math.cos(time * (0.7 + a) + 6 * d), 0.85 * lit)
+    }
+    membrane(pen, R, lit)
+    c.channels.slice(0, P.count).forEach((q, j) => {
+      const x = R.mx + gap * (j + 0.5)
+      if (c.kind === 'missing' && q.copy) {
+        pen.fillStyle = rgba(BG, lit)
+        pen.setLineDash([3, 3])
+        pen.strokeStyle = rgba(RED, 0.9 * lit)
+        pen.lineWidth = 1.3
+        pen.beginPath()
+        pen.roundRect(x - 16, R.my - 26, 32, 50, 6)
+        pen.stroke()
+        pen.setLineDash([])
+        return
+      }
+      const color = q.copy && c.kind === 'gain' ? RED : TEAL
+      const open = clamp((now.open[q.copy] - q.level * 0.55) / (q.level * 0.6))
+      const sensor = clamp((now.m[q.copy] - 0.08) / 0.5)
+      const plug = clamp((0.42 - now.h[q.copy]) / 0.25) * (now.m[q.copy] > 0.12 || now.h[q.copy] < 0.25 ? 1 : 0) * (1 - open)
+      channel(pen, x, R.my, color, { gate: Math.max(open, plug * 0.75), sensor, plug, a: lit })
+      // 열린 동안 구멍을 지나 들어오는 이온
+      const opens = parked ? (now.open[q.copy] > q.level ? [{ a: PARK, b: 99 }] : []) : q.opens
+      for (const o of opens) {
+        if (time < o.a || time > o.b + 0.7) continue
+        const every = 0.15
+        for (let n = Math.max(0, Math.floor((time - o.a - 0.7) / every)); o.a + n * every <= Math.min(time, Math.max(o.b, o.a + 0.01)); n++) {
+          const u = (time - o.a - n * every) / 0.7
+          if (u < 0 || u > 1) continue
+          const side = drift[(n * 7 + j * 5) % 60]
+          const y = R.my + mix(-38, 50, u)
+          const spread = u < 0.35 ? (side[0] - 0.5) * 26 * (1 - u / 0.35) : u > 0.72 ? ((side[1] - 0.5) * 34 * (u - 0.72)) / 0.28 : 0
+          ion(pen, x + spread, y, u > 0.8 ? (1 - u) / 0.2 : 1)
+        }
+      }
+    })
+
+    /* 막전압 */
+    const X = (t) => R.tx + ((t - FROM) / (TO - FROM)) * R.tw
+    const Y = (v) => R.ty + R.th - ((v + 90) / 155) * R.th
+    pen.fillStyle = `rgba(255,255,255,${0.85 * lit})`
+    pen.fillRect(R.tx, R.ty - 4, R.tw, R.th + 8)
+    pen.fillStyle = `rgba(45,106,106,${0.13 * lit})`
+    pen.fillRect(X(ON), R.ty + R.th + 4 - 6, X(OFF) - X(ON), 6)
+    const last = parked || time >= to ? rows.length - 1 : k
+    if (time >= from - 0.7) {
+      pen.beginPath()
+      let begun = false
+      for (let j = 0; j <= last; j++) {
+        if (rows[j].t < FROM) continue
+        begun ? pen.lineTo(X(rows[j].t), Y(rows[j].v)) : pen.moveTo(X(rows[j].t), Y(rows[j].v))
+        begun = true
+      }
+      pen.strokeStyle = rgba(c.kind === 'gain' ? RED : c.kind === 'missing' ? [92, 126, 178] : TEAL, lit)
+      pen.lineWidth = 1.8
+      pen.lineJoin = 'round'
+      pen.stroke()
+    }
+    if ((time >= from && time < to) || parked) {
+      const a = parked ? phase(time, PARK, PARK + 0.3) : 1
+      pen.fillStyle = rgba(MARK, 0.5 * a)
+      pen.fillRect(X(now.t) - 3, R.ty - 4, 6, R.th + 8)
+      pen.fillStyle = rgba(INK, a)
+      pen.beginPath()
+      pen.arc(X(now.t), Y(now.v), 3.2, 0, 7)
+      pen.fill()
+    }
+    const count = c.sim.spikes.filter((t) => t <= rows[last].t).length
+    if (time > from) {
+      const right = R.tx + R.tw
+      const ty = P.narrow ? R.ty + R.th + 16 : R.y
+      if (time >= to) text(pen, L(`스파이크 ${count}번`, `${count} spikes`), right, ty, { size: 13, weight: 600, align: 'right', a: phase(time, to, to + 0.4), color: c.kind === 'gain' ? [176, 72, 52] : c.kind === 'missing' ? [62, 92, 142] : TEAL })
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    pen.fillStyle = rgba(BG)
+    pen.fillRect(0, 0, P.W, P.H)
+    CASES.forEach((_, i) => row(pen, time, i, view))
+    const R = P.rows[0]
+    const note = L('Na⁺ (세포 밖)', 'Na⁺ (outside the cell)')
+    pen.font = `400 11px ${P.font}`
+    ion(pen, R.mx + R.mw - pen.measureText(note).width - 9, R.y + 1, 1)
+    text(pen, note, R.mx + R.mw, R.y + 1, { size: 11, align: 'right' })
+    if (!P.narrow) text(pen, L('막전압', 'membrane voltage'), R.tx, R.y + 1, { size: 11, a: 0.85 })
+    if (!P.narrow) {
+      const last = P.rows[2]
+      const X = (t) => last.tx + ((t - FROM) / (TO - FROM)) * last.tw
+      text(pen, L('같은 자극 전류', 'same input current'), (X(ON) + X(OFF)) / 2, last.ty + last.th + 16, { size: 11, align: 'center', a: 0.85 })
+    } else {
+      CASES.forEach((_, i) => text(pen, L('막전압, 같은 자극 전류', 'voltage, same input current'), P.rows[i].tx, P.rows[i].ty + P.rows[i].th + 16, { size: 11, a: 0.8 }))
+    }
+  }
+
+  function caption(time, { L }) {
+    if (time < PLAY[0][0] - 0.4) return L('신경세포의 막에는 SCN2A의 두 사본에서 만들어진 나트륨 통로가 섞여 있다. 쉴 때는 모두 닫혀 있다.', 'A neuron’s membrane mixes sodium channels made from both copies of SCN2A. At rest they are all closed.')
+    if (time < PLAY[1][0] - 0.7) return L('자극 전류가 전압을 올리면 통로가 열리고 Na⁺가 쏟아져 들어와 스파이크가 생긴다. 통로는 곧 안쪽 마개로 막혔다가 다시 준비된다.', 'Input current raises the voltage, the channels open, and Na⁺ rushes in to make a spike. A plug on the inside then blocks each channel until it resets.')
+    if (time < PLAY[2][0] - 0.7) return L('C959X는 단백질을 도중에 끊어 그 사본에서는 통로가 나오지 않는다. 통로가 절반이면 같은 자극에도 스파이크가 적다.', 'C959X cuts the protein short, so that copy makes no channel. With half the channels, the same input produces fewer spikes.')
+    if (time < PARK) return L('I1473M 통로(붉은색)는 더 낮은 전압에서 먼저 열린다. 일찍 들어온 Na⁺가 정상 통로까지 열어 스파이크가 잦아진다.', 'I1473M channels (red) open at a lower voltage. The Na⁺ they let in early opens the normal channels too, so spikes come too often.')
+    return L('두 변이 모두 사본 하나만으로 신경세포를 바꾸지만 방향은 반대다. 스파이크 수는 모의 계산의 결과다.', 'Either variant changes the neuron from a single copy, but in opposite directions. Spike counts come from a simulation.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 646] : [722, 486]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('같은 자극에 두 사본이 정상인 신경세포는 스파이크를 5번 낸다. C959X가 있으면 통로가 절반이라 3번, I1473M이 있으면 변이 통로가 먼저 열려 11번 낸다.', 'With the same input, a neuron with two normal copies of SCN2A fires 5 spikes. With C959X it has half the channels and fires 3. With I1473M the variant channels open first and it fires 11.'),
+  })
+  window.__cases = CASES.map((c) => [c.sim.spikes.length, c.park, c.sim.rows[c.park]?.t])
+})()
+</script>
+</body>
+</html>
