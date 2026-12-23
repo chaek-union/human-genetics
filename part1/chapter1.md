@@ -174,7 +174,7 @@ These limitations were addressed two decades later by the Telomere-to-Telomere p
 
 ![Figure 4. What the HGP Left Unfinished - and Why It Mattered](../assets/figures/chapter1_figure4.png)
 
-**Figure 4. What the HGP Left Unfinished - and Why It Mattered.** Despite its achievements, the HGP left approximately 8% of the genome unsequenced or poorly assembled. Left: In the short-read sequencing era (HGP, 2003), highly repetitive regions - centromeres, telomeres, and segmental duplications - remained as gaps because short DNA fragments couldn't reliably span these repeats. Right: The long-read sequencing era enabled the Telomere-to-Telomere (T2T) Consortium to produce the first truly complete, gapless human genome in 2022. These previously missing regions are not "junk" - they play essential roles in cell division, genome stability, and genetic variation.
+**Figure 4. What the HGP Left Unfinished - and Why It Mattered.** Despite its achievements, the HGP left approximately 8% (~240 Mb) of the human genome unsequenced or poorly assembled. (a) Coordinate-locked comparison of acrocentric chromosome 22 between HGP (2003, top) and T2T-CHM13 (2022, bottom) showing the four major repetitive gap classes—telomeres, rDNA arrays, the centromere, and segmental duplications—alongside genome-wide completion (~92% assembled vs 100%). (b) Resolution of a centromeric tandem repeat array: short reads from the HGP era anchor only in unique flanking regions and leave an unassembled gap across identical repeat units, whereas long reads from the T2T era bridge continuously from unique flank A to unique flank B. These previously missing regions are not "junk" - they play essential roles in cell division, genome stability, and genetic variation.
 
 ---
 
