@@ -32,6 +32,14 @@ For an indel, let's say the reference sequence is ATG. A **homozygous reference*
 
 **Compound heterozygous**: Two *different* variants, one on each allele, both disrupt the gene. You might inherit variant A from Mom and variant B from Dad, and both knock out function. This is less common in consanguineous populations (where homozygous variants dominate) but shows up in outbred populations. Studies in Iceland and the ExAC database found 167 and 299 genes, respectively, with compound heterozygous LOF genotypes.
 
+<iframe src="../assets/animations/carrier-parents.html" title="How two healthy carriers can have an affected child" loading="lazy" style="display:block;width:100%;height:538px;margin:1.5em 0 1em;border:0">
+
+![How two healthy carriers can have an affected child](../assets/animations/carrier-parents.png)
+
+</iframe>
+
+The animation follows gene X in two carrier parents. Each parent has one working copy, and its protein is enough. A child receives one copy from each parent, so there are four possible combinations, and each has a 1 in 4 chance. Only the child with two broken copies makes no working protein. The outcome is the same whether the two copies carry the same variant (homozygous) or two different variants (compound heterozygous).
+
 For this discussion, we'll focus mainly on homozygous variants, since they're more prevalent in the consanguineous cohorts that have powered recent recessive disease discoveries.
 
 ---
@@ -41,6 +49,14 @@ For this discussion, we'll focus mainly on homozygous variants, since they're mo
 **Consanguinity**—marriage between close relatives like first or second cousins—dramatically increases the chance of recessive disease because it boosts **autozygosity**: regions of the genome where both your chromosomes are identical by descent (IBD) from a recent common ancestor.
 
 Here's why this matters. Imagine your parents are second cousins. They share a pair of great-grandparents. Any rare mutation those great-grandparents carried has a decent chance of being passed down both family lines to your parents, and then to you—giving you two copies of the same mutant allele. It's like inheriting the same broken tool from both sides of the family.
+
+<iframe src="../assets/animations/autozygous-segment.html" title="How one ancestral chromosome segment reaches a child through both parents" loading="lazy" style="display:block;width:100%;height:591px;margin:1.5em 0 1em;border:0">
+
+![How one ancestral chromosome segment reaches a child through both parents](../assets/animations/autozygous-segment.png)
+
+</iframe>
+
+The animation follows one chromosome through such a family. Recombination in each generation shortens the piece that came from the great-grandfather, but the rare variant T stays on it. When both second cousins pass this piece to their child, the child's two chromosomes match at every site along the overlap. This overlap is the autozygous segment. At any one site, the chance that a child of second cousins has two copies from the same ancestor is 1 in 64. For a child of first cousins it is 1 in 16.
 
 This effect is particularly pronounced in British Pakistani and Bangladeshi communities in the UK, where about 32% of individuals are offspring of second cousins or closer. In a study of 3,222 Pakistani-heritage adults, an average of 5.6% of the coding genome was autozygous—both chromosomes identical by descent. That's orders of magnitude higher than in outbred European populations, where almost no autozygosity exists ([Narasimhan et al 2016, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC4985238/)).
 
@@ -95,6 +111,14 @@ These findings highlight how recessive alleles can influence complex traits thro
 ## Population Genetics and Selection
 
 Recessive alleles, especially harmful ones, face **natural selection** when they become homozygous. If a recessive mutation causes severe disease or death, individuals homozygous for it won't survive to reproduce, and that allele gets removed from the gene pool. This is why truly deleterious recessive alleles remain rare, even in consanguineous populations.
+
+<iframe src="../assets/animations/hidden-in-carriers.html" title="How a recessive allele hides from selection in healthy carriers" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+
+![How a recessive allele hides from selection in healthy carriers](../assets/animations/hidden-in-carriers.png)
+
+</iframe>
+
+Selection is slow because it acts only on people with two broken copies. The animation starts with a simulated population of 200 people in which the broken copy makes up 10% of all copies. Of these 40 broken copies, 36 are in healthy carriers and only 4 are in people with two of them. Even if no one with two broken copies ever has children, the allele falls only from 10% to 5% in ten generations. As it becomes rarer, two copies meet in one person less often, so selection removes it even more slowly.
 
 ![Narasimhan et al. 2016, Science - Figure 2](../assets/figures/Narasimhan2016-Science-Fig2.jpeg)
 

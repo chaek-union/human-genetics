@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How two healthy carriers can have an affected child</title>
+</head>
+<body>
+<noscript><img src="carrier-parents.png" alt="Three cells: a carrier makes working protein from one copy, while a homozygous child and a compound heterozygous child make none" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 12장. 보인자 부모의 망가진 사본 두 개가 자녀에게서 만나는 과정.
+ *
+ * 세포 하나가 사람 하나를 대표한다. 핵 안에 유전자 X의 사본이 두 벌 있다. 청록은 어머니에게서, 파랑은 아버지에게서
+ * 온 사본이다(부모 세포에서는 각자의 두 벌을 한 색으로 그린다). 사본마다 mRNA가 나오고 리보솜이 그것을 읽어
+ * 단백질 사슬을 만든다. 정상 사본의 사슬은 끝까지 이어져 접히고, 붉은 변이가 있는 사본의 사슬은 그 자리에서 끊겨 분해된다.
+ *
+ * 자녀 넷은 부모의 사본 두 벌씩이 만나는 2 × 2 = 4가지 경우를 하나씩 그린 것이다. 자녀마다 확률이 4분의 1이다.
+ * 유전자 X는 본문의 가상 유전자다. 엑손 모양과 단백질 개수는 예시다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const MOM = [45, 106, 106]
+  const DAD = [92, 126, 178]
+  const RED = [214, 106, 84]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const EXONS = [[0, 0.16], [0.25, 0.4], [0.49, 0.6], [0.68, 0.82], [0.9, 1]]
+  const FIRST = 0.33 // 첫 가족의 부모가 함께 지닌 변이의 자리(둘째 엑손)
+  const OTHER = 0.76 // 둘째 가족의 아버지가 지닌 다른 변이의 자리(넷째 엑손)
+
+  /* mRNA에는 엑손만 남는다. 유전자 자리를 mRNA 자리로 바꾼다. */
+  const TOTAL = EXONS.reduce((n, [a, b]) => n + b - a, 0)
+  const spliced = (x) => EXONS.reduce((n, [a, b]) => n + Math.max(0, Math.min(x, b) - a), 0) / TOTAL
+
+  /* ---- 사람 ---- */
+  const mother = [{ from: MOM, bad: null }, { from: MOM, bad: FIRST }]
+  const father = [{ from: DAD, bad: null }, { from: DAD, bad: FIRST }]
+  const children = [0, 1, 2, 3].map((i) => [mother[i & 1], father[i >> 1]]) // 네 가지 조합
+  const working = (copies) => copies.filter((c) => c.bad === null).length
+  const second = [{ from: MOM, bad: FIRST }, { from: DAD, bad: OTHER }]
+
+  /* ---- 시각 ---- */
+  const MAKE = [1.6, 8] // 부모의 단백질
+  const GIVE = 9.8
+  const EACH = 0.85
+  const GROW = [14, 19]
+  const SWAP = [22.4, 23.6]
+  const COME = 23.8
+  const LASTMAKE = [25.2, 29.8]
+  const END = 34
+
+  let P
+  const U = { w: 200, h: 156 } // 세포 하나의 기준 크기
+  function setup({ narrow, font }) {
+    if (narrow) {
+      P = {
+        W: 350, H: 540,
+        mom0: [8, 40, 1.22], dad0: [8, 292, 1.22],
+        mom: [8, 26, 0.81], dad: [180, 26, 0.81],
+        kids: [0, 1, 2, 3].map((i) => [8 + 172 * (i % 2), 206 + 166 * (i >> 1), 0.81]),
+        last: [0, 1, 2].map((i) => [8, 14 + 176 * i, 0.98]),
+      }
+    } else {
+      P = {
+        W: 722, H: 440,
+        mom0: [12, 104, 1.5], dad0: [326, 104, 1.5],
+        mom: [88, 30, 1.13], dad: [408, 30, 1.13],
+        kids: [0, 1, 2, 3].map((i) => [12 + 177 * i, 262, 0.835]),
+        last: [0, 1, 2].map((i) => [12 + 238 * i, 153, 1.11]),
+      }
+    }
+    P.narrow = narrow
+    P.font = font
+  }
+
+  function text(pen, str, x, y, { size = 12, weight = 400, align = 'left', color = INK, a = 1 } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+
+  /** 유전자의 사본 하나: DNA 두 가닥과 엑손. y는 가운데 */
+  const GENE = { x: 32, w: 136, y: [30, 54] }
+  function gene(pen, x, y, w, c, a = 1, k = 1) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.strokeStyle = rgba(c.from, 0.75)
+    pen.lineWidth = 1.2 * k
+    pen.beginPath()
+    for (const d of [-2.6, 2.6]) {
+      pen.moveTo(x - 7 * k, y + d * k)
+      pen.lineTo(x + w + 7 * k, y + d * k)
+    }
+    pen.stroke()
+    pen.fillStyle = rgba(c.from)
+    for (const [p, q] of EXONS) {
+      pen.beginPath()
+      pen.roundRect(x + p * w, y - 6 * k, (q - p) * w, 12 * k, 1.6 * k)
+      pen.fill()
+    }
+    if (c.bad !== null) {
+      pen.fillStyle = rgba(RED)
+      pen.strokeStyle = '#fff'
+      pen.lineWidth = 1.2 * k
+      pen.beginPath()
+      pen.roundRect(x + c.bad * w - 3.2 * k, y - 9.5 * k, 6.4 * k, 19 * k, 1.5 * k)
+      pen.fill()
+      pen.stroke()
+    }
+    pen.restore()
+  }
+
+  /* 접힌 단백질. 구슬 16개가 이어진 사슬이 뭉친 모양 */
+  const BEADS = 16
+  const FOLD = (() => {
+    // 안에서 밖으로 감기는 나선 위에 같은 간격으로 놓는다
+    const random = seeded(5)
+    let turn = 1.2
+    return Array.from({ length: BEADS }, () => {
+      const r = 0.66 * turn + 0.6
+      const at = [r * Math.cos(turn) + 0.9 * (random() - 0.5), r * Math.sin(turn) + 0.9 * (random() - 0.5)]
+      turn += 3.9 / Math.max(r, 2.6)
+      return at
+    })
+  })()
+  function chain(pen, points, color, a) {
+    if (a <= 0 || !points.length) return
+    pen.strokeStyle = rgba(color, a)
+    pen.lineWidth = 2
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    points.forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y)))
+    pen.stroke()
+    pen.fillStyle = rgba(color, a)
+    for (const [x, y] of points) {
+      pen.beginPath()
+      pen.arc(x, y, 2.5, 0, 7)
+      pen.fill()
+    }
+    pen.fillStyle = `rgba(255,255,255,${0.5 * a})`
+    for (const [x, y] of points) {
+      pen.beginPath()
+      pen.arc(x - 0.7, y - 0.8, 0.9, 0, 7)
+      pen.fill()
+    }
+  }
+
+  /** 사본 하나에서 단백질까지. u는 0에서 1까지, 0이면 아직, 1이면 다 만든 뒤 */
+  const ROUNDS = 3
+  const LANE = { w: 78, y: 92, rest: 136 }
+  function express(pen, c, k, u) {
+    if (u <= 0) return
+    const lx = k ? 111 : 11
+    const color = c.from
+    const out = phase(u, 0, 0.18) // mRNA가 핵을 나오는 정도
+    const bye = 1 - phase(u, 0.9, 1)
+    const stop = c.bad === null ? 1 : spliced(c.bad)
+    // mRNA
+    const x = mix(GENE.x, lx, out)
+    const w = mix(GENE.w, LANE.w, out)
+    const y = mix(GENE.y[k], LANE.y, out)
+    const ra = Math.min(phase(u, 0, 0.05), bye)
+    if (ra > 0) {
+      pen.strokeStyle = rgba(color, ra)
+      pen.lineWidth = 3
+      pen.beginPath()
+      for (let i = 0; i <= 40; i++) {
+        const px = x + (i / 40) * w
+        const py = y + 1.1 * Math.sin(i * 0.9)
+        i ? pen.lineTo(px, py) : pen.moveTo(px, py)
+      }
+      pen.stroke()
+      if (c.bad !== null) {
+        pen.fillStyle = rgba(RED, ra)
+        pen.fillRect(x + spliced(c.bad) * w - 2, y - 5, 4, 10)
+      }
+    }
+    // 리보솜이 차례로 지나간다
+    const speed = 0.36 // mRNA 전체를 읽는 데 걸리는 몫
+    for (let n = 0; n < ROUNDS; n++) {
+      const start = 0.18 + 0.15 * n
+      const t = (u - start) / speed
+      if (t <= 0) continue
+      const at = Math.min(t, stop)
+      const rx = lx + at * LANE.w
+      const beads = Math.max(1, Math.round(at * BEADS))
+      const free = clamp((u - start - stop * speed) / 0.13) // 놓아준 뒤
+      const rest = [lx + 14 + 25 * n, LANE.rest]
+      if (free <= 0) {
+        // 리보솜과 자라는 사슬
+        pen.fillStyle = rgba([150, 162, 166], 0.95)
+        pen.beginPath()
+        pen.ellipse(rx, LANE.y - 4.5, 7.5, 5.5, 0, 0, 7)
+        pen.ellipse(rx, LANE.y + 3.5, 6, 3.6, 0, 0, 7)
+        pen.fill()
+        if (t < stop && t > 0) {
+          pen.fillStyle = rgba(MARK)
+          pen.fillRect(rx - 1.5, LANE.y - 3, 3, 6)
+        }
+      }
+      const hang = Array.from({ length: beads }, (_, i) => {
+        const d = beads - 1 - i // 리보솜에서 먼 정도
+        return [rx + 3.4 * Math.sin(d * 0.9), LANE.y + 9 + d * 2.1]
+      })
+      if (c.bad === null) {
+        const f = phase(free, 0, 1)
+        chain(pen, free > 0 ? FOLD.map(([fx, fy], i) => [mix(hang[Math.min(i, beads - 1)][0], rest[0] + fx, f), mix(hang[Math.min(i, beads - 1)][1], rest[1] + fy, f)]) : hang, color, 1)
+      } else {
+        // 짧은 사슬은 접히지 못하고 떨어져 분해된다
+        const gone = clamp((u - start - stop * speed) / 0.24)
+        chain(pen, hang.map(([hx, hy], i) => [hx + gone * 5 * Math.sin(i * 2.3 + n), hy + 16 * gone]), [150, 162, 166].map((v, i) => mix(color[i], v, phase(gone, 0, 0.3))), 1 - phase(gone, 0.35, 1))
+      }
+    }
+  }
+
+  /** 세포 하나 */
+  function cell(pen, [x, y, s], copies, u, { a = 1, sick = 0, genes = [1, 1] } = {}) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.translate(x, y)
+    pen.scale(s, s)
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.18)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(0, 0, U.w, U.h, 34)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = sick > 0 ? rgba([mix(120, RED[0], sick), mix(150, RED[1], sick), mix(150, RED[2], sick)]) : 'rgb(120,150,150)'
+    pen.lineWidth = 1.4 + sick * 1.4
+    pen.beginPath()
+    pen.roundRect(0, 0, U.w, U.h, 34)
+    pen.stroke()
+    pen.fillStyle = 'rgba(45,106,106,0.09)'
+    pen.strokeStyle = 'rgba(45,106,106,0.4)'
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.roundRect(16, 9, U.w - 32, 66, 30)
+    pen.fill()
+    pen.stroke()
+    copies.forEach((c, k) => gene(pen, GENE.x, GENE.y[k], GENE.w, c, genes[k]))
+    copies.forEach((c, k) => express(pen, c, k, u))
+    pen.restore()
+  }
+  const genePlace = ([x, y, s], k) => [x + GENE.x * s, y + GENE.y[k] * s, GENE.w * s, s]
+  /** 사본 하나가 한 세포에서 다른 세포로 건너간다 */
+  function travel(pen, c, a, b, t) {
+    if (t <= 0 || t >= 1) return
+    const e = phase(t, 0, 1)
+    const v = a.map((p, i) => mix(p, b[i], e))
+    gene(pen, v[0], v[1], v[2], c, 1, v[3])
+  }
+
+  const progress = (time, [a, b]) => clamp((time - a) / (b - a))
+
+  function paint(pen, time, view) {
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const swap = phase(time, ...SWAP)
+    const old = 1 - phase(time, SWAP[0], SWAP[0] + 0.5)
+    const size = P.narrow ? 12 : 13
+
+    /* 부모 */
+    if (old > 0) {
+      const a = phase(time, 0.1, 0.7) * old
+      const u = progress(time, MAKE)
+      const near = 1 - phase(time, MAKE[1] + 0.1, GIVE - 0.9) // 처음에는 부모를 크게 보여 준다
+      const [mom, dad] = [P.mom.map((v, i) => mix(v, P.mom0[i], near)), P.dad.map((v, i) => mix(v, P.dad0[i], near))]
+      cell(pen, mom, mother, u, { a })
+      cell(pen, dad, father, u, { a })
+      for (const [p, ko, en] of [[mom, '어머니, 보인자', 'Mother, carrier'], [dad, '아버지, 보인자', 'Father, carrier']]) text(pen, L(ko, en), p[0] + (U.w * p[2]) / 2, p[1] - 9, { size, weight: 700, align: 'center', a })
+    }
+
+    /* 자녀 */
+    const born = phase(time, GIVE - 0.8, GIVE - 0.2)
+    const u = progress(time, GROW)
+    const names = [
+      ['정상 사본 두 벌', 'Two working copies'],
+      ['보인자', 'Carrier'],
+      ['보인자', 'Carrier'],
+      ['환자', 'Affected'],
+    ]
+    children.forEach((c, i) => {
+      const stay = i === 2 ? 0 : i === 3 ? 1 : -1
+      if (stay < 0 && old <= 0) return
+      const start = GIVE + EACH * i
+      const got = phase(time, start + 1.15, start + 1.2)
+      const at = stay < 0 ? P.kids[i] : P.kids[i].map((v, n) => mix(v, P.last[stay][n], swap))
+      const a = born * (stay < 0 ? old : 1)
+      const none = working(c) === 0
+      cell(pen, at, c, u, { a, sick: none ? phase(time, GROW[1] - 1, GROW[1]) : 0, genes: [got, got] })
+      text(pen, L(...names[i]), at[0] + (U.w * at[2]) / 2, at[1] - 7, { size, weight: 700, align: 'center', a: phase(time, GROW[1] - 1, GROW[1] - 0.4) * old, color: none ? RED.map((v) => v * 0.8) : INK })
+    })
+    children.forEach((c, i) => {
+      const t = (time - GIVE - EACH * i) / 1.2
+      travel(pen, c[0], genePlace(P.mom, i & 1), genePlace(P.kids[i], 0), t)
+      travel(pen, c[1], genePlace(P.dad, i >> 1), genePlace(P.kids[i], 1), t)
+    })
+
+    /* 끝: 보인자와 환자 두 명 */
+    if (time > SWAP[0]) {
+      const a = phase(time, SWAP[1] - 0.3, SWAP[1] + 0.2)
+      const t = (time - COME) / 1.2
+      const got = t >= 1 ? 1 : 0
+      const lu = progress(time, LASTMAKE)
+      cell(pen, P.last[2], second, lu, { a, sick: phase(time, LASTMAKE[1] - 1, LASTMAKE[1]), genes: [got, got] })
+      const b = P.last[2]
+      const [m, d] = [genePlace(b, 0), genePlace(b, 1)]
+      travel(pen, second[0], P.narrow ? [m[0] + 170, m[1], m[2], m[3]] : [m[0] - 40, m[1] - 110, m[2], m[3]], m, t)
+      travel(pen, second[1], P.narrow ? [d[0] + 170, d[1], d[2], d[3]] : [d[0] + 40, d[1] - 110, d[2], d[3]], d, t)
+      const say = [
+        [['보인자'], ['Carrier'], ['한 벌이 정상'], ['One working copy'], SWAP[1]],
+        [['동형접합 환자'], ['Homozygous'], ['같은 변이가 두 벌에'], ['Same variant on both'], SWAP[1]],
+        [['복합 이형접합 환자'], ['Compound', 'heterozygous'], ['서로 다른 변이가', '한 벌씩'], ['A different variant', 'on each copy'], LASTMAKE[1] - 1],
+      ]
+      say.forEach(([ko, en, ko2, en2, when], i) => {
+        const p = P.last[i]
+        const on = phase(time, when, when + 0.5)
+        const color = i ? RED.map((v) => v * 0.8) : INK
+        if (P.narrow) {
+          const lines = [...L(ko, en).map((s) => [s, 700, color, 13]), ...L(ko2, en2).map((s) => [s, 400, INK, 12])]
+          lines.forEach(([s, weight, c, z], n) => text(pen, s, p[0] + U.w * p[2] + 10, p[1] + 78 + 17 * (n - (lines.length - 1) / 2), { size: z, weight, color: c, a: on }))
+        } else {
+          const x = p[0] + (U.w * p[2]) / 2
+          text(pen, L(ko, en).join(' '), x, p[1] - 32, { size: 14.5, weight: 700, align: 'center', color, a: on })
+          text(pen, L(ko2, en2).join(' '), x, p[1] - 13, { size: 12.5, align: 'center', a: on })
+        }
+        if (i) text(pen, L('온전한 단백질 없음', 'No complete protein'), p[0] + (U.w * p[2]) / 2, p[1] + 122 * p[2], { size: 12, align: 'center', color, a: phase(time, LASTMAKE[1], LASTMAKE[1] + 0.5) })
+      })
+    }
+
+    // 이름표
+    const a = phase(time, 0.6, 1.2) * (1 - phase(time, MAKE[1] - 0.4, MAKE[1]))
+    if (a > 0) {
+      const [x, y, k] = P.dad0
+      const rx = x + U.w * k + 8
+      const [first, then] = [y + 38 * k, 15]
+      text(pen, L('핵 속의', 'Gene X in'), rx, first, { size: 12, a })
+      text(pen, L('유전자 X', 'the nucleus'), rx, first + then, { size: 12, a })
+      text(pen, 'mRNA', rx, y + LANE.y * k + 4, { size: 12, a: a * phase(time, 2.4, 3) })
+      text(pen, L('단백질', 'Protein'), rx, y + LANE.rest * k + 4, { size: 12, a: a * phase(time, 5, 5.6) })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 540] : [722, 440]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < 3.4) return L('부모는 저마다 유전자 X의 정상 사본 하나와 변이(붉은 표시)로 망가진 사본 하나를 지닌 보인자다.', 'Each parent is a carrier: one working copy of gene X and one broken by a variant (red).')
+      if (time < GIVE - 0.6) return L('망가진 사본의 단백질은 변이가 있는 자리에서 끊겨 분해된다. 정상 사본 하나가 만든 단백질로 충분해 부모는 건강하다.', 'Protein from the broken copy is cut short at the variant and degraded. The working copy makes enough protein, so both parents are healthy.')
+      if (time < GROW[0]) return L('부모는 두 사본 가운데 하나씩을 자녀에게 준다. 네 가지 조합이 생기고, 자녀마다 각 조합의 확률은 4분의 1이다.', 'Each parent gives one of their two copies to a child. Four combinations are possible, and each has a 1 in 4 chance for every child.')
+      if (time < SWAP[0]) return L('망가진 사본을 양쪽에서 받은 자녀만 정상 단백질을 하나도 만들지 못한다.', 'Only the child who received a broken copy from both parents makes no working protein.')
+      if (time < LASTMAKE[1]) return L('다른 가족에서는 어머니와 아버지에게서 온 변이의 자리가 서로 다르다. 그래도 온전한 단백질을 만드는 사본은 없다.', 'In another family, the variants from the mother and the father sit at different positions. Still, neither copy makes a complete protein.')
+      return L('정상 사본이 하나도 없으면 질환이 나타난다. 두 사본의 변이가 서로 같을 필요는 없다.', 'Disease appears when no working copy is left. The variants on the two copies do not have to be the same.')
+    },
+    alt: ({ L }) =>
+      L(
+        '보인자 부모의 세포에서 정상 사본은 온전한 단백질을, 망가진 사본은 끊긴 단백질을 만든다. 자녀 네 가지 조합 가운데 망가진 사본을 두 벌 받은 자녀만 정상 단백질이 없다. 두 사본의 변이가 서로 다른 복합 이형접합에서도 정상 단백질이 없다.',
+        'In the cells of two carrier parents, the working copy makes complete protein and the broken copy makes truncated protein. Of the four possible combinations in a child, only the one with two broken copies has no working protein. A compound heterozygous child, with a different variant on each copy, also has none.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

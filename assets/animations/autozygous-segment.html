@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one ancestral chromosome segment meets itself in a child of second cousins</title>
+</head>
+<body>
+<noscript><img src="autozygous-segment.png" alt="A pedigree in which one great-great-grandparental chromosome segment reaches a child through both parents, who are second cousins" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 12장. 자가접합 구간이 생기는 과정.
+ *
+ * 부부 한 쌍의 염색체 하나가 두 자녀, 사촌, 육촌을 거쳐 육촌 부부의 자녀에게 양쪽으로 내려온다.
+ * 막대 한 쌍은 한 사람이 가진 같은 번호의 염색체 두 벌이다. 청록은 변이 T를 지닌 조상 염색체에서 온 부분,
+ * 회색은 다른 염색체에서 온 부분이다. 세대마다 부모의 두 벌을 오가며 읽어 새 염색체 한 벌을 만든다.
+ *
+ * 계산: 염색체 길이는 1.5 M(약 150 Mb)이고 교차는 1.5 M에 평균 1.5번 고르게 일어난다(Haldane). 감수분열은 난수로 하나씩
+ * 돌린다. 변이가 양쪽으로 모두 내려온 경우 가운데 하나를 씨앗으로 골랐다. 자가접합 구간은 자녀의
+ * 두 벌에서 조상 번호가 같은 구간을 찾아 그린다. 근친 계수는 가계도의 경로로 센다: 공통 조상이 둘이고
+ * 경로마다 사람이 일곱이므로 2 × (1/2)^7 = 1/64이다. 같은 코드로 30만 번 돌린 평균은 0.0157이다.
+ * 염기 글자는 구간마다 흔한 두 염기에서 뽑은 예시다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const GREY = [196, 207, 208]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  /* ---- 유전 ---- */
+  const MORGAN = 1.5
+  const SITE = 0.58 // 변이의 자리
+  const SEED = 29443
+  const ARM = 0.36 // 동원체의 자리
+  const random = seeded(SEED)
+
+  function gamete(pair) {
+    const cross = []
+    for (let x = 0; ; ) {
+      x += -Math.log(1 - random()) / MORGAN
+      if (x >= 1) break
+      cross.push(x)
+    }
+    let side = random() < 0.5 ? 0 : 1
+    const start = side
+    const segs = []
+    const ends = [0, ...cross, 1]
+    for (let i = 0; i + 1 < ends.length; i++) {
+      for (const g of pair[side]) {
+        if (g.b <= ends[i] || g.a >= ends[i + 1]) continue
+        const piece = { a: Math.max(g.a, ends[i]), b: Math.min(g.b, ends[i + 1]), id: g.id }
+        const last = segs[segs.length - 1]
+        if (last && last.id === piece.id && last.b === piece.a) last.b = piece.b
+        else segs.push(piece)
+      }
+      side = 1 - side
+    }
+    return { cross, start, segs }
+  }
+  const whole = (id) => [{ a: 0, b: 1, id }]
+  const idAt = (segs, x) => segs.find((s) => s.a <= x && x < s.b).id
+
+  // 0번이 변이를 지닌 조상 염색체다.
+  const I = [[whole(0), whole(1)], [whole(2), whole(3)]]
+  const S = [[whole(4), whole(5)], [whole(6), whole(7)]]
+  const T = [[whole(8), whole(9)], [whole(10), whole(11)]]
+  const segsOf = (p) => p.map((g) => g.segs)
+  const g2 = [0, 1].map(() => [gamete(I[0]), gamete(I[1])])
+  const g3 = [0, 1].map((k) => [gamete(segsOf(g2[k])), gamete(S[k])])
+  const g4 = [0, 1].map((k) => [gamete(segsOf(g3[k])), gamete(T[k])])
+  const g5 = [gamete(segsOf(g4[0])), gamete(segsOf(g4[1]))]
+  const CHILD = segsOf(g5)
+  const same = []
+  for (const s of CHILD[0]) for (const t of CHILD[1]) if (s.id === t.id && Math.min(s.b, t.b) > Math.max(s.a, t.a)) same.push([Math.max(s.a, t.a), Math.min(s.b, t.b)])
+  const [LEFT, RIGHT] = same[0]
+  const PEOPLE_IN_LOOP = 7
+  const F = 1 / (2 * 0.5 ** PEOPLE_IN_LOOP) // 64
+
+  /* 사람: 줄, 칸, 성별, 염색체 두 벌, 받은 생식세포 */
+  const person = (row, col, male, pair, got) => ({ row, col, male, pair, got })
+  const people = [
+    person(0, 1, true, I[0]),
+    person(0, 2, false, I[1]),
+    person(1, 0, false, S[0]),
+    person(1, 1, true, segsOf(g2[0]), [[0, 0], [1, 0]]),
+    person(1, 2, false, segsOf(g2[1]), [[0, 1], [1, 1]]),
+    person(1, 3, true, S[1]),
+    person(2, 0, true, T[0]),
+    person(2, 1, false, segsOf(g3[0]), [[3, 0], [2, 0]]),
+    person(2, 2, true, segsOf(g3[1]), [[4, 0], [5, 0]]),
+    person(2, 3, false, T[1]),
+    person(3, 1, false, segsOf(g4[0]), [[7, 0], [6, 0]]),
+    person(3, 2, true, segsOf(g4[1]), [[8, 0], [9, 0]]),
+    person(4, 1.5, true, CHILD, [[10, 0], [11, 0]]),
+  ]
+  const MADE = { 3: g2[0], 4: g2[1], 7: g3[0], 8: g3[1], 10: g4[0], 11: g4[1], 12: g5 }
+
+  /* ---- 시각 ---- */
+  const GEN = [0, 4.2, 9.4, 13, 16.6] // 세대마다 새 염색체를 만들기 시작하는 때
+  const READ = 1.7
+  const FALL = 1.1
+  const LETTER = 20
+  const SCAN = [21.4, 25]
+  const FOUND = 25.4
+  const END = 32
+  const arrive = (row) => (row ? GEN[row] + READ + FALL : 0)
+
+  /* 자녀의 두 벌에서 견주는 자리. 사람마다 다를 수 있는 자리만 고른다. */
+  const PAIRS = ['AG', 'CT', 'AC', 'GT', 'CG', 'AT']
+  const LETTERS = 53
+  const SITES = (() => {
+    const pick = seeded(LETTERS)
+    const list = []
+    for (let i = 0; i < 19; i++) {
+      const x = i === 11 ? SITE : i === 10 ? 0.535 : (i + 0.5) / 19 + 0.01 * (pick() - 0.5)
+      const kind = PAIRS[Math.floor(pick() * 6)]
+      const own = {}
+      for (let id = 0; id < 12; id++) own[id] = kind[pick() < 0.5 ? 0 : 1]
+      if (i === 11) for (let id = 0; id < 12; id++) own[id] = id ? 'G' : 'T'
+      list.push({ x, site: i === 11, base: CHILD.map((c) => own[idAt(c, x)]) })
+    }
+    return list
+  })()
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { narrow, font, W: 350, H: 492, cols: [45, 131, 219, 305], w: 76, big: [16, 318], h: 8 }
+      : { narrow, font, W: 722, H: 492, cols: [92, 271, 451, 630], w: 156, big: [30, 662], h: 9 }
+    P.y0 = 24
+    P.pitch = 88
+  }
+  const symbolX = (p) => (p.row === 4 ? P.W / 2 : P.cols[p.col])
+  const symbolY = (row) => P.y0 + P.pitch * row
+  /** 염색체 한 벌의 자리: 왼쪽 끝, 너비, 가운데 높이, 두께 */
+  function slot(p, k) {
+    if (p.row === 4) return { x: P.big[0], w: P.big[1], y: symbolY(4) + 36 + 29 * k, h: 20 }
+    return { x: symbolX(p) - P.w / 2, w: P.w, y: symbolY(p.row) + 19 + 13 * k, h: P.h }
+  }
+  const bench = (p, n) => ({ x: symbolX(p) - P.w / 2, w: P.w, y: symbolY(p.row) + 46 + 14 * n, h: P.h })
+
+  function text(pen, str, x, y, { size = 12, weight = 400, align = 'left', color = INK, a = 1, halo = false } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${a})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, a, w, h, size) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(BASE[base], a)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 2)
+    pen.fill()
+    pen.fillStyle = `rgba(255,255,255,${a})`
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+  }
+
+  /** 염색체 한 벌. upto까지만 그리면 만들어지는 중이다. */
+  function chromosome(pen, { x, w, y, h }, segs, a = 1, upto = 1, mark = 1) {
+    if (a <= 0 || upto <= 0) return
+    const cut = x + ARM * w
+    pen.save()
+    pen.globalAlpha = a
+    pen.beginPath()
+    pen.roundRect(x, y - h / 2, cut - x + 1, h, h / 2)
+    pen.roundRect(cut - 1, y - h / 2, x + w - cut + 1, h, h / 2)
+    pen.save()
+    pen.clip()
+    for (const s of segs) {
+      if (s.a >= upto) break
+      pen.fillStyle = rgba(s.id === 0 ? TEAL : GREY)
+      pen.fillRect(x + s.a * w, y - h / 2, (Math.min(s.b, upto) - s.a) * w + 0.4, h)
+    }
+    pen.restore()
+    if (mark > 0 && SITE < upto && idAt(segs, SITE) === 0) tile(pen, x + SITE * w, y, 'T', mark, 12, 13, 11)
+    pen.restore()
+  }
+
+  /** 가계도 기호. 보인자는 반만, 환자는 다 칠한다. */
+  function symbol(pen, p, a) {
+    const x = symbolX(p)
+    const y = symbolY(p.row)
+    const r = 8
+    const shape = () => {
+      pen.beginPath()
+      if (p.male) pen.rect(x - r, y - r, 2 * r, 2 * r)
+      else pen.arc(x, y, r + 0.6, 0, 7)
+    }
+    const copies = p.pair.filter((c) => idAt(c, SITE) === 0).length
+    pen.fillStyle = '#fff'
+    shape()
+    pen.fill()
+    if (copies && a > 0) {
+      pen.save()
+      shape()
+      pen.clip()
+      pen.fillStyle = rgba(BASE.T, a)
+      pen.fillRect(x - r - 1, y - r - 1, copies === 2 ? 2 * r + 2 : r + 1, 2 * r + 2)
+      pen.restore()
+    }
+    shape()
+    pen.strokeStyle = rgba(INK, 0.85)
+    pen.lineWidth = 1.4
+    pen.stroke()
+  }
+
+  function lines(pen) {
+    pen.strokeStyle = rgba(INK, 0.5)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    const line = (...p) => p.forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y)))
+    const c = P.cols
+    const mid = P.W / 2
+    const Y = symbolY
+    line([c[1], Y(0)], [c[2], Y(0)])
+    line([mid, Y(0)], [mid, Y(1) - 17])
+    line([c[1], Y(1)], [c[1], Y(1) - 17], [c[2], Y(1) - 17], [c[2], Y(1)])
+    for (const row of [1, 2])
+      for (const [a, b] of [[0, 1], [3, 2]]) {
+        line([c[a], Y(row)], [c[b], Y(row)])
+        const m = (c[a] + c[b]) / 2
+        line([m, Y(row)], [m, Y(row + 1) - 17], [c[b], Y(row + 1) - 17], [c[b], Y(row + 1)])
+      }
+    line([c[1], Y(3) - 1.8], [c[2], Y(3) - 1.8])
+    line([c[1], Y(3) + 1.8], [c[2], Y(3) + 1.8])
+    line([mid, Y(3) + 1.8], [mid, Y(4)])
+    pen.stroke()
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    lines(pen)
+
+    people.forEach((p, i) => {
+      const a = p.got ? phase(time, arrive(p.row) - 0.1, arrive(p.row) + 0.4) : phase(time, p.row ? GEN[p.row] : 0.4, (p.row ? GEN[p.row] : 0.4) + 0.6)
+      symbol(pen, p, i === 0 ? phase(time, 1.4, 2) : a)
+    })
+
+    // 구간이 같은 자리의 바탕
+    const [bx, bw] = P.big
+    const top = symbolY(4) + 21
+    const found = phase(time, FOUND, FOUND + 0.7)
+    if (found > 0) {
+      const x = bx + LEFT * bw
+      const w = (RIGHT - LEFT) * bw
+      pen.fillStyle = rgba(MARK, 0.75 * found)
+      pen.beginPath()
+      pen.roundRect(x - 3, top - 1, w + 6, 60, 5)
+      pen.fill()
+    }
+
+    // 이미 지닌 염색체
+    people.forEach((p, i) => {
+      if (p.got && time < arrive(p.row)) return
+      const a = p.got ? 1 : p.row ? phase(time, GEN[p.row] - 0.6, GEN[p.row]) : phase(time, 0.1, 0.7)
+      p.pair.forEach((c, k) => chromosome(pen, slot(p, k), c, a, 1, p.row === 4 ? 1 - phase(time, LETTER, LETTER + 0.3) : i === 0 ? phase(time, 1.4, 2) : 1))
+    })
+
+    // 새로 만들어 내려보내는 염색체
+    people.forEach((p, i) => {
+      if (!p.got) return
+      const t = time - GEN[p.row]
+      if (t < 0 || t >= READ + FALL) return
+      const upto = clamp(t / READ)
+      const fall = phase(t, READ, READ + FALL)
+      p.got.forEach(([from, n], k) => {
+        const made = MADE[i][k]
+        const a = bench(people[from], n)
+        const b = slot(p, k)
+        const at = { x: mix(a.x, b.x, fall), w: mix(a.w, b.w, fall), y: mix(a.y, b.y, fall), h: mix(a.h, b.h, fall) }
+        chromosome(pen, at, made.segs, 1, upto)
+        if (upto < 1) {
+          // 지금 읽는 쪽. 교차가 일어난 자리에서 다른 벌로 옮겨 간다.
+          const side = (made.start + made.cross.filter((x) => x < upto).length) % 2
+          const s = slot(people[from], side)
+          const x = s.x + upto * s.w
+          pen.strokeStyle = rgba(MARK)
+          pen.lineWidth = 3
+          pen.beginPath()
+          pen.moveTo(x, s.y)
+          pen.lineTo(x, a.y)
+          pen.stroke()
+          pen.fillStyle = rgba(MARK)
+          pen.beginPath()
+          pen.arc(x, s.y, 6, 0, 7)
+          pen.fill()
+        }
+      })
+    })
+
+    // 자녀의 두 벌에 적힌 염기
+    const on = phase(time, LETTER, LETTER + 0.6)
+    if (on > 0) {
+      const [s0, s1] = [slot(people[12], 0), slot(people[12], 1)]
+      const tw = P.narrow ? 13.5 : 20
+      const head = clamp((time - SCAN[0]) / (SCAN[1] - SCAN[0]))
+      for (const v of SITES) {
+        const x = bx + v.x * bw
+        const seen = phase(head, v.x - 0.01, v.x + 0.02)
+        const differ = v.base[0] !== v.base[1]
+        const near = head > 0 && head < 1 && Math.abs(head - v.x) < 0.027
+        if (near) {
+          pen.fillStyle = rgba(MARK)
+          pen.beginPath()
+          pen.roundRect(x - tw / 2 - 3, top - 1, tw + 6, 60, 4)
+          pen.fill()
+          for (const [k, s] of [s0, s1].entries()) {
+            pen.fillStyle = rgba(idAt(CHILD[k], v.x) === 0 ? TEAL : GREY)
+            pen.fillRect(x - tw / 2 - 3, s.y - s.h / 2, tw + 6, s.h)
+          }
+        }
+        v.base.forEach((base, k) => tile(pen, x, [s0, s1][k].y, base, on, tw, 16, P.narrow ? 11.5 : 13))
+        if (v.site) {
+          // 변이 T의 자리
+          pen.strokeStyle = rgba(INK, on)
+          pen.lineWidth = 2
+          for (const c of [s0, s1]) {
+            pen.beginPath()
+            pen.roundRect(x - tw / 2 - 1, c.y - 9, tw + 2, 18, 3)
+            pen.stroke()
+          }
+        }
+        text(pen, differ ? '≠' : '=', x, top + 71, { size: 13, weight: 700, align: 'center', a: seen, color: differ ? [120, 134, 136] : INK })
+      }
+      const mid = bx + ((LEFT + RIGHT) / 2) * bw
+      text(pen, L('자가접합 구간', 'Autozygous segment'), mid, top + 88, { size: 13, weight: 700, align: 'center', a: found })
+    }
+
+    // 이름
+    const c = P.cols
+    const name = (row, ko, en, y, x = P.W / 2, align = 'center') => text(pen, L(ko, en), x, y, { size: P.narrow ? 11 : 12, weight: 600, align, halo: true })
+    if (P.narrow) name(0, '증조부모', 'Great-grandparents', symbolY(0) - 12)
+    else name(0, '육촌 부부의 증조부모', "The parents' great-grandparents", symbolY(0) + 4, c[1] - 16, 'right')
+    name(1, '형제자매', 'Siblings', symbolY(1) + 4)
+    name(2, '사촌', P.narrow ? '1st cousins' : 'First cousins', symbolY(2) + 4)
+    name(3, '육촌 부부', P.narrow ? '2nd cousins' : 'Second cousins', symbolY(3) - 9)
+    name(4, '자녀', 'Child', symbolY(4) + 4, P.W / 2 + 15, 'left')
+    if (time > arrive(4)) {
+      const a = phase(time, arrive(4), arrive(4) + 0.5)
+      text(pen, L('어머니에게서', 'From mother'), bx, top - 5, { size: 11, a })
+      text(pen, L('아버지에게서', 'From father'), bx, top + 88, { size: 11, a: a * (P.narrow ? 1 : 1) })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => [narrow ? 350 : 722, 492],
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < GEN[1]) return L('막대 한 쌍은 한 사람이 가진 염색체 두 벌이다. 육촌 부부의 증조부가 지닌 한 벌(청록)에 유전자를 망가뜨리는 드문 변이 T가 있다.', 'Each pair of bars is one person’s two copies of a chromosome. One copy in the couple’s great-grandfather (teal) carries a rare variant, T, that disrupts a gene.')
+      if (time < GEN[2]) return L('부모는 두 벌을 오가며 이어 붙인 새 염색체 한 벌을 자녀에게 준다. 이 가족에서는 두 자녀가 모두 T를 받았다.', 'Each parent passes on one new chromosome that switches between their two copies. In this family, both siblings receive T.')
+      if (time < GEN[4]) return L('세대마다 재조합이 일어나 조상의 조각이 짧아진다. T를 지닌 사람은 모두 정상인 다른 한 벌이 있어 건강하다.', 'Recombination shortens the ancestral piece over the generations. Everyone who carries T also has a working copy and stays healthy.')
+      if (time < LETTER) return L('육촌 부부는 저마다 같은 조상의 조각을 지니고 있다. 이번에는 둘 다 그 조각을 자녀에게 주었다.', 'The second cousins each carry a piece of the same ancestral chromosome. Here, both pass it to their child.')
+      if (time < FOUND) return L('자녀의 두 벌을 자리마다 견준다. 조상이 다른 곳에서는 염기가 다른 자리가 섞여 있다.', 'Compare the child’s two copies site by site. Where they come from different ancestors, some sites differ.')
+      return L(`두 벌이 같은 조상에게서 온 구간은 모든 자리가 같고, T도 두 벌이 된다. 어느 한 자리에서 이렇게 될 확률은 육촌 부부의 자녀에서 ${F}분의 1이다. 모의 가계도.`, `Where both copies descend from one ancestor, every site matches, so T is present twice. For a child of second cousins, the chance of this at any one site is 1 in ${F}. Simulated pedigree.`)
+    },
+    alt: ({ L }) =>
+      L(
+        '가계도에서 증조부의 염색체 한 벌이 두 자녀, 사촌, 육촌을 거치며 재조합으로 짧아진다. 육촌 부부가 모두 그 조각을 자녀에게 주어, 자녀는 같은 조상 조각을 두 벌 지닌다. 이 자가접합 구간에서는 모든 염기가 같고 드문 변이 T도 두 벌이다.',
+        'In a pedigree, one chromosome of a great-grandfather passes through two siblings, first cousins and second cousins, getting shorter by recombination. Both second cousins pass their piece to their child, who then has two copies of the same ancestral segment. In this autozygous segment every base matches and the rare variant T is present twice.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

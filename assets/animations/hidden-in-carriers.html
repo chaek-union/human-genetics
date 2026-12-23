@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a recessive allele hides from selection in healthy carriers</title>
+</head>
+<body>
+<noscript><img src="hidden-in-carriers.png" alt="A population in which nearly all copies of a harmful recessive allele are carried by healthy heterozygotes, and the allele falls only from 40 to 20 copies in ten generations" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 12장. 열성 대립유전자가 보인자에게 숨어 선택을 피하는 과정.
+ *
+ * 사람 하나가 유전자 사본 두 벌(막대 둘)을 지닌다. 붉은 막대가 망가진 사본이다. 두 벌이 모두 망가진 사람만
+ * 자녀를 남기지 못한다. 다음 세대의 사람은 남은 사람들 가운데 두 명에게서 사본을 하나씩 받는다.
+ *
+ * 계산: 200명, 처음 빈도 q = 0.1(사본 400개 중 40개. 보인자 36명, 두 벌인 사람 2명)이다. 부모와 사본은 난수로 정하고
+ * 개수는 그 결과에서 센다. 집단이 아주 크면 q는 세대마다 q / (1 + q)가 되어 열 세대 뒤 0.1에서 0.05가 된다.
+ * 200명에서는 우연에 따라 달라지므로 이 이론값에 가까운 씨앗을 골랐다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const RED = [214, 106, 84]
+  const GOOD = [158, 184, 184]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const N = 200
+  const G = 10
+  const gens = (() => {
+    const r = seeded(1267007)
+    const first = [...Array(N)].map((_, i) => (i < 2 ? [1, 1] : i < 38 ? (r() < 0.5 ? [1, 0] : [0, 1]) : [0, 0]))
+    for (let i = N - 1; i; i--) {
+      const j = Math.floor(r() * (i + 1))
+      ;[first[i], first[j]] = [first[j], first[i]]
+    }
+    const list = [first.map((c) => ({ c }))]
+    for (let g = 1; g <= G; g++) {
+      const prev = list[g - 1]
+      const live = prev.map((_, i) => i).filter((i) => prev[i].c[0] + prev[i].c[1] < 2)
+      list.push(
+        [...Array(N)].map(() => {
+          const a = live[Math.floor(r() * live.length)]
+          let b
+          do b = live[Math.floor(r() * live.length)]
+          while (b === a)
+          const x = r() < 0.5 ? 0 : 1
+          const y = r() < 0.5 ? 0 : 1
+          return { c: [prev[a].c[x], prev[b].c[y]], from: [[a, x], [b, y]] }
+        })
+      )
+    }
+    return list
+  })()
+  // 망가진 사본을 센다. 보인자가 지닌 것이 아래, 두 벌인 사람이 지닌 것이 위
+  const tally = gens.map((g) => {
+    const carried = []
+    const paired = []
+    g.forEach((p, i) => p.c.forEach((v, k) => v && (p.c[0] + p.c[1] === 2 ? paired : carried).push([i, k])))
+    return { carried, paired, all: carried.length + paired.length }
+  })
+
+  /* ---- 시각 ---- */
+  const COUNT = 4 // 첫 세대의 사본을 세는 때
+  const LOSS = 8.6 // 두 벌인 사람이 빠지는 때
+  // 세대 g가 만들어지기 시작하는 때와 걸리는 시간
+  const BORN = [0, 11.2, 15.2]
+  for (let g = 3; g <= G; g++) BORN[g] = BORN[g - 1] + (g === 3 ? 2.6 : 1.55)
+  const SPAN = BORN.map((_, g) => (g < 2 ? 1.7 : g === 2 ? 1.3 : 0.75))
+  const lossAt = (g) => (g === 0 ? LOSS : g === G ? Infinity : BORN[g + 1] - (g < 2 ? 1.2 : 0.55))
+  const LAST = BORN[G] + SPAN[G]
+  const END = LAST + 5.4
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { narrow, font, W: 350, H: 560, cols: 25, dx: 13.1, dy: 32, x: 17.5, y: 52, bar: 24.4, unit: 3.9, cx: 48, floor: 524, gap: 3 }
+      : { narrow, font, W: 722, H: 452, cols: 20, dx: 20.6, dy: 38.5, x: 27, y: 56, bar: 21, unit: 7.6, cx: 462, floor: 404, gap: 3 }
+    P.s = narrow ? 0.8 : 1
+  }
+  const spot = (i) => [P.x + (i % P.cols) * P.dx, P.y + Math.floor(i / P.cols) * P.dy]
+  const barAt = (i, k) => {
+    const [x, y] = spot(i)
+    return [x + (k ? 3 : -3) * P.s, y + 10 * P.s]
+  }
+  const unitAt = (g, n) => [P.cx + g * P.bar, P.floor - P.unit * (n + 0.5)]
+
+  function text(pen, str, x, y, { size = 12, weight = 400, align = 'left', color = INK, a = 1 } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+  function person(pen, i, a, lit) {
+    if (a <= 0) return
+    const [x, y] = spot(i)
+    const s = P.s
+    pen.beginPath()
+    pen.arc(x, y - 6 * s, 4.6 * s, 0, 7)
+    pen.closePath()
+    pen.roundRect(x - 7 * s, y, 14 * s, 21 * s, 4 * s)
+    pen.fillStyle = lit > 0 ? rgba([255, mix(255, 205, lit), mix(255, 72, lit)], a) : `rgba(255,255,255,${a})`
+    pen.fill()
+    pen.strokeStyle = rgba(INK, 0.16 * a)
+    pen.lineWidth = 0.7
+    pen.stroke()
+  }
+  function copy(pen, x, y, bad, a) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(bad ? RED : GOOD, a)
+    pen.beginPath()
+    pen.roundRect(x - 1.9 * P.s, y - 7.5 * P.s, 3.8 * P.s, 15 * P.s, 1.5)
+    pen.fill()
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+
+    let g = 0
+    while (g < G && time >= BORN[g + 1]) g++
+    const u = g ? clamp((time - BORN[g]) / SPAN[g]) : 1
+    const now = gens[g]
+
+    /* 사람들 */
+    if (u < 1) {
+      const old = gens[g - 1]
+      const fade = phase(u, 0, 0.45)
+      const rise = phase(u, 0.55, 1)
+      old.forEach((p, i) => p.c[0] + p.c[1] < 2 && person(pen, i, 1 - fade, 0))
+      now.forEach((_, i) => person(pen, i, rise, 0))
+      const go = phase(u, 0.05, 0.95)
+      for (const bad of [0, 1])
+        now.forEach((p, i) =>
+          p.c.forEach((v, k) => {
+            if (v !== bad) return
+            const [ax, ay] = barAt(...p.from[k])
+            const [bx, by] = barAt(i, k)
+            copy(pen, mix(ax, bx, go), mix(ay, by, go), v, bad ? 1 : 0.75)
+          })
+        )
+    } else {
+      const at = lossAt(g)
+      const lit = g === 0 ? phase(time, COUNT + 1.8, COUNT + 2.3) : phase(time, at - 0.45, at - 0.15)
+      const gone = phase(time, at, at + (g < 2 ? 0.9 : 0.4))
+      now.forEach((p, i) => {
+        const two = p.c[0] + p.c[1] === 2
+        const a = (g ? 1 : phase(time, 0.1, 0.7)) * (two ? 1 - gone : 1)
+        person(pen, i, a, two ? lit : 0)
+        p.c.forEach((v, k) => copy(pen, ...barAt(i, k), v, a))
+      })
+    }
+    text(pen, L(`${g}세대`, `Generation ${g}`), P.x - 7 * P.s, P.narrow ? 24 : 27, { size: 14, weight: 700 })
+    text(pen, L('사람 하나가 사본 두 벌', 'one person, two copies'), P.x + (P.cols - 1) * P.dx + 7 * P.s, P.narrow ? 24 : 27, { size: 11.5, align: 'right' })
+
+    /* 망가진 사본의 수 */
+    const right = P.cx + G * P.bar + P.bar / 2
+    const left = P.cx - P.bar / 2
+    text(pen, L('망가진 사본의 수', 'Broken copies in the population'), left, P.floor - 40 * P.unit - (P.narrow ? 24 : 30), { size: 12.5, weight: 600, a: phase(time, COUNT - 0.6, COUNT) })
+    pen.fillStyle = rgba(INK, 0.45)
+    pen.fillRect(left, P.floor + 1, right - left, 1)
+    for (let k = 0; k <= G; k += P.narrow ? 1 : 1) text(pen, String(k), P.cx + k * P.bar, P.floor + 15, { size: 11, align: 'center', a: k <= g && (k < g || u >= 1) ? 1 : 0.35 })
+    text(pen, L('세대', 'Generation'), (left + right) / 2, P.floor + 31, { size: 11.5, align: 'center' })
+
+    const w = P.bar - P.gap
+    tally.forEach((t, k) => {
+      const start = k ? BORN[k] + SPAN[k] - 0.1 : COUNT
+      if (time < start) return
+      const cells = [...t.carried, ...t.paired]
+      const step = k ? 0.004 : 0.045
+      const fly = k ? 0.35 : 0.8
+      const off = phase(time, lossAt(k), lossAt(k) + (k < 2 ? 0.9 : 0.4))
+      cells.forEach(([i, side], n) => {
+        const e = phase(time, start + n * step, start + n * step + fly)
+        if (e <= 0) return
+        const two = n >= t.carried.length
+        const [ax, ay] = barAt(i, side)
+        const [bx, by] = unitAt(k, n)
+        const h = P.unit - (P.narrow ? 0.7 : 1.1)
+        const ww = mix(3.8 * P.s, w, e)
+        const hh = mix(15 * P.s, h, e)
+        const x = mix(ax, bx, e)
+        const y = mix(ay, by, e)
+        // 두 벌인 사람의 사본은 사라지고 테두리만 남는다
+        if (two) {
+          pen.fillStyle = rgba(MARK, 1 - off)
+          pen.fillRect(x - ww / 2 - 1.4, y - hh / 2 - 0.6, ww + 2.8, hh + 1.2)
+          pen.strokeStyle = rgba(RED, 0.9 * off)
+          pen.lineWidth = 0.9
+          pen.strokeRect(x - ww / 2 + 0.5, y - hh / 2 + 0.4, ww - 1, hh - 0.8)
+        }
+        pen.fillStyle = rgba(RED, two ? 1 - off : 1)
+        pen.fillRect(x - ww / 2, y - hh / 2, ww, hh)
+      })
+      const done = phase(time, start + cells.length * step + fly - 0.1, start + cells.length * step + fly + 0.3)
+      if (k === 0 || k === G) text(pen, String(t.all), P.cx + k * P.bar, unitAt(k, t.all)[1] + P.unit / 2 - 6, { size: 14, weight: 700, align: 'center', a: done })
+    })
+    // 첫 기둥의 뜻
+    const T0 = tally[0]
+    const say = phase(time, COUNT + 2.9, COUNT + 3.4) * (1 - phase(time, BORN[1] + SPAN[1] - 0.6, BORN[1] + SPAN[1] - 0.2))
+    const nx = P.cx + P.bar / 2 + 5
+    text(pen, L(`두 벌인 사람 2명이 ${T0.paired.length}개`, `${T0.paired.length} in 2 people with two copies`), nx, unitAt(0, T0.carried.length + 1.5)[1] + 4, { size: 12, a: say })
+    text(pen, L(`건강한 보인자 36명이 ${T0.carried.length}개`, `${T0.carried.length} in 36 healthy carriers`), nx, unitAt(0, T0.carried.length / 2)[1] + 4, { size: 12, weight: 700, a: say })
+    // 끝: 처음의 절반
+    const half = phase(time, LAST + 0.8, LAST + 1.4)
+    if (half > 0) {
+      pen.strokeStyle = rgba(INK, 0.6 * half)
+      pen.lineWidth = 1
+      pen.setLineDash([3, 3])
+      pen.beginPath()
+      pen.moveTo(P.cx + P.bar / 2, P.floor - 40 * P.unit)
+      pen.lineTo(right, P.floor - 40 * P.unit)
+      pen.stroke()
+      pen.setLineDash([])
+      const lost = L('두 벌인 사람과 함께 사라진 사본', P.narrow ? 'Lost with two-copy people' : 'Lost with people who had two')
+      const ly = P.floor - 40 * P.unit + (P.narrow ? 13 : 18)
+      text(pen, lost, right, ly, { size: 11.5, align: 'right', a: half })
+      const iw = P.narrow ? 14 : 18
+      const ix = right - pen.measureText(lost).width - iw - 6
+      pen.strokeStyle = rgba(RED, 0.9 * half)
+      pen.strokeRect(ix, ly - 7.5, iw, P.unit)
+    }
+  }
+
+  const share = (t) => Math.round((100 * t.all) / (2 * N))
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 560] : [722, 452]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      const [a, z] = [tally[0], tally[G]]
+      if (time < COUNT) return L(`사람마다 한 유전자의 사본이 두 벌 있다. 붉은 막대는 망가진 열성 사본이고, 전체 사본의 ${share(a)}%이다.`, `Everyone has two copies of a gene. The red bars are a broken recessive copy, which makes up ${share(a)}% of all copies.`)
+      if (time < LOSS) return L(`망가진 사본 ${a.all}개를 모아 센다. 대부분은 정상 사본을 하나 가진 건강한 보인자에게 있다.`, `Collect the ${a.all} broken copies. Most of them sit in healthy carriers, next to a working copy.`)
+      if (time < BORN[1]) return L('자연 선택은 두 벌이 모두 망가진 사람에게만 작용한다. 이들이 자녀를 남기지 못하면 그 사본 네 개만 사라진다.', 'Selection acts only on people with two broken copies. If they leave no children, just their four copies are lost.')
+      if (time < BORN[3]) return L('보인자는 자녀를 남기고, 망가진 사본은 다음 세대로 전해진다.', 'Carriers do have children, and the broken copies pass to the next generation.')
+      if (time < LAST + 0.3) return L('사본이 드물어질수록 두 벌이 한 사람에게서 만나는 일도 드물어진다. 그래서 줄어드는 속도도 느려진다.', 'As the copy gets rarer, two of them meet in one person less often. The decline slows down.')
+      return L(`두 벌인 사람을 열 세대 동안 모두 잃어도 망가진 사본은 ${share(a)}%에서 ${share(z)}%로 줄어들 뿐이다. 나머지는 보인자에게 숨어 있다. 모의 집단 ${N}명.`, `Even after ten generations of losing everyone with two copies, the broken copy has only fallen from ${share(a)}% to ${share(z)}%. The rest is hidden in carriers. Simulated population of ${N}.`)
+    },
+    alt: ({ L }) =>
+      L(
+        `200명의 집단에서 망가진 열성 사본 40개 중 36개를 건강한 보인자가 지닌다. 두 벌이 모두 망가진 사람은 자녀를 남기지 못하지만, 보인자를 통해 사본이 계속 전해져 열 세대 뒤에도 20개가 남는다.`,
+        `In a population of 200 people, 36 of 40 broken recessive copies are in healthy carriers. People with two broken copies leave no children, but carriers keep passing the copy on, so 20 copies remain after ten generations.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>
