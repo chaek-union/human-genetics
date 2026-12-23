@@ -16,6 +16,14 @@ Think of it like baking a cake that requires two cups of sugar. If you only have
 
 In contrast, **haplosufficient** genes are fine with one functional copy. It's like a recipe that works perfectly well with one cup of sugar because it's more forgiving. Some genes go even further—they're **loss-of-function (LoF) tolerant**, meaning you can completely inactivate one or both copies without causing health problems. These genes often have backup copies elsewhere in the genome, or they're simply not critical for survival and reproduction.
 
+<iframe src="../assets/animations/gene-dosage.html" title="One working copy is too little for a neuron but enough for an airway cell" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+
+![One working copy is too little for a neuron but enough for an airway cell](../assets/animations/gene-dosage.png)
+
+</iframe>
+
+The animation compares one gene of each kind. *SCN2A* encodes a sodium channel in neurons, and *CFTR* encodes a chloride channel in the cells that line the airway. In both cells, each gene copy supplies half of the channels, so a PTV in one copy leaves half. The neuron needs more than that, and the airway cell does not. This is why one broken copy of *SCN2A* causes disease, while people with one broken copy of *CFTR* are healthy carriers. The dashed lines show the idea, not measured thresholds.
+
 Haploinsufficient genes are exquisitely sensitive to **gene dosage**—the amount of protein being produced. Cut that in half, and things go wrong. But here's the interesting part: even though PTVs are serious mutations that destroy gene function, healthy people walk around carrying about 100 PTVs each. Analysis of 185 genomes found that most of these PTVs sit in LoF-tolerant genes that don't affect health ([MacArthur et al 2012, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC3299548/)). So the mere presence of a PTV doesn't mean disaster—it depends entirely on which gene got hit.
 
 **See Figure 1 from MacArthur et al 2012** for a comparison of PTV frequencies across different filtering criteria in healthy adults. The data shows how high-confidence PTVs (after filtering out sequencing errors and other artifacts) are much rarer than the unfiltered set. This is partly because many apparent PTVs are actually mistakes, but also because real PTVs often occur in LoF-tolerant genes that don't matter much for health. The genes that really matter—the haploinsufficient ones—rarely carry PTVs in healthy people.
@@ -31,6 +39,14 @@ Think of it as a very slow-motion race. If you have a mutation that helps you su
 **Purifying selection** is a specific type of natural selection focused on removing harmful mutations. It's the genome's quality control system. PTVs in haploinsufficient genes are harmful because they cause diseases, reduce survival, or impair reproduction. Purifying selection actively removes these variants from the population, which is why they're rare when we look at large datasets of healthy people.
 
 On the flip side, PTVs in LoF-tolerant genes are more common because they don't harm fitness. Take olfactory receptor genes—we have hundreds of them for detecting smells. Losing one doesn't matter much, so PTVs in these genes are relatively frequent. No selective pressure, no removal.
+
+<iframe src="../assets/animations/purifying-selection.html" title="The same new PTVs are passed on in CFTR and lost in SCN2A" loading="lazy" style="display:block;width:100%;height:546px;margin:1.5em 0 1em;border:0">
+
+![The same new PTVs are passed on in CFTR and lost in SCN2A](../assets/animations/purifying-selection.png)
+
+</iframe>
+
+The animation follows 16 people per generation for seven generations. The same 12 PTVs arise in both genes, so mutation is identical on the two sides. The only difference is that carriers of an *SCN2A* PTV rarely have children. Five PTVs also disappear from *CFTR*, but only by chance: each child inherits a parent's variant half of the time. The data are simulated, and the numbers are much smaller than in a real population.
 
 This interplay between mutation (which constantly generates new PTVs) and purifying selection (which removes harmful ones) is key to understanding why some genes appear "intolerant" to loss-of-function mutations while others don't care.
 
@@ -94,6 +110,14 @@ After identifying 443,769 high-confidence PTVs across the dataset, the observed-
 #### Why Continuous Scoring? 
 
 pLI is essentially a yes/no test: a gene either meets the threshold for intolerance (pLI ≥ 0.9) or it doesn't. LOEUF is more like a dimmer switch—it shows *how* intolerant a gene is on a spectrum. This granularity helps identify genes with moderate intolerance that pLI might miss, and it's particularly useful for genes involved in less severe disorders or for prioritizing variants in clinical diagnosis.
+
+<iframe src="../assets/animations/observed-expected.html" title="From expected and observed PTVs to LOEUF and pLI" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
+
+![From expected and observed PTVs to LOEUF and pLI](../assets/animations/observed-expected.png)
+
+</iframe>
+
+The animation counts PTVs in three genes drawn to the same scale, using expected and observed numbers from gnomAD v4.1. *SCN2A* has the same values as in the gnomAD table shown earlier. *ELN*, which encodes elastin, shows what a continuous score adds. Its pLI is 0.00, the same as for *CFTR*, but its LOEUF of 0.70 shows that a large share of the expected PTVs is missing. The placement of the variants along each gene is partly simulated.
 
 ![Karczewski et al. 2020, Nature - Figure 3](../assets/figures/Karczewski2020-Nature-Figure3.png)
 

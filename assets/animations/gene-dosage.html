@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One working copy: too little for a neuron, enough for an airway cell</title>
+</head>
+<body>
+<noscript><img src="gene-dosage.png" alt="Losing one gene copy halves the channels in both cells, but only the neuron falls below what it needs" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 11장. 사본 하나를 잃으면 단백질은 어느 유전자에서나 반으로 줄지만, 반으로 충분한지는 유전자마다 다르다.
+ *
+ * 왼쪽은 신경세포와 SCN2A(나트륨 통로), 오른쪽은 기도 상피세포와 CFTR(염화 이온 통로)다. 핵 안의 두 염색체가
+ * 저마다 mRNA를 내고, 리보솜이 mRNA 하나에서 통로를 네 개씩 만든다. 통로는 4초를 살고 사라진다. 그래서
+ * 사본 하나가 늘 통로 8개를 유지하고, PTV가 생긴 사본의 몫은 낡은 통로가 사라지면서 없어진다. 통로의 수와
+ * 아래 그래프는 이 규칙에서 센 값이다. 통로의 색은 그것을 만든 사본의 색이다.
+ *
+ * 실제 값: 염색체에서 유전자의 자리(2번 염색체 242.2 Mb 가운데 165.3 Mb, 7번 염색체 159.3 Mb 가운데 117.5 Mb)와
+ * 동원체의 자리. 예시: 세포가 필요로 하는 양(점선)의 높이, 통로의 수와 수명.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const COPY = [[58, 142, 128], [150, 112, 168]] // 어머니에게서 온 사본, 아버지에게서 온 사본
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const TAU = Math.PI * 2
+
+  const HIT = 9 // PTV가 생기는 때
+  const NEED = 5 // 점선이 나타나는 때
+  const VERDICT = 19
+  const END = 28
+  const LIFE = 4
+  const CYCLE = 2 // 사본 하나가 mRNA를 내는 간격
+  const PER = 4 // mRNA 하나에서 만드는 통로의 수
+  const EACH = LIFE / CYCLE * PER // 사본 하나가 유지하는 통로의 수
+  const FULL = 2 * EACH
+
+  const CELLS = [
+    { gene: 'SCN2A', chr: 2, at: 165.3 / 242.2, cen: 93.9 / 242.2, need: 0.75 },
+    { gene: 'CFTR', chr: 7, at: 117.5 / 159.3, cen: 60 / 159.3, need: 0.25 },
+  ]
+
+  /* 두 세포에서 같은 규칙으로 도는 mRNA와 통로 */
+  const MRNA = []
+  const CHANNEL = []
+  for (const copy of [0, 1]) {
+    for (let k = -8; k < END; k++) {
+      const born = k * CYCLE + copy * 1
+      if (born > END) break
+      const bad = copy === 1 && born > HIT - 0.4
+      MRNA.push({ copy, born, bad })
+      if (bad) continue
+      for (let i = 0; i < PER; i++) {
+        const made = born + 1.3 + (i + 1) * (CYCLE / PER)
+        const n = (((k * PER + i) % EACH) + EACH) % EACH
+        CHANNEL.push({ copy, made, set: Math.round((made + 0.9) * 1000) / 1000, slot: 2 * ((n * 3) % EACH) + copy })
+      }
+    }
+  }
+  /* 0.01초를 더해 새 통로와 낡은 통로가 바뀌는 순간을 피한다 */
+  const working = (t) => CHANNEL.filter((c) => c.set <= t + 0.01 && t + 0.01 < c.set + LIFE).length
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { W: 350, H: 726, at: [[6, 0], [6, 363]], graph: { y: 264, h: 68 } }
+      : { W: 722, H: 452, at: [[10, 0], [372, 0]], graph: { y: 292, h: 112 } }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+
+  function stop(pen, x, y, r, a) {
+    if (a <= 0) return
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) {
+      const t = Math.PI / 8 + (i * Math.PI) / 4
+      pen.lineTo(x + r * 1.06 * Math.cos(t), y + r * 1.06 * Math.sin(t))
+    }
+    pen.closePath()
+    pen.fillStyle = rgba(RED, a)
+    pen.fill()
+    pen.fillStyle = `rgba(255,255,255,${a})`
+    pen.fillRect(x - r * 0.55, y - r * 0.16, r * 1.1, r * 0.32)
+  }
+
+  /** 막에 박힌 통로. 가운데에 구멍이 있다. */
+  function channel(pen, x, y, color, a, s = 1) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(color, a)
+    for (const side of [-1, 1]) {
+      pen.beginPath()
+      pen.roundRect(x + (side < 0 ? -5.6 : 1.1) * s, y - 8 * s, 4.5 * s, 16 * s, 2.2 * s)
+      pen.fill()
+    }
+    pen.fillStyle = `rgba(255,255,255,${0.9 * a})`
+    pen.fillRect(x - 1.1 * s, y - 6 * s, 2.2 * s, 12 * s)
+  }
+
+  function chromosome(pen, x, y, h, cell, copy, hit, lit) {
+    const w = 9
+    const c = y + h * cell.cen
+    pen.fillStyle = rgba(COPY[copy], 0.42)
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y, w, c - y, w / 2)
+    pen.roundRect(x - w / 2, c, w, y + h - c, w / 2)
+    pen.fill()
+    const g = y + h * cell.at
+    if (lit > 0) {
+      pen.fillStyle = rgba(MARK, lit)
+      pen.beginPath()
+      pen.roundRect(x - w / 2 - 3, g - 6, w + 6, 12, 3)
+      pen.fill()
+    }
+    pen.fillStyle = rgba(COPY[copy])
+    pen.fillRect(x - w / 2 - 1, g - 3.5, w + 2, 7)
+    return g
+  }
+
+  /** mRNA 가닥. (x, y)는 왼쪽 끝이고 길이는 len이다. */
+  function strand(pen, x, y, len, a, color) {
+    if (a <= 0 || len <= 0) return
+    pen.strokeStyle = rgba(color, a)
+    pen.lineWidth = 2
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let i = 0; i <= len; i++) pen.lineTo(x + i, y + 1.8 * Math.sin(i * 0.55))
+    pen.stroke()
+  }
+
+  const LEN = 44
+  /* 세포마다 핵, 리보솜과 통로의 자리. 좌표는 칸 안의 것이다. */
+  const SHAPE = [
+    {
+      nucleus: [70, 142, 39], chroms: [[56, 115], [84, 115]], strand: [[124, 112], [124, 172]],
+      slot: (i) => ({ x: 194 + Math.floor(i / 2) * 17.6, y: i % 4 === 0 || i % 4 === 3 ? 115 : 169 }),
+      via: (i) => [178, 142],
+    },
+    {
+      nucleus: [104, 166, 39], chroms: [[90, 139], [118, 139]], strand: [[172, 142], [172, 192]],
+      slot: (i) => ({ x: 56 + i * 15.2, y: 82 }),
+      via: () => [194, 116],
+    },
+  ]
+
+  function body(pen, n) {
+    const fill = 'rgba(250,245,238,1)'
+    const edge = rgba([150, 118, 104], 0.95)
+    pen.lineWidth = 3
+    pen.strokeStyle = edge
+    pen.fillStyle = fill
+    if (n === 0) {
+      /* 신경세포: 가지돌기가 난 세포체와 오른쪽으로 뻗는 축삭 */
+      pen.beginPath()
+      pen.moveTo(336, 115)
+      pen.lineTo(196, 115)
+      pen.bezierCurveTo(176, 114, 168, 98, 150, 84)
+      pen.bezierCurveTo(136, 74, 140, 62, 156, 44)
+      pen.lineTo(144, 40)
+      pen.bezierCurveTo(126, 62, 112, 70, 92, 72)
+      pen.bezierCurveTo(66, 74, 50, 66, 34, 42)
+      pen.lineTo(23, 48)
+      pen.bezierCurveTo(36, 72, 36, 88, 26, 108)
+      pen.bezierCurveTo(22, 120, 14, 124, 2, 126)
+      pen.lineTo(2, 138)
+      pen.bezierCurveTo(16, 140, 20, 148, 24, 164)
+      pen.bezierCurveTo(30, 186, 28, 206, 12, 228)
+      pen.lineTo(24, 234)
+      pen.bezierCurveTo(44, 212, 60, 206, 88, 210)
+      pen.bezierCurveTo(108, 212, 122, 220, 132, 238)
+      pen.lineTo(144, 232)
+      pen.bezierCurveTo(134, 214, 138, 206, 152, 196)
+      pen.bezierCurveTo(170, 184, 178, 170, 196, 169)
+      pen.lineTo(336, 169)
+      pen.fill()
+      pen.stroke()
+      const fade = pen.createLinearGradient(318, 0, 338, 0)
+      fade.addColorStop(0, 'rgba(233,238,238,0)')
+      fade.addColorStop(1, 'rgba(233,238,238,1)')
+      pen.fillStyle = fade
+      pen.fillRect(318, 108, 22, 68)
+    } else {
+      /* 기도 상피: 가운데 세포와 양옆 세포, 위쪽은 기도 표면의 액체층 */
+      pen.fillStyle = 'rgba(92,126,178,0.16)'
+      pen.fillRect(0, 50, 338, 34)
+      pen.save()
+      pen.beginPath()
+      pen.rect(0, 60, 338, 180)
+      pen.clip()
+      for (const [x, w] of [[-60, 96], [303, 96], [41, 257]]) {
+        pen.fillStyle = w > 200 ? fill : 'rgba(250,245,238,0.55)'
+        pen.strokeStyle = w > 200 ? edge : rgba([150, 118, 104], 0.35)
+        pen.beginPath()
+        pen.roundRect(x, 82, w, 148, 12)
+        pen.fill()
+        pen.stroke()
+      }
+      pen.restore()
+    }
+    const [x, y, r] = SHAPE[n].nucleus
+    pen.beginPath()
+    pen.arc(x, y, r, 0, TAU)
+    pen.fillStyle = 'rgba(224,232,234,1)'
+    pen.fill()
+    pen.lineWidth = 1.4
+    pen.strokeStyle = 'rgba(120,140,146,0.8)'
+    pen.stroke()
+  }
+
+  function cellPanel(pen, n, time, L) {
+    const cell = CELLS[n]
+    const S = SHAPE[n]
+    const w = text(pen, cell.gene, 4, 18, { size: 15, weight: 600, style: 'italic' })
+    text(pen, n ? L('기도 상피세포의 염화 이온 통로', 'chloride channel, airway cell') : L('신경세포의 나트륨 통로', 'sodium channel, neuron'), 4 + w + 8, 18.5, { size: 12.5 })
+    body(pen, n)
+
+    const hit = phase(time, HIT, HIT + 0.5)
+    const genes = [0, 1].map((copy) => {
+      const lit = Math.max(0, ...MRNA.filter((m) => m.copy === copy).map((m) => phase(time, m.born - 0.1, m.born + 0.1) * (1 - phase(time, m.born + 0.5, m.born + 0.8))))
+      const [x, y] = S.chroms[copy]
+      return [x, chromosome(pen, x, y, 54, cell, copy, 0, lit)]
+    })
+
+    /* 통로: 만들어져 막으로 가고, 4초 뒤에 사라진다 */
+    for (const c of CHANNEL) {
+      if (time < c.made || time > c.set + LIFE + 0.4) continue
+      const to = S.slot(c.slot)
+      const [sx, sy] = S.strand[c.copy]
+      const u = phase(time, c.made, c.set)
+      const [vx, vy] = S.via(c.slot)
+      const q = (a, b, d) => (1 - u) * (1 - u) * a + 2 * u * (1 - u) * b + u * u * d
+      const gone = phase(time, c.set + LIFE, c.set + LIFE + 0.4)
+      channel(pen, q(sx + LEN, vx, to.x), q(sy, vy, to.y), COPY[c.copy], 1 - gone, mix(0.6, 1, u))
+    }
+
+    /* mRNA와 리보솜 */
+    for (const m of MRNA) {
+      const t = time - m.born
+      if (t < 0 || t > 3.8) continue
+      const [gx, gy] = genes[m.copy]
+      const [sx, sy] = S.strand[m.copy]
+      const go = phase(t, 0.5, 1.2)
+      const grow = phase(t, 0, 0.5)
+      const x = mix(gx + 5, sx, go)
+      const y = mix(gy, sy, go)
+      const a = m.bad ? 1 - phase(t, 2.5, 3.1) : 1 - phase(t, 3.3, 3.7)
+      strand(pen, x, y, mix(20 * grow, LEN, go), a, COPY[m.copy])
+      const halt = 0.5
+      const sign = () => m.bad && stop(pen, x + mix(20 * grow, LEN, go) * halt, y - 0.5, mix(2.5, 5, go), a * grow)
+      sign()
+      if (t < 1.2) continue
+      const step = CYCLE / PER
+      const run = (t - 1.3) / step
+      const pass = Math.floor(run)
+      let f = run - pass
+      let on = run >= 0 && pass < PER ? 1 : 0
+      if (m.bad) {
+        f = Math.min(halt - 0.24, clamp(run) * 0.5)
+        on = run >= 0 ? a : 0
+      }
+      if (on <= 0) continue
+      const rx = x + f * LEN
+      /* 자라는 단백질 */
+      const len = f * 13
+      const drop = m.bad ? phase(t, 1.9, 2.8) : 0
+      pen.strokeStyle = rgba(COPY[m.copy], on * (1 - drop))
+      pen.lineWidth = 3.2
+      pen.lineCap = 'round'
+      pen.beginPath()
+      pen.moveTo(rx + drop * 6, y - 8 - drop * 10)
+      pen.quadraticCurveTo(rx + 5 + drop * 6, y - 9 - len * 0.6 - drop * 10, rx - 1 + drop * 6, y - 9 - len - drop * 10)
+      pen.stroke()
+      pen.fillStyle = rgba(INK, 0.75 * on)
+      pen.beginPath()
+      pen.ellipse(rx, y - 3, 6.5, 5.2, 0, 0, TAU)
+      pen.ellipse(rx, y + 4, 5, 3, 0, 0, TAU)
+      pen.fill()
+      sign()
+    }
+
+    /* PTV */
+    if (time > HIT - 0.6) {
+      const [gx, gy] = genes[1]
+      const fall = phase(time, HIT - 0.6, HIT)
+      const glow = flash(time, HIT, 1.6)
+      pen.fillStyle = rgba(MARK, 0.9 * glow)
+      pen.beginPath()
+      pen.arc(gx, gy, 14, 0, TAU)
+      pen.fill()
+      stop(pen, gx, mix(gy - 40, gy, fall), 8, fall)
+      const [x, y, r] = S.nucleus
+      text(pen, L('한 사본에 PTV', 'PTV in one copy'), x + (n ? 0 : 7), y + r + 10, { size: 11, weight: 700, color: RED, a: hit, align: 'center' })
+    }
+
+    /* 처음에 두 사본을 가리키는 이름 */
+    const intro = phase(time, 0.4, 0.9) * (1 - phase(time, 4.4, 4.9))
+    if (intro > 0) {
+      const [x, y, r] = S.nucleus
+      text(pen, L('사본 두 벌', 'two copies'), x, y + r + 10, { size: 11, weight: 600, a: intro, align: 'center' })
+    }
+  }
+
+  function graph(pen, n, time, L) {
+    const cell = CELLS[n]
+    const { y, h } = P.graph
+    const x0 = 42
+    const w = 290
+    const top = y + 6
+    const Y = (v) => top + (1 - v / 1.12) * (h - 6)
+    const X = (t) => x0 + (Math.min(t, VERDICT) / VERDICT) * w
+    pen.fillStyle = 'rgba(255,255,255,0.8)'
+    pen.fillRect(x0, y, w, h)
+    text(pen, L('일하는 통로', 'working channels'), 4, y - 12, { size: 12, weight: 600 })
+
+    /* 세포가 필요로 하는 양 */
+    const need = phase(time, NEED, NEED + 0.8)
+    if (need > 0) {
+      pen.fillStyle = rgba(TEAL, 0.13 * need)
+      pen.fillRect(x0, Y(cell.need), w, y + h - Y(cell.need))
+    }
+    /* 모자란 부분 */
+    if (time > 1) {
+      const line = []
+      for (let t = 0; t <= Math.min(time, VERDICT); t += 0.1) line.push([X(t), Y(working(t) / FULL), working(t) / FULL])
+      pen.fillStyle = rgba(RED, 0.3)
+      const short = line.filter((p) => p[2] < cell.need)
+      if (short.length) {
+        pen.beginPath()
+        pen.moveTo(short[0][0], Y(cell.need))
+        short.forEach(([x, yy]) => pen.lineTo(x, yy))
+        pen.lineTo(short[short.length - 1][0], Y(cell.need))
+        pen.fill()
+      }
+      pen.strokeStyle = rgba(INK)
+      pen.lineWidth = 2.6
+      pen.lineJoin = 'round'
+      pen.beginPath()
+      line.forEach(([x, yy]) => pen.lineTo(x, yy))
+      pen.stroke()
+      const [ex, ey] = line[line.length - 1]
+      pen.fillStyle = rgba(INK)
+      pen.beginPath()
+      pen.arc(ex, ey, 4, 0, TAU)
+      pen.fill()
+    }
+    if (need > 0) {
+      pen.strokeStyle = rgba(TEAL, need)
+      pen.lineWidth = 2
+      pen.setLineDash([6, 4])
+      pen.beginPath()
+      pen.moveTo(x0, Y(cell.need))
+      pen.lineTo(x0 + w * need, Y(cell.need))
+      pen.stroke()
+      pen.setLineDash([])
+      text(pen, L('세포가 필요로 하는 양', 'amount the cell needs'), x0 + 6, Y(cell.need) + (n || h < 90 ? 9.5 : 10), { size: 11.5, weight: 600, color: TEAL, a: need })
+    }
+    for (const v of [1, 0.5]) text(pen, `${v * 100}%`, x0 - 6, Y(v), { size: 11, align: 'right' })
+    const end = phase(time, VERDICT, VERDICT + 0.7)
+    if (end > 0) {
+      const ok = n === 1
+      text(pen, ok ? L('반으로 충분하다', 'half is enough') : L('반으로는 모자란다', 'half is not enough'), x0 + w, y + h + 15, { size: 14, weight: 700, color: ok ? TEAL : RED, a: end, align: 'right' })
+      text(pen, ok ? 'haplosufficient' : 'haploinsufficient', x0, y + h + 15, { size: 14, weight: 600, a: end })
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    CELLS.forEach((_, n) => {
+      pen.save()
+      pen.translate(...P.at[n])
+      cellPanel(pen, n, time, view.L)
+      graph(pen, n, time, view.L)
+      pen.restore()
+    })
+  }
+
+  function caption(time, { L }) {
+    if (time < NEED - 0.2) return L('신경세포와 기도 상피세포다. 부모에게서 하나씩 받은 두 사본이 모두 mRNA를 내어 통로 단백질을 만든다. 통로의 색은 그것을 만든 사본의 색이다.', 'A neuron and a cell lining the airway. Both gene copies, one from each parent, send out mRNA to make channels. A channel has the color of the copy that made it.')
+    if (time < HIT - 0.3) return L('낡은 통로가 사라지는 만큼 새 통로가 들어와 수가 유지된다. 점선은 세포가 제 일을 하는 데 필요한 양이다.', 'New channels replace old ones, so the number stays steady. The dashed line is the amount the cell needs to do its job.')
+    if (time < 13.2) return L('두 세포에서 사본 하나에 단백질 절단 변이(PTV)가 생겼다. 그 사본의 mRNA에서는 단백질이 도중에 끊겨 통로가 되지 못한다.', 'In each cell, one copy now has a protein-truncating variant (PTV). Protein made from its mRNA stops short and never becomes a channel.')
+    if (time < VERDICT) return L('남은 사본은 제 몫만 만든다. 낡은 통로가 사라지면서 두 세포 모두 통로가 절반으로 줄어든다.', 'The other copy makes only its own share. As old channels wear out, both cells drop to half.')
+    return L('똑같이 절반이 되었지만 신경세포에는 모자라고 기도 세포에는 충분하다. 차이는 세포가 필요로 하는 양에 있다. 점선의 높이는 예시다.', 'Both cells lost the same half. It is too little for the neuron but enough for the airway cell. What differs is the amount each needs (line heights are illustrative).')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 726] : [722, 452]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('SCN2A와 CFTR에서 사본 하나에 PTV가 생기면 통로가 모두 절반으로 줄어든다. 절반은 신경세포가 필요로 하는 양보다 적고 기도 상피세포가 필요로 하는 양보다는 많다.', 'A PTV in one copy halves the channels made from SCN2A and from CFTR. Half is below what the neuron needs but above what the airway cell needs.'),
+  })
+})()
+</script>
+</body>
+</html>

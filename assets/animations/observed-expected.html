@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From expected and observed PTVs to LOEUF and pLI</title>
+</head>
+<body>
+<noscript><img src="observed-expected.png" alt="Expected and observed PTVs in SCN2A, ELN and CFTR with their LOEUF and pLI scores" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 11장. 기대된 PTV와 관찰된 PTV의 차이가 LOEUF와 pLI로 읽히는 과정.
+ *
+ * 정지 표지 하나가 PTV 하나다. 돌연변이율로 기대한 수만큼 유전자 위에 놓고, 사람들의 엑솜을 읽어 찾은 변이를
+ * 유전자 아래로 내린다. 관찰을 기대로 나눈 값에 90% 신뢰 구간을 두르고, 그 위쪽 끝이 LOEUF다. pLI는 0.9를
+ * 넘는지로 유전자를 둘로 나누므로, PTV가 절반 가까이 모자란 ELN과 모자라지 않은 CFTR가 똑같이 0.00이 된다.
+ *
+ * 실제 값 (gnomAD v4.1 constraint_metrics.tsv, MANE Select 전사체. SCN2A의 값은 본문의 그림과 같다)
+ *   기대, 관찰, 90% 구간, pLI
+ *   SCN2A ENST00000375437  165.81   18  0.074~0.161  1.00
+ *   ELN   ENST00000252034  106.83   60  0.455~0.696  7.6e-10
+ *   CFTR  ENST00000003084  117.45  116  0.849~1.152  2.4e-39
+ *   유전자의 길이와 엑손 경계(Ensembl). 사람 수 730,947명은 v4.1의 엑솜 수다.
+ *   seen: gnomAD v4에서 LOFTEE HC인 SNV(엑솜 필터 통과, AF 0.1% 이하)의 CDS 위치에서 관찰 수만큼 뽑았다.
+ * 예시
+ *   gone: 찾지 못한 변이의 위치. 정지 코돈이나 스플라이스 변화가 생길 수 있는 자리에서 CpG 전이 10, 다른 전이 2,
+ *         전환 1의 비로 뽑았다. 겹치는 표지는 가까운 빈 칸으로 옮겨 쌓았다. 떨어지고 발견되는 순서도 예시다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const DATA = {"SCN2A":{"len":6018,"joins":[267,386,476,605,697,970,1034,1176,1383,1671,2016,2149,2388,2562,2919,3399,3520,3675,3849,3972,4254,4308,4446,4551,4822],"seen":[477,505,605,606,1384,1564,2150,2552,3399,3703,3822,3973,4432,4480,4551,4564,5749,5972],"gone":[7,124,130,151,178,265,267,268,281,304,335,386,498,505,509,572,573,578,581,606,667,697,698,731,823,834,838,948,981,1034,1035,1072,1086,1130,1158,1177,1203,1339,1342,1358,1360,1366,1381,1383,1384,1384,1453,1463,1492,1522,1543,1552,1564,1570,1669,1672,1747,1768,1804,1819,1822,1950,2002,2016,2047,2099,2104,2149,2164,2208,2234,2237,2237,2343,2353,2389,2389,2537,2548,2563,2833,2844,2866,2942,3010,3031,3052,3276,3385,3394,3399,3399,3400,3517,3520,3525,3574,3582,3584,3585,3725,3739,3753,3849,3866,3916,3972,4254,4254,4255,4255,4255,4272,4303,4308,4309,4318,4350,4356,4444,4447,4447,4477,4491,4517,4543,4551,4552,4669,4692,4767,4782,4822,4823,4837,4876,4903,5118,5156,5405,5512,5626,5632,5644,5713,5748,5796,5881]},"ELN":{"len":2175,"joins":[82,133,163,196,232,325,376,427,469,541,571,643,685,745,799,889,949,1096,1150,1315,1357,1414,1576,1621,1747,1786,1858,1918,1993,2032,2086,2131],"seen":[134,164,196,197,197,232,325,326,326,376,428,469,470,502,541,542,542,542,571,571,572,644,644,644,685,686,745,950,950,1096,1097,1150,1150,1228,1315,1357,1357,1358,1358,1414,1415,1577,1621,1621,1622,1748,1748,1858,1859,1993,1994,1994,2017,2032,2071,2086,2086,2087,2131,2132],"gone":[82,83,134,163,163,196,232,362,428,428,469,520,541,542,697,745,746,799,832,889,889,949,950,950,965,1151,1342,1357,1357,1358,1408,1480,1621,1621,1622,1622,1622,1748,1753,1912,1918,1918,1942,1993,1994,1994,2131]},"CFTR":{"len":4443,"joins":[53,164,273,489,579,743,869,1116,1209,1392,1584,1679,1766,2490,2619,2657,2908,2988,3139,3367,3468,3717,3873,3963,4136,4242],"seen":[11,53,53,54,115,164,165,171,178,188,252,273,274,292,302,490,490,490,535,568,579,580,580,580,605,647,649,658,743,743,825,828,868,869,1068,1075,1082,1083,1114,1116,1116,1135,1140,1219,1301,1393,1393,1397,1435,1466,1477,1487,1572,1573,1585,1680,1680,1689,1753,1767,1767,2125,2128,2158,2195,2353,2374,2426,2428,2467,2490,2490,2490,2547,2600,2620,2658,2658,2668,2788,2851,2885,2908,2988,3103,3124,3139,3139,3266,3367,3367,3368,3430,3484,3533,3587,3698,3761,3764,3822,3827,3841,3871,3873,3874,3922,3925,3937,3963,4054,4111,4234,4242,4242,4387,4417],"gone":[1850]}}
+  const GENES = [
+    { name: 'SCN2A', exp: 165.81, obs: 18, lo: 0.074, hi: 0.161, pli: 1 },
+    { name: 'ELN', exp: 106.83, obs: 60, lo: 0.455, hi: 0.696, pli: 7.6e-10 },
+    { name: 'CFTR', exp: 117.45, obs: 116, lo: 0.849, hi: 1.152, pli: 2.4e-39 },
+  ]
+  const FIRST = 1.2 // 처음 하나를 크게 보여 주는 때
+  const RAIN = [4.4, 8.8]
+  const READ = [10.4, 15.8]
+  const RATIO = 18.8
+  const PLI = 25
+  const END = 33
+
+  GENES.forEach((g, n) => {
+    Object.assign(g, DATA[g.name])
+    const random = seeded(31 + n)
+    g.marks = [...g.seen.map((p) => ({ p, seen: true })), ...g.gone.map((p) => ({ p, seen: false }))].sort((a, b) => a.p - b.p)
+    for (const m of g.marks) {
+      m.t = mix(RAIN[0], RAIN[1] - 0.6, random())
+      m.met = mix(READ[0] + 0.2, READ[1] - 0.7, random()) // 이 변이를 지닌 사람을 읽는 때
+    }
+    if (n === 0) {
+      g.lead = g.marks.find((m) => !m.seen && m.p > g.len * 0.3)
+      g.lead.t = FIRST
+    }
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 636, x0: 16, bp: 318 / 6018, r: 2.9, rows: [92, 208, 341], axis: { x: 72, w: 110, y: 446, end: 600, rows: [478, 526, 574], loeuf: 246, pli: 310 }, crowd: { cols: 26, dx: 12.4, dy: 25, x: 21, y: 446 } }
+      : { narrow, W: 722, H: 450, x0: 18, bp: 400 / 6018, r: 3.2, rows: [92, 226, 366], axis: { x: 456, w: 118, y: 46, end: 406, rows: [92, 226, 366], loeuf: 632, pli: 690 }, crowd: { cols: 13, dx: 19, dy: 28, x: 466, y: 88 } }
+    P.h = 13
+    P.step = P.r * 2 + 0.6
+    for (const g of GENES) {
+      /* 표지를 가로 한 칸에 하나씩 쌓는다. 칸이 cap개로 차면 가장 가까운 빈 칸으로 옮긴다. */
+      const last = Math.floor((g.len * P.bp - P.step) / P.step)
+      const pile = (list, key, cap) => {
+        const high = Array(last + 1).fill(0)
+        for (const m of list) {
+          const c = Math.max(0, Math.min(last, Math.round((m.p * P.bp) / P.step - 0.5)))
+          let d = 0
+          while (!(high[c + d] < cap)) d = d > 0 ? -d : 1 - d
+          m[key] = { x: P.x0 + (c + d + 0.5) * P.step, k: high[c + d]++ }
+        }
+      }
+      pile(g.marks, 'up', g.name === 'ELN' ? 7 : 6)
+      pile(g.marks.filter((m) => m.seen), 'down', 5)
+    }
+  }
+  const axisX = (v) => P.axis.x + v * P.axis.w
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    const width = pen.measureText(s).width
+    if (a <= 0) return width
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return width
+  }
+
+  /** 정지 표지 모양. hollow이면 테두리만 남는다. */
+  function stop(pen, x, y, r, a, hollow = 0) {
+    if (a <= 0) return
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) {
+      const t = Math.PI / 8 + (i * Math.PI) / 4
+      pen.lineTo(x + r * 1.06 * Math.cos(t), y + r * 1.06 * Math.sin(t))
+    }
+    pen.closePath()
+    if (hollow < 1) {
+      pen.fillStyle = rgba(RED, a * (1 - hollow))
+      pen.fill()
+    }
+    if (hollow > 0) {
+      pen.strokeStyle = rgba(RED, a * hollow * 0.55)
+      pen.lineWidth = 0.9
+      pen.stroke()
+    }
+    if (hollow < 1) {
+      pen.fillStyle = `rgba(255,255,255,${a * (1 - hollow)})`
+      pen.fillRect(x - r * 0.55, y - r * 0.16, r * 1.1, r * 0.32)
+    }
+  }
+
+  function ribbon(pen, g, y, a, cut) {
+    if (a <= 0) return
+    const w = g.len * P.bp
+    const ends = [0, ...g.joins, g.len]
+    for (let i = 1; i < ends.length; i++) {
+      pen.fillStyle = rgba(TEAL, a * (i % 2 ? 0.92 : 0.68))
+      pen.fillRect(P.x0 + ends[i - 1] * P.bp, y - P.h / 2, (ends[i] - ends[i - 1]) * P.bp, P.h)
+    }
+    if (cut && cut.a > 0) {
+      const x = P.x0 + cut.p * P.bp
+      pen.fillStyle = `rgba(222,228,228,${0.88 * cut.a})`
+      pen.fillRect(x, y - P.h / 2, P.x0 + w - x, P.h)
+    }
+  }
+
+  /** 엑솜을 읽는 사람들. 그림 하나가 5,000명을 대신한다. */
+  const PEOPLE = 730947
+  const FIGURES = Math.ceil(PEOPLE / 5000)
+  function crowd(pen, time, L) {
+    const a = phase(time, READ[0] - 1.1, READ[0] - 0.3) * (1 - phase(time, RATIO - 1.1, RATIO - 0.5))
+    if (a <= 0) return
+    const read = clamp((time - READ[0]) / (READ[1] - READ[0]))
+    const { cols, dx, dy, x: x0, y } = P.crowd
+    for (let i = 0; i < FIGURES; i++) {
+      const x = x0 + (i % cols) * dx
+      const top = y + Math.floor(i / cols) * dy
+      const k = read * FIGURES - i
+      const glow = read < 1 && k > 0 && k < 5
+      pen.fillStyle = glow ? rgba([232, 172, 32], a) : rgba(k > 0 ? TEAL : INK, a * (k > 0 ? 0.8 : 0.25))
+      pen.beginPath()
+      pen.arc(x, top, 2.8, 0, 7)
+      pen.fill()
+      pen.beginPath()
+      pen.roundRect(x - 3.8, top + 4, 7.6, 13.5, [3.6, 3.6, 1.5, 1.5])
+      pen.fill()
+    }
+    const left = x0 - 5
+    const wide = text(pen, L('엑솜을 읽은 사람', 'People read'), left, y - 38, { size: 13, weight: 600, a })
+    text(pen, Math.round(read * PEOPLE).toLocaleString('en-US'), left + wide + 7, y - 38, { size: 14, weight: 700, a })
+    text(pen, L('그림 하나가 5,000명', 'one figure = 5,000 people'), left, y - 20, { size: 11.5, a: 0.85 * a })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    crowd(pen, time, L)
+
+    GENES.forEach((g, n) => {
+      const y = P.rows[n]
+      const a = phase(time, 0.1, 0.7)
+      const cut = n === 0 ? { p: (g.lead.up.x - P.x0) / P.bp, a: phase(time, FIRST + 0.7, FIRST + 1.2) * (1 - phase(time, RAIN[0] - 0.7, RAIN[0] - 0.1)) } : null
+      ribbon(pen, g, y, a, cut)
+      const closing = phase(time, READ[1] + 0.1, READ[1] + 0.9)
+      let rained = 0
+      let found = 0
+      for (const m of g.marks) {
+        const up = y - P.h / 2 - P.r - 2 - m.up.k * P.step
+        const u = (time - m.t) / 0.6
+        if (u <= 0) continue
+        rained++
+        const lead = m === g.lead ? 1 - phase(time, RAIN[0] - 0.9, RAIN[0] - 0.2) : 0
+        // 찾은 변이는 유전자 아래로 내려가고 자리에는 테두리만 남는다. 끝까지 못 찾은 변이는 테두리가 된다.
+        const v = m.seen ? (time - m.met) / 0.7 : 0
+        stop(pen, m.up.x, mix(up - 40, up - lead * 7, phase(u, 0, 1)), mix(P.r, 9, lead), a * clamp(u * 2.5), v > 0 ? 1 : m.seen ? 0 : closing)
+        if (v <= 0) continue
+        if (v > 0.5) found++
+        const glow = 1 - phase(v, 0.9, 1.6)
+        const x = mix(m.up.x, m.down.x, phase(v, 0, 1))
+        const dy = mix(up, y + P.h / 2 + P.r + 2 + m.down.k * P.step, phase(v, 0, 1))
+        if (glow > 0) {
+          pen.fillStyle = rgba(MARK, 0.9 * glow)
+          pen.beginPath()
+          pen.arc(x, dy, P.r + 3, 0, 7)
+          pen.fill()
+        }
+        stop(pen, x, dy, P.r, a)
+      }
+      /* 이름과 개수 */
+      const top = y - 74
+      let x = P.x0 + 14 + text(pen, g.name, P.x0, top, { size: 14.5, weight: 600, a, style: 'italic' })
+      const showExp = a * phase(time, RAIN[0], RAIN[0] + 0.4)
+      x += 5 + text(pen, L('기대', 'expected'), x, top + 0.5, { size: 12.5, a: showExp })
+      x += 16 + text(pen, time < RAIN[1] ? String(rained) : g.exp.toFixed(1), x, top, { size: 14, weight: 700, a: showExp })
+      const showObs = a * phase(time, READ[0], READ[0] + 0.4)
+      x += 5 + text(pen, L('관찰', 'observed'), x, top + 0.5, { size: 12.5, a: showObs })
+      text(pen, String(found), x, top, { size: 14, weight: 700, color: RED, a: showObs })
+    })
+
+    /* 관찰 ÷ 기대, LOEUF, pLI */
+    const A = P.axis
+    const on = phase(time, RATIO - 0.5, RATIO)
+    if (on <= 0) return
+    pen.fillStyle = `rgba(255,255,255,${0.75 * on})`
+    pen.fillRect(A.x - 6, A.y, 1.22 * A.w + 10, A.end - A.y)
+    pen.fillStyle = rgba(INK, 0.4 * on)
+    for (const v of [0, 1]) pen.fillRect(axisX(v) - 0.5, A.y, 1, A.end - A.y)
+    for (const v of [0, 0.5, 1]) text(pen, String(v), axisX(v), A.end + 11, { size: 11, a: 0.85 * on, align: 'center' })
+    text(pen, L('관찰 ÷ 기대', 'observed ÷ expected'), axisX(0.6), A.y - 12, { size: 12, weight: 600, a: on, align: 'center' })
+    const score = phase(time, RATIO + 2.6, RATIO + 3.2)
+    text(pen, 'LOEUF', A.loeuf, A.y - 12, { size: 13, weight: 700, a: score, align: 'center' })
+    const pli = phase(time, PLI, PLI + 0.5)
+    text(pen, 'pLI', A.pli, A.y - 12, { size: 13, weight: 700, a: pli, align: 'center' })
+    GENES.forEach((g, n) => {
+      const y = A.rows[n]
+      if (P.narrow) text(pen, g.name, A.x - 12, y, { size: 12.5, weight: 600, a: on, align: 'right', style: 'italic' })
+      const mid = axisX(g.obs / g.exp)
+      const dot = phase(time, RATIO + 0.2, RATIO + 0.6)
+      const grow = phase(time, RATIO + 1.3, RATIO + 2.1)
+      const lo = mix(mid, axisX(g.lo), grow)
+      const hi = mix(mid, axisX(g.hi), grow)
+      if (score > 0) {
+        pen.fillStyle = rgba(MARK, score)
+        pen.fillRect(hi - 4, y - 11, 8, 22)
+      }
+      pen.fillStyle = rgba(INK, dot)
+      pen.fillRect(lo, y - 1, hi - lo, 2)
+      if (grow > 0) for (const x of [lo, hi]) pen.fillRect(x - 1, y - 7, 2, 14)
+      pen.beginPath()
+      pen.arc(mid, y, 4.2, 0, 7)
+      pen.fill()
+      text(pen, g.hi.toFixed(2), A.loeuf, y, { size: 16, weight: 700, a: score, align: 'center' })
+      const pass = g.pli >= 0.9
+      if (pli > 0) {
+        pen.beginPath()
+        pen.roundRect(A.pli - 21, y - 12, 42, 24, 12)
+        pen.fillStyle = pass ? rgba(TEAL, pli) : `rgba(255,255,255,${0.6 * pli})`
+        pen.fill()
+        pen.strokeStyle = rgba(TEAL, pli)
+        pen.lineWidth = 1.2
+        pen.stroke()
+        text(pen, g.pli.toFixed(2), A.pli, y + 0.5, { size: 14, weight: 700, color: pass ? [255, 255, 255] : INK, a: pli, align: 'center' })
+        text(pen, pass ? '≥ 0.9' : '< 0.9', A.pli, y + 21, { size: 11, a: pli, align: 'center' })
+      }
+    })
+  }
+
+  function caption(time, { L }) {
+    if (time < RAIN[0] - 0.3) return L('유전자 셋의 단백질 암호 부분이다. 정지 표지 하나가 단백질을 도중에 끊는 PTV 하나다.', 'The coding sequences of three genes. Each stop sign is one PTV, which cuts the protein short.')
+    if (time < READ[0] - 0.5) return L('유전자의 길이와 돌연변이율로 계산한, 아무것도 걸러지지 않을 때 나와야 할 PTV의 수다. 긴 유전자일수록 많다.', 'These are the PTVs expected from gene length and mutation rate if nothing removes them. A longer gene collects more.')
+    if (time < READ[1]) return L('gnomAD v4.1에서 730,947명의 엑솜을 읽는다. 누군가에게서 찾은 PTV는 유전자 아래로 내려온다.', 'Now read the exomes of 730,947 people (gnomAD v4.1). Each PTV that someone carries drops below its gene.')
+    if (time < RATIO - 0.7) return L('CFTR에서는 기대한 만큼 다 찾았지만 SCN2A에서는 18개뿐이다. 나머지는 정화 선택으로 사라진 것이다.', 'CFTR has about as many as expected, but SCN2A has only 18. Purifying selection has removed the rest.')
+    if (time < PLI - 0.2) return L('관찰을 기대로 나누고 90% 신뢰 구간을 두른다. 구간의 위쪽 끝(노란색)이 LOEUF이고, 낮을수록 PTV를 견디지 못하는 유전자다.', 'Divide observed by expected and add a 90% confidence interval. Its upper end (yellow) is LOEUF. A lower value means the gene tolerates PTVs less.')
+    return L('pLI는 0.9를 기준으로 둘로 나누므로 ELN과 CFTR가 똑같이 0.00이다. LOEUF는 PTV가 절반 가까이 모자란 ELN을 둘 사이에 놓는다.', 'pLI splits genes at 0.9, so ELN and CFTR both score 0.00. LOEUF places ELN, which is missing almost half of its PTVs, between the other two.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 636] : [722, 450]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('gnomAD v4.1에서 SCN2A는 PTV 165.8개가 기대되지만 18개만 관찰되어 LOEUF 0.16, pLI 1.00이다. ELN은 106.8개 가운데 60개로 0.70과 0.00, CFTR는 117.5개 가운데 116개로 1.15와 0.00이다.', 'In gnomAD v4.1, SCN2A has 165.8 expected and 18 observed PTVs, LOEUF 0.16 and pLI 1.00. ELN has 106.8 and 60, LOEUF 0.70 and pLI 0.00. CFTR has 117.5 and 116, LOEUF 1.15 and pLI 0.00.'),
+  })
+})()
+</script>
+</body>
+</html>
