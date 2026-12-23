@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one double-strand break becomes a non-cross-over or a cross-over</title>
+</head>
+<body>
+<noscript><img src="break-repair-paths.png" alt="Two repair paths of one double-strand break: SDSA leaves a short blue patch in the red chromosome, and a double Holliday junction swaps everything on one side of the break" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 23장. 이중 가닥 절단이 NCO와 CO로 갈리는 분자 단계.
+ *
+ * Palsson et al. 2025 그림 1a의 가닥 배치를 따른다. 위 이중 가닥(빨강)은 →(위), ←(아래)이고
+ * 아래 이중 가닥(파랑)은 ←(위), →(아래)이다. 화살촉이 3′ 끝이다. 위치 u는 0~100이고 절단은 50이다.
+ *   절제      5′ 끝이 27과 72까지 깎여 3′ 꼬리가 남는다
+ *   침입      빨강 ← 꼬리가 파랑 →와 짝짓고 파랑 ←가 밀려난다. 50에서 40까지 파랑을 베낀다
+ *   SDSA      꼬리가 돌아와 빨강 →와 짝짓는다. 빈 곳은 빨강을 주형으로 채우고, 어긋난 40~50이 파랑으로 맞춰진다
+ *   dHJ       밀려난 파랑 ←가 빨강 →와 짝짓고 50~72가 파랑을 베껴 채워진다. 30과 76에 교차점이 생긴다
+ *   CO        30에서는 엇갈린 두 가닥을, 76에서는 엇갈리지 않은 두 가닥을 잘라 잇는다. 오른쪽 전체가 바뀐다
+ * 길이의 비율은 실제와 다르다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const CUT = 3.6
+  const TRIM = [5.4, 7.4]
+  const INVADE = [8.2, 10.2]
+  const COPY = [10.6, 12.2]
+  const SPLIT = [12.8, 14.2]
+  const BACK = [14.6, 16.2]
+  const FILL = [16.4, 18]
+  const MATCH = [18.6, 19.8]
+  const CATCH = [21, 22.4]
+  const JOIN = [22.6, 24.6]
+  const SNIP = 26.2
+  const SWAP = [27.6, 29.8]
+  const END = 32
+  const [LEFT, BREAK, RIGHT] = [27, 50, 72]
+  const [J1, J2] = [30, 76]
+  const TRACT = 40
+  const HALF = 3 // 교차점에서 가닥이 넘어가는 폭의 절반
+
+  let P
+  const S = (u, c) => phase(u, c - HALF, c + HALF)
+
+  function setup({ narrow, font }) {
+    const W = narrow ? 350 : 722
+    const H = narrow ? 476 : 492
+    P = {
+      W, H, narrow, font,
+      card: narrow ? [8, 262] : [16, 556], // 확대한 DNA의 왼쪽과 오른쪽
+      dna: narrow ? [18, 252] : [34, 538],
+      chrom: narrow ? 306 : 634, // 염색체 한 쌍의 가운데
+      common: narrow ? { top: 84, bottom: 392, s: 11, g: 54 } : { top: 74, bottom: 430, s: 14, g: 66 },
+      first: { top: 10, bottom: H / 2 - 7, s: narrow ? 8.5 : 9.5, g: narrow ? 36 : 40 },
+      second: { top: H / 2 + 7, bottom: H - 10, s: narrow ? 8.5 : 9.5, g: narrow ? 36 : 40 },
+    }
+  }
+  const X = (u) => mix(P.dna[0], P.dna[1], u / 100)
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, 1)
+    pen.fillText(str, x, y)
+    pen.restore()
+  }
+
+  /** 가닥 하나. y(u)를 따라 [시작, 끝, 색] 조각을 잇는다. tip이 있으면 그 끝에 3′ 화살촉을 단다. */
+  function strand(pen, y, parts, tip = 0) {
+    pen.lineWidth = P.narrow ? 2.6 : 3.4
+    pen.lineCap = 'butt'
+    pen.lineJoin = 'round'
+    const real = parts.filter(([a, b]) => b - a > 0.05)
+    for (const [a, b, color] of real) {
+      pen.strokeStyle = rgba(color, 1)
+      pen.beginPath()
+      for (let u = a; ; u = Math.min(b, u + 0.5)) {
+        pen.lineTo(X(u), y(u))
+        if (u >= b) break
+      }
+      pen.stroke()
+    }
+    if (!tip || !real.length) return
+    const [u, color] = tip > 0 ? [real.at(-1)[1], real.at(-1)[2]] : [real[0][0], real[0][2]]
+    const k = P.narrow ? 5 : 6.5
+    const slope = Math.atan2(y(u) - y(u - tip), (X(u) - X(u - tip)))
+    pen.save()
+    pen.translate(X(u), y(u))
+    pen.rotate(slope)
+    pen.fillStyle = rgba(color, 1)
+    pen.beginPath()
+    pen.moveTo(k, 0)
+    pen.lineTo(-k * 0.7, -k * 0.78)
+    pen.lineTo(-k * 0.7, k * 0.78)
+    pen.fill()
+    pen.restore()
+  }
+  /** 짝지은 두 가닥 사이의 염기쌍 */
+  function rungs(pen, y1, y2, a, b, alpha = 1) {
+    if (alpha <= 0) return
+    const step = P.narrow ? 3 : 1.7
+    pen.strokeStyle = rgba(INK, 0.3 * alpha)
+    pen.lineWidth = 1.1
+    pen.beginPath()
+    for (let u = Math.ceil(a / step) * step; u <= b; u += step) {
+      pen.moveTo(X(u), y1(u))
+      pen.lineTo(X(u), y2(u))
+    }
+    pen.stroke()
+  }
+  /** 지금 베끼는 끝 */
+  function glow(pen, y, a, b, alpha) {
+    if (alpha <= 0) return
+    pen.strokeStyle = rgba(MARK, 0.9 * alpha)
+    pen.lineWidth = P.narrow ? 11 : 14
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let u = a; ; u = Math.min(b, u + 0.5)) {
+      pen.lineTo(X(u), y(u))
+      if (u >= b) break
+    }
+    pen.stroke()
+    pen.lineCap = 'butt'
+  }
+  /** 두 시각 사이에만 켜지는 빛 */
+  const during = (t, [a, b]) => phase(t, a - 0.1, a + 0.2) * (1 - phase(t, b, b + 0.5))
+
+  /** 확대한 DNA. path는 '' (갈라지기 전), 'sdsa', 'dhj' */
+  function dna(pen, t, path, { c, s, g }, L) {
+    const [R1, R2, B1, B2] = [c - g - s, c - g + s, c + g - s, c + g + s]
+    const flat = (y) => () => y
+    const cut = 0.9 * phase(t, CUT, CUT + 0.25)
+    const trim = phase(t, ...TRIM)
+    const back = path === 'sdsa' ? phase(t, ...BACK) : 0
+    const invade = phase(t, ...INVADE) * (1 - back)
+    const copied = BREAK - (BREAK - TRACT) * phase(t, ...COPY)
+    const hold = path === 'dhj' ? phase(t, ...CATCH) : 0
+    const join = path === 'dhj' ? phase(t, ...JOIN) : 0
+    const fill = path === 'sdsa' ? phase(t, ...FILL) : 0
+    const match = path === 'sdsa' ? phase(t, ...MATCH) : 0
+    const solved = path === 'dhj' ? phase(t, SNIP + 0.5, SNIP + 1.1) : 0
+    const swap = path === 'dhj' ? phase(t, ...SWAP) : 0
+    const alpha = pen.globalAlpha
+
+    if (solved < 1) {
+      const bubble = mix(36, J1, hold) // 파랑 두 가닥이 벌어진 왼쪽 끝
+      const redLow = (u) => R2 + (B1 - R2) * invade * (1 - S(u, J2)) * mix(1, S(u, J1), hold)
+      const lift = (B1 - R2) * mix(0.5 * invade, 1, hold)
+      const blueUp = (u) => B1 - lift * S(u, bubble) * (1 - S(u, J2))
+      const nick = path === 'dhj' ? 0.9 * phase(t, SNIP, SNIP + 0.2) : 0
+      pen.globalAlpha = alpha * (1 - solved)
+
+      // 염기쌍
+      const lowEnd = BREAK - (BREAK - LEFT) * trim - cut * (1 - trim)
+      const topStart = BREAK + (RIGHT - BREAK) * trim + cut * (1 - trim)
+      rungs(pen, flat(R1), flat(R2), 0, path === 'sdsa' && back > 0 ? LEFT : Math.min(lowEnd, BREAK - cut))
+      rungs(pen, flat(R1), flat(R2), Math.max(topStart, invade > 0 || back > 0 ? J2 + HALF : 0), 100)
+      if (path === 'sdsa') {
+        rungs(pen, flat(R1), redLow, copied, BREAK, phase(back, 0.8, 1)) // 돌아온 꼬리와 빨강
+        rungs(pen, flat(R1), redLow, BREAK, mix(BREAK, RIGHT, fill), phase(back, 0.9, 1))
+        rungs(pen, flat(R1), redLow, mix(TRACT, LEFT, fill), TRACT, phase(back, 0.9, 1))
+        rungs(pen, flat(R1), redLow, RIGHT, J2 + HALF, phase(back, 0.8, 1))
+      }
+      const open = Math.max(invade, hold)
+      rungs(pen, blueUp, flat(B2), 0, bubble - HALF)
+      rungs(pen, blueUp, flat(B2), J2 + HALF, 100)
+      rungs(pen, blueUp, flat(B2), bubble - HALF, J2 + HALF, 1 - clamp(open * 4))
+      const newLow = mix(copied, J1 + HALF, clamp(join * 1.35))
+      rungs(pen, redLow, flat(B2), newLow, J2 - HALF, phase(invade, 0.85, 1))
+      const newTop = mix(BREAK, RIGHT, join)
+      rungs(pen, flat(R1), blueUp, J1 + HALF, newTop, phase(hold, 0.85, 1))
+      rungs(pen, flat(R1), blueUp, RIGHT, J2 - HALF, phase(hold, 0.85, 1))
+
+      // 지금 베끼는 끝
+      glow(pen, redLow, copied, Math.min(BREAK, copied + 5), during(t, COPY))
+      if (path === 'sdsa') {
+        const [p, q] = [mix(BREAK, RIGHT, fill), mix(TRACT, LEFT, fill)]
+        glow(pen, flat(R1), Math.max(BREAK, p - 5), p, during(t, FILL))
+        glow(pen, redLow, q, Math.min(TRACT, q + 5), during(t, FILL))
+        glow(pen, flat(R1), TRACT, mix(TRACT, BREAK, match), during(t, MATCH))
+      }
+      const linked = mix(TRACT, LEFT, join)
+      if (path === 'dhj') {
+        glow(pen, flat(R1), Math.max(BREAK, newTop - 5), newTop, during(t, JOIN))
+        glow(pen, redLow, linked, Math.min(TRACT, linked + 5), during(t, JOIN))
+      }
+
+      // 가닥
+      strand(pen, flat(B2), [[0, J2 - nick, BLUE], [J2 + nick, 100, BLUE]], 1)
+      strand(pen, blueUp, nick ? [[0, J1 - nick, BLUE], [J1 + nick, 100, BLUE]] : [[0, 100, BLUE]], -1)
+      const whole = path === 'sdsa' ? fill >= 1 : path === 'dhj' && join >= 1
+      const top = path === 'sdsa' ? mix(BREAK, RIGHT, fill) : path === 'dhj' ? newTop : BREAK
+      const leftTop = BREAK - (invade || back ? 0 : cut * (1 - trim))
+      const patch = mix(TRACT, BREAK, match)
+      strand(pen, flat(R1), match > 0 ? [[0, TRACT, RED], [TRACT, patch, BLUE], [patch, leftTop, RED], [BREAK, top, RED]] : [[0, leftTop, RED], [BREAK, top, path === 'dhj' ? BLUE : RED]], cut && !whole ? 1 : 0)
+      strand(pen, flat(R1), nick ? [[RIGHT, J2 - nick, RED], [J2 + nick, 100, RED]] : [[topStart, 100, RED]], 1)
+      strand(pen, flat(R2), [[0, lowEnd, RED]], -1)
+      const low = path === 'sdsa' ? mix(copied, LEFT, fill) : path === 'dhj' ? linked : copied
+      strand(pen, redLow, [[low, copied, path === 'dhj' ? BLUE : RED], [copied, BREAK, BLUE], [BREAK + cut * (1 - trim), 100, RED]], cut && !whole ? -1 : 0)
+
+      // 3′ 표시
+      const three = phase(t, TRIM[1] - 0.6, TRIM[1]) * (1 - phase(t, path === 'sdsa' ? BACK[0] : COPY[1], (path === 'sdsa' ? BACK[0] : COPY[1]) + 0.5))
+      text(pen, X(BREAK) + (P.narrow ? 7 : 10), R1 + 4, '3′', three, { size: 12, weight: 600, color: RED })
+      text(pen, X(low) - (P.narrow ? 7 : 10), redLow(low) + 4, '3′', three * (1 - phase(t, COPY[0] - 0.4, COPY[0])), { size: 12, weight: 600, align: 'right', color: RED })
+    }
+
+    if (solved > 0) {
+      pen.globalAlpha = alpha * solved
+      const go = (from, to) => (u) => mix(from + (to - from) * S(u, J2), from, swap)
+      const [a, b, c2, d] = [go(R1, B2), go(R2, B1), go(B1, R2), go(B2, R1)]
+      const near = clamp((swap - 0.8) * 5)
+      for (const [p, q] of [[a, b], [c2, d]]) {
+        rungs(pen, p, q, 0, J2 - HALF)
+        rungs(pen, p, q, J2 + HALF, 100)
+        rungs(pen, p, q, J2 - HALF, J2 + HALF, near)
+      }
+      strand(pen, c2, [[0, BREAK, BLUE], [BREAK, 100, RED]], -1)
+      strand(pen, d, [[0, J2, BLUE], [J2, 100, RED]], 1)
+      strand(pen, b, [[0, J1, RED], [J1, 100, BLUE]], -1)
+      strand(pen, a, [[0, BREAK, RED], [BREAK, 100, BLUE]], 1)
+    }
+    pen.globalAlpha = alpha
+
+    // 두 교차점과 자르는 자리
+    if (path === 'dhj') {
+      const seen = phase(t, JOIN[1], JOIN[1] + 0.5) * (1 - phase(t, SNIP + 1, SNIP + 1.5))
+      for (const u of [J1, J2]) {
+        pen.strokeStyle = rgba(INK, 0.75 * seen)
+        pen.lineWidth = 1.4
+        pen.beginPath()
+        pen.ellipse(X(u), c, P.narrow ? 14 : 23, g - s + 9, 0, 0, 7)
+        pen.stroke()
+      }
+      text(pen, (X(J1) + X(J2)) / 2, c + 4, L('홀리데이 접합부', P.narrow ? 'Holliday junctions' : 'Two Holliday junctions'), seen, { size: P.narrow ? 11 : 12.5, weight: 600, align: 'center' })
+      const snip = flash(t, SNIP, 1.4)
+      for (const [u, ys] of [[J1, [c]], [J2, [R1, B2]]]) for (const y of ys) {
+        pen.strokeStyle = rgba(INK, snip)
+        pen.lineWidth = 2
+        pen.beginPath()
+        pen.moveTo(X(u) - 5, y - 9)
+        pen.lineTo(X(u) + 5, y + 9)
+        pen.stroke()
+      }
+    }
+    if (!path) {
+      const hit = flash(t, CUT, 1.2)
+      pen.strokeStyle = rgba(INK, hit)
+      pen.lineWidth = 2
+      pen.beginPath()
+      pen.moveTo(X(BREAK) + 6, R1 - 13)
+      pen.lineTo(X(BREAK) - 6, R2 + 13)
+      pen.stroke()
+    }
+    return { R1, R2, B1, B2 }
+  }
+
+  /** 세로로 선 염색체. parts는 [시작, 끝, 색]의 목록(0~1) */
+  function chromosome(pen, x, top, h, w, parts) {
+    const cen = top + h * 0.38
+    pen.save()
+    pen.beginPath()
+    pen.roundRect(x - w / 2, top, w, cen - top + 1, w / 2)
+    pen.roundRect(x - w / 2, cen - 1, w, top + h - cen + 1, w / 2)
+    pen.clip()
+    for (const [a, b, color] of parts) {
+      pen.fillStyle = rgba(color, 1)
+      pen.fillRect(x - w, top + h * a - 0.3, w * 2, h * (b - a) + 0.6)
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const split = phase(time, ...SPLIT)
+    const zoom = phase(time, 1.2, 2.4)
+    const paths = split > 0 ? ['sdsa', 'dhj'] : ['']
+    const w = narrow ? 13 : 18
+
+    paths.forEach((path) => {
+      const to = path === 'dhj' ? P.second : P.first
+      const box = Object.fromEntries(['top', 'bottom', 's', 'g'].map((k) => [k, mix(P.common[k], to[k], split)]))
+      const [left, right] = P.card
+      const title = split * (path ? 1 : 0)
+      const c = (box.top + box.bottom) / 2 + 12 * split
+      const nco = path === 'sdsa' ? phase(time, MATCH[1], MATCH[1] + 0.6) : 0
+      const co = path === 'dhj' ? phase(time, SWAP[0], SWAP[1]) : 0
+      const done = Math.max(nco, phase(co, 0.9, 1))
+
+      // 염색체 한 쌍
+      const at = 0.7 // 절단이 난 자리
+      const h = box.bottom - box.top - mix(24, 50, split)
+      const top = box.top + 12
+      const y = top + h * at
+      const d = narrow ? 13 : 17
+      const [x1, x2] = [P.chrom - d, P.chrom + d]
+      const own = (color, other) => (co > 0.5 ? [[0, at, color], [at, 1, other]] : nco > 0 && color === RED ? [[0, 1, RED], [at - 0.008 * nco, at + 0.008 * nco, BLUE]] : [[0, 1, color]])
+      // 확대한 자리에서 DNA 판으로 이어지는 면
+      pen.fillStyle = `rgba(255,255,255,${0.55 * zoom})`
+      pen.beginPath()
+      pen.moveTo(x1 - w / 2 - 2, y - 4)
+      pen.lineTo(right - 2, box.top + 6)
+      pen.lineTo(right - 2, box.bottom - 6)
+      pen.lineTo(x1 - w / 2 - 2, y + 4)
+      pen.fill()
+      chromosome(pen, x1, top, h, w, own(RED, BLUE))
+      chromosome(pen, x2, top, h, w, own(BLUE, RED))
+      pen.strokeStyle = rgba(INK, 0.9 * zoom)
+      pen.lineWidth = 1.3
+      pen.strokeRect(x1 - w / 2 - 2.5, y - 4.5, x2 - x1 + w + 5, 9)
+      const name = path === 'sdsa' ? L(narrow ? 'NCO' : '비교차(NCO)', narrow ? 'NCO' : 'Non-cross-over (NCO)') : L(narrow ? 'CO' : '교차(CO)', narrow ? 'CO' : 'Cross-over (CO)')
+      text(pen, P.chrom, box.bottom - 9, name, done, { size: narrow ? 15 : 13.5, weight: 700, align: 'center' })
+
+      // 확대한 DNA
+      pen.save()
+      pen.globalAlpha = zoom
+      pen.shadowColor = 'rgba(28,52,56,0.2)'
+      pen.shadowBlur = 12
+      pen.shadowOffsetY = 3
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(left, box.top, right - left, box.bottom - box.top, 5)
+      pen.fill()
+      pen.restore()
+      pen.save()
+      pen.globalAlpha = zoom
+      const { R1, B2 } = dna(pen, time, path, { c, s: box.s, g: box.g }, L)
+      text(pen, X(0), R1 - 12, L('할머니에게서 온 염색체', 'Grandmother’s chromosome'), 1 - split, { size: narrow ? 11.5 : 12.5, weight: 600, color: RED.map((v) => v * 0.8) })
+      text(pen, X(0), B2 + 22, L('할아버지에게서 온 염색체', 'Grandfather’s chromosome'), 1 - split, { size: narrow ? 11.5 : 12.5, weight: 600, color: BLUE.map((v) => v * 0.8) })
+      const head = path === 'sdsa' ? L('SDSA: 꼬리가 돌아온다', narrow ? 'SDSA: the tail lets go' : 'SDSA: the tail lets go and returns') : L('이중 홀리데이 접합부(dHJ)', 'Double Holliday junction (dHJ)')
+      text(pen, X(0), box.top + 21, head, title, { size: narrow ? 12 : 13.5, weight: 700 })
+      pen.restore()
+
+      // 차례가 아닌 길은 옅게 둔다.
+      const wait = path === 'dhj' ? split * (1 - phase(time, CATCH[0] - 0.7, CATCH[0])) : path === 'sdsa' ? phase(time, CATCH[0] - 0.7, CATCH[0]) * (1 - phase(time, SWAP[1], SWAP[1] + 0.6)) : 0
+      if (wait > 0) {
+        pen.fillStyle = `rgba(233,238,238,${0.62 * wait})`
+        pen.fillRect(0, box.top - 4, W, box.bottom - box.top + 10)
+      }
+    })
+    if (split === 0) text(pen, P.chrom, P.common.top - 12, L('상동 염색체', narrow ? 'Homologs' : 'Homologous pair'), 1, { size: narrow ? 11.5 : 12.5, weight: 600, align: 'center' })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 476] : [722, 492]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < CUT - 0.2) return L('감수분열에서 할머니와 할아버지에게서 온 상동 염색체가 나란히 짝을 짓는다. 같은 자리의 DNA 두 분자를 확대한다.', 'In meiosis, the matching chromosomes from two grandparents lie side by side. We zoom in on the same spot of both DNA molecules.')
+      if (time < TRIM[0]) return L('세포가 한쪽 염색체의 두 가닥을 일부러 자른다. 이중 가닥 절단이다.', 'The cell deliberately cuts both strands of one chromosome: a double-strand break.')
+      if (time < INVADE[0]) return L('잘린 끝에서 한 가닥씩 깎여 나가고, 3′로 끝나는 외가닥 꼬리가 남는다.', 'One strand is trimmed back at each end, which leaves single-stranded tails that end in 3′.')
+      if (time < COPY[0]) return L('꼬리 하나가 상대 염색체로 들어가 서열이 맞는 가닥과 짝을 짓는다. 원래 짝은 옆으로 밀려난다.', 'One tail invades the other chromosome and pairs with the matching strand. The strand that was there is pushed aside.')
+      if (time < SPLIT[0]) return L('꼬리가 상대 염색체를 주형으로 삼아 파란 서열을 베끼며 길어진다.', 'Using the other chromosome as a template, the tail grows by copying blue sequence.')
+      if (time < BACK[0]) return L('여기서 길이 둘로 갈린다. 위는 SDSA, 아래는 이중 홀리데이 접합부이다.', 'From here the repair can take two paths: SDSA (top) or a double Holliday junction (bottom).')
+      if (time < MATCH[0]) return L('SDSA에서는 꼬리가 베낀 조각을 달고 제 염색체로 돌아온다. 남은 틈은 빨간 가닥을 보고 채운다.', 'In SDSA, the tail returns to its own chromosome with the copied piece. The remaining gaps are filled from the red strands.')
+      if (time < CATCH[0]) return L('짧은 구간만 파란 서열로 바뀌었고 양옆은 그대로 빨강이다. 이것이 비교차(NCO), 곧 유전자 전환이다.', 'Only a short patch has become blue, and both sides are still red. This is a non-cross-over (NCO), or gene conversion.')
+      if (time < JOIN[1]) return L('다른 길에서는 꼬리가 돌아오지 않는다. 밀려난 파란 가닥이 반대쪽 빨간 꼬리와 짝을 짓고, 두 꼬리가 모두 파랑을 베낀다.', 'On the other path, the tail stays. The displaced blue strand pairs with the second red tail, and both tails copy blue.')
+      if (time < SNIP) return L('두 염색체가 가닥을 맞바꾼 자리 두 곳에서 서로 이어졌다. 이중 홀리데이 접합부이다.', 'The two chromosomes are now joined at two places where strands cross over: a double Holliday junction.')
+      if (time < SWAP[1]) return L('두 접합부를 잘라 다시 잇는다. 이 방향으로 자르면 절단 자리의 한쪽 전체가 통째로 바뀐다.', 'The junctions are cut and rejoined. Cut in this way, everything on one side of the break changes partners.')
+      return L('NCO는 짧은 조각만 바꾸고, 교차(CO)는 염색체의 한쪽 끝까지 맞바꾼다. 접합부를 다르게 자르면 dHJ에서도 NCO가 나온다.', 'An NCO changes a short patch. A cross-over (CO) swaps the chromosome all the way to its end. Cut differently, a dHJ can also give an NCO.')
+    },
+    alt: ({ L }) =>
+      L(
+        '빨간 염색체의 DNA 두 가닥이 잘리고, 3′ 꼬리가 파란 염색체로 들어가 서열을 베낀다. SDSA에서는 꼬리가 돌아와 빨간 염색체에 짧은 파란 조각만 남는다. 이중 홀리데이 접합부에서는 두 자리가 잘리고 다시 이어져 절단 자리 한쪽의 염색체 전체가 서로 바뀐다.',
+        'Both strands of the red chromosome are cut, and a 3′ tail enters the blue chromosome and copies its sequence. In SDSA the tail returns and leaves only a short blue patch in the red chromosome. In a double Holliday junction, two junctions are cut and rejoined, and the chromosomes swap everything on one side of the break.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

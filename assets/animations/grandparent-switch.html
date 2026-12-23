@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How family data reveal a cross-over and a non-cross-over</title>
+</head>
+<body>
+<noscript><img src="grandparent-switch.png" alt="A child's chromosome compared with both maternal grandparents: the pattern switches once and stays for a cross-over, and switches back within a few kilobases for a non-cross-over" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 23장. 아이의 염색체를 조부모와 견주어 CO와 NCO를 가린다.
+ *
+ * 위: 1번 염색체 142.5~152.5 Mb. 본문의 예처럼 147,500,000에서 할머니 무늬가 할아버지 무늬로 바뀐다.
+ * 아래: 그 안의 20 kb를 확대한다. 이웃한 세 자리만 할아버지와 같다가 되돌아온다.
+ * 글자는 어머니의 두 염색체가 서로 다른 자리(어머니가 이형접합인 자리)이고, 할머니와 할아버지의 글자는 늘 다르다.
+ * 아이의 글자는 정해 둔 구간에서 베끼고, 색은 글자를 견준 결과로 칠한다. 바뀐 두 자리 사이는
+ * 어디에서 바뀌었는지 알 수 없어 회색으로 둔다. 자리와 글자는 모의 데이터다.
+ */
+(() => {
+  const { mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const GRAY = [186, 196, 198]
+  const FROM = [[214, 106, 84], [92, 126, 178]] // 할머니, 할아버지
+  const BASE = { A: [58, 142, 128], G: [214, 150, 20] }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const READ = [4.4, 12.4] // 위 구간을 읽는 시간
+  const OPEN = [14.6, 15.8] // 확대
+  const ZOOM = [16.6, 22.6] // 아래 구간을 읽는 시간
+  const SUM = 23.4
+  const END = 28
+
+  const BIG = [142.5, 152.5] // Mb
+  const CO = 147.5
+  const NCO = [145.2085, 145.2115] // 3 kb
+  const LENS = [145.2, 145.22] // 20 kb
+  const inherit = (p) => (p > CO ? 1 : p > NCO[0] && p < NCO[1] ? 1 : 0)
+
+  let P
+
+  function setup({ narrow, font }) {
+    const W = narrow ? 350 : 722
+    const H = narrow ? 500 : 486
+    const x = narrow ? [12, 338] : [24, 698]
+    const big = narrow
+      ? [142.9, 143.7, 144.4, 145.21, 146, 146.7, 147.2, 147.8, 148.6, 149.4, 150.3, 151.2, 152.1]
+      : [142.8, 143.2, 143.7, 144.1, 144.6, 145.21, 145.7, 146.1, 146.5, 146.9, 147.3, 147.7, 148.2, 148.6, 149.1, 149.5, 149.9, 150.4, 150.8, 151.3, 151.8, 152.2]
+    const kb = narrow ? [1.2, 3.1, 5.2, 7.2, 8.8, 10, 11.2, 13, 15.2, 17, 18.9] : [0.8, 2.1, 3.9, 5.2, 7.3, 8.8, 10, 11.2, 12.6, 14.3, 15.4, 17.2, 19]
+    const make = (list, seed) => {
+      const random = seeded(seed)
+      return list.map((pos) => {
+        const first = random() < 0.5 ? 'A' : 'G'
+        const gp = [first, first === 'A' ? 'G' : 'A']
+        return { pos, gp, child: gp[inherit(pos)] }
+      })
+    }
+    const views = [
+      { span: BIG, sites: make(big, 231), y: narrow ? [48, 90, 146] : [44, 84, 138], read: READ },
+      { span: LENS, sites: make(kb.map((k) => LENS[0] + k / 1000), 57), y: narrow ? [306, 348, 404] : [292, 332, 386], read: ZOOM },
+    ]
+    for (const v of views) {
+      v.x = (p) => mix(x[0], x[1], (p - v.span[0]) / (v.span[1] - v.span[0]))
+      v.sites.forEach((s, i) => {
+        s.x = v.x(s.pos)
+        s.t = mix(v.read[0], v.read[1], i / (v.sites.length - 1))
+        s.match = s.gp.indexOf(s.child) // 글자를 견준 결과
+      })
+    }
+    // 확대하는 자리의 글자는 위아래가 같다.
+    const top = views[0].sites.find((s) => s.pos === 145.21)
+    const same = views[1].sites.find((s) => Math.abs(s.pos - 145.21) < 1e-6)
+    Object.assign(same, { gp: top.gp, child: top.child, match: top.match })
+    P = { W, H, narrow, font, x, views, h: narrow ? 21 : 22, tile: narrow ? 13 : 16 }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, 1)
+    pen.fillText(str, x, y)
+    pen.restore()
+  }
+  function tile(pen, cx, cy, base, grow = 0) {
+    const w = P.tile + grow
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(cx - w / 2 - 1.2, cy - w / 2 - 1.2, w + 2.4, w + 2.4, 3)
+    pen.fill()
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - w / 2, w, w, 2)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${P.narrow ? 11 : 12.5}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + (P.narrow ? 4 : 4.5))
+  }
+  /** 염색체 구간. 양끝은 잘린 채 이어진다. */
+  function bar(pen, y, parts, shadow) {
+    const { h } = P
+    if (shadow) {
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.22)'
+      pen.shadowBlur = 8
+      pen.shadowOffsetY = 2
+      pen.fillStyle = '#fff'
+      pen.fillRect(P.x[0], y - h / 2, P.x[1] - P.x[0], h)
+      pen.restore()
+    }
+    for (const [a, b, color] of parts) {
+      pen.fillStyle = rgba(color, 1)
+      pen.fillRect(a, y - h / 2, b - a, h)
+    }
+  }
+  function bracket(pen, a, b, y, alpha) {
+    pen.strokeStyle = rgba(INK, alpha)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.moveTo(a, y - 5)
+    pen.lineTo(a, y)
+    pen.lineTo(b, y)
+    pen.lineTo(b, y - 5)
+    pen.stroke()
+  }
+
+  /** 세 염색체 구간과 읽은 결과 */
+  function region(pen, v, time, names) {
+    const { narrow, h } = P
+    const [y0, y1, yc] = v.y
+    const label = { size: narrow ? 11.5 : 12.5, weight: 600 }
+    // 읽는 자리
+    const now = v.sites.filter((s) => time > s.t - 0.1).at(-1)
+    const lit = now && time < v.read[1] + 0.7 ? 1 : 0
+    if (lit) {
+      pen.fillStyle = rgba(MARK, 0.95)
+      const [a, b] = [v.y[now.match], yc]
+      pen.fillRect(now.x - P.tile / 2 - 4, a - h / 2 - 3, P.tile + 8, b - a + h + 6)
+    }
+    bar(pen, y0, [[P.x[0], P.x[1], FROM[0]]])
+    bar(pen, y1, [[P.x[0], P.x[1], FROM[1]]])
+
+    // 아이. 읽은 데까지 색이 드러난다.
+    const parts = []
+    v.sites.forEach((s, i) => {
+      const seen = phase(time, s.t, s.t + 0.25)
+      if (!seen) return
+      const prev = v.sites[i - 1]
+      const from = prev ? prev.x : P.x[0]
+      const color = prev && prev.match !== s.match ? GRAY : FROM[s.match]
+      parts.push([from, mix(from, s.x, seen), color])
+      if (i === v.sites.length - 1) parts.push([s.x, mix(s.x, P.x[1], seen), color])
+    })
+    bar(pen, yc, parts, true)
+    if (lit) {
+      pen.strokeStyle = rgba(MARK, 1)
+      pen.lineWidth = 3
+      for (const y of [v.y[now.match], yc]) pen.strokeRect(now.x - P.tile / 2 - 3.5, y - h / 2 - 1.5, P.tile + 7, h + 3)
+    }
+    for (const s of v.sites) {
+      tile(pen, s.x, y0, s.gp[0])
+      tile(pen, s.x, y1, s.gp[1])
+      tile(pen, s.x, yc, s.child)
+    }
+    if (names) {
+      text(pen, P.x[0], y0 - h / 2 - 6, names[0], 1, { ...label, color: FROM[0].map((c) => c * 0.78) })
+      text(pen, P.x[0], y1 - h / 2 - 5, names[1], 1, { ...label, color: FROM[1].map((c) => c * 0.78) })
+      text(pen, P.x[0], yc - h / 2 - 9, names[2], 1, label)
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, views, x, h } = P
+    const { L } = view
+    const [big, small] = views
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const names = [L('외할머니 염색체', 'Maternal grandmother'), L('외할아버지 염색체', 'Maternal grandfather'), L('아이가 어머니에게서 받은 염색체', 'Child’s chromosome from the mother')]
+
+    // 확대하는 면
+    const open = phase(time, ...OPEN)
+    const slide = (narrow ? 130 : 128) * (1 - phase(time, OPEN[0] - 0.5, OPEN[0] + 0.3)) // 확대하기 전에는 가운데에 둔다
+    pen.save()
+    pen.translate(0, slide)
+    const yc = big.y[2]
+    const at = big.x(145.21)
+    if (open > 0) {
+      const [t, b] = [small.y[0] - h / 2 - 28, H - 8]
+      const [l, r] = [mix(at - 12, 4, open), mix(at + 12, W - 4, open)]
+      const [t2, b2] = [mix(yc + 14, t, open), mix(yc + 22, b, open)]
+      pen.fillStyle = 'rgba(255,255,255,0.6)'
+      pen.beginPath()
+      pen.moveTo(at - 10, yc + h / 2 + 3)
+      pen.lineTo(at + 10, yc + h / 2 + 3)
+      pen.lineTo(r - 4, t2 + 4)
+      pen.lineTo(l + 4, t2 + 4)
+      pen.fill()
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.2)'
+      pen.shadowBlur = 12
+      pen.shadowOffsetY = 3
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(l, t2, r - l, b2 - t2, 5)
+      pen.fill()
+      pen.restore()
+    }
+    region(pen, big, time, names)
+
+    // 위: 바뀐 자리와 결과
+    const co = phase(time, READ[1] + 0.5, READ[1] + 1.1)
+    const cx = big.x(CO)
+    const low = yc + h / 2
+    pen.strokeStyle = rgba(INK, co)
+    pen.lineWidth = 1.6
+    pen.beginPath()
+    pen.moveTo(cx, yc - h / 2 - 4)
+    pen.lineTo(cx, low + 9)
+    pen.stroke()
+    text(pen, cx + 6, low + 21, L('교차(CO)', 'Cross-over (CO)'), co, { size: narrow ? 12.5 : 14, weight: 700 })
+    text(pen, cx + 6, low + (narrow ? 36 : 38), L('바뀐 뒤 수백만 염기가 이어진다', narrow ? 'Switches and stays' : 'Switches and stays for millions of bases'), co, { size: narrow ? 11 : 12.5 })
+    text(pen, x[1], big.y[0] - h / 2 - 6, L('1번 염색체, 10 Mb', narrow ? 'Chr 1, 10 Mb' : 'Chromosome 1, 10 Mb'), 1, { size: narrow ? 11 : 12, align: 'right' })
+    // 홀로 다른 한 자리
+    const odd = phase(time, OPEN[0] - 0.8, OPEN[0] - 0.3)
+    pen.strokeStyle = rgba(INK, odd)
+    pen.lineWidth = 1.6
+    pen.strokeRect(at - P.tile / 2 - 4, yc - h / 2 - 3, P.tile + 8, h + 6)
+
+    pen.restore()
+
+    if (open > 0.6) {
+      pen.save()
+      pen.globalAlpha = phase(open, 0.6, 1)
+      region(pen, small, time, names)
+      text(pen, x[1], small.y[0] - h / 2 - 6, L('20 kb 확대', narrow ? '20 kb' : 'Zoom: 20 kb'), 1, { size: narrow ? 11 : 12, align: 'right' })
+      const sum = phase(time, SUM, SUM + 0.6)
+      const turned = small.sites.filter((s) => s.match)
+      const [a, b] = [turned[0].x - P.tile / 2 - 3, turned.at(-1).x + P.tile / 2 + 3]
+      const y = small.y[2] + h / 2 + 12
+      bracket(pen, a, b, y, sum)
+      text(pen, (a + b) / 2, y + 18, L('비교차(NCO)', 'Non-cross-over (NCO)'), sum, { size: narrow ? 12.5 : 14, weight: 700, align: 'center' })
+      text(pen, (a + b) / 2, y + (narrow ? 34 : 35), L('몇 kb 만에 되돌아온다', narrow ? 'Switches back within a few kb' : 'Switches back within a few kilobases'), sum, { size: narrow ? 11 : 12.5, align: 'center' })
+      pen.restore()
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 486]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < READ[0] - 0.3) return L('어머니는 외할머니와 외할아버지에게서 염색체를 하나씩 받았다. 글자는 두 염색체의 염기가 서로 다른 자리만 적은 것이다.', 'The mother received one chromosome from each of her parents. Letters mark only the sites where those two chromosomes differ.')
+      if (time < 8.6) return L('아이가 받은 염색체의 글자를 자리마다 견준다. 외할머니와 같으면 빨강, 외할아버지와 같으면 파랑으로 칠한다.', 'At each site, we ask which grandparent the child’s letter matches: red for the grandmother, blue for the grandfather.')
+      if (time < READ[1] + 0.4) return L('할머니와 같던 글자가 어느 자리부터 할아버지와 같아진다. 회색은 두 자리 사이 어디에서 바뀌었는지 모르는 구간이다.', 'The match changes from grandmother to grandfather. Gray marks the interval between two sites where the switch must lie.')
+      if (time < OPEN[0] - 0.8) return L('무늬가 바뀐 뒤 끝까지 돌아오지 않는다. 교차가 일어난 자리이다.', 'After this switch the pattern never comes back. This is a cross-over.')
+      if (time < ZOOM[0]) return L('그런데 왼쪽에 할아버지와 같은 글자가 하나 끼어 있다. 그 둘레 20 kb를 확대한다.', 'But one site on the left matches the grandfather, all by itself. We zoom in on the 20 kb around it.')
+      if (time < SUM) return L('확대한 구간에서도 자리마다 글자를 견준다.', 'We compare the letters again, site by site, in the enlarged region.')
+      return L('할아버지 무늬로 바뀌었다가 몇 kb 만에 돌아오면 NCO, 돌아오지 않으면 CO로 본다. 모의 데이터.', 'A pattern that switches back within a few kilobases is called an NCO. One that does not switch back is a CO. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '아이가 어머니에게서 받은 염색체의 글자를 외할머니, 외할아버지의 염색체와 자리마다 견준다. 147.5 Mb에서 외할머니 무늬가 외할아버지 무늬로 바뀌어 끝까지 이어진 곳이 교차이고, 확대한 20 kb 안에서 세 자리만 외할아버지와 같다가 되돌아온 곳이 비교차이다.',
+        'The letters on the child’s chromosome from the mother are compared, site by site, with the chromosomes of the maternal grandmother and grandfather. At 147.5 Mb the match switches from grandmother to grandfather and stays, which marks a cross-over. In an enlarged 20 kb region, only three sites match the grandfather before the pattern returns, which marks a non-cross-over.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

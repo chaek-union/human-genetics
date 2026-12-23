@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How cross-overs at hotspots carve chromosomes into haplotype blocks</title>
+</head>
+<body>
+<noscript><img src="haplotype-blocks.png" alt="Twelve chromosomes made of pieces of four ancestral haplotypes, with the seams lined up at three recombination hotspots" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 23장. 재조합이 핫스팟에 쌓여 일배체형 블록이 생기는 과정.
+ *
+ * 한 집단의 염색체 12개에서 같은 200 kb 구간을 본다. 처음에는 조상 일배체형 넷이 셋씩 있다.
+ * 교차가 한 번 일어날 때마다 염색체 두 개가 그 자리의 오른쪽을 통째로 맞바꾼다. 교차의 92%는 핫스팟 셋에,
+ * 나머지는 아무 데나 떨어진다. 짝과 자리는 난수로 정하고, 막대그림과 마지막의 염색체 수는 그 결과에서 센다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const HAP = [[214, 106, 84], [92, 126, 178], [58, 142, 128], [150, 112, 168]]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const ROWS = 12
+  const EVENTS = 48
+  const SPOTS = [0.27, 0.54, 0.8] // 핫스팟의 가운데(구간 길이를 1로)
+  const WIDTH = 0.01 // 2 kb
+  const SNPS = [0.32, 0.46, 0.6]
+  const SLOW = 3 // 천천히 보여 주는 교차의 수
+  const START = 4
+  const PACE = 2.3
+  const FAST = [START + SLOW * PACE + 0.3, 18.6]
+  const LOOK = 19.6
+  const NEAR = 22
+  const FAR = 25
+  const END = 29
+
+  /** 교차를 차례로 일으킨다. rows[r]은 [시작, 끝, 조상] 조각의 목록 */
+  function simulate(seed) {
+    const random = seeded(seed)
+    let rows = Array.from({ length: ROWS }, (_, r) => [[0, 1, Math.floor(r / 3)]])
+    const states = [rows]
+    const events = []
+    const at = (row, p) => row.find(([a, b]) => p >= a && p < b)[2]
+    for (let k = 0; k < EVENTS; k++) {
+      const hot = random() < 0.92
+      const x = hot ? SPOTS[Math.floor(random() * 3)] + (random() - 0.5) * WIDTH : 0.02 + 0.96 * random()
+      const i = Math.floor(random() * ROWS)
+      let j = Math.floor(random() * (ROWS - 1))
+      if (j >= i) j++
+      const cut = (row) => [row.filter(([a]) => a < x).map(([a, b, h]) => [a, Math.min(b, x), h]), row.filter(([, b]) => b > x).map(([a, b, h]) => [Math.max(a, x), b, h])]
+      const [a, b] = [cut(rows[i]), cut(rows[j])]
+      const join = (l, r) => {
+        const out = l.map((p) => [...p])
+        for (const p of r) out.at(-1)[2] === p[2] ? (out.at(-1)[1] = p[1]) : out.push([...p])
+        return out
+      }
+      events.push({ x, i, j, hot, right: [a[1], b[1]], left: [a[0], b[0]], seen: at(rows[i], x) !== at(rows[j], x) })
+      rows = rows.map((r, n) => (n === i ? join(a[0], b[1]) : n === j ? join(b[0], a[1]) : r))
+      states.push(rows)
+    }
+    const same = (p, q) => rows.map((r) => at(r, p) === at(r, q))
+    return { states, events, near: same(SNPS[0], SNPS[1]), far: same(SNPS[1], SNPS[2]) }
+  }
+  const count = (list) => list.filter(Boolean).length
+  // 미리 고른 난수 씨앗. 처음 세 교차가 눈에 보이고 저마다 다른 핫스팟이며, 끝에서 블록 안팎의 차이가 뚜렷하다.
+  const DATA = simulate(80)
+  DATA.events.forEach((e, k) => {
+    if (k < SLOW) [e.t, e.d] = [START + k * PACE, 1.7]
+    else {
+      const step = (FAST[1] - FAST[0]) / (EVENTS - SLOW)
+      ;[e.t, e.d] = [FAST[0] + (k - SLOW) * step, step]
+    }
+  })
+
+  let P
+  function setup({ narrow, font }) {
+    const W = narrow ? 350 : 722
+    const H = narrow ? 500 : 480
+    const x = narrow ? [12, 338] : [24, 698]
+    const base = narrow ? 104 : 100 // 막대그림의 바닥
+    const top = base + (narrow ? 12 : 12)
+    const pitch = narrow ? 24.5 : 23.5
+    P = { W, H, narrow, font, x, base, top, pitch, h: narrow ? 18 : 17, floor: top + pitch * ROWS }
+  }
+  const X = (p) => mix(P.x[0], P.x[1], p)
+  const Y = (r) => P.top + P.pitch * (r + 0.5)
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, 1)
+    pen.fillText(str, x, y)
+    pen.restore()
+  }
+  function pieces(pen, list, y, lift = 0) {
+    const { h } = P
+    if (!list.length) return
+    if (lift > 0) {
+      pen.save()
+      pen.shadowColor = `rgba(28,52,56,${0.45 * lift})`
+      pen.shadowBlur = 9
+      pen.shadowOffsetY = 3
+      pen.fillStyle = '#fff'
+      pen.fillRect(X(list[0][0]), y - h / 2, X(list.at(-1)[1]) - X(list[0][0]), h)
+      pen.restore()
+    }
+    for (const [a, b, c] of list) {
+      pen.fillStyle = rgba(HAP[c], 1)
+      pen.fillRect(X(a), y - h / 2, X(b) - X(a) + 0.2, h)
+    }
+    // 이음매
+    pen.fillStyle = 'rgba(255,255,255,0.9)'
+    for (const [a] of list.slice(1)) pen.fillRect(X(a) - 0.7, y - h / 2, 1.4, h)
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, base, floor, h, pitch } = P
+    const { L } = view
+    const { events, states, near, far } = DATA
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    // 핫스팟: 염색체 뒤로 내려오는 띠
+    for (const s of SPOTS) {
+      pen.fillStyle = 'rgba(255,255,255,0.75)'
+      pen.fillRect(X(s) - (narrow ? 4 : 6), base, narrow ? 8 : 12, floor - base + 4)
+    }
+
+    // 지금까지 일어난 교차의 자리
+    const bins = new Map()
+    const unit = narrow ? 3.5 : 3.6
+    const bw = narrow ? 5 : 8
+    for (const e of events) {
+      if (time < e.t + e.d * 0.35) break
+      const b = Math.round(e.x / 0.0135)
+      const n = bins.get(b) || 0
+      bins.set(b, n + 1)
+      pen.fillStyle = time < e.t + e.d ? rgba(MARK, 1) : rgba(TEAL, 1)
+      pen.fillRect(X(b * 0.0135) - bw / 2, base - 1 - unit * (n + 1), bw, unit - 0.6)
+    }
+    pen.fillStyle = rgba(INK, 0.6)
+    pen.fillRect(X(0), base - 1, X(1) - X(0), 1.4)
+    text(pen, X(0), 21, L('교차가 일어난 자리', 'Where cross-overs happened'), 1, { size: narrow ? 11.5 : 12.5, weight: 600 })
+    const done = events.filter((e) => time >= e.t + e.d * 0.35).length
+    text(pen, X(1), 21, L(`교차 ${done}회`, narrow ? `${done} total` : `${done} cross-over${done === 1 ? '' : 's'}`), phase(time, START, START + 0.5), { size: narrow ? 11.5 : 12.5, weight: 600, align: 'right' })
+    for (const s of SPOTS) {
+      const tall = Math.max(0, ...[...bins].filter(([b]) => Math.abs(b * 0.0135 - s) < 0.015).map(([, n]) => n))
+      text(pen, X(s), base - 7 - unit * tall, L('핫스팟', 'Hotspot'), 1, { size: narrow ? 11 : 12, align: 'center' })
+    }
+
+    // 염색체 열두 개
+    const k = events.findIndex((e) => time < e.t + e.d)
+    const rows = states[k < 0 ? EVENTS : k]
+    const e = k < 0 ? null : events[k]
+    const go = e ? clamp((time - e.t) / e.d) : 0
+    const active = e && time >= e.t
+    rows.forEach((row, r) => {
+      if (active && (r === e.i || r === e.j)) return
+      pieces(pen, row, Y(r))
+    })
+    if (active) {
+      const slow = k < SLOW
+      const cut = slow ? phase(go, 0, 0.25) : 1
+      const move = slow ? phase(go, 0.28, 0.85) : phase(go, 0, 0.9)
+      const gap = slow ? 3 * cut * (1 - phase(go, 0.85, 1)) : 0
+      pen.save()
+      pieces(pen, e.left[0], Y(e.i))
+      pieces(pen, e.left[1], Y(e.j))
+      pen.translate(gap, 0)
+      pieces(pen, e.right[1], mix(Y(e.j), Y(e.i), move), 1)
+      pieces(pen, e.right[0], mix(Y(e.i), Y(e.j), move), 1)
+      pen.restore()
+      if (slow) {
+        const lit = 1 - phase(go, 0.9, 1)
+        pen.fillStyle = rgba(MARK, lit)
+        for (const r of [e.i, e.j]) pen.fillRect(X(e.x) - 2, Y(r) - h / 2 - 3, 4, h + 6)
+      }
+    }
+    const intro = 1 - phase(time, START - 0.6, START)
+    for (let a = 0; a < 4; a++) text(pen, X(0) + 8, Y(a * 3 + 1) + 4, L(`조상 일배체형 ${a + 1}`, `Ancestral haplotype ${a + 1}`), intro, { size: narrow ? 11.5 : 12.5, weight: 600, color: [255, 255, 255] })
+
+    // 블록
+    const look = phase(time, LOOK, LOOK + 0.7)
+    const y = floor + 6
+    const ends = [0, ...SPOTS, 1]
+    ends.slice(1).forEach((b, i) => {
+      const [p, q] = [X(ends[i]) + (i ? 5 : 0), X(b) - (i < 3 ? 5 : 0)]
+      pen.strokeStyle = rgba(INK, look)
+      pen.lineWidth = 1.6
+      pen.beginPath()
+      pen.moveTo(p, y)
+      pen.lineTo(p, y + 5)
+      pen.lineTo(q, y + 5)
+      pen.lineTo(q, y)
+      pen.stroke()
+    })
+
+    // SNP 세 자리와 함께 전해진 정도
+    const show = phase(time, NEAR - 0.6, NEAR)
+    if (show > 0) {
+      SNPS.forEach((s, i) => {
+        const v = i < 2 ? show : phase(time, FAR - 0.6, FAR)
+        if (!v) return
+        pen.strokeStyle = `rgba(255,255,255,${v})`
+        pen.lineWidth = narrow ? 5 : 6
+        const line = () => { pen.beginPath(); pen.moveTo(X(s), Y(0) - pitch / 2 + 1); pen.lineTo(X(s), y + 28); pen.stroke() }
+        line()
+        pen.strokeStyle = rgba(INK, v)
+        pen.lineWidth = 2
+        line()
+        text(pen, X(s), y + 41, `SNP ${i + 1}`, v, { size: narrow ? 11.5 : 12.5, weight: 700, align: 'center' })
+      })
+      text(pen, X(0), y + 60, L('조상이 같은 염색체', narrow ? 'Same ancestor' : 'Same ancestor on'), phase(time, NEAR + 1, NEAR + 1.4), { size: narrow ? 11 : 12.5, weight: 600 })
+      for (const [p, q, list, t] of [[0, 1, near, NEAR], [1, 2, far, FAR]]) {
+        list.forEach((ok, r) => {
+          const v = phase(time, t + r * 0.09, t + r * 0.09 + 0.25)
+          if (!v || !ok) return
+          pen.strokeStyle = `rgba(255,255,255,${0.95 * v})`
+          pen.lineWidth = 3.2
+          pen.beginPath()
+          pen.moveTo(X(SNPS[p]) + 3, Y(r))
+          pen.lineTo(X(SNPS[q]) - 3, Y(r))
+          pen.stroke()
+        })
+        text(pen, (X(SNPS[p]) + X(SNPS[q])) / 2, y + 60, `${count(list)}/${ROWS}`, phase(time, t + 1, t + 1.4), { size: narrow ? 14 : 16, weight: 700, align: 'center' })
+      }
+    }
+
+    // 블록 이름은 SNP 선 앞에 둔다.
+    ends.slice(1).forEach((b, i) => {
+      const [name, cx] = [L(`블록 ${i + 1}`, `Block ${i + 1}`), X((ends[i] + b) / 2)]
+      const style = { size: narrow ? 11.5 : 12.5, weight: 600, align: 'center' }
+      pen.font = `600 ${style.size}px ${P.font}`
+      const w = pen.measureText(name).width + 4
+      pen.fillStyle = `rgba(233,238,238,${look})`
+      pen.fillRect(cx - w / 2, y + 8, w, 15)
+      text(pen, cx, y + 19, name, look, style)
+    })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 480]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < START - 0.3) return L('한 집단의 염색체 열두 개에서 같은 200 kb 구간을 본다. 처음에는 네 조상의 일배체형이 온전하고, 색이 조상을 나타낸다.', 'The same 200 kb stretch on twelve chromosomes in a population. At first, four ancestral haplotypes are intact. Color shows the ancestor.')
+      if (time < FAST[0]) return L('교차가 일어나면 두 염색체가 그 자리의 한쪽을 통째로 맞바꾼다. 교차는 대부분 핫스팟에서 일어난다.', 'At each cross-over, two chromosomes swap everything on one side of the break. Most breaks fall in hotspots.')
+      if (time < LOOK) return L('여러 세대에 걸쳐 교차가 쌓인다. 염색체는 조상 조각의 모자이크가 되고, 이음매는 핫스팟에 줄지어 선다.', 'Over many generations, cross-overs pile up. Each chromosome becomes a mosaic, and the seams line up at the hotspots.')
+      if (time < NEAR - 0.6) return L('핫스팟 사이는 거의 잘리지 않았다. 함께 전해진 이 구간이 일배체형 블록이다.', 'Between hotspots the DNA has rarely been cut. These stretches, inherited together, are haplotype blocks.')
+      if (time < FAR - 0.6) return L(`같은 블록의 SNP 1과 SNP 2는 염색체 ${ROWS}개 중 ${count(DATA.near)}개에서 아직 같은 조상의 것이다. 강하게 연관되어 있다.`, `SNP 1 and SNP 2 share a block. They still come from the same ancestor on ${count(DATA.near)} of ${ROWS} chromosomes: strong linkage.`)
+      return L(`핫스팟 건너편의 SNP 3은 가까이 있어도 SNP 2와 ${ROWS}개 중 ${count(DATA.far)}개에서만 조상이 같다. 모의 데이터.`, `SNP 3 is just as close, but across a hotspot. It shares its ancestor with SNP 2 on only ${count(DATA.far)} of ${ROWS} chromosomes. Simulated data.`)
+    },
+    alt: ({ L }) =>
+      L(
+        `네 조상의 일배체형으로 시작한 염색체 열두 개가 교차를 거듭하며 조각을 맞바꾼다. 이음매가 핫스팟 세 곳에 몰려 그 사이에 일배체형 블록 네 개가 남는다. 같은 블록의 두 SNP는 ${count(DATA.near)}개 염색체에서, 핫스팟 양쪽의 두 SNP는 ${count(DATA.far)}개 염색체에서 조상이 같다.`,
+        `Twelve chromosomes that start as four ancestral haplotypes trade pieces through repeated cross-overs. The seams gather at three hotspots and leave four haplotype blocks between them. Two SNPs in one block share an ancestor on ${count(DATA.near)} chromosomes, and two SNPs on opposite sides of a hotspot on ${count(DATA.far)}.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>

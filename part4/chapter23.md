@@ -60,6 +60,14 @@ Now the cell has a choice. How does it resolve this structure?
 
 Why does the cell sometimes choose one path and sometimes the other? That's one of the big mysteries in meiosis research. There seem to be proteins that promote one outcome versus the other, and the local chromatin context (how tightly the DNA is packaged) probably matters too.
 
+<iframe src="../assets/animations/break-repair-paths.html" title="How one double-strand break becomes a non-cross-over or a cross-over" loading="lazy" style="display:block;width:100%;height:591px;margin:1.5em 0 1em;border:0">
+
+![How one double-strand break becomes a non-cross-over or a cross-over](../assets/animations/break-repair-paths.png)
+
+</iframe>
+
+The animation follows one double-strand break through both paths, with the same strand layout as panel (a) of the figure below. Arrowheads mark the 3′ ends, and color shows which grandparent's chromosome the sequence came from. Compare the whole chromosomes on the right at the end: SDSA leaves a thin blue patch, while the cross-over exchanges everything from the break to the end of the chromosome. The distances are not drawn to scale.
+
 ![Palsson et al. 2025, Nature - Figure 1](../assets/figures/Palsson2025-Nature-Fig1.png)
 
 **Figure: From DNA breaks to recombination maps—how the study detected and analyzed recombination events**. *Panel (a) illustrates the molecular mechanism of meiotic recombination. Red and blue represent the two homologous chromosomes (one from each grandparent). The process begins when a double-strand break (DSB) is deliberately made in one chromosome (red). The broken end is processed to create a single-stranded tail, which then invades the partner chromosome (blue) to search for the matching DNA sequence. From this point, two different pathways can occur. In the top pathway, a second strand also invades, forming a structure called a double Holliday junction (dHJ), which can be resolved to produce either a cross-over (CO) or a non-cross-over (NCO). In the bottom pathway, called synthesis-dependent strand annealing (SDSA), the invading strand copies a small segment of information from the blue chromosome, then pulls back and rejoins its original red partner—this always produces an NCO. Panel (b) shows how recombination events were detected in real family data. The top shows parental genotypes marked as red and blue dots (representing DNA variants from each grandparent). Below are examples of detected events: (i) a simple NCO where a short stretch switches from red to blue, (ii) a complex NCO with multiple switches in a small region, and (iii) a complex CO involving larger-scale exchanges. Panel (c) outlines the computational pipeline used to identify and characterize these events across thousands of families, ultimately producing complete recombination maps and revealing patterns like sex differences and maternal age effects. Source: Palsson, B. et al. (2025). Meiotic recombination shapes the landscape of genome variation. Nature. https://www.nature.com/articles/s41586-024-08450-5. License: CC-BY-NC-ND 4.0.*
@@ -113,6 +121,14 @@ The study also revealed age-related changes. As women age, their eggs accumulate
 
 Now we come to a concept that ties everything together: **haplotype**. A haplotype is a set of DNA variants (alleles) that are inherited together from a single parent. Because recombination only shuffles chromosomes occasionally, nearby variants tend to stay linked for many generations, forming "blocks."
 
+<iframe src="../assets/animations/haplotype-blocks.html" title="How cross-overs at hotspots carve chromosomes into haplotype blocks" loading="lazy" style="display:block;width:100%;height:579px;margin:1.5em 0 1em;border:0">
+
+![How cross-overs at hotspots carve chromosomes into haplotype blocks](../assets/animations/haplotype-blocks.png)
+
+</iframe>
+
+The animation shows where the blocks come from. Twelve chromosomes begin as intact copies of four ancestral haplotypes, and each cross-over makes two of them trade everything on one side of the break. Because most cross-overs fall in hotspots, the seams between ancestral pieces line up there, and the DNA between hotspots stays together. Two SNPs in the same block therefore remain linked, while two SNPs at the same distance on opposite sides of a hotspot do not. The data are simulated.
+
 Let's use an analogy. Imagine a chromosome as a beaded necklace where each bead represents a DNA variant (a SNP, for example). Your maternal grandmother has one necklace, and your maternal grandfather has another. The beads on each necklace are in a specific order—grandma's might be red-blue-blue-green-red, while grandpa's is blue-red-green-green-blue.
 
 When your mother inherits one of these necklaces from each parent, she doesn't get them intact. During meiosis, pieces of the necklaces get swapped. Maybe the first three beads come from grandma (red-blue-blue), then a recombination breakpoint occurs, and the rest come from grandpa (green-blue). Now your mom's necklace is a mosaic: red-blue-blue-green-blue. That specific combination—that pattern of beads—is a haplotype.
@@ -124,6 +140,14 @@ Haplotypes are incredibly useful for tracing inheritance. By looking at which ha
 Suppose you sequence a child and both parents and grandparents. You look at a region of chromosome 1. For a stretch of 5 Mb, the child's sequence matches the maternal grandmother's pattern. Then suddenly, at position 147,500,000, it switches to match the maternal grandfather's pattern. That switch point is a **recombination breakpoint**.
 
 If the switch is large—the child has grandma's pattern for millions of base pairs on one side and grandpa's pattern for millions on the other side—it's likely a cross-over. If the switch is small—just a few thousand base pairs change before switching back—it's likely a non-cross-over (gene conversion).
+
+<iframe src="../assets/animations/grandparent-switch.html" title="How family data reveal a cross-over and a non-cross-over" loading="lazy" style="display:block;width:100%;height:585px;margin:1.5em 0 1em;border:0">
+
+![How family data reveal a cross-over and a non-cross-over](../assets/animations/grandparent-switch.png)
+
+</iframe>
+
+The animation applies this logic to a simulated child. The letters are the variant sites where the mother's two chromosomes differ, because only those sites can tell the two grandparents apart. A cross-over appears as one switch that does not come back, and a non-cross-over as a short run of sites that switches and then returns. The switch itself can be located only to the gap between two neighboring sites, which is shown in gray.
 
 Exactly this logic was used to identify tens of thousands of CO and NCO events across Icelandic families. By comparing children to all four grandparents, every place where haplotypes changed could be spotted and classified as CO or NCO based on the size of the changed region ([Palsson et al. 2025, Nature](https://www.nature.com/articles/s41586-024-08450-5)).
 
