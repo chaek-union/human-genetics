@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a second crossover hides the first and makes a distance look short</title>
+</head>
+<body>
+<noscript><img src="double-crossover.png" alt="A double crossover swaps only the middle of the X chromosome, so B and M look unrecombined and their counted distance is too short" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * Double Crossing Over 절. 두 번째 교차가 첫 교차를 되돌려, 양 끝 유전자만 보면 교차가 없던 것처럼 보이는 과정.
+ *
+ * 교차는 말단 쪽 조각을 맞바꾼다. B는 한 번 교차하면 다른 염색체로 넘어가고, 두 번 교차하면 제자리로 돌아온다.
+ * 그 사이의 P만 바뀐 채 남는다.
+ *
+ * 실제 값
+ *   유전자 자리: 본문 그림 Sturtevant1913-JExpZool-Diagram1.png. B 0.0, P 30.7, M 57.6.
+ *   B와 M을 바로 센 값: Sturtevant1913-JExpZool-Tables4-7.png의 Table 6. 278, 160, 1, 0. B와 M이 갈린 파리는 160 + 1.
+ * 예시: 교차가 일어난 자리 17과 45.
+ */
+(() => {
+  const { mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const RED = [214, 106, 84]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const GENE = { B: 0, P: 30.7, M: 57.6 }
+  const FLIES = 278 + 160 + 1 + 0
+  const SPLIT = 160 + 1
+  const DIRECT = (100 * SPLIT) / FLIES
+  const LEFT = -3
+  const RIGHT = 64
+  const C1 = 17
+  const C2 = 45
+
+  // 장면 하나가 [시작, 첫 교차, 둘째 교차, 행으로 내려가는 때]
+  const ONE = { at: 0, cut1: 1.4, drop: 4.4 }
+  const TWO = { at: 7.4, cut1: 8.6, cut2: 11.2, drop: 14.2 }
+  const SHOW_P = 17.6
+  const RULE = 21.6
+  const COUNTED = 25.4
+  const END = 31.5
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 520, x0: 30, u: 4.55, big: { tracks: [84, 112, 156, 184], tube: 21, rows: [292, 392], title: 40 }, small: { tracks: [54, 73, 99, 118], tube: 14, rows: [188, 254], title: 22 }, rules: [348, 432], side: 0 }
+      : { narrow, W: 722, H: 470, x0: 44, u: 8.5, big: { tracks: [84, 118, 172, 206], tube: 27, rows: [306, 392], title: 40 }, small: { tracks: [50, 71, 99, 120], tube: 16, rows: [194, 246], title: 22 }, rules: [334, 400], side: 602 }
+  }
+  /** 처음에는 염색체를 크게 그리고, 자가 놓일 때 줄여 자리를 낸다 */
+  function zoom(time) {
+    const t = phase(time, RULE - 1.1, RULE)
+    P.tracks = P.big.tracks.map((v, k) => mix(v, P.small.tracks[k], t))
+    P.rows = P.big.rows.map((v, k) => mix(v, P.small.rows[k], t))
+    P.tube = mix(P.big.tube, P.small.tube, t)
+    P.title = mix(P.big.title, P.small.title, t)
+  }
+  const gx = (v) => P.x0 + v * P.u
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  /** 염색체 조각 하나. 왼쪽 끝은 말단, 오른쪽 끝은 동원체다. */
+  function piece(pen, x, y, { from, to, color }, a, showP) {
+    const h = P.tube
+    const r = h / 2
+    const l = x + from * P.u
+    const w = (to - from) * P.u
+    pen.beginPath()
+    pen.roundRect(l, y - r, w, h, [from === LEFT ? r : 0, to === RIGHT ? r : 0, to === RIGHT ? r : 0, from === LEFT ? r : 0])
+    pen.fillStyle = rgba(color, a)
+    pen.fill()
+    pen.fillStyle = `rgba(255,255,255,${0.2 * a})`
+    pen.fillRect(l + (from === LEFT ? r : 0), y - r * 0.62, w - (from === LEFT ? r : 0) - (to === RIGHT ? r : 0), h * 0.16)
+    for (const [name, v] of Object.entries(GENE)) {
+      if (v < from || v > to) continue
+      text(pen, name, x + v * P.u, y + 0.5, { size: 13 + (P.tube - 14) * 0.18, weight: 700, color: [255, 255, 255], a: a * (name === 'P' ? showP : 1), align: 'center' })
+    }
+  }
+  const knob = (pen, x, y, h, a) => {
+    pen.fillStyle = rgba(INK, a)
+    pen.beginPath()
+    pen.ellipse(x, y, 5, h, 0, 0, 7)
+    pen.fill()
+  }
+
+  /** 짝지은 두 염색체의 가운데 두 가닥이 교차한다. 한 번마다 그 왼쪽 전체가 맞바뀐다. */
+  function pair(pen, time, plan, a, showP, L) {
+    if (a <= 0) return
+    const [t1, t2, t3, t4] = P.tracks
+    const s1 = phase(time, plan.cut1 + 0.7, plan.cut1 + 1.9)
+    const s2 = plan.cut2 ? phase(time, plan.cut2 + 0.7, plan.cut2 + 1.9) : 0
+    piece(pen, P.x0, t1, { from: LEFT, to: RIGHT, color: TEAL }, a, showP)
+    piece(pen, P.x0, t4, { from: LEFT, to: RIGHT, color: RED }, a, showP)
+    const cuts = [[C1, plan.cut1, s1], [C2, plan.cut2, s2]]
+    for (const [v, at, s] of cuts) {
+      if (!at) continue
+      const glow = a * phase(time, at, at + 0.4) * (1 - 0.65 * phase(time, at + 1.8, at + 2.4))
+      if (glow <= 0) continue
+      pen.fillStyle = rgba(MARK, glow)
+      pen.beginPath()
+      pen.roundRect(gx(v) - 7, t2 - P.tube / 2 - 5, 14, t3 - t2 + P.tube + 10, 5)
+      pen.fill()
+    }
+    // 조각마다 두 번의 맞바꿈 가운데 자기가 겪는 것만 겪는다
+    const at = (k, moves) => {
+      let y = k ? t3 : t2
+      let side = k
+      let x = 0
+      for (const s of moves) {
+        y = mix(y, side ? t2 : t3, s)
+        if (s > 0) side = 1 - side
+        x -= 14 * Math.sin(Math.PI * s)
+      }
+      return [P.x0 + x, y]
+    }
+    const parts = plan.cut2 ? [[LEFT, C1, [s1, s2]], [C1, C2, [s2]], [C2, RIGHT, []]] : [[LEFT, C1, [s1]], [C1, RIGHT, []]]
+    for (const [from, to, moves] of [...parts].reverse()) {
+      for (const k of [1, 0]) {
+        const [x, y] = at(k, moves)
+        piece(pen, x, y, { from, to, color: k ? RED : TEAL }, a, showP)
+      }
+    }
+    const cx = gx(RIGHT) - 6
+    for (const [p, q] of [[t1, t2], [t3, t4]]) knob(pen, cx, (p + q) / 2, (q - p) / 2 + P.tube / 2 + 1, a)
+    text(pen, plan.cut2 ? L('교차 두 번', 'Two crossovers') : L('교차 한 번', 'One crossover'), gx(LEFT) + 2, P.title, { size: 14, weight: 600, a })
+  }
+
+  const ROWS = [
+    { plan: ONE, parts: [{ from: LEFT, to: C1, color: RED }, { from: C1, to: RIGHT, color: TEAL }] },
+    { plan: TWO, parts: [{ from: LEFT, to: C1, color: TEAL }, { from: C1, to: C2, color: RED }, { from: C2, to: RIGHT, color: TEAL }] },
+  ]
+  /** 재조합된 염색분체 하나를 아래로 내려 B와 M을 견준다 */
+  function rows(pen, time, showP, L) {
+    ROWS.forEach((row, k) => {
+      const go = phase(time, row.plan.drop, row.plan.drop + 1.1)
+      if (time < row.plan.drop) return
+      const y = mix(P.tracks[1], P.rows[k], go)
+      const lit = phase(time, row.plan.drop + 1.2, row.plan.drop + 1.6)
+      const middle = k === 1 ? phase(time, SHOW_P + 0.8, SHOW_P + 1.3) : 0
+      const halo = (v, a) => {
+        if (a <= 0) return
+        pen.fillStyle = rgba(MARK, a)
+        pen.beginPath()
+        pen.arc(gx(v), y, P.tube / 2 + 5, 0, 7)
+        pen.fill()
+      }
+      halo(GENE.B, lit)
+      halo(GENE.M, lit)
+      halo(GENE.P, middle)
+      for (const part of row.parts) piece(pen, P.x0, y, part, 1, showP)
+      knob(pen, gx(RIGHT) - 6, y, P.tube / 2 + 1, 1)
+      const first = k ? L('교차 2번', '2 crossovers') : L('교차 1번', '1 crossover')
+      const second = k ? L('0번으로 센다', 'counted as 0') : L('1번으로 센다', 'counted as 1')
+      if (P.narrow) text(pen, `${first}, ${second}`, gx(LEFT) + 2, y + P.tube / 2 + 17, { size: 12.5, weight: 600, color: k ? [176, 74, 54] : TEAL, a: lit })
+      else {
+        text(pen, first, P.side, y - 9, { size: 13.5, weight: 700, a: lit })
+        text(pen, second, P.side, y + 9, { size: 13.5, weight: 700, color: k ? [176, 74, 54] : TEAL, a: lit })
+      }
+    })
+  }
+
+  /** 눈금이 1마다 있는 자 */
+  function ruler(pen, from, to, y, a, label) {
+    if (a <= 0 || to <= from) return
+    const x = gx(from)
+    const w = (to - from) * P.u
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.25)'
+    pen.shadowBlur = 5
+    pen.shadowOffsetY = 1.5
+    pen.fillStyle = '#fff'
+    pen.fillRect(x, y - 9, w, 18)
+    pen.shadowColor = 'transparent'
+    pen.fillStyle = rgba(TEAL, 0.75)
+    for (let i = 0; i <= to - from; i++) pen.fillRect(x + i * P.u - 0.5, y - 9, 1, i % 5 ? 4 : 7)
+    pen.strokeStyle = rgba(TEAL, 0.9)
+    pen.lineWidth = 1.2
+    pen.strokeRect(x, y - 9, w, 18)
+    if (label) {
+      pen.fillStyle = '#fff'
+      pen.fillRect(x + w / 2 - 20, y - 8, 40, 16)
+      text(pen, label, x + w / 2, y + 0.5, { size: 13, weight: 700, align: 'center' })
+    }
+    pen.restore()
+  }
+
+  function rulers(pen, time, L) {
+    const [y1, y2] = P.rules
+    const a = phase(time, RULE, RULE + 0.4)
+    if (a <= 0) return
+    const g1 = phase(time, RULE + 0.2, RULE + 1.4)
+    const g2 = phase(time, RULE + 1.5, RULE + 2.6)
+    ruler(pen, 0, mix(0, GENE.P, g1), y1, a, g1 === 1 ? GENE.P.toFixed(1) : '')
+    ruler(pen, GENE.P, mix(GENE.P, GENE.M, g2), y1, g2 > 0 ? 1 : 0, g2 === 1 ? (GENE.M - GENE.P).toFixed(1) : '')
+    text(pen, L('지도: B–P와 P–M을 더한 거리', 'On the map: B–P plus P–M'), gx(0), y1 - 21, { size: 13, weight: 600, a })
+    const sum = phase(time, RULE + 2.6, RULE + 3)
+    if (P.narrow) text(pen, `= ${GENE.M}`, gx(GENE.M), y1 - 21, { size: 15, weight: 700, a: sum, align: 'right' })
+    else text(pen, `= ${GENE.M}`, P.side, y1, { size: 16, weight: 700, a: sum })
+
+    const b = phase(time, COUNTED, COUNTED + 0.4)
+    if (b <= 0) return
+    const g3 = phase(time, COUNTED + 0.2, COUNTED + 1.5)
+    const gap = phase(time, COUNTED + 1.7, COUNTED + 2.3)
+    if (gap > 0) {
+      const x = gx(DIRECT)
+      const w = (GENE.M - DIRECT) * P.u
+      pen.fillStyle = rgba(MARK, 0.75 * gap)
+      pen.fillRect(x, y2 - 9, w, 18)
+      pen.strokeStyle = rgba(INK, 0.55 * gap)
+      pen.lineWidth = 1
+      pen.setLineDash([4, 3])
+      pen.strokeRect(x, y2 - 9, w, 18)
+      pen.beginPath()
+      pen.moveTo(gx(GENE.M), y1 + 12)
+      pen.lineTo(gx(GENE.M), y2 - 10)
+      pen.stroke()
+      pen.setLineDash([])
+      text(pen, L('세지 못한 거리', 'distance missed'), P.narrow ? gx(GENE.M) : x + w / 2, P.narrow ? y2 + 23 : y2 + 0.5, { size: 12.5, weight: 600, a: gap, align: P.narrow ? 'right' : 'center' })
+    }
+    ruler(pen, 0, mix(0, DIRECT, g3), y2, b, g3 === 1 ? DIRECT.toFixed(1) : '')
+    text(pen, L(`B와 M만 세기: ${FLIES}마리 가운데 ${SPLIT}마리`, `Counting only B and M: ${SPLIT} of ${FLIES} flies`), gx(0), y2 - 21, { size: 13, weight: 600, a: b })
+    const end = phase(time, COUNTED + 1.5, COUNTED + 1.9)
+    if (!P.narrow) text(pen, `= ${DIRECT.toFixed(1)}`, P.side, y2, { size: 16, weight: 700, a: end })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    zoom(time)
+    const showP = phase(time, SHOW_P, SHOW_P + 0.6)
+    pair(pen, time, ONE, phase(time, 0, 0.5) * (1 - phase(time, 6.6, 7.1)), 0, L)
+    pair(pen, time, TWO, phase(time, TWO.at, TWO.at + 0.5), showP, L)
+    rows(pen, time, showP, L)
+    rulers(pen, time, L)
+  }
+
+  function caption(time, { L }) {
+    if (time < 7.2) return L('유전자 B와 M만 본다. 그 사이에서 교차가 한 번 일어나면 B가 다른 염색체로 넘어가 M과 갈라진다. 이 파리는 재조합으로 센다.', 'Watch only the genes B and M. One crossover between them moves B to the other chromosome, away from its M. This fly counts as a recombinant.')
+    if (time < 11) return L('이번에는 같은 염색분체 두 개에서 교차가 두 번 일어난다. 첫 교차가 B를 다른 염색체로 옮긴다.', 'This time the same two chromatids cross over twice. The first crossover moves B to the other chromosome.')
+    if (time < SHOW_P) return L('두 번째 교차가 B를 되돌려 놓는다. B와 M은 다시 같은 색이므로, 교차가 두 번 일어났는데도 하나도 없던 것처럼 보인다.', 'The second crossover brings B back. B and M match again, so two crossovers look like none.')
+    if (time < RULE) return L('사이에 있는 P까지 보면 드러난다. 두 교차 사이의 조각만 바뀌었으므로 P는 B와도 M과도 색이 다르다.', 'A gene in the middle gives it away. Only the piece between the two crossovers was swapped, so P differs from both B and M.')
+    if (time < COUNTED) return L('짧은 구간에서는 교차가 두 번 일어날 일이 적다. Sturtevant의 지도는 짧은 거리를 더해 B와 M을 57.6만큼 떼어 놓았다.', 'A short stretch leaves little room for two crossovers. Sturtevant’s map adds short distances, which puts B and M 57.6 apart.')
+    return L('B와 M만 세면 36.7이다. 서로 되돌린 교차가 세어지지 않아서, 멀리 떨어진 두 유전자는 실제보다 가까워 보인다.', 'Counting B and M alone gives only 36.7. Crossovers that undo each other are never counted, so genes that are far apart look closer than they are.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 520] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('교차가 한 번이면 B와 M이 갈라지지만 두 번이면 사이의 P만 바뀌고 B와 M은 그대로로 보인다. 그래서 지도에서 57.6 떨어진 B와 M이 바로 세면 36.7로 나온다.', 'One crossover separates B from M, but two crossovers swap only P in the middle and leave B and M looking unchanged. B and M are 57.6 apart on the map, but counting them directly gives 36.7.'),
+  })
+})()
+</script>
+</body>
+</html>

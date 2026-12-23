@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How counting recombinant flies gives the order and distance of genes</title>
+</head>
+<body>
+<noscript><img src="recombination-map.png" alt="X chromosomes of 308 flies and the map of the genes O, P and R made from their recombination frequencies" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * Sturtevant 절. 재조합 비율이 거리가 되고, 거리 세 개가 유전자의 순서를 정하는 과정.
+ *
+ * 염색체 하나가 파리 한 마리가 어미에게서 받은 X 염색체다. 색은 어미가 지닌 두 X 염색체 가운데 어느 쪽에서
+ * 왔는지를 뜻한다. 교차는 말단 쪽 조각을 맞바꾸고, 동원체(오른쪽 끝)는 제자리에 남는다.
+ *
+ * 실제 값: 본문 그림 Sturtevant1913-JExpZool-Tables4-7.png의 Table 5.
+ *   교차 없음 194, O와 P 사이 102, P와 R 사이 11, 둘 다 1. 모두 308마리. 비율과 길이는 여기서 계산한다.
+ * 예시: 파리가 놓이는 순서, 구간 안에서 교차가 일어난 자리, 두 색 가운데 어느 쪽인지.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const RED = [214, 106, 84]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const TABLE = { none: 194, op: 102, pr: 11, both: 1 }
+  const N = TABLE.none + TABLE.op + TABLE.pr + TABLE.both
+  const share = (n) => (100 * n) / N
+  const PAIRS = [
+    { name: 'O–P', n: TABLE.op + TABLE.both, hit: (f) => f.op !== null },
+    { name: 'P–R', n: TABLE.pr + TABLE.both, hit: (f) => f.pr !== null },
+    { name: 'O–R', n: TABLE.op + TABLE.pr, hit: (f) => (f.op !== null) !== (f.pr !== null) },
+  ]
+  const GENE = { O: 0, P: share(PAIRS[0].n), R: share(PAIRS[0].n) + share(PAIRS[1].n) } // 단위는 재조합 1%
+  const LEFT = -3
+  const RIGHT = 47
+  const CUT = 14 // 처음 크게 보여 주는 교차 자리
+
+  const FILL = [6, 12.8]
+  const COUNT = [[14.4, 16.9], [17.5, 19.3], [19.9, 22.2]]
+  const JOIN = 23.2
+  const SWING = [26, 27.6]
+  const END = 32
+
+  // 파리 308마리
+  const random = seeded(22)
+  const flies = []
+  let far = 0
+  let near = 0
+  for (const [kind, n] of Object.entries(TABLE)) {
+    for (let i = 0; i < n; i++) {
+      // 교차는 구간 안에 고르게 흩어 놓는다
+      const op = kind === 'op' || kind === 'both' ? mix(0.6, GENE.P - 0.6, (far++ + random()) / PAIRS[0].n) : null
+      const pr = kind === 'pr' || kind === 'both' ? mix(GENE.P + 0.3, GENE.R - 0.3, (near++ + random()) / PAIRS[1].n) : null
+      flies.push({ op, pr, color: random() < 0.5 ? 0 : 1, key: random() })
+    }
+  }
+  flies.sort((a, b) => a.key - b.key)
+  const first = flies.findIndex((f) => f.op !== null && f.pr === null)
+  flies.unshift(flies.splice(first, 1)[0])
+  Object.assign(flies[0], { op: CUT, color: 1 })
+  flies.forEach((f, i) => {
+    f.t = i ? FILL[0] + (FILL[1] - FILL[0]) * Math.pow(i / (N - 1), 0.55) : 5.8
+    const cuts = [f.op, f.pr].filter((v) => v !== null)
+    const ends = [LEFT, ...cuts, RIGHT]
+    f.parts = ends.slice(1).map((to, k) => ({ from: ends[k], to, color: (f.color + k) % 2 ? RED : TEAL }))
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 612, x0: 33, u: 6.35, tracks: [190, 218, 262, 290], tube: 21, rows: [50, 104, 158], map: 104, bar: 58, label: 214, grid: { x: 16, y: 230, cols: 14, dx: 22.8, dy: 17, u: 0.41, h: 7 } }
+      : { narrow, W: 722, H: 470, x0: 58, u: 13.6, tracks: [158, 192, 246, 280], tube: 27, rows: [48, 92, 136], map: 92, bar: 48, label: 191, grid: { x: 17, y: 210, cols: 22, dx: 31.4, dy: 17.6, u: 0.54, h: 8 } }
+  }
+  const gx = (v) => P.x0 + v * P.u
+  const cell = (i) => [P.grid.x - LEFT * P.grid.u + (i % P.grid.cols) * P.grid.dx, P.grid.y + P.grid.dy / 2 + Math.floor(i / P.grid.cols) * P.grid.dy]
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  /** 염색체 조각 하나. 왼쪽 끝은 말단, 오른쪽 끝은 동원체다. */
+  function piece(pen, x, y, u, h, { from, to, color }, a, letters) {
+    const r = h / 2
+    const l = x + from * u
+    const w = (to - from) * u
+    pen.beginPath()
+    pen.roundRect(l, y - r, w, h, [from === LEFT ? r : 0, to === RIGHT ? r : 0, to === RIGHT ? r : 0, from === LEFT ? r : 0])
+    pen.fillStyle = rgba(color, a)
+    pen.fill()
+    if (h > 10) {
+      pen.fillStyle = `rgba(255,255,255,${0.2 * a})`
+      pen.fillRect(l + (from === LEFT ? r : 0), y - r * 0.62, w - (from === LEFT ? r : 0) - (to === RIGHT ? r : 0), h * 0.16)
+    }
+    if (letters > 0) {
+      for (const [name, v] of Object.entries(GENE)) {
+        if (v < from || v > to) continue
+        text(pen, name, x + v * u, y + 0.5, { size: h > 20 ? 15 : 13, weight: 700, color: [255, 255, 255], a: a * letters, align: 'center' })
+      }
+    }
+  }
+  const knob = (pen, x, y, h, a) => {
+    pen.fillStyle = rgba(INK, a)
+    pen.beginPath()
+    pen.ellipse(x, y, 5, h, 0, 0, 7)
+    pen.fill()
+  }
+
+  /** 눈금이 1%마다 있는 자. 왼쪽 끝 (x, y)를 축으로 angle만큼 돌린다. */
+  function ruler(pen, x, y, value, a, angle = 0) {
+    if (a <= 0 || value <= 0) return
+    const w = value * P.u
+    pen.save()
+    pen.translate(x, y)
+    pen.rotate(angle)
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.25)'
+    pen.shadowBlur = 5
+    pen.shadowOffsetY = 1.5
+    pen.fillStyle = '#fff'
+    pen.fillRect(0, -8, w, 16)
+    pen.shadowColor = 'transparent'
+    pen.fillStyle = rgba(TEAL, 0.75)
+    for (let i = 0; i <= value + 1e-6; i++) pen.fillRect(i * P.u - 0.5, -8, 1, i % 5 ? 4 : 7)
+    pen.strokeStyle = rgba(TEAL, 0.9)
+    pen.lineWidth = 1.2
+    pen.strokeRect(0, -8, w, 16)
+    pen.restore()
+  }
+
+  function pin(pen, name, x, y, a) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(TEAL, a)
+    pen.beginPath()
+    pen.arc(x, y, 10, 0, 7)
+    pen.fill()
+    text(pen, name, x, y + 0.5, { size: 12, weight: 700, color: [255, 255, 255], a, align: 'center' })
+  }
+
+  /** 위에서 본 초파리 */
+  function fly(pen, x, y, s, a) {
+    if (a <= 0) return
+    pen.save()
+    pen.translate(x, y)
+    pen.scale(s, s)
+    pen.globalAlpha = a
+    pen.fillStyle = 'rgb(196,158,104)'
+    pen.beginPath()
+    pen.ellipse(6, 0, 7, 4.2, 0, 0, 7)
+    pen.fill()
+    pen.fillStyle = 'rgb(92,70,46)'
+    for (const v of [3, 6, 9]) pen.fillRect(v, -3.6 + Math.abs(v - 6) * 0.15, 1.3, 7.2 - Math.abs(v - 6) * 0.3)
+    pen.fillStyle = 'rgb(176,136,84)'
+    pen.beginPath()
+    pen.ellipse(-3.4, 0, 4.6, 4, 0, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.ellipse(-9, 0, 2.6, 3.2, 0, 0, 7)
+    pen.fill()
+    pen.fillStyle = 'rgb(178,44,36)'
+    for (const k of [-1, 1]) {
+      pen.beginPath()
+      pen.ellipse(-9.2, 2.7 * k, 1.9, 1.7, 0, 0, 7)
+      pen.fill()
+    }
+    for (const k of [-1, 1]) {
+      pen.fillStyle = 'rgba(255,255,255,0.72)'
+      pen.strokeStyle = 'rgba(70,86,90,0.75)'
+      pen.lineWidth = 0.6
+      pen.beginPath()
+      pen.ellipse(7, 5.2 * k, 9.5, 3.6, 0.24 * k, 0, 7)
+      pen.fill()
+      pen.stroke()
+    }
+    pen.restore()
+  }
+
+  /** 짝지은 X 염색체 두 벌에서 교차가 한 번 일어난다 */
+  function meiosis(pen, time, L) {
+    const on = phase(time, 0, 0.5)
+    const off = 1 - phase(time, 4.8, 5.3)
+    const [t1, t2, t3, t4] = P.tracks
+    const [swap, back] = [phase(time, 2, 2.95), phase(time, 2.3, 3.25)] // 두 조각이 겹쳐 보이지 않게 조금 어긋나게 움직인다
+    const apart = phase(time, 3.5, 4.3)
+    const y = [t1 - 5 * apart, t2 - 2 * apart, t3 + 2 * apart, t4 + 5 * apart]
+    const a = on * off
+    if (a > 0) {
+      text(pen, L('어미의 X 염색체 두 개. 저마다 복제되어 있다', P.narrow ? 'The mother’s two X chromosomes, copied' : 'The mother’s two X chromosomes, each already copied'), P.x0 + LEFT * P.u + 34, t1 - 44, { size: P.narrow ? 11.5 : 13, weight: 600, a })
+      fly(pen, P.x0 + LEFT * P.u + 13, t1 - 44, 0.95, a)
+      for (const k of [0, 3]) piece(pen, P.x0, y[k], P.u, P.tube, { from: LEFT, to: RIGHT, color: k ? RED : TEAL }, a, 1)
+    }
+    // 교차 자리
+    const glow = phase(time, 1.2, 1.6) * (1 - phase(time, 3.1, 3.7))
+    if (glow > 0) {
+      pen.fillStyle = rgba(MARK, 0.85 * glow)
+      pen.beginPath()
+      pen.roundRect(gx(CUT) - 7, t2 - P.tube / 2 - 4, 14, t3 - t2 + P.tube + 8, 5)
+      pen.fill()
+    }
+    // 가운데 두 가닥은 왼쪽 조각을 맞바꾼다
+    const slide = (s) => -9 * Math.sin(Math.PI * s)
+    const move = phase(time, 4.6, 5.8) // 재조합된 하나가 파리의 염색체가 된다
+    if (a > 0) {
+      piece(pen, P.x0, y[2], P.u, P.tube, { from: CUT, to: RIGHT, color: RED }, a, 1)
+      piece(pen, P.x0 + slide(back), mix(y[1], y[2], back), P.u, P.tube, { from: LEFT, to: CUT, color: TEAL }, a, 1)
+    }
+    if (time < 5.8) {
+      const [cx, cy] = cell(0)
+      const x = mix(P.x0, cx, move)
+      const u = mix(P.u, P.grid.u, move)
+      const h = mix(P.tube, P.grid.h, move)
+      const top = mix(y[1], cy, move)
+      piece(pen, x, top, u, h, { from: CUT, to: RIGHT, color: TEAL }, on, 1 - move * 1.6)
+      piece(pen, x + slide(swap), mix(mix(y[2], y[1], swap), cy, move), u, h, { from: LEFT, to: CUT, color: RED }, on, 1 - move * 1.6)
+    }
+    if (a > 0) {
+      const cx = gx(RIGHT) - 6
+      const joined = 1 - apart
+      if (joined > 0) for (const [p, q] of [[0, 1], [2, 3]]) knob(pen, cx, (y[p] + y[q]) / 2, (y[q] - y[p]) / 2 + P.tube / 2 + 1, a * joined)
+      if (apart > 0) y.forEach((v, k) => knob(pen, cx, v, P.tube / 2 + 1, a * apart * (k === 1 ? 1 - move : 1)))
+    }
+  }
+
+  /** 여러 난자에서 교차가 떨어진 자리 */
+  function crossovers(pen, time, L) {
+    const a = phase(time, 5.5, 6) * (1 - phase(time, 13.4, 14))
+    if (a <= 0) return
+    const y = P.narrow ? 100 : 96
+    const h = 22
+    pen.fillStyle = `rgba(255,255,255,${a})`
+    pen.beginPath()
+    pen.roundRect(gx(LEFT), y - h / 2, (RIGHT - LEFT) * P.u, h, h / 2)
+    pen.fill()
+    pen.strokeStyle = rgba(INK, 0.35 * a)
+    pen.lineWidth = 1
+    pen.stroke()
+    let near = 0
+    let far = 0
+    for (const f of flies) {
+      if (time < f.t) continue
+      if (f.op !== null) far++
+      if (f.pr !== null) near++
+      for (const v of [f.op, f.pr]) {
+        if (v === null) continue
+        const glow = flash(time, f.t, 0.7)
+        if (glow > 0.03) {
+          pen.fillStyle = rgba(MARK, a * glow)
+          pen.fillRect(gx(v) - 4, y - h / 2 - 9, 8, h + 18)
+        }
+        pen.fillStyle = rgba(INK, 0.75 * a)
+        pen.fillRect(gx(v) - (P.narrow ? 0.45 : 0.7), y - h / 2 - 5, P.narrow ? 0.9 : 1.4, h + 10)
+      }
+    }
+    for (const [name, v] of Object.entries(GENE)) pin(pen, name, gx(v), y, a)
+    text(pen, L('선 하나가 교차 한 번', 'One line = one crossover'), gx(LEFT) + 4, 30, { size: 13, weight: 600, a })
+    // 구간마다 쌓인 수
+    const by = y + 32
+    pen.strokeStyle = rgba(INK, 0.6 * a)
+    for (const [from, to, n] of [[GENE.O, GENE.P, far], [GENE.P, GENE.R, near]]) {
+      pen.beginPath()
+      pen.moveTo(gx(from) + 2, by - 7)
+      pen.lineTo(gx(from) + 2, by)
+      pen.lineTo(gx(to) - 2, by)
+      pen.lineTo(gx(to) - 2, by - 7)
+      pen.stroke()
+      text(pen, String(n), (gx(from) + gx(to)) / 2, by + 13, { size: 15, weight: 700, a, align: 'center' })
+    }
+  }
+
+  function grid(pen, time, L) {
+    const a = phase(time, 5.4, 6)
+    fly(pen, P.grid.x + 12, P.label, 0.95, a)
+    text(pen, L('파리 308마리가 어미에게서 받은 X 염색체', 'X chromosome from the mother, in each of 308 flies'), P.grid.x + 33, P.label, { size: P.narrow ? 11 : 13, weight: 600, a })
+    let dim = 0
+    let pair = -1
+    COUNT.forEach(([from, to], k) => {
+      const v = phase(time, from - 0.3, from) * (1 - phase(time, to + 0.25, to + 0.55))
+      if (v > 0) [dim, pair] = [v, k]
+    })
+    const seen = pair < 0 ? 0 : clamp((time - COUNT[pair][0]) / (COUNT[pair][1] - COUNT[pair][0])) * N
+    flies.forEach((f, i) => {
+      if (time < f.t) return
+      const [x, y] = cell(i)
+      const born = i ? phase(time, f.t, f.t + 0.35) : 1
+      const read = pair >= 0 && i < seen
+      const hit = read && PAIRS[pair].hit(f)
+      if (hit) {
+        pen.fillStyle = rgba(MARK, dim)
+        pen.beginPath()
+        pen.roundRect(x + LEFT * P.grid.u - 2, y - P.grid.h / 2 - 2.6, (RIGHT - LEFT) * P.grid.u + 4, P.grid.h + 5.2, 5)
+        pen.fill()
+      }
+      const alpha = born * (hit || pair < 0 ? 1 : 1 - 0.62 * dim)
+      for (const part of f.parts) piece(pen, x, y - 8 * (1 - born), P.grid.u, P.grid.h, part, alpha, 0)
+    })
+  }
+
+  /** 비율 세 개가 자가 되고, 자 세 개가 지도가 된다 */
+  function measure(pen, time, L) {
+    if (time < COUNT[0][0] - 0.5) return
+    const join = phase(time, JOIN, JOIN + 1.2)
+    const swing = phase(time, ...SWING)
+    PAIRS.forEach((p, k) => {
+      const [from, to] = COUNT[k]
+      const a = phase(time, from - 0.4, from)
+      if (a <= 0) return
+      const seen = clamp((time - from) / (to - from)) * N
+      const n = flies.reduce((sum, f, i) => sum + (i < seen && p.hit(f) ? 1 : 0), 0)
+      const value = share(n)
+      const goal = k === 0 ? P.map : P.rows[k]
+      const y = mix(P.rows[k], goal, join)
+      const x = k === 1 ? mix(gx(0), gx(GENE.P), join) : gx(0)
+      ruler(pen, x, y, value, a, k === 1 ? -Math.PI * phase(time, JOIN + 0.4, JOIN + 1.4) * (1 - swing) : 0)
+      const out = a * (1 - phase(time, JOIN, JOIN + 0.4))
+      const done = time > to
+      const words = `${n} / ${N}${done ? ` = ${value.toFixed(1)}%` : ''}`
+      text(pen, p.name, P.narrow ? gx(0) : gx(0) - 8, P.narrow ? y - 19 : y, { size: 14, weight: 700, a: out, align: P.narrow ? 'left' : 'right' })
+      if (P.narrow) text(pen, words, gx(0) + 36, y - 19, { size: 13, weight: done ? 600 : 400, a: out })
+      else text(pen, words, gx(value) + 10, y, { size: 13, weight: done ? 600 : 400, a: out })
+      // 자에 적는 길이
+      const mark = phase(time, JOIN + 1, JOIN + 1.5)
+      if (mark > 0) {
+        if (k === 1) text(pen, value.toFixed(1), gx(GENE.P + share(p.n) / 2), P.map + 18, { size: 13, weight: 700, a: phase(time, SWING[1], SWING[1] + 0.4), align: 'center' })
+        else {
+          pen.fillStyle = `rgba(255,255,255,${mark})`
+          pen.fillRect(gx(value / 2) - 20, y - 7, 40, 14)
+          text(pen, value.toFixed(1), gx(value / 2), y + 0.5, { size: 13, weight: 700, a: mark, align: 'center' })
+        }
+      }
+    })
+    if (join <= 0) return
+    const a = phase(time, JOIN + 0.9, JOIN + 1.4)
+    const angle = Math.PI * (1 - swing)
+    const reach = share(PAIRS[1].n) * P.u
+    const rx = gx(GENE.P) + reach * Math.cos(angle)
+    const ry = P.map - reach * Math.sin(angle)
+    // R에서 O–R 자까지 내려 보아 끝이 맞는지 견준다
+    const probe = a * (time < SWING[0] ? 1 - phase(time, SWING[0] - 0.3, SWING[0]) : phase(time, SWING[1], SWING[1] + 0.3))
+    if (probe > 0) {
+      const fits = time > SWING[1]
+      const endX = gx(share(PAIRS[2].n))
+      const y = P.rows[2]
+      if (fits) {
+        pen.fillStyle = rgba(MARK, 0.9 * probe)
+        pen.fillRect(endX - 5, y - 13, rx - endX + 10, 26)
+        ruler(pen, gx(0), y, share(PAIRS[2].n), 1)
+        const v = share(PAIRS[2].n)
+        pen.fillStyle = '#fff'
+        pen.fillRect(gx(v / 2) - 20, y - 7, 40, 14)
+        text(pen, v.toFixed(1), gx(v / 2), y + 0.5, { size: 13, weight: 700, align: 'center' })
+      }
+      pen.strokeStyle = rgba(fits ? TEAL : RED, probe)
+      pen.lineWidth = 1.6
+      pen.setLineDash([4, 3])
+      pen.beginPath()
+      pen.moveTo(rx, ry + 10)
+      pen.lineTo(rx, y + 13)
+      pen.stroke()
+      pen.setLineDash([])
+      text(pen, (fits ? GENE.R : GENE.P - share(PAIRS[1].n)).toFixed(1), rx + (fits ? 7 : -7), (P.map + y) / 2 + 1, { size: 13, weight: 700, color: fits ? TEAL : [176, 74, 54], a: probe * (1 - phase(time, 28.8, 29.2)), align: fits ? 'left' : 'right' })
+    }
+    const bar = phase(time, 28.8, 29.6)
+    if (bar > 0) {
+      const y = P.bar
+      for (const part of [{ from: LEFT, to: RIGHT, color: [150, 172, 172] }]) piece(pen, P.x0, y, P.u, 15, part, bar, 0)
+      knob(pen, gx(RIGHT) - 6, y, 8.5, bar)
+      pen.fillStyle = rgba(TEAL, 0.5 * bar)
+      for (const v of [GENE.O, GENE.P, GENE.R]) pen.fillRect(gx(v) - 0.75, y, 1.5, P.map - y)
+      text(pen, L('X 염색체에 놓인 순서와 거리', 'Order and distance on the X chromosome'), gx(LEFT) + 2, y - 26, { size: 13, weight: 600, a: bar })
+      text(pen, L('재조합 1% = 1 cM', '1% = 1 map unit'), gx(RIGHT), P.narrow ? P.rows[2] + 23 : P.rows[2], { size: P.narrow ? 12 : 13, weight: 600, a: bar, align: 'right' })
+    }
+    const up = mix(P.map, P.bar, bar)
+    pin(pen, 'O', gx(0), up, a)
+    pin(pen, 'P', gx(GENE.P), up, a)
+    pin(pen, 'R', rx, bar > 0 ? up : ry, a)
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    crossovers(pen, time, view.L)
+    grid(pen, time, view.L)
+    measure(pen, time, view.L)
+    meiosis(pen, time, view.L)
+  }
+
+  function caption(time, { L }) {
+    if (time < 3.4) return L('어미의 난자가 만들어질 때 두 X 염색체가 짝을 짓는다. 교차가 일어나면 염색분체 두 개가 같은 자리에서 끊겨 끝 조각을 맞바꾼다.', 'As a mother fly makes eggs, her two X chromosomes pair up. In a crossover, two chromatids break at the same place and swap their ends.')
+    if (time < 6) return L('염색분체 넷 가운데 둘은 그대로이고 둘은 재조합되었다. 그중 하나가 난자에 들어가 파리 한 마리가 된다.', 'Two of the four chromatids are unchanged and two are recombinant. One of the four goes into an egg and becomes part of a fly.')
+    if (time < 13.7) return L('교차가 일어나는 자리는 난자마다 다르다. O와 P 사이는 길어서 교차가 자주 떨어지고, P와 R 사이는 짧아서 드물다.', 'Crossovers fall in different places in different eggs. The long stretch from O to P is hit often, and the short one from P to R only rarely.')
+    if (time < JOIN) return L('Sturtevant는 유전자의 자리를 볼 수 없었다. 대신 두 유전자가 서로 다른 X 염색체에서 온 파리를 세었다. 그 비율이 거리가 된다.', 'Sturtevant could not see where the genes sit. He counted the flies whose two genes came from different X chromosomes, and used that share as a distance.')
+    if (time < SWING[0]) return L('R은 P에서 3.9만큼 떨어져 있다. R이 O와 P 사이에 있다면 O와 R의 거리는 29.5여야 한다. 센 값은 36.7이다.', 'R is 3.9 from P. If R lay between O and P, it would be only 29.5 from O, but the count says 36.7.')
+    if (time < 28.8) return L('R을 P의 반대쪽으로 돌리면 O에서 37.3만큼 떨어져 센 값과 거의 맞는다.', 'Swing R to the other side of P and it lies 37.3 from O, close to the count.')
+    return L('그래서 순서는 O, P, R이다. 파리를 세기만 했는데 염색체 위의 순서와 거리를 알아냈다.', 'So the order is O, P, R. Counting flies was enough to find the order of the genes and the distances between them.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 612] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('파리 308마리의 X 염색체에서 O와 P는 33.4%, P와 R은 3.9%, O와 R은 36.7%가 재조합되었다. 세 거리를 맞추면 유전자의 순서는 O, P, R이다.', 'Among the X chromosomes of 308 flies, O and P recombined in 33.4%, P and R in 3.9%, and O and R in 36.7%. Fitting the three distances together gives the gene order O, P, R.'),
+  })
+})()
+</script>
+</body>
+</html>

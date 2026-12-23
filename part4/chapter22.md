@@ -93,6 +93,14 @@ So the gene order is A — B — C, with B in the middle. The linear arrangement
 
 This was monumental. It proved that genes are arranged linearly along chromosomes, like beads on a string. It showed that recombination frequency reflects physical distance. And it gave geneticists a tool to map genes even when they couldn't see them under a microscope. You didn't need to know what the genes did or where they were physically. You just needed to count recombinant offspring ([Sturtevant 1913, Journal of Experimental Zoology](https://onlinelibrary.wiley.com/doi/10.1002/jez.1400140104)).
 
+<iframe src="../assets/animations/recombination-map.html" title="How counting recombinant flies gives the order and distance of genes" loading="lazy" style="display:block;width:100%;height:570px;margin:1.5em 0 1em;border:0">
+
+![How counting recombinant flies gives the order and distance of genes](../assets/animations/recombination-map.png)
+
+</iframe>
+
+The animation repeats this reasoning with three genes that Sturtevant followed together, O, P, and R, in 308 flies (his Table 5, shown later in this chapter). Each small bar is the X chromosome that one fly received from its mother, and a change of color marks a crossover. O and P came from different X chromosomes in 103 flies (33.4%), P and R in 12 (3.9%), and O and R in 113 (36.7%). Only one order fits these three distances: P lies between O and R. The numbers differ a little from the map above because this table counts only these 308 flies. The order of the flies and the exact position of each crossover within an interval are illustrative.
+
 ---
 
 ## How Crossing Over Works
@@ -120,6 +128,14 @@ Here's a complication: sometimes two crossovers occur in the same chromosome reg
 ![Sturtevant1913-JExpZool-Tables4-7.png](../assets/figures/Sturtevant1913-JExpZool-Tables4-7.png)
 
 **Figure: Evidence for double crossing over**. These tables show crosses involving three or four sex-linked genes simultaneously, revealing that double crossovers do occur but are rarer than expected. The diagrams illustrate no crossing over (parental combinations), single crossing over (one recombination event), and double crossing over (two recombination events). In Table 4, among 10,495 offspring, most showed no crossing over (6,972) or single crossing over (3,454 between CO and R, plus 60 between B and CO), while only 9 showed double crossovers. Notably, when one crossover occurred, a second crossover in the same chromosome became less likely—a phenomenon called interference. For instance, where B and CO did not separate, the ratio for CO and R crossovers was about 1:2, but when B and CO did separate, it dropped to about 1:6.5. Double crossovers explain why long-distance recombination frequencies are lower than predicted by simply adding shorter distances; interference, by suppressing nearby double crossovers, keeps the observed frequency closer to that additive prediction. Source: Sturtevant, A. H. (1913). The linear arrangement of six sex-linked factors in Drosophila, as shown by their mode of association. Journal of Experimental Zoology, 14:43-59. License: Public domain (pre-1923 publication).
+
+<iframe src="../assets/animations/double-crossover.html" title="How a second crossover hides the first and makes a distance look short" loading="lazy" style="display:block;width:100%;height:570px;margin:1.5em 0 1em;border:0">
+
+![How a second crossover hides the first and makes a distance look short](../assets/animations/double-crossover.png)
+
+</iframe>
+
+The animation shows why the middle gene matters. One crossover moves B away from M, so the fly counts as a recombinant. A second crossover brings B back, and only the piece between the two crossovers, which carries P, stays swapped. If you look only at B and M, that fly looks as if nothing happened. Adding up short distances avoids most of this loss, because a short stretch leaves little room for two crossovers. On Sturtevant's map, B and M are 57.6 units apart, but counting B and M directly in Table 6 gives 161 recombinants among 439 flies, or 36.7%. The positions of the two crossovers are illustrative.
 
 The data revealed something else important: one crossover makes another nearby crossover less likely. This is called **interference**. It's as if the chromosome has a memory—once it's been cut and repaired at one spot, it resists being cut again nearby. For genes far apart on a chromosome, the observed recombination frequency is actually less than you'd predict by adding up the distances between intermediate genes—but that shortfall comes from double crossovers, which restore the outer markers' parental arrangement and go uncounted, not from interference. Interference works in the opposite direction: by suppressing nearby double crossovers, it keeps the observed frequency closer to the additive sum ([Sturtevant 1913, Journal of Experimental Zoology](https://onlinelibrary.wiley.com/doi/10.1002/jez.1400140104)).
 
