@@ -42,6 +42,14 @@ Now here's the key: we can't prove H₁ is true. All we can do is calculate how 
 
 Think of it like a courtroom. The defendant (the SNP) is assumed innocent (no effect) until proven guilty (associated with the trait). The p-value is like the strength of the evidence. If the p-value is very small—say, 0.00001—that means the evidence against innocence is strong. If the SNP really had no effect, you'd almost never see data this extreme. So we conclude the SNP is probably guilty—I mean, associated.
 
+<iframe src="../assets/animations/shuffled-labels.html" title="What a p-value measures: shuffling cases and controls" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
+
+![What a p-value measures: shuffling cases and controls](../assets/animations/shuffled-labels.png)
+
+</iframe>
+
+The animation puts the null hypothesis to work. If a SNP has no effect, the labels "case" and "control" say nothing about its alleles, so any random split of the same people should give a similar difference. Splitting 80 simulated people 1,000 times shows how large a difference chance produces, and the p-value is the fraction of splits that differ at least as much as the real groups. In practice, GWAS software gets this number from a formula rather than by shuffling, but the meaning is the same.
+
 But here's the catch: "rejecting H₀" does **not** prove causation. It just means the observed pattern is unlikely to have arisen by chance alone. The SNP might be associated because it directly affects the trait, or because it's linked to another variant that does, or because of some confounding factor.
 
 ### The Multiple Testing Problem
@@ -72,6 +80,14 @@ Why −log₁₀? Because p-values are tiny numbers like 0.000001, and it's easi
 
 The horizontal dashed line at y ≈ 7.3 marks the genome-wide significance threshold. SNPs above this line are worth paying attention to. They're the "skyscrapers" that stand out from the background noise.
 
+<iframe src="../assets/animations/association-peak.html" title="Why neighboring SNPs rise together in a Manhattan plot" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
+
+![Why neighboring SNPs rise together in a Manhattan plot](../assets/animations/association-peak.png)
+
+</iframe>
+
+The animation shows why a skyscraper is made of many dots. SNPs that sit close together on a chromosome tend to be inherited together, so when one of them is more common in cases, its neighbors often are too. This correlation between nearby alleles is **linkage disequilibrium**. It means that a peak points to a region, and the highest SNP is not always the one that affects the trait. The chromosomes are simulated, and each p-value is calculated from the 160 chromosomes on screen.
+
 Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—a heart condition where the heart muscle becomes weak and enlarged—**14,256 cases** and **1,199,156 controls** were analyzed. The study identified **80 genomic loci** associated with DCM. Many of these loci clustered near genes like **MAP3K7**, **NEDD4L**, and **SSPN**, which are involved in heart muscle function ([Zheng et al. 2024, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC11631752/)).
 
 ![Zheng2024-NatGenet-Fig2](../assets/figures/Zheng2024-NatGenet-Fig2.png)
@@ -87,6 +103,14 @@ Here's how it works. If none of the SNPs had real effects, all the p-values woul
 If everything is null, the points fall on a diagonal line (y = x). If there are true associations, you'll see upward deviation at the right tail—the most significant SNPs are more significant than you'd expect by chance. That's good. It means you found real signals.
 
 But if the *entire* distribution is shifted upward—not just the tail—that's a problem. It suggests **confounding**, often from something called **population stratification**. This happens when your cases and controls come from different ancestral backgrounds, and the genetic differences between populations create false associations. Modern GWAS methods correct for this using principal components or linear mixed models.
+
+<iframe src="../assets/animations/ancestry-confounding.html" title="How population stratification creates a false association" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
+
+![How population stratification creates a false association](../assets/animations/ancestry-confounding.png)
+
+</iframe>
+
+The animation follows one SNP that has no effect on the disease. Its G allele is common in one ancestral background and rare in the other, and the cases happen to come mostly from the first. Comparing everyone together makes G look like a risk allele. Comparing people within the same background makes the difference disappear. Real corrections treat ancestry as a continuous measure rather than two separate groups, but they rest on the same comparison. The people are simulated.
 
 In the DCM study, the QQ plot looked good. Most points fell on the diagonal, with upward deviation only at the tail where the 80 significant loci lived. This confirms the associations are real, not artifacts of confounding.
 
@@ -124,6 +148,14 @@ We've found 80 loci associated with DCM. Each locus contributes a tiny bit to di
 That's where **polygenic scores (PGS)** come in. A polygenic score—also called a polygenic risk score or genomic score—quantifies your cumulative genetic risk by summing up the effects of all your risk alleles.
 
 Here's how it works. For each of the 80 DCM-associated SNPs, the GWAS tells you the effect size—how much that SNP increases risk. You check which alleles the person carries at those SNPs, multiply by the effect sizes, and add them all up. The result is a single number representing that person's genetic liability for DCM.
+
+<iframe src="../assets/animations/polygenic-score.html" title="From risk alleles to a polygenic score, and from scores to risk" loading="lazy" style="display:block;width:100%;height:526px;margin:1.5em 0 1em;border:0">
+
+![From risk alleles to a polygenic score, and from scores to risk](../assets/animations/polygenic-score.png)
+
+</iframe>
+
+The animation builds scores from 12 simulated SNPs and then lines up 500 simulated people by score. People with the disease become more common as the score rises, yet they appear in every group, and most people in the top 10% are still healthy. The disease is made far more common here than DCM is, so that the affected people can be counted.
 
 Polygenic scores are especially valuable for complex traits, where no single mutation determines the outcome. Instead of looking at one gene, you're integrating information from thousands of variants across the genome.
 

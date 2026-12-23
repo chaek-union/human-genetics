@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a p-value measures: shuffling cases and controls</title>
+</head>
+<body>
+<noscript><img src="shuffled-labels.png" alt="Alleles of 40 cases and 40 controls, and the differences produced by 1,000 random groupings" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * Understanding the Null Hypothesis 절. p값이 재는 것.
+ *
+ * 환자 40명과 대조군 40명의 SNP 하나를 센다. 귀무가설이 맞으면 환자라는 이름표는 대립유전자와 관계가
+ * 없으므로 80명을 아무렇게나 두 묶음으로 나누어도 비슷한 차이가 나와야 한다. 80명을 1,000번 다시 나눠
+ * 차이의 분포를 쌓고, 실제 차이만큼 큰 것이 몇 번인지 센다. 그 비율이 p값이다.
+ *
+ * 유전형은 모의 자료다. 1,000번의 나누기, 쌓이는 높이와 p값은 그린 80명에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const BASE = { A: [58, 142, 128], G: [214, 150, 20] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const N = 40
+  const TURNS = 1000
+  const random = seeded(13)
+  const deal = (list) => {
+    const p = list.slice()
+    for (let j = p.length - 1; j > 0; j--) {
+      const k = Math.floor(random() * (j + 1))
+      ;[p[j], p[k]] = [p[k], p[j]]
+    }
+    return p
+  }
+  // 사람마다 G의 수. 앞의 40명이 환자다.
+  const GENO = [...deal([...Array(15).fill(2), ...Array(20).fill(1), ...Array(5).fill(0)]), ...deal([...Array(5).fill(2), ...Array(20).fill(1), ...Array(15).fill(0)])]
+  const FLIP = GENO.map(() => random() < 0.5) // 이형접합에서 G가 놓이는 쪽
+  const count = (order, from) => order.slice(from, from + N).reduce((s, i) => s + GENO[i], 0)
+  const SELF = GENO.map((_, i) => i)
+  const REAL = [count(SELF, 0), count(SELF, N)]
+  const gap = (order) => count(order, 0) - count(order, N) // 두 묶음의 G 수의 차이(80개 가운데)
+  const SEEN = REAL[0] - REAL[1]
+
+  // 1,000번 나눈 결과. seats[k][사람] = k번째에 앉는 자리
+  const turns = Array.from({ length: TURNS }, () => {
+    const order = deal(SELF)
+    const seat = []
+    order.forEach((who, s) => (seat[who] = s))
+    return { seat, d: gap(order) }
+  })
+  const EXTREME = turns.filter((t) => Math.abs(t.d) >= SEEN).length
+  const TOPS = {}
+  turns.forEach((t) => {
+    t.h = TOPS[t.d] || 0
+    TOPS[t.d] = t.h + 1
+  })
+  const MOST = Math.max(...Object.values(TOPS))
+
+  // 시각(초)
+  const T = { count: 3.6, real: 7.0, mix: 9.6, slow: [10.2, 12.6, 14.6], fast: 16.6, stop: 23.2, home: 23.6, tail: 25.4, p: 27, end: 31 }
+  const HOP = 0.3
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { W: 350, H: 618, px: 17, pitch: 32.6, row: 35, tops: [44, 226], x: [30, 320], base: 562, high: 140, head: 398 }
+      : { W: 722, H: 420, px: 20, pitch: 35, row: 38, tops: [50, 244], x: [420, 696], base: 348, high: 200, head: 62 }
+    P.narrow = narrow
+    P.font = font
+    P.cell = (P.x[1] - P.x[0]) / 27 // 차이 2개(2.5%포인트)마다 막대 하나
+    P.axis = (d) => (P.x[0] + P.x[1]) / 2 + (d / 2) * P.cell
+    P.seat = (s) => {
+      const g = s < N ? 0 : 1
+      const i = s % N
+      return [P.px + (i % 10) * P.pitch, P.tops[g] + Math.floor(i / 10) * P.row]
+    }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+
+  /** 한 사람의 염색체 한 쌍. 가운데 띠가 이 SNP의 염기다. */
+  function person(pen, i, x, y, glow, a = 1) {
+    const g = GENO[i]
+    const pair = g === 2 ? 'GG' : g === 0 ? 'AA' : FLIP[i] ? 'GA' : 'AG'
+    ;[...pair].forEach((b, k) => {
+      const cx = x + k * (P.narrow ? 12.6 : 14)
+      if (glow > 0 && b === 'G') {
+        pen.fillStyle = rgba(MARK, glow)
+        pen.beginPath()
+        pen.roundRect(cx - 2, y - 2, 16, 33, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba([196, 208, 209], a)
+      pen.beginPath()
+      pen.roundRect(cx, y, 12, 29, 5.5)
+      pen.fill()
+      pen.fillStyle = rgba(BASE[b], a)
+      pen.fillRect(cx, y + 7, 12, 15)
+      text(pen, b, cx + 6, y + 15, { size: 11.5, weight: 700, color: [255, 255, 255], a, align: 'center' })
+    })
+  }
+
+  /** 지금 몇 번째 나누기인가. 소수 부분은 자리를 옮기는 정도다. */
+  function dealt(time) {
+    if (time < T.fast) return T.slow.filter((s) => time >= s + 1.3).length
+    const u = clamp((time - T.fast) / (T.stop - T.fast))
+    return Math.round(3 + (TURNS - 3) * u ** 2.6)
+  }
+  function place(i, time) {
+    const own = P.seat(i)
+    if (time < T.slow[0] || time >= T.home + 1.2) return own
+    let from = own
+    for (let k = 0; k < 3; k++) {
+      const to = P.seat(turns[k].seat[i])
+      const t = phase(time, T.slow[k], T.slow[k] + 1.2)
+      if (t < 1) return [mix(from[0], to[0], t), mix(from[1], to[1], t)]
+      from = to
+    }
+    if (time > T.fast) {
+      const k = Math.floor((Math.min(time, T.stop) - T.fast) / HOP)
+      from = P.seat(turns[2 + k].seat[i])
+    }
+    const back = phase(time, T.home, T.home + 1.2)
+    return [mix(from[0], own[0], back), mix(from[1], own[1], back)]
+  }
+
+  const points = (d) => `${d > 0 ? '+' : d < 0 ? '−' : ''}${(Math.abs(d) / 0.8).toFixed(1).replace('.0', '')}`
+
+  function paint(pen, time, view) {
+    const { L } = view
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const blind = phase(time, T.mix, T.mix + 0.5) * (1 - phase(time, T.home + 0.5, T.home + 1.1))
+
+    // 두 묶음
+    ;[L('환자군', 'Cases'), L('대조군', 'Controls')].forEach((name, g) => {
+      const y = P.tops[g]
+      const w = P.pitch * 10 + 6
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.16)'
+      pen.shadowBlur = 8
+      pen.shadowOffsetY = 2
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(P.px - 9, y - 9, w, P.row * 4 + 10, 8)
+      pen.fill()
+      pen.restore()
+      const w1 = text(pen, name, P.px - 7, y - 23, { size: 14, weight: 600, a: 1 - blind })
+      text(pen, L(`무작위 묶음 ${g + 1}`, `Random group ${g + 1}`), P.px - 7, y - 23, { size: 14, weight: 600, a: blind, color: [104, 120, 122] })
+      text(pen, L('40명', '40 people'), P.px - 7 + (w1 || 0) + 7, y - 23, { size: 12, a: (1 - blind) * 0.8 })
+      // G의 수
+      const k = clamp((time - T.count - g * 1.5) / 1.3)
+      let n = Math.round(REAL[g] * k)
+      let a = phase(time, T.count + g * 1.5, T.count + g * 1.5 + 0.2)
+      if (blind > 0.5) {
+        const now = T.slow.filter((s) => time >= s + 1.2).length
+        a = time < T.fast ? (T.slow.some((s) => time > s && time < s + 1.2) || !now ? 0 : 1) : 0
+        if (a) n = (80 + (g ? -1 : 1) * turns[now - 1].d) / 2
+      } else a *= 1 - blind * 2
+      text(pen, L(`G 80개 중 ${n}개`, `G: ${n} of 80`), P.px - 9 + w - 4, y - 23, { size: 13, weight: 700, a, align: 'right', color: [168, 112, 6] })
+    })
+    SELF.forEach((i) => {
+      const g = i < N ? 0 : 1
+      const at = T.count + g * 1.5 + (1.3 * (i % N)) / N
+      const [x, y] = place(i, time)
+      // 빠르게 되풀이할 때는 자리를 옮기는 대신 새로 나눈 결과를 바로 놓는다
+      const fresh = time > T.fast && time < T.stop ? 0.35 + 0.65 * clamp((((time - T.fast) / HOP) % 1) / 0.4) : 1
+      person(pen, i, x, y, flash(time, at, 1.3), fresh)
+    })
+    // 처음에 한 사람을 가리킨다
+    const one = phase(time, 0.5, 1) * (1 - phase(time, T.count - 0.6, T.count - 0.1))
+    if (one > 0) {
+      const [x, y] = P.seat(0)
+      pen.strokeStyle = rgba(CORAL, one)
+      pen.lineWidth = 2
+      pen.beginPath()
+      pen.roundRect(x - 4, y - 4, 34, 37, 6)
+      pen.stroke()
+      const say = L('한 사람의 염색체 한 쌍', 'One person’s chromosome pair')
+      pen.font = `600 12px ${P.font}`
+      const w = pen.measureText(say).width
+      pen.fillStyle = rgba([255, 255, 255], 0.95 * one)
+      pen.beginPath()
+      pen.roundRect(x + 34, y + 2, w + 16, 24, 5)
+      pen.fill()
+      text(pen, say, x + 42, y + 14, { weight: 600, a: one, color: [178, 74, 54] })
+    }
+
+    /* 차이의 분포 */
+    const on = phase(time, 0.2, 0.8)
+    const n = dealt(time)
+    const unit = P.high / MOST
+    const tail = phase(time, T.tail, T.tail + 0.6)
+    // 실제 차이만큼 크거나 더 큰 쪽
+    if (tail > 0) {
+      pen.fillStyle = rgba(CORAL, 0.2 * tail)
+      const [l, r] = [P.axis(-SEEN) + P.cell / 2, P.axis(SEEN) - P.cell / 2]
+      pen.fillRect(P.x[0] - 6, P.base - P.high * 0.38, l - P.x[0] + 6, P.high * 0.38)
+      pen.fillRect(r, P.base - P.high * 0.38, P.x[1] + 6 - r, P.high * 0.38)
+      const far = turns.filter((t) => t.d >= SEEN).length
+      const y = P.base - P.high * 0.19
+      text(pen, L(`${EXTREME - far}번`, `${EXTREME - far}`), (P.x[0] - 6 + l) / 2, y, { size: 14, weight: 700, a: tail, align: 'center', color: [178, 74, 54] })
+      text(pen, L(`${far}번`, `${far}`), (P.axis(SEEN) + P.x[1] + 10) / 2, y, { size: 14, weight: 700, a: tail, align: 'center', color: [178, 74, 54] })
+    }
+    const heights = {}
+    for (let k = 0; k < n; k++) heights[turns[k].d] = (heights[turns[k].d] || 0) + 1
+    for (const [d, h] of Object.entries(heights)) {
+      const far = Math.abs(d) >= SEEN
+      pen.fillStyle = rgba(far && tail > 0 ? INK.map((v, i) => mix([122, 148, 150][i], CORAL[i], tail)) : [122, 148, 150])
+      const tall = Math.max(h * unit, far ? mix(2, 5, tail) : 2)
+      pen.fillRect(P.axis(+d) - P.cell / 2 + 0.6, P.base - tall, P.cell - 1.2, tall)
+    }
+    // 처음 세 번은 결과가 떨어지는 것을 보인다
+    T.slow.forEach((s, k) => {
+      const fall = phase(time, s + 1.0, s + 1.35)
+      const a = phase(time, s + 0.9, s + 1.05) * (1 - phase(time, s + 1.75, s + 2.1))
+      if (a <= 0) return
+      const x = P.axis(turns[k].d)
+      const y = mix(P.base - 90, P.base - 6, fall)
+      pen.fillStyle = rgba(MARK, a)
+      pen.fillRect(x - P.cell / 2, y, P.cell, 6)
+      text(pen, points(turns[k].d), x, y - 11, { size: 12.5, weight: 700, a, align: 'center' })
+    })
+    pen.fillStyle = rgba(INK, 0.55 * on)
+    pen.fillRect(P.x[0] - 6, P.base, P.x[1] - P.x[0] + 12, 1.2)
+    for (const d of [-20, -10, 0, 10, 20].map((v) => v * 0.8)) {
+      pen.fillRect(P.axis(d) - 0.5, P.base, 1, 4)
+      text(pen, points(d), P.axis(d), P.base + 14, { size: 11, a: 0.85 * on, align: 'center' })
+    }
+    text(pen, L('G의 비율 차이 (위 묶음 − 아래 묶음, %포인트)', 'Difference in G (upper − lower, % points)'), (P.x[0] + P.x[1]) / 2, P.base + 34, { size: 12, a: on, align: 'center' })
+
+    // 실제 차이
+    const x = P.axis(SEEN)
+    const up = P.narrow ? 78 : 96
+    const grow = phase(time, T.real, T.real + 0.6)
+    pen.fillStyle = rgba(MARK, grow)
+    pen.fillRect(x - 2.5, P.base - up * grow, 5, up * grow - 11 * tail)
+    text(pen, L('실제 차이', 'Real difference'), Math.min(x, P.x[1] - 34), P.base - up - 27, { size: 12.5, weight: 600, a: grow, align: 'center' })
+    text(pen, `${points(SEEN)}`, Math.min(x, P.x[1] - 34), P.base - up - 11, { size: 13.5, weight: 700, a: grow, align: 'center' })
+
+    // 나눈 횟수와 p값
+    const say = phase(time, T.slow[0] + 1.2, T.slow[0] + 1.6)
+    const head = L('무작위로 나눈 횟수', 'Random groupings')
+    const hx = P.narrow ? 12 : P.x[0] - 6
+    const w = text(pen, head, hx, P.head, { size: 13, weight: 600, a: say * (1 - tail) })
+    text(pen, n.toLocaleString('en-US'), hx + w + 8, P.head, { size: 15, weight: 700, a: say * (1 - tail) })
+    if (tail > 0) {
+      const ww = text(pen, L(`1,000번 중 ${EXTREME}번`, `${EXTREME} of 1,000`), hx, P.head, { size: 15, weight: 700, a: tail, color: [178, 74, 54] })
+      text(pen, L('차이가 이만큼 컸다', 'groupings differ this much'), hx + ww + 7, P.head, { size: 12.5, a: tail })
+    }
+    text(pen, `p = ${EXTREME / TURNS}`, hx, P.head + 30, { size: 24, weight: 700, a: phase(time, T.p, T.p + 0.5) })
+  }
+
+  function caption(time, { L }) {
+    if (time < T.count - 0.2) return L('모의 자료다. 환자 40명과 대조군 40명이 있고, 한 SNP에서 저마다 A나 G를 두 개씩 지닌다.', 'Simulated data: 40 cases and 40 controls. At one SNP, each person carries two alleles, A or G.')
+    if (time < T.mix) return L(`G를 센다. 환자군은 80개 중 ${REAL[0]}개, 대조군은 ${REAL[1]}개여서 25%포인트 차이가 난다. 우연히도 이만큼 벌어질 수 있을까?`, `Count the G alleles: ${REAL[0]} of 80 in cases and ${REAL[1]} of 80 in controls, a gap of 25 percentage points. Could chance alone do this?`)
+    if (time < T.fast) return L('귀무가설이 맞으면 환자라는 이름표는 G와 관계가 없다. 그래서 80명을 아무렇게나 두 묶음으로 나누고 다시 센다.', 'Under the null hypothesis, being a case has nothing to do with G. So split the same 80 people at random and count again.')
+    if (time < T.home) return L('같은 일을 1,000번 되풀이하면, 우연만으로 생기는 차이가 어떻게 퍼지는지 드러난다.', 'Repeat this 1,000 times, and you see how large the gap gets by chance alone.')
+    if (time < T.p) return L('실제 차이는 이 분포의 끝에 있다. 어느 방향이든 이만큼 크게 벌어진 나누기는 드물다.', 'The real gap lies at the very edge. Few random groupings differ this much in either direction.')
+    return L('그 비율이 p값이다. GWAS의 기준인 5 × 10⁻⁸은 이런 차이가 무작위로는 2천만 번에 한 번만 나온다는 뜻이다.', 'That fraction is the p-value. The GWAS threshold, 5 × 10⁻⁸, means a gap that chance produces only once in 20 million groupings.')
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 618] : [722, 420]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L(`환자 40명의 G는 80개 중 ${REAL[0]}개, 대조군 40명은 ${REAL[1]}개다. 80명을 1,000번 무작위로 두 묶음으로 나누면 차이가 이만큼 큰 것은 ${EXTREME}번이고 p값은 ${EXTREME / TURNS}이다.`, `Forty cases carry ${REAL[0]} G alleles of 80 and forty controls carry ${REAL[1]}. When the 80 people are split at random 1,000 times, ${EXTREME} splits differ this much, so p is ${EXTREME / TURNS}.`),
+  })
+})()
+</script>
+</body>
+</html>

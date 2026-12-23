@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why neighboring SNPs rise together in a Manhattan plot</title>
+</head>
+<body>
+<noscript><img src="association-peak.png" alt="Chromosomes of cases and controls at 26 neighboring SNPs, and the p-value of each SNP above them" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * Manhattan Plot 절. 봉우리 하나가 SNP 하나가 아니라 이웃한 여러 SNP로 이루어지는 까닭.
+ *
+ * 아래에는 환자와 대조군의 염색체가 한 줄씩 쌓여 있고, 열 하나가 SNP 하나다. 열마다 대립유전자를 세어
+ * 얻은 p값이 바로 위의 점이 된다. 가장 높은 SNP의 대립유전자로 줄을 다시 세우면, 그 대립유전자를 지닌
+ * 염색체들이 이웃 SNP에서도 같은 대립유전자를 함께 지닌 것이 드러난다(연관 불균형).
+ *
+ * 모의 자료다. 조상 일배체형 7개를 이어 붙여 염색체를 만들고, 열 C의 대립유전자만 병의 위험을 높이게
+ * 했다. 표본의 우연 때문에 p가 가장 작은 SNP는 C의 이웃이다. p값은 그린 160개 염색체에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const PALE = [203, 216, 217]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+
+  const S = 26 // SNP의 수
+  const N = 80 // 한 집단의 염색체 수(40명)
+  const C = 13 // 위험을 높이게 만든 SNP
+  const LINE = -Math.log10(5e-8)
+
+  function erfc(x) {
+    const t = 1 / (1 + 0.5 * x)
+    return t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))))
+  }
+  /** 두 비율을 견주는 카이제곱 검정(자유도 1)의 p값 */
+  const pValue = (a, b) => {
+    const q = (a + b) / (2 * N)
+    return Math.min(1, erfc(Math.abs(a - b) / N / Math.sqrt((q * (1 - q) * 2) / N) / Math.SQRT2))
+  }
+
+  const random = seeded(1002880)
+  const { rows, snps, lead } = (() => {
+    const K = 7
+    const f = Array.from({ length: K }, () => 0.5 + random())
+    const sum = f.reduce((a, b) => a + b)
+    const H = Array.from({ length: K }, () => Array.from({ length: S }, () => (random() < 0.45 ? 1 : 0)))
+    const draw = (ok) => {
+      for (;;) {
+        let u = random() * sum
+        let k = 0
+        while ((u -= f[k]) > 0) k++
+        if (ok(k)) return k
+      }
+    }
+    const jump = (i) => (i === 8 || i === 18 ? 0.75 : 0.09) // 그 틈에서 조상이 바뀔 확률
+    const chromosome = (risk) => {
+      const own = random() < risk ? 1 : 0
+      const h = Array(S)
+      const first = draw((k) => H[k][C] === own)
+      h[C] = own
+      let k = first
+      for (let i = C + 1; i < S; i++) {
+        if (random() < jump(i)) k = draw(() => true)
+        h[i] = H[k][i]
+      }
+      k = first
+      for (let i = C - 1; i >= 0; i--) {
+        if (random() < jump(i + 1)) k = draw(() => true)
+        h[i] = H[k][i]
+      }
+      return h
+    }
+    const rows = [0.78, 0.3].map((risk) => Array.from({ length: N }, () => ({ h: chromosome(risk) })))
+    const count = (g, i) => rows[g].reduce((s, r) => s + r.h[i], 0)
+    const pairs = ['AG', 'CT', 'GA', 'TC', 'AC', 'GT']
+    const snps = Array.from({ length: S }, (_, i) => {
+      // 진한 칸은 환자군에 더 많은 대립유전자다
+      if (count(0, i) < count(1, i)) rows.flat().forEach((r) => (r.h[i] = 1 - r.h[i]))
+      const n = [count(0, i), count(1, i)]
+      const p = pValue(...n)
+      return { n, p, y: Math.max(0, -Math.log10(p)), pair: pairs[(i * 5 + 2) % 6] }
+    })
+    const lead = snps.reduce((b, s, i) => (s.y > snps[b].y ? i : b), 0)
+    // 가장 높은 SNP와 이웃 SNP가 함께 다니는 정도(r²)
+    const all = rows.flat()
+    const mean = (i) => all.reduce((s, r) => s + r.h[i], 0) / all.length
+    snps.forEach((s, i) => {
+      const [a, b] = [mean(i), mean(lead)]
+      const both = all.reduce((q, r) => q + r.h[i] * r.h[lead], 0) / all.length
+      s.r2 = (both - a * b) ** 2 / (a * (1 - a) * b * (1 - b))
+    })
+    // 가장 높은 SNP의 대립유전자를 지닌 줄을 위로 모으고, 양옆으로 길게 같은 줄부터 놓는다
+    const reach = (r) => {
+      let n = 0
+      for (let i = 0; i < S; i++) if (snps[i].r2 > 0.25) n += r.h[i] === r.h[lead] ? 1 : 0
+      return n
+    }
+    rows.forEach((g) => {
+      const order = g.map((r, i) => [r.h[lead] ? 100 + reach(r) : -reach(r), i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+      order.forEach(([, i], k) => (g[i].k = k))
+    })
+    return { rows, snps, lead }
+  })()
+
+  // 시각(초)
+  const T = { thin: 4.2, first: 7.2, scan: 12.4, stop: 18.8, sort: 20.2, tie: 22.4, truth: 26.4, end: 32 }
+  const seen = (i) => (i === 0 ? T.first + 2.2 : mix(T.scan, T.stop, (i - 0.5) / (S - 1)))
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { W: 350, H: 548, x0: 42, pitch: 11.45, big: 196, top: 40, base: 206, tops: [256, 398], r: 1.4, dot: 3.6, name: -13 }
+      : { W: 722, H: 500, x0: 100, big: 178, pitch: 23.4, top: 34, base: 196, tops: [226, 356], r: 1.42, dot: 5, name: 0 }
+    P.narrow = narrow
+    P.font = font
+    P.x = (i) => P.x0 + (i + 0.5) * P.pitch
+    P.y = (v) => P.base - (v / 11) * (P.base - P.top)
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+
+  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+  const power = (n) => `10${[...String(n)].map((c) => SUP[c]).join('')}`
+  const write = (p) => {
+    if (p >= 0.01) return p.toFixed(2)
+    const e = Math.floor(Math.log10(p))
+    return `${(p / 10 ** e).toFixed(1)} × ${power(e)}`
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const thin = phase(time, T.thin, T.thin + 1.4)
+    const sort = phase(time, T.sort, T.sort + 1.8)
+    const wide = S * P.pitch
+    const cw = P.pitch * 0.78
+
+    /* 염색체 */
+    rows.forEach((g, side) => {
+      const on = side ? phase(time, T.thin + 0.8, T.thin + 1.6) : 1
+      const h = N * P.r
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.16)'
+      pen.shadowBlur = 8
+      pen.shadowOffsetY = 2
+      pen.fillStyle = rgba([255, 255, 255], phase(time, T.thin + 0.5, T.thin + 1.3))
+      pen.fillRect(P.x0 - 5, P.tops[side] - 4, wide + 10, h + 8)
+      pen.restore()
+      const name = side ? L('대조군', 'Controls') : L('환자군', 'Cases')
+      const show = phase(time, T.thin + 0.9, T.thin + 1.5)
+      if (P.narrow) {
+        text(pen, name, P.x0 - 4, P.tops[side] - 13, { size: 13, weight: 600, a: show })
+        pen.font = `600 13px ${P.font}`
+        text(pen, L('염색체 80개', '80 chromosomes'), P.x0 + pen.measureText(name).width + 3, P.tops[side] - 13, { size: 11.5, a: 0.8 * show })
+      } else {
+        text(pen, name, P.x0 - 16, P.tops[side] + h / 2 - 9, { size: 14, weight: 600, a: show, align: 'right' })
+        text(pen, L('염색체 80개', '80 chrom.'), P.x0 - 16, P.tops[side] + h / 2 + 9, { size: 11.5, a: 0.8 * show, align: 'right' })
+      }
+      g.forEach((r, i) => {
+        const big = side === 0 && i < 2 // 처음에 크게 보여 주는 한 사람의 두 염색체
+        const a = big ? phase(time, 0.1, 0.6) : phase(time, T.thin + 0.8 + 0.006 * i, T.thin + 1.2 + 0.006 * i)
+        if (a <= 0 || on <= 0) return
+        const t = big ? thin : 1
+        const y0 = P.big + 28 + i * 42
+        const y = mix(y0, P.tops[side] + mix(i, r.k, sort) * P.r, t)
+        const hh = mix(24, P.r, t)
+        if (t < 1) {
+          pen.fillStyle = rgba([188, 202, 203], 1 - t)
+          pen.beginPath()
+          pen.roundRect(P.x0 - 8, y + hh * 0.18, wide + 16, hh * 0.64, hh * 0.3)
+          pen.fill()
+        }
+        r.h.forEach((v, j) => {
+          const tone = v ? TEAL : PALE
+          const letter = snps[j].pair[v ? 0 : 1]
+          const w = mix(Math.min(P.pitch - 1, 15), cw, t)
+          pen.fillStyle = rgba(t < 1 ? blend(BASE[letter], tone, phase(time, T.thin - 1.1, T.thin)) : tone, a)
+          pen.fillRect(P.x(j) - w / 2, y, w, hh + (t < 1 ? 0 : 0.15))
+          if (t < 0.4) text(pen, letter, P.x(j), y + hh / 2 + 0.5, { size: P.narrow ? 11 : 11.5, weight: 700, color: blend([255, 255, 255], v ? [255, 255, 255] : INK, phase(time, T.thin - 1.1, T.thin)), a: a * (1 - t * 2.5), align: 'center' })
+        })
+      })
+    })
+    // 처음 화면의 이름표
+    const intro = phase(time, 0.4, 0.9) * (1 - phase(time, T.thin, T.thin + 0.4))
+    text(pen, L('한 사람의 염색체 한 쌍', 'One person’s chromosome pair'), P.x0 - 8, P.big + 8, { size: 13, weight: 600, a: intro })
+    text(pen, L('색칠한 자리 하나가 SNP 하나', 'Each colored site is one SNP'), P.x0 - 8, P.big + 114, { size: 12.5, a: intro })
+    const key = phase(time, T.thin + 1, T.thin + 1.6)
+    const ky = P.H - 13
+    const kx = P.narrow ? P.x0 - 4 : P.x0
+    pen.fillStyle = rgba(TEAL, key)
+    pen.fillRect(kx, ky - 5, 11, 10)
+    const kw = text(pen, L('환자군에 더 많은 대립유전자', 'allele more common in cases'), kx + 16, ky, { size: 11.5, a: key })
+    pen.fillStyle = rgba(blend(PALE, INK, 0.12), key)
+    pen.fillRect(kx + kw + 30, ky - 5, 11, 10)
+    text(pen, L('다른 대립유전자', 'other allele'), kx + kw + 46, ky, { size: 11.5, a: key })
+
+    /* 점 */
+    const plot = phase(time, T.first - 0.7, T.first)
+    if (plot > 0) {
+      pen.fillStyle = rgba(INK, 0.5 * plot)
+      pen.fillRect(P.x0 - 5, P.base, wide + 10, 1)
+      for (const v of [0, 2, 4, 6, 8, 10]) {
+        text(pen, v ? power(-v) : '1', P.x0 - 10, P.y(v), { size: 11, a: 0.85 * plot, align: 'right' })
+      }
+      text(pen, L('p값', 'p-value'), P.narrow ? 8 : P.x0 - 48, P.narrow ? P.top - 20 : P.y(5), { size: 12.5, weight: 600, a: plot, align: P.narrow ? 'left' : 'right' })
+      pen.strokeStyle = rgba(CORAL, 0.9 * plot)
+      pen.lineWidth = 1.3
+      pen.setLineDash([5, 4])
+      pen.beginPath()
+      pen.moveTo(P.x0 - 5, P.y(LINE))
+      pen.lineTo(P.x0 + wide + 5, P.y(LINE))
+      pen.stroke()
+      pen.setLineDash([])
+      text(pen, `5 × ${power(-8)}`, P.x0 + wide + 4, P.y(LINE) - 9, { size: 11.5, weight: 600, color: [178, 74, 54], a: plot, align: 'right' })
+    }
+
+    // 지금 세는 열
+    const sweep = clamp((time - T.scan) / (T.stop - T.scan))
+    const now = time < T.scan - 0.4 ? 0 : 0.5 + sweep * (S - 1)
+    const beam = phase(time, T.first, T.first + 0.3) * (1 - phase(time, T.stop, T.stop + 0.4)) * (time > T.scan - 0.5 && time < T.scan ? 0.6 : 1)
+    const column = (i, a, color = MARK) => {
+      if (a <= 0) return
+      pen.strokeStyle = rgba(color, a)
+      pen.lineWidth = 2.4
+      for (const y of P.tops) pen.strokeRect(P.x(i) - P.pitch / 2, y - 3, P.pitch, N * P.r + 6)
+    }
+    column(now, beam)
+
+    const tie = phase(time, T.tie, T.tie + 0.8)
+    snps.forEach((s, i) => {
+      const at = seen(i)
+      const t = phase(time, at, at + 0.7)
+      if (t <= 0) return
+      const y = mix(P.tops[0] - 4, P.y(s.y), t)
+      const glow = flash(time, at, 1.4)
+      if (glow > 0.02) {
+        pen.fillStyle = rgba(MARK, glow)
+        pen.beginPath()
+        pen.arc(P.x(i), y, P.dot + 4, 0, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(s.r2 > 0.25 ? blend([96, 118, 120], CORAL, tie) : [96, 118, 120], t)
+      pen.beginPath()
+      pen.arc(P.x(i), y, P.dot, 0, 7)
+      pen.fill()
+    })
+
+    // 첫 SNP와 가장 높은 SNP의 수
+    const tell = (i, a, side) => {
+      if (a <= 0) return
+      const s = snps[i]
+      const x = P.x(i) + side * (P.dot + 8)
+      const align = side > 0 ? 'left' : 'right'
+      const y = P.y(s.y) - (i === 0 ? 34 : 0)
+      text(pen, `p = ${write(s.p)}`, x, y, { size: 13, weight: 700, a, align })
+      text(pen, L(`${s.n[0]}/80 대 ${s.n[1]}/80`, `${s.n[0]}/80 vs ${s.n[1]}/80`), x, y + 16, { size: 12, a, align })
+    }
+    tell(0, phase(time, T.first + 0.9, T.first + 1.3) * (1 - phase(time, T.scan - 0.4, T.scan)), 1)
+    tell(lead, phase(time, T.stop + 0.2, T.stop + 0.7), P.narrow ? 1 : 1)
+
+    // 가장 높은 SNP와 함께 다니는 조각
+    column(lead, phase(time, T.sort - 0.6, T.sort) * (1 - tie))
+    if (tie > 0) {
+      const near = snps.map((s, i) => (s.r2 > 0.25 ? i : -1)).filter((i) => i >= 0)
+      const [a, b] = [P.x(near[0]) - P.pitch / 2, P.x(near.at(-1)) + P.pitch / 2]
+      pen.strokeStyle = rgba(CORAL, tie)
+      pen.lineWidth = 2.2
+      rows.forEach((g, side) => {
+        const n = g.filter((r) => r.h[lead]).length
+        pen.strokeRect(a, P.tops[side] - 2, b - a, n * P.r + 3)
+      })
+    }
+    // 위험을 실제로 높이게 만든 SNP
+    const truth = phase(time, T.truth, T.truth + 0.6)
+    if (truth > 0) {
+      const x = P.x(C)
+      const y = P.base + 3
+      pen.fillStyle = rgba(INK, truth)
+      pen.beginPath()
+      pen.moveTo(x, y)
+      pen.lineTo(x - 6, y + 10)
+      pen.lineTo(x + 6, y + 10)
+      pen.fill()
+      text(pen, L('병의 위험을 높이게 만든 SNP', 'the SNP we made raise risk'), x + (P.narrow ? -11 : 12), y + (P.narrow ? 8 : 8), { size: 12, weight: 600, a: truth, align: P.narrow ? 'right' : 'left' })
+    }
+  }
+
+  function caption(time, { L }) {
+    if (time < T.thin) return L('한 염색체 위에 이웃한 SNP 26개다. 모의 자료이고, 효과는 실제 GWAS보다 훨씬 크게 잡았다.', 'Twenty-six neighboring SNPs on one chromosome. The data are simulated, with a far larger effect than in a real GWAS.')
+    if (time < T.first) return L('환자 40명과 대조군 40명의 염색체를 한 줄씩 쌓는다. 세로로 한 열이 SNP 하나다.', 'Stack the chromosomes of 40 cases and 40 controls as thin rows. Each column is one SNP.')
+    if (time < T.scan) return L(`첫 SNP에서 진한 대립유전자는 환자군 80개 중 ${snps[0].n[0]}개, 대조군 80개 중 ${snps[0].n[1]}개다. 차이가 작아 점이 바닥에 머문다.`, `At the first SNP, the dark allele makes up ${snps[0].n[0]} of 80 in cases and ${snps[0].n[1]} of 80 in controls. The gap is small, so its dot stays low.`)
+    if (time < T.stop + 0.4) return L('SNP마다 세어 점을 하나씩 찍는다. 위로 갈수록 p값이 작다.', 'Count every SNP in turn and plot one dot for each. Higher means a smaller p-value.')
+    if (time < T.tie) return L('점 하나가 아니라 이웃한 여러 점이 함께 솟았다. 가장 높은 SNP의 대립유전자에 따라 줄을 다시 세워 본다.', 'Not one dot but several neighbors rose together. Now sort the rows by the allele at the highest SNP.')
+    if (time < T.truth) return L('그 대립유전자를 지닌 염색체는 이웃 SNP에서도 같은 대립유전자를 지닌다. 한 조각으로 함께 전해져 왔기 때문이다. 이것이 연관 불균형이다.', 'Chromosomes with that allele also share alleles at the neighbors, because the segment is inherited together. This is linkage disequilibrium.')
+    return L('위험을 높이게 만든 SNP는 가장 높은 점이 아니라 그 옆이다. 봉우리는 원인이 있는 구간을 알려 줄 뿐, 어느 SNP가 원인인지는 알려 주지 않는다.', 'The SNP we made raise risk is not the highest dot but its neighbor. A peak marks a region, not which SNP in it is the cause.')
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 548] : [722, 500]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('환자와 대조군의 염색체 80개씩에서 SNP 26개의 대립유전자를 세어 p값을 점으로 찍은 그림이다. 함께 전해지는 조각의 SNP들이 함께 솟아 봉우리를 이루고, 가장 높은 점은 위험을 높이게 만든 SNP의 이웃이다.', 'Alleles at 26 SNPs are counted in 80 case and 80 control chromosomes, and each p-value becomes a dot. SNPs on a segment inherited together rise as one peak, and the highest dot is a neighbor of the SNP that was made to raise risk.'),
+  })
+})()
+</script>
+</body>
+</html>

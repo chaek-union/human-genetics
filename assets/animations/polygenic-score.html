@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From risk alleles to a polygenic score, and from scores to risk</title>
+</head>
+<body>
+<noscript><img src="polygenic-score.png" alt="Polygenic scores of 500 people and the number of affected people in each tenth of the scores" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * Polygenic Scores 절. 위험 대립유전자의 효과를 더한 값이 점수가 되고, 점수가 병의 비율과 이어지는 과정.
+ *
+ * SNP마다 위험 대립유전자의 효과 크기가 막대의 길이다. 한 사람이 지닌 위험 대립유전자만큼 막대를 이어
+ * 붙인 길이가 그 사람의 점수다. 500명의 점수를 쌓고 병이 있는 사람을 칠한 뒤, 점수 순서로 50명씩 열
+ * 묶음으로 나누어 병이 있는 사람을 센다.
+ *
+ * 모의 자료다. 점수 1표준편차마다 병의 오즈가 1.76배가 되게 했다(Zheng et al. 2024의 DCM 점수와 같은
+ * 값). 병은 실제 DCM보다 훨씬 흔하게 잡아 500명 안에서 셀 수 있게 했다. 막대, 점수와 인원은 모두 그린
+ * 유전형에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const WELL = [150, 172, 174]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+
+  const BETA = [0.55, 1.2, 0.75, 1.4, 0.6, 0.95, 0.5, 1.1, 0.8, 1.3, 0.65, 0.9]
+  const FREQ = [0.45, 0.3, 0.6, 0.35, 0.5, 0.4, 0.55, 0.3, 0.65, 0.4, 0.5, 0.45]
+  const PAIR = ['AG', 'TC', 'CT', 'GA', 'AC', 'TG', 'GA', 'CT', 'AG', 'GT', 'CA', 'TC'] // 앞이 위험 대립유전자
+  const M = BETA.length
+  const FULL = 2 * BETA.reduce((a, b) => a + b)
+  const PEOPLE = 500
+  const random = seeded(236)
+  const mean = FREQ.reduce((s, q, i) => s + 2 * q * BETA[i], 0)
+  const sd = Math.sqrt(FREQ.reduce((s, q, i) => s + 2 * q * (1 - q) * BETA[i] ** 2, 0))
+  const crowd = Array.from({ length: PEOPLE }, (_, id) => {
+    const g = FREQ.map((q) => [+(random() < q), +(random() < q)])
+    const x = g.reduce((s, v, i) => s + (v[0] + v[1]) * BETA[i], 0)
+    const odds = Math.exp(-1.55 + Math.log(1.76) * ((x - mean) / sd))
+    return { id, g, x, sick: random() < odds / (1 + odds) }
+  }).sort((a, b) => a.x - b.x)
+  const TENTH = Array.from({ length: 10 }, (_, d) => {
+    const list = crowd.slice(50 * d, 50 * d + 50)
+    ;[...list.filter((p) => p.sick), ...list.filter((p) => !p.sick)].forEach((p, k) => Object.assign(p, { d, k }))
+    return list.filter((p) => p.sick).length
+  })
+  // 먼저 보여 줄 두 사람. 점수가 낮은 사람과 높은 사람이고 둘 다 병이 없다.
+  const near = (z) => crowd.filter((p) => !p.sick).reduce((b, p) => (Math.abs((p.x - mean) / sd - z) < Math.abs((b.x - mean) / sd - z) ? p : b))
+  const SHOW = [near(-1.2), near(1.9)]
+  const late = seeded(4)
+  crowd.forEach((p) => (p.t = SHOW.includes(p) ? -1 : late()))
+
+  // 시각(초)
+  const T = { add: [2.6, 8.8], drop: [6.8, 11.8], rain: 13.4, wet: 17.6, sick: 18.8, up: 21.6, split: 22.4, count: 25.4, end: 30 }
+  const PACE = [0.24, 0.12]
+
+  let P
+  function setup({ narrow, font }) {
+    P = narrow
+      ? { W: 350, H: 494, x0: 16, w: 318, chip: 14, rowY: [66, 88], barY: 112, stackY: 172, base: 344, baseUp: 190, r: 1.95, bin: 4.4, step: 4.1, tenY: 438, tp: 5.9, ty: 9.6 }
+      : { W: 722, H: 428, x0: 24, w: 674, chip: 16, rowY: [58, 82], barY: 110, stackY: 164, base: 356, baseUp: 192, r: 3, bin: 7, step: 6.6, tenY: 376, tp: 11.4, ty: 11 }
+    P.narrow = narrow
+    P.font = font
+    P.u = P.w / FULL
+    P.snp = (i) => P.x0 + ((i + 0.5) * P.w) / M
+    P.at = (x) => P.x0 + x * P.u
+    const tall = {}
+    crowd.forEach((p) => {
+      const b = Math.round((p.x * P.u) / P.bin)
+      p.h = tall[b] || 0
+      tall[b] = p.h + 1
+      p.px = P.x0 + b * P.bin
+    })
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+
+  /** 한 사람의 염색체 한 쌍과 이어 붙인 효과 */
+  function adding(pen, n, time, L) {
+    const p = SHOW[n]
+    const t0 = T.add[n]
+    const a = (n ? phase(time, T.add[1] - 0.9, T.add[1] - 0.4) : phase(time, 0.1, 0.6)) * (1 - phase(time, n ? T.rain + 0.6 : T.add[1] - 1.3, n ? T.rain + 1.2 : T.add[1] - 0.8))
+    if (a <= 0) return
+    P.rowY.forEach((y, h) => {
+      pen.fillStyle = rgba([188, 202, 203], a)
+      pen.beginPath()
+      pen.roundRect(P.x0 - 6, y - 6, P.w + 12, 12, 6)
+      pen.fill()
+      for (let i = 0; i < M; i++) {
+        const risk = p.g[i][h]
+        const b = PAIR[i][risk ? 0 : 1]
+        const x = P.snp(i)
+        const c = P.chip
+        if (risk) {
+          pen.fillStyle = rgba(MARK, a)
+          pen.fillRect(x - c / 2 - 2.5, y - c / 2 - 2.5, c + 5, c + 5)
+        }
+        pen.fillStyle = rgba(BASE[b], a)
+        pen.fillRect(x - c / 2, y - c / 2, c, c)
+        text(pen, b, x, y + 0.5, { size: P.narrow ? 11 : 12, weight: 700, color: [255, 255, 255], a, align: 'center' })
+      }
+    })
+    text(pen, n ? L('다른 사람의 염색체 한 쌍', 'Another person’s chromosome pair') : L('한 사람의 염색체 한 쌍', 'One person’s chromosome pair'), P.x0 - 6, P.rowY[0] - 27, { size: 13.5, weight: 600, a })
+    // 효과 막대가 위험 대립유전자마다 하나씩 내려와 이어 붙는다
+    let sum = 0
+    let k = 0
+    let shown = 0
+    for (let i = 0; i < M; i++) for (let h = 0; h < 2; h++) {
+      if (!p.g[i][h]) continue
+      const at = t0 + PACE[n] * k++
+      const t = phase(time, at, at + 0.55)
+      const w = BETA[i] * P.u
+      const from = [P.snp(i) - w / 2, P.barY]
+      const to = [P.at(sum), P.stackY]
+      if (t > 0) {
+        pen.fillStyle = rgba(TEAL, a)
+        pen.fillRect(mix(from[0], to[0], t), mix(from[1], to[1], t) - 6, w - 1, 12)
+        if (t > 0.98) shown = sum + BETA[i]
+      }
+      sum += BETA[i]
+    }
+    text(pen, L('더한 길이가 이 사람의 점수', 'total length = this person’s score'), P.at(P.narrow ? 0 : shown) + (P.narrow ? 0 : 10), P.stackY + (P.narrow ? 19 : 0), { size: 12.5, weight: 600, a: a * phase(time, T.drop[n] - 0.7, T.drop[n] - 0.3) })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+
+    // 효과 크기 표. 두 사람에게 똑같이 쓴다.
+    const scale = phase(time, 0.6, 1.2) * (1 - phase(time, T.rain + 0.6, T.rain + 1.2))
+    if (scale > 0) for (let i = 0; i < M; i++) {
+      const w = BETA[i] * P.u
+      pen.fillStyle = rgba(TEAL, 0.4 * scale)
+      pen.fillRect(P.snp(i) - w / 2, P.barY - 6, w, 12)
+    }
+    text(pen, L('막대의 길이: 그 SNP의 효과 크기', 'bar length = effect size of that SNP'), P.x0 - 6, P.barY + 19, { size: 12, a: scale * (1 - phase(time, T.add[0] + 0.2, T.add[0] + 0.7)) })
+    SHOW.forEach((_, n) => adding(pen, n, time, L))
+
+    /* 500명의 점수 */
+    const up = phase(time, T.up, T.up + 1)
+    const base = mix(P.base, P.baseUp, up)
+    const on = phase(time, T.drop[0] - 0.6, T.drop[0])
+    pen.fillStyle = rgba(INK, 0.55 * on)
+    pen.fillRect(P.x0 - 6, base + P.r + 1, P.w + 12, 1.2)
+    text(pen, L('낮은 점수', 'low score'), P.x0 - 6, base + 16, { size: 12, a: on })
+    text(pen, L('높은 점수', 'high score'), P.x0 + P.w + 6, base + 16, { size: 12, a: on, align: 'right' })
+    text(pen, L('점 하나가 사람 하나', 'one dot = one person'), P.x0 + P.w / 2, base + 16, { size: 12, a: on * (1 - up), align: 'center' })
+    const n = crowd.filter((p) => p.t >= 0 && time > mix(T.rain, T.wet - 0.5, p.t) + 0.3).length + SHOW.filter((_, i) => time > T.drop[i] + 0.7).length
+    text(pen, L(`${n}명`, `${n} people`), P.x0 - 6, P.narrow ? base - 130 : base - 150, { size: 17, weight: 700, a: phase(time, T.rain + 1.2, T.rain + 1.6) * (1 - up) })
+
+    const ill = phase(time, T.sick, T.sick + 0.8)
+    const cx = (d) => P.x0 + ((d + 0.5) * P.w) / 10
+    crowd.forEach((p) => {
+      const who = SHOW.indexOf(p)
+      const at = who < 0 ? mix(T.rain, T.wet - 0.5, p.t) : T.drop[who]
+      const t = phase(time, at, at + (who < 0 ? 0.55 : 0.8))
+      if (t <= 0) return
+      const y1 = base - p.h * P.step
+      const y0 = who < 0 ? y1 - 90 : P.stackY + 6
+      const color = p.sick ? blend(WELL, CORAL, ill) : WELL
+      const y = mix(y0, y1, t)
+      const glow = who < 0 ? 0 : 1 - phase(time, T.rain, T.rain + 0.6)
+      if (glow > 0) {
+        pen.fillStyle = rgba(MARK, glow)
+        pen.beginPath()
+        pen.arc(p.px, y, P.r + 4, 0, 7)
+        pen.fill()
+      }
+      const s = phase(time, T.split + 0.09 * p.d, T.split + 0.09 * p.d + 1.1)
+      pen.fillStyle = rgba(blend(color, [233, 238, 238], 0.45 * (s > 0 ? 1 : 0)), clamp(t * 3))
+      pen.beginPath()
+      pen.arc(p.px, y, P.r, 0, 7)
+      pen.fill()
+      if (s <= 0) return
+      // 점수 순서로 50명씩 묶는다. 병이 있는 사람을 아래에 모은다.
+      const tx = cx(p.d) + ((p.k % 5) - 2) * P.tp
+      const ty = P.tenY - Math.floor(p.k / 5) * P.ty
+      pen.fillStyle = rgba(color)
+      pen.beginPath()
+      pen.arc(mix(p.px, tx, s), mix(y1, ty, s), mix(P.r, P.narrow ? 2.6 : 4, s), 0, 7)
+      pen.fill()
+    })
+    // 병이 있는 사람
+    const ka = phase(time, T.sick - 0.1, T.sick + 0.5)
+    if (ka > 0) {
+      const x = P.x0 + 1
+      const y = P.narrow ? 24 : 26
+      pen.fillStyle = rgba(CORAL, ka)
+      pen.beginPath()
+      pen.arc(x, y, 5, 0, 7)
+      pen.fill()
+      const w = text(pen, L('병이 있는 사람', 'has the disease'), x + 11, y, { size: 13, weight: 600, a: ka })
+      pen.fillStyle = rgba(WELL, ka)
+      pen.beginPath()
+      pen.arc(x + w + 32, y, 5, 0, 7)
+      pen.fill()
+      text(pen, L('병이 없는 사람', 'does not'), x + w + 43, y, { size: 13, weight: 600, a: ka })
+    }
+    const head = phase(time, T.split + 1, T.split + 1.6)
+    text(pen, L('점수가 낮은 순서로 50명씩', '50 people each, from low to high score'), P.x0 - 6, P.tenY - 10 * P.ty - (P.narrow ? 8 : 8), { size: 13, weight: 600, a: head })
+    TENTH.forEach((v, d) => {
+      const a = phase(time, T.count + 0.12 * d, T.count + 0.12 * d + 0.4)
+      const edge = d === 0 || d === 9
+      const mark = edge ? phase(time, T.count + 1.8, T.count + 2.3) : 0
+      const y = P.tenY + (P.narrow ? 21 : 24)
+      if (mark > 0) {
+        pen.fillStyle = rgba(MARK, mark)
+        pen.fillRect(cx(d) - (P.narrow ? 13 : 17), y - 11, P.narrow ? 26 : 34, 21)
+      }
+      text(pen, String(v), cx(d), y, { size: P.narrow ? 14 : 16, weight: 700, a, align: 'center', color: [178, 74, 54] })
+    })
+    text(pen, L('하위 10%', 'lowest 10%'), P.narrow ? P.x0 - 6 : cx(0), P.tenY + (P.narrow ? 43 : 41), { size: P.narrow ? 11.5 : 11.5, a: phase(time, T.count + 1.8, T.count + 2.3), align: P.narrow ? 'left' : 'center' })
+    text(pen, L('상위 10%', 'top 10%'), P.narrow ? P.x0 + P.w + 6 : cx(9), P.tenY + (P.narrow ? 43 : 41), { size: 11.5, a: phase(time, T.count + 1.8, T.count + 2.3), align: P.narrow ? 'right' : 'center' })
+  }
+
+  function caption(time, { L }) {
+    if (time < T.add[0]) return L('모의 자료다. SNP마다 위험 대립유전자가 정해져 있고(노란 테두리), 효과 크기는 GWAS가 알려 준다.', 'Simulated data. At each SNP one allele raises risk (yellow outline), and the GWAS tells us its effect size.')
+    if (time < T.add[1] - 1) return L('지닌 위험 대립유전자마다 효과를 하나씩 더한다. 다 더한 길이가 이 사람의 다유전자 점수다.', 'Add one effect for every risk allele the person carries. The total length is this person’s polygenic score.')
+    if (time < T.rain) return L('같은 효과 크기를 써도 유전형이 다르면 점수가 달라진다. 실제 점수는 훨씬 많은 SNP를 더한다.', 'The effect sizes are the same for everyone, but a different genotype gives a different score. Real scores add up many more SNPs.')
+    if (time < T.sick) return L('500명의 점수를 쌓는다. 대부분은 가운데에 모이고 아주 낮거나 높은 사람은 드물다.', 'Stack the scores of 500 people. Most fall in the middle, and very low or high scores are rare.')
+    if (time < T.up) return L('병이 있는 사람을 칠한다. 높은 쪽에 더 많지만 낮은 점수에도 있고, 점수가 높아도 병이 없는 사람이 많다.', 'Color the people with the disease. They lean toward high scores, but some have low scores, and many high scorers are healthy.')
+    if (time < T.count + 1.8) return L('점수가 낮은 순서로 50명씩 열 묶음으로 나누어 병이 있는 사람을 센다.', 'Divide the people into ten groups of 50, from low to high score, and count those with the disease.')
+    return L(`50명 중 병이 있는 사람은 하위 10%에서 ${TENTH[0]}명, 상위 10%에서 ${TENTH[9]}명이다. 점수는 병을 확정하지 않고 확률을 바꾼다.`, `Of 50 people, ${TENTH[0]} in the lowest 10% and ${TENTH[9]} in the top 10% have the disease. The score shifts the probability but does not decide the outcome.`)
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 494] : [722, 428]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L(`위험 대립유전자의 효과를 더해 500명의 다유전자 점수를 만들고 점수 순서로 50명씩 열 묶음으로 나눈 그림이다. 병이 있는 사람은 낮은 묶음부터 ${TENTH.join(', ')}명이다.`, `Effects of risk alleles are added into polygenic scores for 500 people, who are then divided into ten groups of 50 by score. From the lowest group to the highest, ${TENTH.join(', ')} people have the disease.`),
+  })
+})()
+</script>
+</body>
+</html>
