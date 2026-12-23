@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why telomeres shorten at every division and how hTERT keeps them long</title>
+</head>
+<body>
+<noscript><img src="telomere-hTERT.png" alt="Without hTERT telomeres shorten until the cell stops dividing, while telomerase with hTERT adds TTAGGG repeats and keeps them long" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 3장. 텔로미어가 분열마다 짧아지고 hTERT가 길이를 지키는 과정.
+ *
+ * 염색체 끝의 G가 많은 가닥은 5'-...GGTTAG-3'으로 끝난다. 새 가닥은 RNA 프라이머에서만 시작하고 끝에서 안쪽으로
+ * 만들어진다. 맨 끝의 프라이머가 떨어져 나간 자리는 채울 수 없어 새 가닥이 짧다. 이것이 되풀이되면 세포가 분열을 멈춘다.
+ * 텔로머라아제는 hTERT 단백질과 RNA 주형(TERC, 3'-CAAUCCCAAUC-5')으로 되어 있다. 주형의 앞쪽 다섯 염기가 끝의
+ * GTTAG와 짝을 이루고, 나머지 여섯 염기를 베껴 GGTTAG를 붙인 뒤 여섯 칸 옮겨 다시 붙인다.
+ * 염기의 짝은 코드에서 계산한다. 프라이머 길이와 한 번에 줄어드는 길이는 줄여 그렸다(본문: 분열마다 50~200염기쌍).
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const STOP = [214, 106, 84]
+  const ENZ = [150, 112, 168]
+  const POL = [92, 126, 178]
+  const BODY = [128, 146, 148]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84], U: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' }
+  const RNA = { A: 'U', T: 'A', G: 'C', C: 'G' }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const G = (i) => 'GGTTAG'[i % 6] // 끝으로 가는 가닥
+  const TEMPLATE = Array.from({ length: 11 }, (_, i) => RNA[G(i + 1)]) // CAAUCCCAAUC
+
+  const OPEN = [3, 4.6]
+  const PRIME = 4.8
+  const RUN = [5.8, 8.2]
+  const PEEL = [8.6, 9.6]
+  const TRIM = [12, 12.9]
+  const LAPSE = [13, 17.6]
+  const HTERT = 19.6
+  const DOCK = [20.6, 21.8]
+  const ADD = 0.34 // 염기 하나를 붙이는 시간
+  const ONE = 22
+  const MOVE = [ONE + 6 * ADD + 0.2, ONE + 6 * ADD + 1]
+  const TWO = MOVE[1] + 0.1
+  const LEAVE = [TWO + 6 * ADD + 0.2, TWO + 6 * ADD + 1]
+  const FILL = [LEAVE[0] + 0.5, LEAVE[0] + 2]
+  const ON = [FILL[1], FILL[1] + 3.2]
+  const END = ON[1] + 1.6
+
+  const LIMIT = 50 // 본문의 40~60번 가운데
+  const LONG = 0.8 // 처음 길이(축에 수치를 적지 않는다)
+  const SHORT = 0.2
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 440 : 486
+    const cols = narrow ? 24 : 30
+    const pitch = narrow ? 13.4 : 21.8
+    const sheet = narrow ? { x: 8, y: 12, w: 334, h: 184 } : { x: 20, y: 14, w: 682, h: 222 }
+    const left = sheet.x + (narrow ? 6 : 14)
+    P = {
+      W, H, cols, pitch, sheet, left, narrow,
+      top: sheet.y + (narrow ? 82 : 92),
+      gap: narrow ? 19 : 23, // 두 가닥 사이
+      cell: narrow ? { x: 62, y: 314, r: 40 } : { x: 128, y: 358, r: 62 },
+      chart: narrow ? { x: 146, y: 246, w: 190, h: 150 } : { x: 312, y: 276, w: 380, h: 158 },
+      font: view.font,
+    }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = null } = {}) {
+    if (alpha <= 0) return
+    const old = pen.globalAlpha
+    pen.globalAlpha = old * alpha
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = halo
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, 1)
+    pen.fillText(str, x, y)
+    pen.globalAlpha = old
+  }
+
+  const X = (i) => P.left + (i + 0.5) * P.pitch
+  function base(pen, x, y, letter, alpha, { rna = false, glow = 0 } = {}) {
+    if (alpha <= 0) return
+    const { pitch, narrow } = P
+    const w = Math.min(pitch - 1.4, 18)
+    const h = narrow ? 15 : 18
+    const old = pen.globalAlpha
+    pen.globalAlpha = old * alpha
+    if (glow > 0) {
+      pen.fillStyle = rgba(MARK, glow)
+      pen.beginPath()
+      pen.roundRect(x - pitch / 2 - 1, y - h / 2 - 3, pitch + 2, h + 6, 4)
+      pen.fill()
+    }
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y - h / 2, w, h, rna ? w / 2 : 3)
+    pen.fill()
+    pen.fillStyle = rgba(BASE[letter], rna ? 0.32 : 0.2)
+    pen.fill()
+    pen.font = `700 ${narrow ? 11 : 13}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillStyle = rgba(BASE[letter].map((v) => v * 0.76), 1)
+    pen.fillText(letter, x, y + (narrow ? 4 : 4.7))
+    pen.globalAlpha = old
+  }
+  /** a번부터 b번 앞까지 이어진 가닥의 뼈대 */
+  function bone(pen, a, b, y, color, alpha = 1, from = P.sheet.x) {
+    if (b - a < 0.05 || alpha <= 0) return
+    const old = pen.globalAlpha
+    pen.globalAlpha = old * alpha
+    pen.strokeStyle = rgba(color, 1)
+    pen.lineWidth = 3
+    pen.lineCap = 'round'
+    pen.beginPath()
+    pen.moveTo(a <= 0 ? from + 2 : P.left + a * P.pitch + 1.5, y)
+    pen.lineTo(P.left + b * P.pitch - 1.5, y)
+    pen.stroke()
+    pen.globalAlpha = old
+  }
+
+  function enzyme(pen, x, y, rx, ry, color, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    // 흐림 효과를 쓰지 않은 그림자
+    for (const d of [5, 3]) {
+      pen.fillStyle = 'rgba(28,52,56,0.07)'
+      pen.beginPath()
+      pen.ellipse(x, y + d, rx + d * 0.4, ry + d * 0.3, 0, 0, 7)
+      pen.fill()
+    }
+    const g = pen.createRadialGradient(x - rx * 0.3, y - ry * 0.4, ry * 0.1, x, y, rx)
+    g.addColorStop(0, rgba(color.map((v) => mix(v, 255, 0.55)), 1))
+    g.addColorStop(1, rgba(color.map((v) => mix(v, 255, 0.12)), 1))
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.ellipse(x, y, rx, ry, 0, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+
+  /** 염색체 끝의 두 가닥 */
+  function strands(pen, time, view) {
+    const { cols, pitch, sheet, top, gap, narrow, left } = P
+    const { L } = view
+    const hw = narrow ? 10 : 12.5 // 염기와 뼈대 사이
+    const bottom = top + gap
+    const small = { size: narrow ? 11 : 12, weight: 600 }
+    const back = phase(time, HTERT - 0.5, HTERT + 0.4) // hTERT가 있는 세포로 바꾼다
+
+    pen.save()
+    pen.beginPath()
+    pen.rect(sheet.x, sheet.y, sheet.w, sheet.h)
+    pen.clip()
+
+    if (time < HTERT + 0.4) {
+      pen.globalAlpha = 1 - back
+      const n0 = cols - 6
+      const primer = n0 - 6
+      const open = phase(time, ...OPEN)
+      const trim = phase(time, ...TRIM)
+      const lapse = clamp((time - LAPSE[0]) / (LAPSE[1] - LAPSE[0]))
+      // 되풀이되면서 끝이 안쪽으로 밀린다
+      const len = primer - (primer - 5) * lapse
+      const gapOn = phase(time, PEEL[1] - 0.2, PEEL[1] + 0.4) * (1 - phase(time, TRIM[0] - 0.2, TRIM[0] + 0.3))
+      if (gapOn > 0) {
+        pen.fillStyle = rgba(MARK, 0.9 * gapOn)
+        pen.beginPath()
+        pen.roundRect(left + primer * pitch, bottom - hw + 1, 6 * pitch, 2 * hw, 5)
+        pen.fill()
+      }
+      for (let i = 0; i < n0; i++) {
+        const keep = i < primer ? clamp(len - i) : 1 - trim
+        base(pen, X(i), top, G(i), keep)
+        // 원래의 짝 가닥은 다른 복사본으로 간다
+        base(pen, X(i), bottom + 62 * open, PAIR[G(i)], 1 - phase(time, OPEN[0] + 0.7, OPEN[1] + 0.3))
+      }
+      bone(pen, 0, trim < 1 ? mix(n0, primer, trim) : len, top - hw, TEAL)
+      bone(pen, 0, n0, bottom + 62 * open + hw, TEAL, 1 - phase(time, OPEN[0] + 0.7, OPEN[1] + 0.3))
+      // RNA 프라이머
+      const land = phase(time, PRIME, PRIME + 0.8)
+      const peel = phase(time, ...PEEL)
+      for (let i = primer; i < n0; i++) base(pen, X(i), bottom + 34 * (1 - land) + 44 * peel, RNA[G(i)], land * (1 - peel), { rna: true })
+      bone(pen, primer, n0, bottom + hw + 34 * (1 - land) + 44 * peel, STOP, land * (1 - peel))
+      text(pen, X(n0) - pitch / 2, bottom + (narrow ? 34 : 40), L('RNA 프라이머', 'RNA primer'), phase(time, PRIME + 0.6, PRIME + 1) * (1 - phase(time, PEEL[0] - 0.4, PEEL[0])), { ...small, align: 'right', color: STOP.map((v) => v * 0.82) })
+      // DNA 중합효소가 프라이머에서 안쪽으로 새 가닥을 만든다
+      const run = clamp((time - RUN[0]) / (RUN[1] - RUN[0]))
+      const at = primer - run * (primer + 3)
+      const pol = phase(time, RUN[0] - 0.7, RUN[0] - 0.1) * (1 - phase(time, RUN[1] - 0.2, RUN[1] + 0.2))
+      enzyme(pen, left + at * pitch, (top + bottom) / 2 + 2, narrow ? 27 : 36, narrow ? 23 : 28, POL, 0.85 * pol)
+      if (pol > 0) for (let i = Math.max(0, Math.floor(at - 2)); i < Math.min(n0, at + 2); i++) base(pen, X(i), top, G(i), pol)
+      for (let i = 0; i < primer; i++) base(pen, X(i), bottom, PAIR[G(i)], clamp(i + 1 - at) * clamp(len - i))
+      if (run > 0) bone(pen, Math.max(0, at), len, bottom + hw, POL)
+      text(pen, left + at * pitch, bottom + (narrow ? 34 : 40), L('DNA 중합효소', 'DNA polymerase'), pol * (at > 5 ? 1 : clamp((at - 3) / 2)), { ...small, align: 'center', color: POL.map((v) => v * 0.8) })
+      text(pen, left + n0 * pitch, bottom + (narrow ? 34 : 40), L('채우지 못한 자리', 'left uncopied'), gapOn, { ...small, align: 'right' })
+      // 반복 단위 표시
+      const mark = phase(time, 0.5, 1.1) * (1 - phase(time, OPEN[0], OPEN[0] + 0.6))
+      bracket(pen, 2, top - hw - 8, 'TTAGGG', mark, small)
+      text(pen, X(n0) - pitch / 2 + (narrow ? 5 : 8), top + 4, '3′', 1 - trim, small)
+      text(pen, X(n0) - pitch / 2 + (narrow ? 5 : 8), bottom + 4, '5′', 1 - open, small)
+      pen.globalAlpha = 1
+    }
+
+    if (back > 0) {
+      pen.globalAlpha = back
+      const g0 = cols - 12 // 끝으로 가는 가닥의 처음 길이
+      const c0 = cols - 18 // 짝 가닥의 처음 길이
+      const stage = (t0) => clamp((time - t0) / (6 * ADD)) * 6
+      const added = stage(ONE) + stage(TWO)
+      const dock = phase(time, ...DOCK)
+      const move = phase(time, ...MOVE)
+      const leave = phase(time, ...LEAVE)
+      const first = g0 - 5 + 6 * move // 주형의 첫 염기가 놓이는 칸
+      const ey = 70 * (1 - dock) + 74 * leave
+      const show = phase(time, DOCK[0] - 0.7, DOCK[0]) * (1 - leave)
+      const mid = left + (first + 5.5) * pitch
+      enzyme(pen, mid, bottom + (narrow ? 11 : 14) + ey, pitch * 6.6, narrow ? 38 : 46, ENZ, show)
+      // 짝 가닥을 채운다
+      const fill = c0 + phase(time, ...FILL) * (cols - 6 - c0)
+      for (let i = 0; i < cols; i++) {
+        const fresh = i >= g0 ? clamp(added - (i - g0)) : 1
+        const glow = i >= g0 && show > 0 ? clamp(1.6 - Math.abs(added - (i - g0) - 0.6)) * (fresh > 0 ? 1 : 0) * (time < LEAVE[0] ? 1 : 0) : 0
+        base(pen, X(i), top - 7 * (1 - fresh), G(i), fresh, { glow: glow > 0.5 ? glow : 0 })
+        base(pen, X(i), bottom, PAIR[G(i)], i < c0 ? 1 : clamp(fill - i))
+      }
+      bone(pen, 0, g0 + added, top - hw, TEAL)
+      bone(pen, 0, fill, bottom + hw, TEAL)
+      TEMPLATE.forEach((c, i) => base(pen, left + (first + i + 0.5) * pitch, bottom + ey, c, show, { rna: true }))
+      if (show > 0) {
+        pen.save()
+        pen.globalAlpha = back * show
+        bone(pen, first, first + 11, bottom + hw + ey, ENZ.map((v) => v * 0.7))
+        pen.restore()
+        text(pen, mid, bottom + (narrow ? 27 : 33) + ey, L('RNA 주형', 'RNA template'), show, { ...small, align: 'center', color: ENZ.map((v) => v * 0.5) })
+        text(pen, mid, bottom + (narrow ? 41 : 50) + ey, 'hTERT', show, { size: narrow ? 12 : 14, weight: 700, align: 'center', color: ENZ.map((v) => v * 0.45) })
+      }
+      text(pen, left + (g0 + added) * pitch + (narrow ? 3 : 5), top + 4, '3′', (g0 + added) * pitch + left + 14 < sheet.x + sheet.w ? 1 : 0, small)
+      // 붙은 반복 두 개
+      const done = phase(time, LEAVE[1] - 0.3, LEAVE[1] + 0.4)
+      if (done > 0) {
+        pen.globalAlpha = back * done
+        pen.strokeStyle = rgba(INK, 0.7)
+        pen.lineWidth = 1.4
+        const xa = left + g0 * pitch + 2
+        const xb = left + cols * pitch - 2
+        const y = top - hw - 8
+        pen.beginPath()
+        pen.moveTo(xa, y + 5)
+        pen.lineTo(xa, y)
+        pen.lineTo(xb, y)
+        pen.lineTo(xb, y + 5)
+        pen.stroke()
+        text(pen, (xa + xb) / 2, y - 6, L('텔로머라아제가 붙인 염기', narrow ? 'added by telomerase' : 'bases added by telomerase'), 1, { ...small, align: 'center' })
+      }
+      pen.globalAlpha = 1
+    }
+    pen.restore()
+  }
+  function bracket(pen, i, y, label, alpha, style) {
+    if (alpha <= 0) return
+    const { left, pitch } = P
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.strokeStyle = rgba(INK, 0.7)
+    pen.lineWidth = 1.4
+    for (let k = 0; k < 2; k++) {
+      const xa = left + (i + 6 * k) * pitch + 2
+      const xb = xa + 6 * pitch - 4
+      pen.beginPath()
+      pen.moveTo(xa, y + 5)
+      pen.lineTo(xa, y)
+      pen.lineTo(xb, y)
+      pen.lineTo(xb, y + 5)
+      pen.stroke()
+      text(pen, (xa + xb) / 2, y - 6, label, 1, { ...style, align: 'center' })
+    }
+    pen.restore()
+  }
+
+  /** 지금까지의 분열 횟수 */
+  const plain = (time) => (time < TRIM[0] ? phase(time, PEEL[1], PEEL[1] + 0.8) : 1 + (LIMIT - 1) * clamp((time - LAPSE[0]) / (LAPSE[1] - LAPSE[0])))
+  const immortal = (time) => 150 * clamp((time - ON[0]) / (ON[1] - ON[0]))
+  const lengthAt = (n) => mix(LONG, SHORT, n / LIMIT)
+
+  /** 세포. split은 한 번의 분열이 나아간 정도, flat은 분열을 멈추고 퍼진 정도다 */
+  function cell(pen, split, cap, flat, alpha) {
+    const { x, y, r } = P.cell
+    if (alpha <= 0) return
+    const lobe = (cx, a, squeeze) => {
+      pen.save()
+      pen.globalAlpha *= a
+      pen.translate(cx, y)
+      const rx = r * mix(1, 1.3, flat) * squeeze
+      const ry = r * mix(1, 0.9, flat)
+      const g = pen.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, rx)
+      g.addColorStop(0, flat > 0.5 ? '#f3efe9' : '#fdf6ea')
+      g.addColorStop(1, flat > 0.5 ? '#dcd4c8' : '#f0dfc6')
+      pen.fillStyle = g
+      pen.strokeStyle = 'rgba(150,118,84,0.65)'
+      pen.lineWidth = 1.4
+      pen.beginPath()
+      pen.ellipse(0, 0, rx, ry, 0, 0, 7)
+      pen.fill()
+      pen.stroke()
+      pen.fillStyle = 'rgba(255,255,255,0.75)'
+      pen.strokeStyle = 'rgba(150,118,84,0.4)'
+      pen.beginPath()
+      pen.ellipse(0, 0, r * 0.52 * squeeze, r * 0.74, 0, 0, 7)
+      pen.fill()
+      pen.stroke()
+      // 염색체 하나와 양 끝의 텔로미어
+      const w = r * 0.17
+      const half = r * 0.34
+      const c = cap * r * 0.36
+      pen.fillStyle = rgba(BODY, 1)
+      pen.beginPath()
+      pen.roundRect(-w / 2, -half, w, half * 0.8, 1.5)
+      pen.roundRect(-w / 2, -half * 0.12, w, half * 1.12, 1.5)
+      pen.fill()
+      pen.fillRect(-w * 0.28, -half * 0.3, w * 0.56, half * 0.3)
+      pen.fillStyle = rgba(TEAL, 1)
+      pen.beginPath()
+      pen.roundRect(-w / 2, -half - c, w, c, [w / 2, w / 2, 0, 0])
+      pen.roundRect(-w / 2, half, w, c, [0, 0, w / 2, w / 2])
+      pen.fill()
+      pen.restore()
+    }
+    pen.save()
+    pen.globalAlpha = alpha
+    // 갈라져 한쪽은 화면 밖으로 가고, 남은 쪽이 가운데로 돌아온다
+    const apart = phase(split, 0, 0.45)
+    const settle = phase(split, 0.55, 1)
+    const d = r * 0.62 * apart
+    if (apart > 0 && settle < 1) lobe(x + d + r * 0.7 * settle, 1 - settle, mix(1, 0.78, apart))
+    lobe(x - d * (1 - settle), 1, mix(1, mix(0.78, 1, settle), apart))
+    pen.restore()
+  }
+
+  function chart(pen, time, view) {
+    const { chart: c, narrow } = P
+    const { L } = view
+    const small = { size: narrow ? 11 : 12, weight: 600 }
+    const cx = (n) => c.x + (n / 150) * c.w
+    const cy = (v) => c.y + c.h * (1 - v)
+    // 40~60번
+    pen.fillStyle = rgba(INK, 0.08)
+    pen.fillRect(cx(40), c.y, cx(60) - cx(40), c.h)
+    if (!narrow) text(pen, cx(50), c.y - 9, L('40~60번', '40–60'), phase(time, LAPSE[1] - 1, LAPSE[1]), { ...small, align: 'center' })
+    pen.strokeStyle = rgba(INK, 0.75)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.moveTo(c.x, c.y)
+    pen.lineTo(c.x, c.y + c.h)
+    pen.lineTo(c.x + c.w, c.y + c.h)
+    pen.stroke()
+    text(pen, c.x, c.y - 9, L('텔로미어 길이', 'Telomere length'), 1, small)
+    text(pen, c.x + c.w, c.y + c.h + (narrow ? 30 : 32), L('세포 분열 횟수', 'Cell divisions'), 1, { ...small, align: 'right' })
+    for (const n of [0, 50, 100, 150]) text(pen, cx(n), c.y + c.h + 15, String(n), 1, { size: narrow ? 11 : 12, align: 'center' })
+    const line = (n, f, color) => {
+      if (n <= 0) return
+      pen.strokeStyle = rgba(color, 1)
+      pen.lineWidth = 3
+      pen.lineJoin = 'round'
+      pen.lineCap = 'round'
+      pen.beginPath()
+      for (let i = 0; i <= 100; i++) pen[i ? 'lineTo' : 'moveTo'](cx((n * i) / 100), cy(f((n * i) / 100)))
+      pen.stroke()
+      pen.fillStyle = rgba(color, 1)
+      pen.beginPath()
+      pen.arc(cx(n), cy(f(n)), 4.5, 0, 7)
+      pen.fill()
+    }
+    const a = plain(time)
+    line(a, lengthAt, STOP)
+    const b = immortal(time)
+    line(b, () => LONG, TEAL)
+    const stop = phase(time, LAPSE[1], LAPSE[1] + 0.6)
+    if (stop > 0) {
+      const [x, y] = [cx(LIMIT), cy(SHORT)]
+      pen.globalAlpha = stop
+      pen.strokeStyle = rgba(STOP, 1)
+      pen.lineWidth = 3
+      pen.beginPath()
+      pen.moveTo(x, y - 9)
+      pen.lineTo(x, y + 9)
+      pen.stroke()
+      pen.globalAlpha = 1
+      text(pen, x + 12, y - 2, L('hTERT 없음', 'without hTERT'), stop, { ...small, color: STOP.map((v) => v * 0.82) })
+      text(pen, x + 12, y + (narrow ? 12 : 13), L('분열을 멈춘다', 'stops dividing'), stop, { ...small, color: STOP.map((v) => v * 0.82) })
+    }
+    text(pen, cx(150), cy(LONG) - 11, L('hTERT 있음', 'with hTERT'), phase(time, ON[1] - 0.8, ON[1]), { ...small, align: 'right', color: TEAL })
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, sheet, cell: c, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const small = { size: narrow ? 11 : 12, weight: 600 }
+
+    // 세포
+    const swap = phase(time, HTERT - 0.5, HTERT + 0.4)
+    const n = plain(time)
+    const cap = lengthAt(time < TRIM[0] ? 0 : n)
+    const flat = phase(time, LAPSE[1], LAPSE[1] + 1)
+    const cycles = 9
+    const lap = clamp((time - LAPSE[0]) / (LAPSE[1] - LAPSE[0]))
+    const run = clamp((time - ON[0]) / (ON[1] - ON[0]))
+    // 염색체 끝에서 위로 이어지는 확대
+    const wide = 1 - Math.max(phase(time, LAPSE[0] - 0.5, LAPSE[0]) * (1 - swap), phase(time, ON[0] - 0.2, ON[0] + 0.3))
+    if (wide > 0) {
+      const y = c.y - c.r * 0.34 - c.r * 0.36 * LONG
+      pen.fillStyle = rgba(MARK, 0.26 * wide)
+      pen.beginPath()
+      pen.moveTo(c.x - 7, y + 3)
+      pen.lineTo(c.x + 7, y + 3)
+      pen.lineTo(P.chart.x - (narrow ? 14 : 40), sheet.y + sheet.h)
+      pen.lineTo(sheet.x + 4, sheet.y + sheet.h)
+      pen.fill()
+    }
+    cell(pen, lap > 0 && lap < 1 ? (lap * cycles) % 1 : 0, cap, flat, 1 - swap)
+    cell(pen, run > 0 && run < 1 ? (run * cycles) % 1 : 0, LONG, 0, swap)
+    if (wide > 0) {
+      pen.fillStyle = rgba(MARK, 0.5 * wide)
+      pen.beginPath()
+      pen.arc(c.x, c.y - c.r * 0.34 - c.r * 0.18 * LONG, c.r * 0.2, 0, 7)
+      pen.fill()
+    }
+    const under = c.y + c.r + (narrow ? 26 : 22)
+    const name = { size: narrow ? 12 : 13.5, weight: 700, align: 'center' }
+    text(pen, c.x, under, L('hTERT 없는 세포', narrow ? 'without hTERT' : 'Cell without hTERT'), 1 - phase(time, HTERT - 0.5, HTERT - 0.1), name)
+    text(pen, c.x, under, L('hTERT를 넣은 세포', narrow ? 'with hTERT' : 'Cell with hTERT'), phase(time, HTERT, HTERT + 0.4), name)
+    const count = time < HTERT ? Math.round(n) : Math.round(immortal(time))
+    const counting = time < HTERT ? phase(time, LAPSE[0] - 0.4, LAPSE[0]) * (1 - phase(time, HTERT - 0.5, HTERT - 0.1)) : phase(time, ON[0], ON[0] + 0.4)
+    text(pen, c.x, under + (narrow ? 16 : 18), L(`분열 ${count}번`, `${count} divisions`), counting, { ...small, align: 'center' })
+
+    // 확대한 염색체 끝
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = 9
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(sheet.x, sheet.y, sheet.w, sheet.h, 4)
+    pen.fill()
+    pen.restore()
+    text(pen, sheet.x + (narrow ? 10 : 16), sheet.y + (narrow ? 21 : 24), L('염색체의 끝, 텔로미어', 'The end of a chromosome: the telomere'), 1, { size: narrow ? 12 : 13.5, weight: 700 })
+    strands(pen, time, view)
+    chart(pen, time, view)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 440] : [722, 486]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < OPEN[0]) return L('염색체의 끝은 텔로미어이다. TTAGGG가 수천 번 되풀이된다.', 'A chromosome ends in a telomere, where TTAGGG is repeated thousands of times.')
+      if (time < PEEL[0] - 0.2) return L('세포가 나뉘기 전에 DNA를 복제한다. DNA 중합효소는 짧은 RNA 프라이머에서만 시작할 수 있고, 끝에서 안쪽으로 새 가닥을 만든다.', 'Before a cell divides, it copies its DNA. DNA polymerase can only start from a short RNA primer, and here it builds the new strand inward from the end.')
+      if (time < TRIM[0]) return L('프라이머가 떨어져 나가면 맨 끝은 채울 수 없다. 새 가닥이 조금 짧아진다.', 'When the primer comes off, the very end cannot be filled in. The new strand is a little shorter.')
+      if (time < LAPSE[1]) return L('분열할 때마다 텔로미어가 50~200염기쌍씩 짧아진다.', 'With every division the telomere loses another 50–200 base pairs.')
+      if (time < HTERT - 0.3) return L('40~60번 나뉘면 텔로미어가 너무 짧아져 세포가 분열을 멈춘다.', 'After 40–60 divisions the telomeres are too short, and the cell stops dividing.')
+      if (time < LEAVE[0]) return L('hTERT를 넣은 세포는 텔로머라아제를 만든다. 이 효소는 가지고 있는 RNA 주형을 베껴 끝에 여섯 염기씩 붙인다.', 'A cell given hTERT makes telomerase. The enzyme carries its own RNA template and copies it onto the end, six bases at a time.')
+      if (time < ON[0]) return L('길어진 가닥을 따라 짝 가닥이 채워진다. 복제로 잃은 길이를 되찾는다.', 'The other strand is then filled in along the longer one. The length lost in copying is restored.')
+      return L('그래서 CHM13hTERT 세포는 텔로미어 길이를 지키며 계속 나뉘고, 같은 DNA를 여러 해 동안 얻을 수 있다. 그래프는 개념도이다.', 'So CHM13hTERT cells keep their telomeres and go on dividing, and the same DNA can be collected for years. The graph is a sketch.')
+    },
+    alt: ({ L }) =>
+      L(
+        'hTERT가 없는 세포는 복제할 때마다 염색체 끝을 채우지 못해 텔로미어가 짧아지고 40~60번 뒤에 분열을 멈춘다. hTERT를 넣은 세포는 텔로머라아제가 RNA 주형을 베껴 끝에 염기를 붙이므로 텔로미어 길이를 지키며 계속 분열한다.',
+        'Without hTERT, the end of the chromosome is left uncopied at each division, the telomere shortens, and the cell stops after 40 to 60 divisions. With hTERT, telomerase copies its RNA template onto the end, so the telomere keeps its length and the cell goes on dividing.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

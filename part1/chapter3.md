@@ -40,6 +40,14 @@ To compensate for the missing maternal contribution, **the sperm's DNA duplicate
 
 The result is a cell with 46 chromosomes - a normal number - but all of them are identical copies from the father. There are two copies of dad's chromosome 1, two copies of dad's chromosome 2, and so on. **No maternal DNA at all.**
 
+The animation below follows one stretch of chromosome 15 through both events. In fertilization, the two copies come from two parents, and one base differs. In the empty egg, the sperm's DNA opens and each strand is paired base by base, so the second copy matches the first.
+
+<iframe src="../assets/animations/mole-genome.html" title="How a complete hydatidiform mole gets two identical chromosome sets" loading="lazy" style="display:block;width:100%;height:585px;margin:1.5em 0 1em;border:0">
+
+![How a complete hydatidiform mole gets two identical chromosome sets](../assets/animations/mole-genome.png)
+
+</iframe>
+
 In most cases, complete hydatidiform moles have a **46,XX karyotype** because the duplicated sperm either carried an X chromosome that replicated, or two sperm (both carrying X) fertilized the empty egg and fused. Complete moles with 46,XY karyotypes are extremely rare because YY combinations are not viable - humans need at least one X chromosome to survive.
 
 CHM13 has a **46,XX karyotype**, with all chromosomes derived from a single father's genome.
@@ -92,6 +100,14 @@ Think of it this way: imagine you're assembling two jigsaw puzzles simultaneousl
 
 **In CHM13:** Both puzzles are essentially identical, so it doesn't matter which piece goes where - they fit the same pattern. This makes the assembly dramatically simpler, especially for the repetitive regions that plagued earlier sequencing efforts.
 
+The animation below shows the same problem with sequencing reads. The assembler adds one repeat unit at a time by looking for a read that overlaps the end of the sequence. Where the two parental copies differ, two reads fit and the sequence forks. After two such places there are four possible sequences, and two of them do not exist in this person. The two copies in CHM13 match, so the reads join into one sequence.
+
+<iframe src="../assets/animations/two-copies-fork.html" title="Why two different chromosome copies make an assembly fork" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
+
+![Why two different chromosome copies make an assembly fork](../assets/animations/two-copies-fork.png)
+
+</iframe>
+
 This advantage is **critical** for regions like centromeres, where a 2-kb repeat might be copied 1,400 times. In a diploid genome, if mom's centromere has 1,387 copies and dad's has 1,421 copies, with slight sequence variations between them, the assembler faces an impossible task of separating and reconstructing both. In CHM13, both copies have exactly the same number of repeats with virtually identical sequences.
 
 ---
@@ -138,6 +154,14 @@ The CHM13 cells were genetically modified to express **human telomerase reverse 
 
 
 This modification makes the cells **immortal** - they can divide indefinitely while maintaining stable telomeres and consistent DNA. Critically, **the hTERT modification only affects telomere maintenance**; it doesn't change the sequence of the 24 chromosomes (22 autosomes + X + X) that the T2T project was trying to sequence.
+
+The animation below follows the end of one chromosome. Each time the DNA is copied, the last stretch of the new strand cannot be filled in, and after about 50 divisions the cell stops. In a cell with hTERT, telomerase uses its RNA template to add bases to the end, so the telomere keeps its length and the cell goes on dividing.
+
+<iframe src="../assets/animations/telomere-hTERT.html" title="Why telomeres shorten at every division and how hTERT keeps them long" loading="lazy" style="display:block;width:100%;height:585px;margin:1.5em 0 1em;border:0">
+
+![Why telomeres shorten at every division and how hTERT keeps them long](../assets/animations/telomere-hTERT.png)
+
+</iframe>
 
 For the T2T project, this meant:
 - Researchers could grow as many CHM13 cells as needed over the multi-year project

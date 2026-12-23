@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a complete hydatidiform mole gets two identical chromosome sets</title>
+</head>
+<body>
+<noscript><img src="mole-genome.png" alt="In fertilization the maternal and paternal copies of chromosome 15 differ at one base, while in a complete mole both copies come from one sperm and are identical" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 3장. 완전 포상기태의 두 벌 염색체가 똑같아지는 과정.
+ *
+ * 왼쪽은 보통의 수정이다. 난자의 23개와 정자의 23개가 만나 46개가 되고, 짝을 이룬 두 염색체는 서열이 조금 다르다.
+ * 오른쪽은 핵을 잃은 난자다. 정자의 23개가 세포가 나뉘지 않은 채 한 번 복제되어 46개가 된다.
+ * 복제는 두 가닥을 풀고 가닥마다 짝이 맞는 염기를 붙이는 일이라서 두 벌이 똑같다.
+ *
+ * 염색체 길이는 T2T-CHM13(UCSC hs1)의 값이고 동원체 자리는 GRCh38의 값이다.
+ * 서열은 15번 염색체 rs12913832(눈 색과 연관된 자리) 둘레다. CHM13의 염기는 G이다(hs1에서 확인, 2026-12-23).
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const MOM = [214, 106, 84]
+  const DAD = [92, 126, 178]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // [이름, CHM13 길이(Mb), 동원체 자리의 비율]. 큰 것부터 놓는다
+  const CHR = [
+    ['1', 248.4, 0.496], ['2', 242.7, 0.388], ['3', 201.1, 0.458], ['4', 193.6, 0.263], ['5', 182.0, 0.269],
+    ['6', 172.1, 0.35], ['7', 160.6, 0.377], ['X', 154.3, 0.391], ['9', 150.6, 0.311], ['8', 146.3, 0.312], ['11', 135.1, 0.395], ['10', 134.8, 0.297],
+    ['12', 133.3, 0.266], ['13', 113.6, 0.155], ['14', 101.2, 0.161], ['15', 99.8, 0.186], ['16', 96.3, 0.407], ['17', 84.3, 0.301],
+    ['18', 80.5, 0.23], ['20', 66.2, 0.436], ['19', 61.7, 0.447], ['22', 51.3, 0.295], ['21', 45.1, 0.257],
+  ]
+  const ROWS = [5, 7, 6, 5]
+  const FLANK = ['CATTTGAGCATTAA', 'TGTCAAGTTCTGCA'] // rs12913832의 양옆
+
+  const EMPTY = [2.6, 3.9] // 오른쪽 난자가 핵을 잃는다
+  const SWIM = [4.4, 7.2]
+  const SPREAD = [7.2, 8.8]
+  const SHEET = 9.6
+  const COPY = [12, 18]
+  const PART = [18, 19.4]
+  const SCAN = [20.6, 25.4]
+  const END = 31
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 470 : 486
+    const half = W / 2
+    const r = narrow ? 76 : 100
+    const k = r / 100
+    const cy = narrow ? 122 : 140
+    const slots = []
+    let i = 0
+    ROWS.forEach((n, row) => {
+      for (let c = 0; c < n; c++, i++) slots.push([(c - (n - 1) / 2) * 23 * k, [-52, -15, 19, 48][row] * k])
+    })
+    const wing = narrow ? 5 : 9
+    const pitch = narrow ? 14.2 : 16.4
+    const sheet = { w: (2 * wing + 1) * pitch + (narrow ? 10 : 20), y: narrow ? 252 : 286, h: narrow ? 176 : 166 }
+    P = { W, H, half, r, k, cy, slots, wing, pitch, sheet, narrow, cx: [half / 2, half * 1.5], row: narrow ? 17 : 18, font: view.font }
+    P.dna = (snp) => (FLANK[0].slice(-wing) + snp + FLANK[1].slice(0, wing)).split('')
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /** 염색분체 하나. 동원체에서 잘록하다. grown은 동원체에서 양 끝으로 자란 정도다 */
+  function rod(pen, x, y, len, cen, w, color, alpha, grown = 1, tilt = 0) {
+    if (alpha <= 0 || grown <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(x, y)
+    pen.rotate(tilt)
+    const c = -len / 2 + len * cen
+    const top = c - len * cen * grown
+    const bottom = c + len * (1 - cen) * grown
+    pen.fillStyle = rgba(color, 1)
+    pen.beginPath()
+    pen.roundRect(-w / 2, top, w, Math.max(1, c - top - 0.4), w / 2)
+    pen.roundRect(-w / 2, c + 0.4, w, Math.max(1, bottom - c - 0.4), w / 2)
+    pen.fill()
+    pen.fillRect(-w * 0.28, c - 1.2, w * 0.56, 2.4)
+    pen.restore()
+  }
+
+  function egg(pen, x, y, r, nucleus) {
+    pen.save()
+    // 투명대
+    pen.fillStyle = 'rgba(255,255,255,0.65)'
+    pen.beginPath()
+    pen.arc(x, y, r * 1.1, 0, 7)
+    pen.fill()
+    pen.strokeStyle = 'rgba(150,130,112,0.35)'
+    pen.lineWidth = 1
+    pen.stroke()
+    const g = pen.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r)
+    g.addColorStop(0, '#fdf6ea')
+    g.addColorStop(1, '#f0dfc6')
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+    pen.strokeStyle = 'rgba(150,118,84,0.65)'
+    pen.lineWidth = 1.4
+    pen.stroke()
+    if (nucleus > 0) {
+      pen.globalAlpha = nucleus
+      pen.fillStyle = 'rgba(255,255,255,0.72)'
+      pen.beginPath()
+      pen.arc(x, y, r * 0.86, 0, 7)
+      pen.fill()
+      pen.strokeStyle = 'rgba(150,118,84,0.4)'
+      pen.lineWidth = 1
+      pen.stroke()
+    }
+    pen.restore()
+  }
+
+  /** 정자. 머리는 (x, y)에 있고 dir 쪽으로 헤엄친다 */
+  function sperm(pen, x, y, dir, time, k, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(x, y)
+    pen.scale(dir * k, k)
+    pen.strokeStyle = rgba(DAD, 0.9)
+    pen.lineCap = 'round'
+    pen.lineWidth = 2
+    pen.beginPath()
+    for (let i = 0; i <= 30; i++) {
+      const s = i / 30
+      const px = -9 - 58 * s
+      const py = (1.5 + 7 * s) * Math.sin(7 * s - 9 * time)
+      pen[i ? 'lineTo' : 'moveTo'](px, py)
+    }
+    pen.stroke()
+    pen.fillStyle = rgba(DAD, 1)
+    pen.beginPath()
+    pen.ellipse(0, 0, 11, 7, 0, 0, 7)
+    pen.fill()
+    pen.fillStyle = 'rgba(255,255,255,0.3)'
+    pen.beginPath()
+    pen.ellipse(3, -2, 5, 2.6, 0, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+
+  /** 난자 안의 염색체. mole이면 정자의 염색체가 복제된다 */
+  function genome(pen, time, mole) {
+    const { cx, cy, r, k, slots } = P
+    const x0 = cx[mole ? 1 : 0]
+    const w = 4.6 * k
+    const spread = phase(time, ...SPREAD)
+    const enter = P.enter(mole)
+    slots.forEach(([sx, sy], i) => {
+      const [name, mb, cen] = CHR[i]
+      const len = 37 * k * (mb / 248.4)
+      const wob = [0.8 * Math.sin(0.9 * time + 2.1 * i), 0.8 * Math.cos(0.8 * time + 1.3 * i)]
+      const tilt = 0.09 * Math.sin(0.7 * time + 1.9 * i)
+      const x = x0 + sx + wob[0]
+      const y = cy + sy + wob[1]
+      const gap = 3.9 * k
+      const part = phase(time, ...PART)
+      // 15번 염색체를 짚는다
+      const pick = name === '15' ? phase(time, SHEET - 0.6, SHEET) : 0
+      if (pick > 0) {
+        pen.fillStyle = rgba(MARK, 0.95 * pick)
+        pen.beginPath()
+        pen.roundRect(x - 10.5 * k, y - len / 2 - 5 * k, 21 * k, len + 10 * k, 5 * k)
+        pen.fill()
+      }
+      if (!mole) {
+        rod(pen, x - gap * spread, y, len, cen, w, MOM, 1, 1, tilt)
+      } else {
+        const lose = phase(time, EMPTY[0] + 0.02 * i, EMPTY[1] - 0.4 + 0.02 * i)
+        rod(pen, x, y, len, cen, w, MOM, 1 - lose, 1, tilt)
+      }
+      if (spread <= 0) return
+      const px = mix(enter[0], x + (mole ? 0 : gap), spread)
+      const py = mix(enter[1], y, spread)
+      const s = mix(0.3, 1, spread)
+      if (!mole) return rod(pen, px, py, len * s, cen, w * s, DAD, Math.min(1, 3 * spread), 1, tilt)
+      const start = mix(COPY[0], COPY[1] - 2.4, i / 22)
+      // 15번은 아래 확대 그림과 같은 시각에 복제된다
+      const grown = name === '15' ? phase(time, COPY[0] + 0.6, COPY[1] - 0.6) : phase(time, start, start + 2.2)
+      const side = grown > 0 ? mix(2.6 * k, gap, part) : 0
+      const shift = side * Math.min(1, 4 * grown)
+      rod(pen, px + shift, py, len * s, cen, w * s, DAD, 1, grown, tilt * (1 - part))
+      rod(pen, px - shift, py, len * s, cen, w * s, DAD, Math.min(1, 3 * spread), 1, tilt * (1 - part))
+      if (grown > 0 && part < 1) {
+        pen.fillStyle = rgba(DAD, 1 - part)
+        pen.fillRect(px - shift, py - len / 2 + len * cen - 1.3 * k, 2 * shift, 2.6 * k)
+      }
+    })
+  }
+
+  function base(pen, x, y, letter, alpha, strong) {
+    if (alpha <= 0) return
+    const { pitch, narrow } = P
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[letter], strong ? 1 : 0.17)
+    pen.beginPath()
+    pen.roundRect(x - pitch / 2 + 0.8, y - 7.6, pitch - 1.6, 15.2, 2.5)
+    pen.fill()
+    pen.font = `700 ${narrow ? 11 : 12}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillStyle = strong ? '#fff' : rgba(BASE[letter].map((v) => v * 0.78), 1)
+    pen.fillText(letter, x, y + 4.2)
+    pen.globalAlpha = 1
+  }
+  /** 가닥의 뼈대. 염기마다 높이가 달라질 수 있어 이어서 그린다 */
+  function backbone(pen, points, color, alpha) {
+    if (alpha <= 0 || points.length < 2) return
+    pen.globalAlpha = alpha
+    pen.strokeStyle = rgba(color, 1)
+    pen.lineWidth = 2.6
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    points.forEach(([x, y], i) => pen[i ? 'lineTo' : 'moveTo'](x, y))
+    pen.stroke()
+    pen.globalAlpha = 1
+  }
+
+  function strandRow(pen, left, letters, yOf, sign, color, alphaOf, lit) {
+    const { pitch } = P
+    const pts = []
+    letters.forEach((c, i) => {
+      const a = alphaOf ? alphaOf(i) : 1
+      const x = left + (i + 0.5) * pitch
+      const y = yOf(i)
+      if (a > 0.5) {
+        if (!pts.length) pts.push([x - pitch / 2 + 1, y + sign * 10.6])
+        pts.push([x, y + sign * 10.6])
+      }
+      base(pen, x, y, c, a, lit && lit(i))
+    })
+    if (pts.length) pts.push([pts[pts.length - 1][0] + pitch / 2 - 1, pts[pts.length - 1][1]])
+    backbone(pen, pts, color, 1)
+  }
+
+  function lens(pen, time, view, mole) {
+    const { cx, cy, slots, k, sheet, wing, pitch, row, narrow } = P
+    const { L } = view
+    const show = phase(time, SHEET, SHEET + 0.9)
+    if (show <= 0) return
+    const x0 = cx[mole ? 1 : 0]
+    const left = x0 - (wing + 0.5) * pitch
+    const top = sheet.y + 14 * (1 - show)
+    const n = 2 * wing + 1
+    pen.save()
+    pen.globalAlpha = show
+    // 15번 염색체에서 내려오는 확대선
+    const at = slots[CHR.findIndex((c) => c[0] === '15')]
+    pen.fillStyle = rgba(MARK, 0.2)
+    pen.beginPath()
+    pen.moveTo(x0 + at[0] - 10 * k, cy + at[1] + 10 * k)
+    pen.lineTo(x0 + at[0] + 10 * k, cy + at[1] + 10 * k)
+    pen.lineTo(x0 + sheet.w / 2, top)
+    pen.lineTo(x0 - sheet.w / 2, top)
+    pen.fill()
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = 9
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x0 - sheet.w / 2, top, sheet.w, sheet.h, 4)
+    pen.fill()
+    pen.shadowColor = 'transparent'
+
+    const y1 = top + (narrow ? 52 : 50)
+    const y2 = top + (narrow ? 122 : 116)
+    const mid = (y1 + y2) / 2
+    const h = row / 2
+    // 위치를 하나씩 견준다
+    const scan = mix(-0.5, n + 0.5, clamp((time - SCAN[0]) / (SCAN[1] - SCAN[0])))
+    const scanning = phase(time, SCAN[0] - 0.4, SCAN[0]) * (1 - phase(time, SCAN[1], SCAN[1] + 0.4))
+    const one = P.dna('G')
+    const two = P.dna(mole ? 'G' : 'A')
+    const differs = (i) => one[i] !== two[i] && scan > i + 0.2
+    if (scanning > 0) {
+      pen.fillStyle = rgba(MARK, 0.8 * scanning)
+      pen.fillRect(left + scan * pitch - pitch * 0.5, y1 - 21, pitch, y2 - y1 + 42)
+    }
+    for (let i = 0; i < n; i++)
+      if (differs(i)) {
+        pen.fillStyle = rgba(MARK, 1)
+        pen.beginPath()
+        pen.roundRect(left + i * pitch - 1, y1 - 24, pitch + 2, y2 - y1 + 48, 4)
+        pen.fill()
+      }
+    const comp = (s) => s.map((c) => PAIR[c])
+    if (!mole) {
+      strandRow(pen, left, one, () => y1 - h, -1, MOM, null, differs)
+      strandRow(pen, left, comp(one), () => y1 + h, 1, MOM, null, differs)
+      strandRow(pen, left, two, () => y2 - h, -1, DAD, null, differs)
+      strandRow(pen, left, comp(two), () => y2 + h, 1, DAD, null, differs)
+    } else {
+      // 두 가닥이 왼쪽부터 풀리고, 가닥마다 짝이 맞는 염기가 붙는다
+      const fork = mix(-1, n + 6, clamp((time - COPY[0]) / (COPY[1] - COPY[0])))
+      const open = (i) => { const e = clamp((fork - i) / 3.2); return e * e * (3 - 2 * e) }
+      const join = (i) => { const e = clamp((fork - i - 2.4) / 2.2); return e * e * (3 - 2 * e) }
+      strandRow(pen, left, one, (i) => mix(mid, y1, open(i)) - h, -1, DAD)
+      strandRow(pen, left, comp(one), (i) => mix(mid, y2, open(i)) + h, 1, DAD)
+      const NEW = [150, 176, 214]
+      strandRow(pen, left, comp(one), (i) => mix(mid, y1, open(i)) + h + 14 * (1 - join(i)), 1, NEW, join)
+      strandRow(pen, left, one, (i) => mix(mid, y2, open(i)) - h - 14 * (1 - join(i)), -1, NEW, join)
+    }
+    const small = { size: narrow ? 11 : 12, weight: 600 }
+    text(pen, left + 2, top + 20, L('15번 염색체', 'Chromosome 15'), show, small)
+    const under = top + sheet.h - 11
+    const done = phase(time, SCAN[1] + 0.2, SCAN[1] + 0.9)
+    const label = { size: narrow ? 12 : 13, weight: 700, align: 'center' }
+    if (!mole) {
+      text(pen, left + n * pitch - 2, top + 20, L('어머니', 'mother'), 1, { ...small, align: 'right', color: MOM.map((v) => v * 0.85) })
+      text(pen, left + n * pitch - 2, (y1 + y2) / 2 + 4, L('아버지', 'father'), 1, { ...small, align: 'right', color: DAD.map((v) => v * 0.8) })
+      text(pen, x0, under, L('한 염기가 다르다', 'One base differs'), done, label)
+    } else {
+      text(pen, left + n * pitch - 2, top + 20, L('아버지', 'father'), 1, { ...small, align: 'right', color: DAD.map((v) => v * 0.8) })
+      text(pen, x0, under, L('모든 염기가 같다', 'Every base matches'), done, label)
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, half, cx, cy, r, k, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    pen.fillStyle = rgba(INK, 0.14)
+    pen.fillRect(half - 0.5, 14, 1, H - 28)
+
+    // 정자가 들어가는 자리: 왼쪽 난자는 왼쪽 아래, 오른쪽 난자는 오른쪽 아래
+    P.enter = (mole) => [cx[mole ? 1 : 0] + (mole ? 1 : -1) * r * 0.62, cy + r * 0.45]
+    const title = { size: narrow ? 12.5 : 14, weight: 700, align: 'center' }
+    text(pen, cx[0], 21, L('수정', 'Fertilization'), 1, title)
+    text(pen, cx[1], 21, L('완전 포상기태', narrow ? 'Complete mole' : 'Complete hydatidiform mole'), 1, title)
+
+    // 서열을 보이기 전에는 세포를 크게 보인다
+    const near = 1 - phase(time, SHEET - 1.5, SHEET - 0.1)
+    const zoom = 1 + (narrow ? 0 : 0.28) * near
+    for (const mole of [false, true]) {
+      const x = cx[mole ? 1 : 0]
+      pen.save()
+      pen.translate(x, cy + (narrow ? 96 : 98) * near)
+      pen.scale(zoom, zoom)
+      pen.translate(-x, -cy)
+      const nucleus = mole ? Math.max(1 - phase(time, ...EMPTY), phase(time, SPREAD[0], SPREAD[1])) : 1
+      egg(pen, x, cy, r, nucleus)
+      genome(pen, time, mole)
+      const go = phase(time, ...SWIM)
+      const dir = mole ? -1 : 1
+      const [ex, ey] = P.enter(mole)
+      const sx = x - dir * (narrow ? 118 : 160)
+      const edge = clamp((time - SWIM[0]) / 0.6)
+      sperm(pen, mix(sx, ex, go), mix(cy + r * 0.98, ey, go), dir, time, narrow ? 0.8 : 1.1, edge * (1 - phase(time, SPREAD[0], SPREAD[0] + 0.5)))
+      // 염색체 수
+      const y = cy + r * 1.1 + (narrow ? 17 : 19)
+      const num = { size: narrow ? 12 : 13.5, weight: 700, align: 'center' }
+      const joined = phase(time, SPREAD[1], SPREAD[1] + 0.5)
+      const before = 1 - phase(time, SPREAD[1] - 0.6, SPREAD[1] - 0.1)
+      const swap = (a, b, t) => Math.max(0, phase(time, a, a + 0.5) * (1 - phase(time, b - 0.5, b)))
+      if (!mole) {
+        text(pen, x, y, L('난자: 염색체 23개', narrow ? 'Egg: 23' : 'Egg: 23 chromosomes'), before, num)
+        text(pen, x, y, L('23 + 23 = 46', '23 + 23 = 46'), joined, num)
+      } else {
+        text(pen, x, y, L('난자: 염색체 23개', narrow ? 'Egg: 23' : 'Egg: 23 chromosomes'), 1 - phase(time, EMPTY[0], EMPTY[0] + 0.5), num)
+        text(pen, x, y, L('핵을 잃은 난자: 0개', narrow ? 'Empty egg: 0' : 'Empty egg: 0 chromosomes'), swap(EMPTY[1] - 0.5, SPREAD[1] - 0.2), num)
+        text(pen, x, y, L('정자의 23개', narrow ? 'Sperm: 23' : '23 from the sperm'), swap(SPREAD[1], COPY[1] - 0.2), num)
+        text(pen, x, y, '23 × 2 = 46', phase(time, COPY[1] - 0.2, COPY[1] + 0.4), num)
+      }
+      pen.restore()
+    }
+    for (const mole of [false, true]) lens(pen, time, view, mole)
+    // 유전체 전체에서 다른 자리의 수. 본문의 1,000염기에 하나와 수천 개를 따른다
+    const all = phase(time, SCAN[1] + 1.2, SCAN[1] + 2)
+    const y = H - (narrow ? 12 : 13)
+    const note = { size: narrow ? 11.5 : 13, weight: 600, align: 'center' }
+    text(pen, cx[0], y, L('유전체 전체: 수백만 곳', narrow ? 'millions of differences' : 'Whole genome: millions of differences'), all, note)
+    text(pen, cx[1], y, L('유전체 전체: 수천 곳', narrow ? 'a few thousand differences' : 'Whole genome: a few thousand differences'), all, note)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 470] : [722, 486]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < EMPTY[0] - 0.2) return L('난자에는 어머니의 염색체 23개가 한 벌 들어 있다.', 'An egg carries one set of 23 chromosomes from the mother.')
+      if (time < SWIM[0]) return L('오른쪽 난자는 핵을 잃었다. 어머니의 DNA가 하나도 남지 않는다.', 'The egg on the right has lost its nucleus. No maternal DNA is left.')
+      if (time < SHEET - 0.4) return L('정자가 아버지의 염색체 23개를 가지고 들어간다. 왼쪽은 46개가 되고 오른쪽은 23개뿐이다.', 'A sperm brings in 23 chromosomes from the father. The left cell now has 46, the right cell only 23.')
+      if (time < COPY[0]) return L('두 세포에서 15번 염색체의 같은 자리를 들여다본다. 왼쪽에는 두 벌이 있고 오른쪽에는 한 벌이 있다.', 'Look at the same stretch of chromosome 15 in both cells. The left cell has two copies, the right cell has one.')
+      if (time < PART[0]) return L('오른쪽 세포는 나뉘지 않은 채 염색체를 복제한다. 두 가닥이 풀리고, 가닥마다 짝이 맞는 염기가 붙어 두 벌이 된다.', 'The right cell copies its chromosomes without dividing. The strands open, and each one is paired base by base to make a second copy.')
+      if (time < SCAN[0] - 0.4) return L('이제 두 세포 모두 염색체가 46개이다.', 'Both cells now have 46 chromosomes.')
+      if (time < SCAN[1] + 0.2) return L('두 벌을 한 염기씩 견준다.', 'Now compare the two copies base by base.')
+      return L('왼쪽의 두 벌은 부모가 달라서 서열이 다르다. 오른쪽의 두 벌은 한 정자에서 복제되어 거의 같다. 이런 세포에서 CHM13 세포주가 나왔다.', 'On the left the copies come from two parents and differ. On the right both were copied from one sperm and are almost the same. CHM13 comes from cells like these.')
+    },
+    alt: ({ L }) =>
+      L(
+        '보통의 수정에서는 난자와 정자의 염색체가 23개씩 모여 46개가 되고, 15번 염색체의 두 벌은 한 염기가 다르다. 완전 포상기태에서는 핵 없는 난자에 들어간 정자의 23개가 복제되어 46개가 되고, 두 벌의 모든 염기가 같다.',
+        'In fertilization, 23 chromosomes from the egg and 23 from the sperm make 46, and the two copies of chromosome 15 differ at one base. In a complete hydatidiform mole, the 23 chromosomes of the sperm are copied inside an egg without a nucleus to make 46, and every base of the two copies matches.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

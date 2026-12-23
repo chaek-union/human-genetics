@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why two different chromosome copies make an assembly fork</title>
+</head>
+<body>
+<noscript><img src="two-copies-fork.png" alt="Reads from two different chromosome copies fit in more than one way and the assembly forks, while reads from CHM13 join into one sequence" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 3장. 두 벌의 서열이 다르면 조립이 갈라지는 까닭.
+ *
+ * 반복 서열 한 구간을 단위 11개로 그린다. 화살 하나가 반복 단위 하나이고 글자는 단위마다 달라지는 염기 하나다.
+ * 어머니와 아버지의 서열은 5번째와 10번째 단위에서만 다르다. 리드 하나는 단위 세 개를 읽는다.
+ * 조립은 끝의 두 단위가 겹치는 리드를 찾아 한 단위씩 잇는 일이다. 두 벌이 다른 자리에서는 맞는 리드가 둘이 된다.
+ * 다음에 맞는 리드는 코드가 서열을 견주어 찾는다. 서열은 설명을 위해 만든 것이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const MOM = [214, 106, 84]
+  const DAD = [92, 126, 178]
+  const GREY = [128, 146, 148]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const MOTHER = 'GATCCGTTAGG'
+  const FATHER = 'GATCTGTTAAG'
+  const CHM = MOTHER // 두 벌이 같다
+  const N = MOTHER.length
+  const READ = 3
+
+  const BREAK = [5, 7.2]
+  const NORMAL = 8.4 // 첫 리드를 놓는다
+  const STEP = 1.25
+  const PATHS = NORMAL + STEP * (N - READ) + 1.6 // 갈림길을 잇는 네 가지 방법
+  const MOLE = PATHS + 5.6
+  const FAST = 0.62
+  const END = MOLE + FAST * (N - READ) + 4.4
+
+  /** 리드를 하나씩 이어 붙인다. 맞는 리드가 둘이면 두 갈래가 된다 */
+  function assemble(a, b) {
+    const reads = [a, b].map((s) => Array.from({ length: N - READ + 1 }, (_, i) => s.slice(i, i + READ)))
+    const all = new Set(reads.flat())
+    const steps = []
+    for (let i = 0; i <= N - READ; i++) {
+      const same = reads[0][i] === reads[1][i]
+      // 앞의 두 단위와 겹치는 리드의 가짓수
+      const fits = new Set([a, b].flatMap((s) => [...all].filter((r) => r.startsWith(s.slice(i, i + READ - 1)))))
+      steps.push({ i, same, fits: fits.size, choice: !same && a.slice(i, i + READ - 1) === b.slice(i, i + READ - 1) })
+    }
+    return steps
+  }
+  const SETS = [
+    { a: MOTHER, b: FATHER, steps: assemble(MOTHER, FATHER), start: NORMAL, pace: STEP },
+    { a: CHM, b: CHM, steps: assemble(CHM, CHM), start: MOLE, pace: FAST },
+  ]
+
+  for (const s of SETS) s.spot = s.steps.filter((q) => q.choice).map((q) => q.i + READ - 1) // 갈라지는 단위
+  const WAYS = [[0, 0], [1, 1], [0, 1], [1, 0]] // 앞의 갈래와 뒤의 갈래에서 고른 벌
+  const way = (r) => PATHS + 0.9 * r
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = 500
+    const u = narrow ? 25.4 : 53
+    const x0 = narrow ? 8 : 30
+    const h = narrow ? 17 : 21
+    const random = seeded(3)
+    const tops = [0, narrow ? 312 : 310]
+    const sets = SETS.map((s, k) => {
+      const top = tops[k]
+      const copies = [top + 47, top + 47 + h + (narrow ? 6 : 7)]
+      const lane = top + (k ? (narrow ? 108 : 116) : narrow ? 140 : 148)
+      const pile = top + (k ? (narrow ? 152 : 158) : 230)
+      // 흩어진 리드 자리. 두 벌에서 아홉 개씩 나온다
+      const spots = []
+      for (let c = 0; c < 2; c++)
+        for (let i = 0; i <= N - READ; i++) {
+          const order = (i * 4 + c * 5) % 9
+          spots.push([x0 + order * ((N - 3) * u) / 8 + (random() - 0.5) * u * 0.5, pile + (c ? 1 : -1) * (k ? 9 : 18) + (random() - 0.5) * (k ? 8 : 14), (random() - 0.5) * (k ? 0.12 : 0.2)])
+        }
+      return { ...s, top, copies, lane, fork: narrow ? 21 : 25, spots, rows: [0, 1, 2, 3].map((r) => top + (narrow ? 215 : 213) + r * 20) }
+    })
+    P = { W, H, u, x0, h, sets, narrow, tag: x0 + N * u + (narrow ? 6 : 12), font: view.font }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /** 반복 단위 하나. 화살 모양이고 가운데에 단위마다 달라지는 염기가 있다 */
+  function unit(pen, x, y, letter, body, alpha, { h = P.h, glow = 0 } = {}) {
+    if (alpha <= 0) return
+    const { u } = P
+    const w = u - 1.5
+    const nib = h * 0.3
+    const shape = (g) => {
+      pen.beginPath()
+      pen.moveTo(x - g, y - h / 2 - g)
+      pen.lineTo(x + w - nib + g * 0.4, y - h / 2 - g)
+      pen.lineTo(x + w + g, y)
+      pen.lineTo(x + w - nib + g * 0.4, y + h / 2 + g)
+      pen.lineTo(x - g, y + h / 2 + g)
+      pen.lineTo(x + nib - g, y)
+      pen.closePath()
+    }
+    const old = pen.globalAlpha
+    pen.globalAlpha = old * alpha
+    if (glow > 0) {
+      shape(3.2)
+      pen.fillStyle = rgba(MARK, glow)
+      pen.fill()
+    }
+    shape(0)
+    pen.fillStyle = rgba(body, 1)
+    pen.fill()
+    const s = h - (P.narrow ? 3.4 : 5)
+    const cx = x + w / 2 + nib * 0.2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(cx - s / 2, y - s / 2, s, s, 2.5)
+    pen.fill()
+    pen.font = `700 ${P.narrow ? 11.5 : 13}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillStyle = rgba(BASE[letter].map((v) => v * 0.85), 1)
+    pen.fillText(letter, cx, y + (P.narrow ? 4 : 4.6))
+    pen.globalAlpha = old
+  }
+  const X = (i) => P.x0 + i * P.u
+
+  /** 리드 하나: 이어진 단위 세 개 */
+  function read(pen, x, y, letters, body, tilt, alpha = 1) {
+    pen.save()
+    pen.translate(x + 1.5 * P.u, y)
+    pen.rotate(tilt)
+    pen.shadowColor = 'rgba(28,52,56,0.25)'
+    pen.shadowBlur = 5
+    pen.shadowOffsetY = 2
+    pen.fillStyle = rgba([255, 255, 255], 0.9 * alpha)
+    pen.beginPath()
+    pen.roundRect(-1.5 * P.u - 3, -P.h / 2 - 3, 3 * P.u + 5, P.h + 6, 4)
+    pen.fill()
+    pen.shadowColor = 'transparent'
+    letters.split('').forEach((c, i) => unit(pen, (i - 1.5) * P.u, 0, c, body, alpha))
+    pen.restore()
+  }
+
+  function draw(pen, set, k, time, view) {
+    const { u, h, narrow, tag } = P
+    const { L } = view
+    const { a, b, steps, start, pace, copies, lane, fork, spots } = set
+    const title = { size: narrow ? 13 : 14, weight: 700 }
+    const small = { size: narrow ? 11 : 12, weight: 600 }
+    const copy = [a, b]
+    const own = k ? [DAD, DAD] : [MOM, DAD]
+    text(pen, P.x0, set.top + 24, k ? 'CHM13' : L('보통 사람', 'A typical genome'), 1, title)
+    const names = k ? [L('첫째 벌', 'copy 1'), L('둘째 벌', 'copy 2')] : [L('어머니', 'mother'), L('아버지', 'father')]
+    copies.forEach((y, c) => {
+      const out = phase(time, BREAK[0], BREAK[0] + 0.8)
+      for (let i = 0; i < N; i++) {
+        const differ = a[i] !== b[i]
+        const lit = differ ? phase(time, 1.6, 2.2) : 0
+        unit(pen, X(i), y, copy[c][i], own[c], 1 - 0.35 * out * (differ ? 0 : 1), { glow: lit })
+      }
+      text(pen, tag, y + 4, names[c], 1, { ...small, color: own[c].map((v) => v * 0.8) })
+    })
+
+    // 리드가 떨어져 나와 흩어진다. 어느 벌에서 왔는지는 사라진다
+    const body = (t) => own.map((c) => c.map((v, q) => mix(v, GREY[q], t)))
+    const placed = (i) => start + pace * i
+    const laneOf = (i, c) => (steps[i].same ? 0 : (c ? 1 : -1) * fork)
+    // 이미 이어진 단위: 벌마다 i번째 단위의 높이는 그 단위를 처음 놓은 리드가 정한다
+    const at = (n, c) => (n < READ ? 0 : laneOf(n - READ + 1, c))
+    // 갈래를 잇는 선
+    for (let c = 0; c < 2; c++)
+      for (let n = 1; n < N; n++) {
+        const i = Math.max(0, n - READ + 1)
+        const on = phase(time, placed(i) + 0.55 * pace, placed(i) + 0.75 * pace)
+        if (on <= 0 || at(n, c) === at(n - 1, c)) continue
+        pen.strokeStyle = rgba(GREY, on)
+        pen.lineWidth = 2.4
+        pen.beginPath()
+        const from = X(n) - 3
+        pen.moveTo(from - u * 0.02, lane + at(n - 1, c))
+        pen.lineTo(X(n) + h * 0.3, lane + at(n, c))
+        pen.stroke()
+      }
+    for (let n = 0; n < N; n++) {
+      const i = Math.max(0, n - READ + 1)
+      const on = time >= placed(i) + 0.62 * pace ? 1 : 0
+      if (!on) continue
+      for (let c = 0; c < 2; c++) {
+        if (c && at(n, 0) === at(n, 1)) continue
+        // 지금 겹침을 찾는 끝의 두 단위
+        let glow = 0
+        for (let j = 1; j < steps.length; j++) {
+          if (n < j || n > j + READ - 2) continue
+          glow = Math.max(glow, phase(time, placed(j) - 0.3 * pace, placed(j) - 0.1 * pace) * (1 - phase(time, placed(j) + 0.66 * pace, placed(j) + 0.7 * pace)))
+        }
+        // 네 가지 방법을 하나씩 따라간다
+        if (k === 0)
+          WAYS.forEach((w, r) => {
+            const mine = at(n, 0) === at(n, 1) || w[n < set.spot[1] - 1 ? 0 : 1] === c
+            if (mine) glow = Math.max(glow, phase(time, way(r) + 0.05 * n, way(r) + 0.05 * n + 0.12) * (1 - phase(time, way(r) + 0.72, way(r) + 0.9)))
+          })
+        unit(pen, X(n), lane + at(n, c), copy[c][n], GREY, 1, { glow })
+      }
+    }
+    const born = (c, i) => BREAK[0] + 0.1 * i + 0.06 * c
+    for (let c = 1; c >= 0; c--)
+      for (let i = 0; i < steps.length; i++) {
+        const t0 = born(c, i)
+        if (time < t0) continue
+        const fly = phase(time, placed(i) - 0.05 * pace, placed(i) + 0.55 * pace)
+        const rest = phase(time, placed(i) + 0.6 * pace, placed(i) + 0.72 * pace)
+        if (rest >= 1) continue
+        const fall = phase(time, t0, t0 + 1.5)
+        const [sx, sy, tilt] = spots[c * steps.length + i]
+        const mx = mix(X(i), sx, fall)
+        const my = mix(copies[c], sy, fall)
+        const ty = lane + laneOf(i, c)
+        read(pen, mix(mx, X(i), fly), mix(my, ty, fly) - 10 * Math.sin(Math.PI * fly), copy[c].slice(i, i + READ), body(fall)[c], tilt * fall * (1 - fly), 1 - rest)
+      }
+
+    if (k === 0) {
+      // 갈림길
+      steps.forEach((s, i) => {
+        if (!s.choice) return
+        const on = phase(time, placed(i) + 0.4, placed(i) + 0.8) * (1 - phase(time, placed(i) + 2.4, placed(i) + 2.9))
+        const x = X(i + 2) + u * 0.5
+        text(pen, x, lane - fork - h / 2 - 6, L('리드 둘이 맞는다', 'two reads fit'), on, { ...small, align: 'right', halo: true })
+      })
+      // 갈림길을 잇는 네 가지 방법. 두 벌이 다른 단위에만 색을 준다
+      const { spot } = set
+      const shown = phase(time, PATHS - 0.6, PATHS)
+      text(pen, P.x0, set.rows[0] - 14, L('이을 수 있는 서열', 'Possible sequences'), shown, small)
+      WAYS.forEach((w, r) => {
+        const t0 = way(r)
+        for (let n = 0; n < N; n++) {
+          const c = w[n < spot[1] - 1 ? 0 : 1]
+          const e = phase(time, t0 + 0.05 * n, t0 + 0.05 * n + 0.25)
+          const color = n === spot[0] || n === spot[1] ? own[c] : [186, 198, 199]
+          unit(pen, X(n), set.rows[r] - 8 * (1 - e), copy[c][n], color, e, { h: narrow ? 15.5 : 16 })
+        }
+        const real = w[0] === w[1]
+        const label = real ? names[w[0]] : L('없는 서열', narrow ? 'not real' : 'does not exist')
+        text(pen, tag, set.rows[r] + 4, label, phase(time, way(4) - 0.1, way(4) + 0.5), { ...small, color: real ? own[w[0]].map((v) => v * 0.8) : INK })
+      })
+    } else {
+      text(pen, tag, lane + 4, L('하나뿐', narrow ? 'only one' : 'the only one'), phase(time, placed(N - READ) + pace, placed(N - READ) + pace + 0.6), small)
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, sets } = P
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    pen.fillStyle = rgba(INK, 0.14)
+    pen.fillRect(P.x0, sets[1].top, W - 2 * P.x0, 1)
+    draw(pen, sets[1], 1, time, view)
+    draw(pen, sets[0], 0, time, view)
+  }
+
+  const fork = (n) => NORMAL + STEP * SETS[0].steps.filter((s) => s.choice)[n].i
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 500]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < BREAK[0]) return L('반복 서열의 한 구간이다. 화살 하나가 반복 단위 하나이고, 글자는 단위마다 달라지는 염기이다. 어머니와 아버지의 서열은 두 단위에서 다르다.', 'A stretch of repeats. Each arrow is one unit, and the letter is the base that varies between units. The mother’s and father’s copies differ at two units.')
+      if (time < NORMAL - 0.4) return L('시퀀싱은 두 벌을 리드로 조각낸다. 리드에는 어느 벌에서 왔는지가 적혀 있지 않다.', 'Sequencing breaks both copies into reads. Nothing on a read says which copy it came from.')
+      if (time < fork(0) - 0.3) return L('조립 프로그램은 끝의 두 단위가 겹치는 리드를 찾아 한 단위씩 잇는다.', 'The assembler looks for a read that overlaps the last two units and adds one more unit.')
+      if (time < fork(0) + 3 * STEP) return L('두 벌이 다른 자리에서는 리드 둘이 똑같이 잘 맞는다. 서열이 두 갈래로 나뉜다.', 'Where the two copies differ, two reads fit equally well. The sequence splits into two branches.')
+      if (time < fork(1)) return L('두 벌이 다시 같아지면 갈래가 하나로 모인다. 앞의 갈래와 뒤의 갈래를 이어 줄 정보가 사라진다.', 'Where the copies agree again, the branches merge. Nothing now links a branch before this point to a branch after it.')
+      if (time < PATHS - 0.4) return L('다음 차이에서 서열이 다시 갈라진다.', 'At the next difference the sequence splits again.')
+      if (time < MOLE - 0.5) return L('차이 두 곳만으로 이을 수 있는 서열이 네 가지가 된다. 그중 둘은 이 사람에게 없는 서열이다.', 'Two differences already allow four sequences. Two of them do not exist in this person.')
+      if (time < MOLE + FAST * (N - READ) + 0.8) return L('CHM13은 두 벌이 거의 같다. 같은 자리에서 나온 리드가 똑같으므로 다음에 이을 리드가 늘 하나로 정해진다.', 'In CHM13 the two copies are almost identical. Reads from the same place match, so there is always one way to go on.')
+      return L('그래서 CHM13의 리드는 갈림길 없이 한 서열로 이어진다. 서열은 설명을 위해 만든 것이다.', 'So CHM13 reads join into one sequence with no forks. The sequences here are made up for illustration.')
+    },
+    alt: ({ L }) =>
+      L(
+        '어머니와 아버지의 반복 서열이 두 단위에서 다르면 리드를 이을 때 갈림길이 두 번 생겨 네 가지 서열이 가능하고 그중 둘은 실제로 없다. CHM13은 두 벌이 같아서 리드가 한 서열로 이어진다.',
+        'When the maternal and paternal copies of a repeat differ at two units, joining the reads gives two forks and four possible sequences, two of which do not exist. In CHM13 the two copies are the same and the reads join into one sequence.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
