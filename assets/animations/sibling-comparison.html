@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why comparing siblings removes the effect of a shared family background</title>
+</head>
+<body>
+<noscript><img src="sibling-comparison.png" alt="Across all children autism is more common after acetaminophen use, but between siblings it is equally common" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 17장 Sibling Control Analysis 절. 집단 비교에서 보이던 연관이 형제 비교에서 사라지는 과정.
+ *
+ * 집 하나가 한 가족이고 어머니와 아이 둘이 산다. 캡슐은 그 아이를 임신했을 때 아세트아미노펜을 썼다는 표시다.
+ * 청록 집은 약을 쓸 가능성과 자폐 진단의 가능성을 함께 높이는 배경을 지닌 가족이다. 아이들을 약에 따라 두
+ * 무리로 모으면 약을 쓴 쪽에 청록 집의 아이가 많이 들어가 진단 비율이 높아진다. 같은 집의 형제를 견주면
+ * 배경이 같으므로 차이가 없다.
+ *
+ * 모의 자료 (약의 효과가 0이 되도록 정한 수)
+ *   청록 집 18채, 아이 36명: 임신의 1/2에서 약을 쓴다. 약과 관계없이 1/3이 진단을 받는다.
+ *   흰 집 30채, 아이 60명: 임신의 1/6에서 약을 쓴다. 약과 관계없이 1/10이 진단을 받는다.
+ *   KINDS의 여섯 줄이 이 비율을 그대로 지킨다. 화면의 수는 모두 아이를 세어 얻는다.
+ * 실제 값 (Ahlqvist et al. 2024, JAMA 331:1205): 아이 2,480,797명. 자폐의 위험비는 집단 1.05(1.02~1.08),
+ *   형제 0.98(0.93~1.04). 실제 진단 비율(2.8%)과 차이는 모의 자료보다 훨씬 작다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [58, 142, 128]
+  const PALE = [168, 180, 180]
+  const DX = [150, 112, 168]
+  const PILL = [214, 106, 84]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  // 가족의 종류: 배경, 약을 쓴 임신의 수, 집의 수, 약을 쓴 아이와 쓰지 않은 아이 가운데 진단받은 수
+  const KINDS = [
+    { shared: true, used: 1, n: 8, dxUsed: 3, dxNot: 3 },
+    { shared: true, used: 2, n: 5, dxUsed: 3, dxNot: 0 },
+    { shared: true, used: 0, n: 5, dxUsed: 0, dxNot: 3 },
+    { shared: false, used: 1, n: 8, dxUsed: 1, dxNot: 1 },
+    { shared: false, used: 2, n: 1, dxUsed: 0, dxNot: 0 },
+    { shared: false, used: 0, n: 21, dxUsed: 0, dxNot: 4 },
+  ]
+  const ZOOM = [6, 8]
+  const DIAG = 9.3
+  const OUT = [12, 14.8]
+  const HOME = [21, 23.4]
+  const PAIR = [24.2, 26]
+  const SCAN = [26.6, 30.6]
+  const END = 33
+
+  const random = seeded(5)
+  const shuffle = (list) => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1))
+      ;[list[i], list[j]] = [list[j], list[i]]
+    }
+    return list
+  }
+  const homes = []
+  for (const k of KINDS) {
+    const kids = []
+    const group = []
+    for (let i = 0; i < k.n; i++) {
+      const second = random() < 0.5 // 약을 쓴 쪽이 둘째인지
+      const h = { shared: k.shared, mixed: k.used === 1 }
+      h.kids = [0, 1].map((c) => ({ h, c, used: k.used === 2 || (k.used === 1 && c === (second ? 1 : 0)), dx: false }))
+      kids.push(...h.kids)
+      group.push(h)
+    }
+    // 진단은 서로 다른 집에 흩어지게 나눈다
+    const taken = new Set()
+    for (const [used, n] of [[true, k.dxUsed], [false, k.dxNot]]) {
+      let left = n
+      for (const kid of shuffle(kids.filter((x) => x.used === used))) {
+        if (!left) break
+        if (taken.has(kid.h)) continue
+        taken.add(kid.h)
+        kid.dx = true
+        left--
+      }
+    }
+    homes.push(...group)
+  }
+  shuffle(homes)
+  // 처음 크게 보여 주는 집: 청록이고 둘째 때만 약을 쓰고 진단이 없는 집
+  let first = homes.find((h) => h.shared && h.mixed && h.kids[1].used && !h.kids.some((k) => k.dx))
+  if (!first) {
+    first = homes.find((h) => h.shared && h.mixed && !h.kids.some((k) => k.dx))
+    first.kids.reverse()
+    first.kids.forEach((k, c) => (k.c = c))
+  }
+  const kids = homes.flatMap((h) => h.kids)
+  const mixed = homes.filter((h) => h.mixed)
+  const used = kids.filter((k) => k.used)
+  const not = kids.filter((k) => !k.used)
+  const count = (list, f) => list.filter(f).length
+  const pct = (a, b) => `${Math.round((100 * a) / b)}%`
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 610, cols: 6, cw: 55, ch: 66, x0: 10, y0: 52, big: 5.2, crowd: [{ x: 20, y: 104, cols: 12, dx: 27.5, dy: 38 }, { x: 20, y: 446, cols: 12, dx: 27.5, dy: 38 }], pair: { cols: 4, x0: 9, y0: 46, cw: 83, ch: 82 }, panel: { x: 14, y: 398, w: 322 } }
+      : { narrow, W: 722, H: 460, cols: 8, cw: 86, ch: 64, x0: 17, y0: 56, big: 5, crowd: [{ x: 32, y: 128, cols: 14, dx: 28.5, dy: 52 }, { x: 496, y: 128, cols: 7, dx: 32, dy: 52 }], pair: { cols: 4, x0: 14, y0: 50, cw: 100, ch: 98 }, panel: { x: 446, y: 74, w: 256 } }
+    homes.forEach((h, i) => {
+      h.gx = P.x0 + ((i % P.cols) + 0.5) * P.cw
+      h.gy = P.y0 + (Math.floor(i / P.cols) + 1) * P.ch - 6
+    })
+    // 집 한 채의 크기: 칸보다 조금 작게
+    P.u = Math.min(P.cw / 60, P.ch / 62)
+    mixed.forEach((h, i) => {
+      h.px = P.pair.x0 + ((i % P.pair.cols) + 0.5) * P.pair.cw
+      h.py = P.pair.y0 + (Math.floor(i / P.pair.cols) + 1) * P.pair.ch - 14
+      h.at = mix(SCAN[0], SCAN[1], i / mixed.length)
+    })
+    P.pu = Math.min(P.pair.cw / 62, P.pair.ch / 74)
+    // 무리에서의 자리: 진단받은 아이가 앞줄, 그다음 청록 집의 아이
+    ;[not, used].forEach((list, g) => {
+      const c = P.crowd[g]
+      const order = [...list].sort((a, b) => b.dx - a.dx || b.h.shared - a.h.shared)
+      order.forEach((k, i) => {
+        k.qx = c.x + (i % c.cols) * c.dx
+        k.qy = c.y + Math.floor(i / c.cols) * c.dy + 24
+        k.delay = 0.9 * ((i * 7) % list.length) / list.length
+      })
+    })
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+
+  /** 사람. (x, y)는 발밑이고 h는 키다 */
+  function person(pen, x, y, h, color, a, bump = 0) {
+    if (a <= 0) return
+    const r = h * 0.17
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, y - h + r, r, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - h * 0.2, y - h * 0.62, h * 0.4, h * 0.62, [h * 0.17, h * 0.17, h * 0.06, h * 0.06])
+    pen.fill()
+    if (bump > 0) {
+      pen.beginPath()
+      pen.ellipse(x + h * 0.16, y - h * 0.34, h * 0.15 * bump, h * 0.16 * bump, 0, 0, 7)
+      pen.fill()
+    }
+  }
+  function pill(pen, x, y, w, a) {
+    if (a <= 0) return
+    const h = w * 0.46
+    pen.save()
+    pen.globalAlpha = a
+    pen.translate(x, y)
+    pen.rotate(-0.35)
+    pen.beginPath()
+    pen.roundRect(-w / 2, -h / 2, w, h, h / 2)
+    pen.fillStyle = '#fff'
+    pen.fill()
+    pen.save()
+    pen.clip()
+    pen.fillStyle = rgba(PILL)
+    pen.fillRect(-w / 2, -h / 2, w / 2, h)
+    pen.restore()
+    pen.strokeStyle = rgba(PILL)
+    pen.lineWidth = Math.max(0.6, w * 0.07)
+    pen.stroke()
+    pen.restore()
+  }
+  /** 진단 표시: 아이 뒤의 보라색 원판 */
+  function badge(pen, x, y, h, a) {
+    if (a <= 0) return
+    pen.beginPath()
+    pen.ellipse(x, y - h * 0.5, h * 0.4, h * 0.62, 0, 0, 7)
+    pen.fillStyle = rgba(DX, 0.4 * a)
+    pen.fill()
+    pen.strokeStyle = rgba(DX, a)
+    pen.lineWidth = Math.max(1, h * 0.07)
+    pen.stroke()
+  }
+  /** 집. (x, y)는 바닥 가운데, u는 크기 */
+  function house(pen, x, y, u, shared, a, lit = 0) {
+    if (a <= 0) return
+    const w = 52 * u
+    const wall = 36 * u
+    const roof = 14 * u
+    const shape = () => {
+      pen.beginPath()
+      pen.moveTo(x - w / 2, y)
+      pen.lineTo(x - w / 2, y - wall)
+      pen.lineTo(x, y - wall - roof)
+      pen.lineTo(x + w / 2, y - wall)
+      pen.lineTo(x + w / 2, y)
+      pen.closePath()
+    }
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 5
+    pen.shadowOffsetY = 1.5
+    pen.fillStyle = '#fff'
+    shape()
+    pen.fill()
+    pen.restore()
+    shape()
+    if (shared) {
+      pen.fillStyle = rgba(TEAL, 0.26 * a)
+      pen.fill()
+    }
+    if (lit > 0) {
+      pen.strokeStyle = rgba(MARK, lit * a)
+      pen.lineWidth = 4
+      pen.stroke()
+    }
+    pen.beginPath()
+    pen.moveTo(x - w / 2 - 3 * u, y - wall + 1.6 * u)
+    pen.lineTo(x, y - wall - roof)
+    pen.lineTo(x + w / 2 + 3 * u, y - wall + 1.6 * u)
+    pen.strokeStyle = rgba(shared ? TEAL : PALE, a)
+    pen.lineWidth = 2.4 * u
+    pen.lineJoin = 'round'
+    pen.stroke()
+  }
+  const slot = [2, 16] // 집 안에서 두 아이의 자리
+  const KID = 17
+  const MOM = 25
+  const shirt = (h) => (h.shared ? TEAL : PALE)
+
+  function legend(pen, L, y, a, dx) {
+    if (a <= 0) return
+    let x = P.narrow ? 12 : 20
+    const size = P.narrow ? 11 : 12
+    pill(pen, x + 7, y, 14, a)
+    x += 19
+    x += text(pen, L('임신 중 아세트아미노펜', 'acetaminophen in pregnancy'), x, y, { size, a }) + (P.narrow ? 11 : 20)
+    badge(pen, x + 6, y + 6, 12, a * dx)
+    x += 17
+    x += text(pen, L('자폐 진단', 'autism diagnosis'), x, y, { size, a: a * dx }) + 20
+    if (P.narrow) x = 12
+    const y2 = P.narrow ? y + 19 : y
+    house(pen, x + 7, y2 + 6, 0.27, true, a)
+    text(pen, L('둘 다 늘리는 가족 배경', 'family background that raises both'), x + 19, y2, { size, a })
+    text(pen, L('모의 자료', 'Simulated data'), P.W - (P.narrow ? 12 : 20), y2, { size: 11, a: 0.8 * a, align: 'right' })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+
+    const back = phase(time, ...ZOOM) // 0이면 집 한 채, 1이면 모두
+    const pairing = phase(time, ...PAIR)
+    const gone = phase(time, OUT[0] - 0.2, OUT[0] + 1.2) * (1 - phase(time, HOME[1] - 1.4, HOME[1] - 0.2)) // 집이 흐려진 정도
+    const drop = phase(time, HOME[1] + 0.1, HOME[1] + 0.8) // 견줄 형제가 없는 집이 물러난다
+
+    pen.save()
+    const z = Math.exp(mix(Math.log(P.big), 0, back))
+    const fx = mix(first.gx, P.W / 2, back)
+    const fy = mix(first.gy - 24 * P.u, P.H / 2, back)
+    pen.translate(P.W / 2, P.H / 2 + mix(P.narrow ? -30 : 10, 0, back))
+    pen.scale(z, z)
+    pen.translate(-fx, -fy)
+
+    for (const h of homes) {
+      const show = h === first ? phase(time, 0, 0.6) : phase(time, ZOOM[0] + 0.5, ZOOM[1])
+      const a = show * (1 - gone) * (h.mixed ? 1 : 1 - drop)
+      const m = h.mixed ? pairing : 0
+      const x = mix(h.gx, h.px ?? 0, m)
+      const y = mix(h.gy, h.py ?? 0, m)
+      const u = mix(P.u, P.pu, m)
+      h.now = { x, y, u, a }
+      const lit = h.mixed ? phase(time, h.at - 0.1, h.at + 0.1) * (1 - phase(time, h.at + 0.3, h.at + 0.7)) : 0
+      house(pen, x, y, u, h.shared, a, lit)
+      const p1 = h === first ? phase(time, 0.8, 1.7) * (1 - phase(time, 2.2, 2.5)) : 0
+      const p2 = h === first ? phase(time, 3, 3.8) * (1 - phase(time, 5, 5.3)) : 0
+      person(pen, x - 15 * u, y - 1.5 * u, MOM * u, [78, 95, 97], a, Math.max(p1, p2))
+    }
+
+    const dxOn = phase(time, DIAG, DIAG + 0.7)
+    for (const k of kids) {
+      const h = k.h
+      const born = h === first ? phase(time, k.c ? 5 : 2.2, k.c ? 5.6 : 2.8) : phase(time, ZOOM[0] + 0.5, ZOOM[1])
+      const go = phase(time, OUT[0] + k.delay, OUT[1] - 0.9 + k.delay) * (1 - phase(time, HOME[0] + 0.6 * k.delay, HOME[1] - 0.6 + 0.6 * k.delay))
+      // 형제를 견줄 때는 약을 쓰지 않은 아이를 왼쪽에 둔다
+      const s = mix(slot[k.c], slot[k.used ? 1 : 0], h.mixed ? pairing : 0)
+      const x = mix(h.now.x + s * h.now.u, k.qx, go)
+      const y = mix(h.now.y - 1.5 * h.now.u, k.qy, go)
+      const size = mix(KID * h.now.u, 24, go)
+      const a = born * (h.mixed ? 1 : 1 - drop)
+      if (k.dx) badge(pen, x, y, size, a * dxOn)
+      const dim = h.shared ? 1 : 1 - 0.55 * phase(time, 17.4, 18) * (1 - phase(time, HOME[0] - 0.4, HOME[0]))
+      person(pen, x, y, size * mix(0.6, 1, born), shirt(h), a * dim)
+      const tag = k.used ? (h === first ? phase(time, 5.2, 5.8) : 1) : 0
+      pill(pen, x + size * 0.02, y - size * 1.24, size * 0.56, a * tag)
+    }
+    // 처음 집: 두 번째 임신 때 약을 먹는다
+    const take = phase(time, 3.6, 4.6)
+    if (take > 0 && take < 1) {
+      const n = first.now
+      pill(pen, n.x - mix(34, 14, take) * n.u, n.y - mix(20, 19, take) * n.u, 6 * n.u, phase(time, 3.4, 3.8) * (1 - phase(time, 4.4, 4.6)))
+    }
+    pen.restore()
+
+    /* 처음 집의 이름표 */
+    const near = 1 - phase(time, ZOOM[0] - 0.2, ZOOM[0] + 0.5)
+    if (near > 0) {
+      const y = P.narrow ? 74 : 44
+      const o = { size: 15, weight: 600, align: 'center' }
+      text(pen, L('첫 번째 임신: 약을 쓰지 않음', 'First pregnancy: no acetaminophen'), P.W / 2, y, { ...o, a: near * phase(time, 0.8, 1.2) * (1 - phase(time, 2.7, 3)) })
+      text(pen, L('두 번째 임신: 아세트아미노펜을 씀', 'Second pregnancy: acetaminophen'), P.W / 2, y, { ...o, a: near * phase(time, 3, 3.4) })
+    }
+
+    legend(pen, L, P.narrow ? 16 : 24, phase(time, ZOOM[1] - 0.6, ZOOM[1]), dxOn)
+
+    /* 두 무리 */
+    const crowd = phase(time, OUT[1] - 0.6, OUT[1] + 0.2) * (1 - phase(time, HOME[0] - 0.4, HOME[0]))
+    const names = [L('약을 쓰지 않음', 'Not used'), L('임신 중 사용', 'Used in pregnancy')]
+    ;[not, used].forEach((list, g) => {
+      const c = P.crowd[g]
+      const x = c.x - 9
+      const title = phase(time, OUT[0] + 0.4, OUT[0] + 1) * (1 - phase(time, HOME[0] - 0.4, HOME[0]))
+      const ty = c.y - (P.narrow ? 42 : 56)
+      text(pen, names[g], x, ty, { size: 14, weight: 600, a: title })
+      const n = count(list, (k) => k.dx)
+      text(pen, L(`${list.length}명 가운데 ${n}명 진단 (${pct(n, list.length)})`, `${n} of ${list.length} diagnosed (${pct(n, list.length)})`), x, ty + 19, { size: 13, weight: 700, color: DX, a: crowd })
+      const t = count(list, (k) => k.h.shared)
+      const bottom = c.y + Math.ceil(list.length / c.cols) * c.dy + (P.narrow ? 2 : 6)
+      text(pen, L(`청록 집의 아이 ${pct(t, list.length)}`, `${pct(t, list.length)} from teal homes`), x, bottom, { size: 13, weight: 700, color: [36, 112, 100], a: crowd * phase(time, 17.6, 18.2) })
+    })
+
+    /* 견준 결과 */
+    const panel = phase(time, PAIR[1] - 0.4, PAIR[1] + 0.3)
+    if (panel > 0) {
+      const { x, y, w } = P.panel
+      const label = P.narrow ? 112 : 104
+      const row = (top, title, rows, a) => {
+        text(pen, title, x, top, { size: 14, weight: 600, a })
+        rows.forEach(([name, n, total, done], i) => {
+          const ry = top + 24 + i * 25
+          text(pen, name, x + label - 8, ry, { size: 12, a, align: 'right' })
+          pen.fillStyle = `rgba(255,255,255,${0.8 * a})`
+          const long = w - label - 44
+          pen.fillRect(x + label, ry - 8, long, 16)
+          pen.fillStyle = rgba(DX, a)
+          const v = n / total
+          pen.fillRect(x + label, ry - 8, (long * v) / 0.36, 16)
+          text(pen, done ? pct(n, total) : String(n), x + label + (long * v) / 0.36 + 6, ry, { size: 13, weight: 700, a })
+        })
+      }
+      const gap = P.narrow ? 106 : 150
+      row(y, L('모든 아이: 자폐 진단 비율', 'All children: autism diagnosed'), [[names[0], count(not, (k) => k.dx), not.length, 1], [names[1], count(used, (k) => k.dx), used.length, 1]], panel)
+      const read = mixed.filter((h) => time >= h.at)
+      const of = (u) => read.filter((h) => h.kids.some((k) => k.used === u && k.dx)).length
+      const all = time > SCAN[1] + 0.2 // 다 세기 전에는 비율 대신 진단받은 아이의 수를 적는다
+      const go = panel * phase(time, SCAN[0] - 0.3, SCAN[0] + 0.2)
+      row(y + gap, L(`같은 집의 형제: ${read.length}쌍`, `Siblings: ${read.length} pairs`), [[names[0], of(false), mixed.length, all], [names[1], of(true), mixed.length, all]], go)
+    }
+  }
+
+  function caption(time, { L }) {
+    if (time < ZOOM[0]) return L('한 어머니가 첫째 때는 아세트아미노펜을 쓰지 않았고 둘째 때는 썼다. 캡슐은 그 임신에서 약을 썼다는 표시다.', 'One mother used no acetaminophen in her first pregnancy but did in her second. The capsule marks the child from that pregnancy.')
+    if (time < OUT[0]) return L('청록 집은 유전자, 부모의 건강, 생활 환경 때문에 약도 더 자주 쓰고 자폐 진단도 더 많은 가족이다. 이 모의 자료에서 약 자체의 효과는 0이다.', 'In teal homes, shared genes, health and surroundings make both acetaminophen use and autism more common. The drug itself has no effect in this simulation.')
+    if (time < 17.4) return L('집을 무시하고 아이들을 약에 따라 두 무리로 모은다. 약을 쓴 쪽의 진단 비율이 더 높아 약이 원인처럼 보인다.', 'Ignore the homes and sort all children by drug use. Autism is more common in the group that was exposed, so the drug looks like a cause.')
+    if (time < HOME[0]) return L('그러나 약을 쓴 무리에는 청록 집의 아이가 훨씬 많다. 진단의 차이는 약이 아니라 가족의 배경을 따라온 것이다.', 'But the exposed group also holds far more children from teal homes. The difference came with their families, not with the drug.')
+    if (time < SCAN[0] - 0.4) return L('아이들을 집으로 돌려보내고, 한 임신에서만 약을 쓴 가족을 남긴다. 두 형제는 가족의 배경을 함께 지닌다.', 'Send the children home and keep the families in which only one pregnancy was exposed. The two siblings share the same family background.')
+    if (time < SCAN[1] + 0.2) return L('집마다 약에 노출되지 않은 아이와 노출된 아이를 견준다.', 'In each home, compare the child who was not exposed with the one who was.')
+    return L('형제끼리 견주면 차이가 없다. 스웨덴 아이 248만 명에서도 자폐의 위험비는 집단 비교에서 1.05, 형제 비교에서 0.98이었다.', 'Between siblings the difference is gone. Among 2.48 million Swedish children, the hazard ratio for autism was 1.05 across the population and 0.98 between siblings.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 610] : [722, 460]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('모의 자료의 48가족. 모든 아이를 견주면 임신 중 약을 쓴 쪽의 자폐 진단이 25%, 쓰지 않은 쪽이 16%다. 한 임신에서만 약을 쓴 16가족의 형제를 견주면 두 쪽이 모두 25%다.', 'Simulated data for 48 families. Across all children, autism is diagnosed in 25% of those exposed to acetaminophen and 16% of those not exposed. Between siblings in the 16 families with one exposed pregnancy, it is 25% in both.'),
+  })
+})()
+</script>
+</body>
+</html>

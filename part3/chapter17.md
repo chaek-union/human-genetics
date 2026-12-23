@@ -45,6 +45,14 @@ So the chain of causation goes like this:
 
 The microbiome isn't causing autism. It's reflecting behavioral traits associated with autism. The microbiome is like a mirror—it shows you something about the person, but it's not the original cause.
 
+<iframe src="../assets/animations/diet-and-gut-bacteria.html" title="Gut bacteria follow the diet, not the autism diagnosis" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
+
+![Gut bacteria follow the diet, not the autism diagnosis](../assets/animations/diet-and-gut-bacteria.png)
+
+</iframe>
+
+In the animation, each food feeds its own kind of bacteria, so a plate with only a few foods leaves only a few kinds in the gut. If you compare an autistic child who eats selectively with an undiagnosed child who eats everything, the bacteria seem to go with autism. Compare children who eat the same foods, and the difference between diagnoses disappears. The foods, bacteria and counts are an illustration, not data from the study. Yap and colleagues reached the same conclusion statistically, by adjusting for diet. Because they sampled each child only once, they could not rule out an effect of the microbiome before diagnosis.
+
 ### Why This Matters for Variance Partitioning
 
 This study is a great example of how variance partitioning extends beyond just genes and environment. Yap and colleagues effectively divided up the variance into layers:
@@ -95,6 +103,14 @@ The acetaminophen isn't causing autism. It's just correlated with autism because
 By comparing siblings, the researchers effectively controlled for **additive familial effects (A)** and shared environment. Siblings share about 50% of their DNA and grow up in the same household. When you compare siblings, you're holding constant all those shared factors. What's left is the **unique environmental effect (E)**—the things that differ between pregnancies for the same mother.
 
 And that unique effect of acetaminophen? Zero.
+
+<iframe src="../assets/animations/sibling-comparison.html" title="Comparing siblings removes the effect of a shared family background" loading="lazy" style="display:block;width:100%;height:558px;margin:1.5em 0 1em;border:0">
+
+![Comparing siblings removes the effect of a shared family background](../assets/animations/sibling-comparison.png)
+
+</iframe>
+
+The animation shows why this works, using 48 simulated families. The teal homes have a family background that makes both acetaminophen use and autism more common, and the drug itself does nothing. Sorting all the children by drug use puts more children from teal homes in the exposed group, so autism looks more common there (25% versus 16%). In the 16 families where only one pregnancy was exposed, both siblings come from the same home, and the rates are equal (25% and 25%). The simulated difference is much larger than the real one: in the Swedish data the hazard ratio for autism was 1.05 (95% CI 1.02–1.08) across the population and 0.98 (0.93–1.04) between siblings.
 
 ### Connecting This to Fisher's Model
 

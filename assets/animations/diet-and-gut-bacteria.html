@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gut bacteria follow the diet, not the autism diagnosis</title>
+</head>
+<body>
+<noscript><img src="diet-and-gut-bacteria.png" alt="Children who eat the same foods have similar gut bacteria whether or not they have an autism diagnosis" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 17장 The Microbiome and Autism 절. 자폐 → 가려 먹기 → 식단 → 장내 세균의 순서.
+ *
+ * 아이마다 접시와 장 속을 보여 준다. 먹은 음식은 배로 내려가 그 음식을 쓰는 세균을 늘리고, 먹이가 끊긴
+ * 세균은 줄어든다. 가려 먹는 자폐 아이와 골고루 먹는 아이만 견주면 자폐와 세균이 함께 달라 보인다. 식단이
+ * 같은 아이끼리 견주면 진단이 달라도 장 속이 비슷하다.
+ *
+ * 모식도: 음식 하나가 세균 한 종류를 기른다고 줄여 그렸다. 음식의 종류, 세균의 모양과 수는 연구 자료가 아니다.
+ * 근거 (Yap et al. 2021, Cell 184): 아이 247명(자폐 99, 형제 51, 무관한 아이 97). 식단의 다양성은 자폐 쪽이 낮고
+ *   (p = 1.3e-7) 세균의 다양성과 함께 움직인다(r = 0.25). 식단을 보정하면 세균의 다양성은 집단에 따라 다르지 않다
+ *   (p = 0.36). 607종 가운데 진단과 이어진 것은 Romboutsia timonensis 하나다. 한 시점의 연구라서 진단 전의
+ *   영향이나 되먹임은 가리지 못한다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const DX = [150, 112, 168]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  // 음식과 그 음식을 쓰는 세균. 같은 색으로 잇는다.
+  const FOODS = [
+    { name: 'bread', hue: [190, 134, 72], form: 'rod' },
+    { name: 'apple', hue: [206, 80, 66], form: 'cocci' },
+    { name: 'carrot', hue: [226, 126, 40], form: 'curve' },
+    { name: 'broccoli', hue: [70, 142, 78], form: 'rod' },
+    { name: 'cheese', hue: [206, 164, 30], form: 'cocci' },
+    { name: 'peas', hue: [122, 170, 60], form: 'chain' },
+    { name: 'fish', hue: [92, 126, 178], form: 'curve' },
+    { name: 'berry', hue: [120, 88, 160], form: 'chain' },
+  ]
+  const WIDE = [0, 1, 2, 3, 4, 5, 6, 7]
+  const FEW = [0, 4]
+  const MEALS = 5
+
+  // 아이 넷. t는 먹기 시작하는 때
+  const KIDS = [
+    { asd: false, eats: WIDE, t: 1.6, gap: 2 },
+    { asd: true, eats: WIDE, t: 18.2, gap: 1.1 },
+    { asd: false, eats: FEW, t: 18.2, gap: 1.1 },
+    { asd: true, eats: FEW, t: 1.6, gap: 2 },
+  ]
+  const MOVE = [16.4, 17.6]
+  const END = 33
+
+  /** 장 속의 세균. 처음에는 네 아이가 모두 여덟 종류를 네 마리씩 지닌다. */
+  KIDS.forEach((kid, n) => {
+    const random = seeded(31 + n)
+    const spots = []
+    let tries = 0
+    while (spots.length < 40 && tries++ < 20000) {
+      const p = { x: 2 * random() - 1, y: 2 * random() - 1, turn: random() * 6.3, wob: random() * 6.3 }
+      const far = spots.every((q) => Math.hypot((p.x - q.x) * 1.5, p.y - q.y) > 0.3)
+      if (far) spots.push(p)
+    }
+    const order = spots.map((p) => ({ p, r: random() })).sort((a, b) => a.r - b.r).map((x) => x.p)
+    const cells = []
+    let at = 0
+    WIDE.forEach((f) => {
+      for (let i = 0; i < 4; i++) cells.push({ f, p: order[at++], born: -1, dies: Infinity })
+    })
+    const last = kid.t + kid.gap * MEALS
+    if (kid.eats === FEW) {
+      // 먹이가 끊긴 세균은 끼니마다 줄어 두 종류가 한 마리씩만 남고, 빈자리를 먹이가 있는 세균이 채운다
+      const lose = cells.filter((c) => !FEW.includes(c.f)).sort(() => random() - 0.5)
+      const keep = new Set([3, 6].map((f) => lose.find((c) => c.f === f)))
+      const gone = lose.filter((c) => !keep.has(c))
+      gone.forEach((c, i) => {
+        c.dies = mix(kid.t + kid.gap * 0.9, last - 0.4, i / gone.length)
+        if (i % 4 !== 3) cells.push({ f: FEW[i % 2], p: c.p, born: c.dies + 0.9, dies: Infinity })
+      })
+    } else {
+      // 골고루 먹으면 여덟 종류가 모두 조금씩 는다
+      WIDE.forEach((f, i) => order[at] && cells.push({ f, p: order[at++], born: mix(kid.t + kid.gap, last, i / 8), dies: Infinity }))
+    }
+    // 새로 생긴 세균은 가까운 같은 종류가 갈라진 것이다
+    for (const c of cells) {
+      if (c.born < 0) continue
+      c.from = cells.filter((o) => o !== c && o.f === c.f && o.born < c.born - 0.8 && o.dies > c.born).sort((a, b) => Math.hypot(a.p.x - c.p.x, a.p.y - c.p.y) - Math.hypot(b.p.x - c.p.x, b.p.y - c.p.y))[0]
+    }
+    kid.cells = cells
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 640, at: [[91, 68], [259, 68], [91, 376], [259, 376]], start: { 0: [91, 200], 3: [259, 200] }, lens: { rx: 72, ry: 54, y: 172 }, plate: 35 }
+      : { narrow, W: 722, H: 420, at: [[98, 84], [273, 84], [449, 84], [624, 84]], start: { 0: [198, 84], 3: [524, 84] }, lens: { rx: 78, ry: 74, y: 220 }, plate: 38 }
+    P.child = { x: -46, y: 92, h: 78 }
+    P.dish = { x: 34, y: 54 }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+  const dot = (pen, x, y, r) => {
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+  }
+
+  /** 음식 하나. 크기는 대략 r 안에 들어간다 */
+  function food(pen, k, x, y, r) {
+    const { name, hue } = FOODS[k]
+    pen.save()
+    pen.translate(x, y)
+    pen.scale(r / 10, r / 10)
+    pen.fillStyle = rgba(hue)
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+    if (name === 'bread') {
+      pen.beginPath()
+      pen.roundRect(-8, -5, 16, 13, 2.5)
+      pen.roundRect(-9.5, -9, 19, 9, 4.5)
+      pen.fill()
+      pen.fillStyle = 'rgb(244,222,184)'
+      pen.beginPath()
+      pen.roundRect(-6, -6.4, 12, 12.4, 2.5)
+      pen.fill()
+    } else if (name === 'apple') {
+      dot(pen, -3, 1.5, 6.6)
+      dot(pen, 3, 1.5, 6.6)
+      pen.strokeStyle = 'rgb(110,78,50)'
+      pen.lineWidth = 1.6
+      pen.beginPath()
+      pen.moveTo(0, -4)
+      pen.lineTo(1, -9)
+      pen.stroke()
+      pen.fillStyle = 'rgb(92,150,80)'
+      pen.beginPath()
+      pen.ellipse(4.4, -7.6, 3.4, 1.7, -0.4, 0, 7)
+      pen.fill()
+    } else if (name === 'carrot') {
+      pen.rotate(0.6)
+      pen.beginPath()
+      pen.moveTo(-4, -4)
+      pen.quadraticCurveTo(0, -7, 4, -4)
+      pen.lineTo(0.6, 10)
+      pen.lineTo(-0.6, 10)
+      pen.closePath()
+      pen.fill()
+      pen.strokeStyle = 'rgb(84,146,78)'
+      pen.lineWidth = 2
+      for (const d of [-3.4, 0, 3.4]) {
+        pen.beginPath()
+        pen.moveTo(0, -5)
+        pen.lineTo(d, -10.4)
+        pen.stroke()
+      }
+    } else if (name === 'broccoli') {
+      pen.fillStyle = 'rgb(150,186,112)'
+      pen.beginPath()
+      pen.roundRect(-2.4, 0, 4.8, 9.5, 1.6)
+      pen.fill()
+      pen.fillStyle = rgba(hue)
+      for (const [a, b, c] of [[-5.4, -1, 4], [5.4, -1, 4], [0, -5, 5], [-2, 0, 3.6], [2.4, 0, 3.6]]) dot(pen, a, b, c)
+    } else if (name === 'cheese') {
+      pen.beginPath()
+      pen.moveTo(-9, 1)
+      pen.lineTo(6, -7)
+      pen.lineTo(9, 1)
+      pen.closePath()
+      pen.fill()
+      pen.fillStyle = 'rgb(240,206,92)'
+      pen.fillRect(-9, 1, 18, 6.6)
+      pen.fillStyle = rgba(hue)
+      dot(pen, -4, 4.4, 1.7)
+      dot(pen, 3.6, 4, 2.1)
+    } else if (name === 'peas') {
+      pen.rotate(-0.4)
+      pen.beginPath()
+      pen.ellipse(0, 0, 10.4, 5, 0, 0, 7)
+      pen.fill()
+      pen.fillStyle = 'rgb(186,216,122)'
+      for (const d of [-5.4, 0, 5.4]) dot(pen, d, 0, 2.6)
+    } else if (name === 'fish') {
+      pen.beginPath()
+      pen.ellipse(-1.6, 0, 7.4, 4.4, 0, 0, 7)
+      pen.fill()
+      pen.beginPath()
+      pen.moveTo(4, 0)
+      pen.lineTo(10, -4.6)
+      pen.lineTo(10, 4.6)
+      pen.closePath()
+      pen.fill()
+      pen.fillStyle = '#fff'
+      dot(pen, -5.2, -1, 1.1)
+    } else {
+      dot(pen, -4, 2.6, 4.3)
+      dot(pen, 4, 2.6, 4.3)
+      dot(pen, 0, -3.6, 4.3)
+      pen.fillStyle = 'rgba(255,255,255,0.45)'
+      for (const [a, b] of [[-5, 1.4], [3, 1.4], [-1, -4.8]]) dot(pen, a, b, 1.1)
+    }
+    pen.restore()
+  }
+
+  /** 세균 하나. 막대, 짝지은 공, 굽은 막대, 공의 사슬 */
+  function germ(pen, form, hue, x, y, turn, s, a) {
+    if (a <= 0 || s <= 0) return
+    pen.save()
+    pen.globalAlpha *= a
+    pen.translate(x, y)
+    pen.rotate(turn)
+    pen.scale(s, s)
+    pen.fillStyle = rgba(hue)
+    pen.strokeStyle = rgba(hue)
+    pen.lineCap = 'round'
+    if (form === 'rod') {
+      pen.beginPath()
+      pen.roundRect(-7.5, -3, 15, 6, 3)
+      pen.fill()
+    } else if (form === 'cocci') {
+      dot(pen, -3.4, 0, 3.8)
+      dot(pen, 3.4, 0, 3.8)
+    } else if (form === 'curve') {
+      pen.lineWidth = 5
+      pen.beginPath()
+      pen.arc(0, 6, 7.6, -2.5, -0.64)
+      pen.stroke()
+    } else for (const d of [-6.6, -2.2, 2.2, 6.6]) dot(pen, d, 0.8 * Math.sin(d), 2.7)
+    pen.restore()
+  }
+
+  const count = (kid, time) => new Set(kid.cells.filter((c) => time > c.born && time < c.dies + 0.5).map((c) => c.f)).size
+
+  function child(pen, kid, n, time, view) {
+    const { L } = view
+    const early = n === 0 || n === 3
+    const a = early ? phase(time, 0, 0.6) : phase(time, MOVE[1] - 0.5, MOVE[1] + 0.2)
+    if (a <= 0) return
+    const m = early ? phase(time, ...MOVE) : 1
+    const [sx, sy] = P.start[n] || P.at[n]
+    const x = mix(sx, P.at[n][0], m)
+    const y = mix(sy, P.at[n][1], m)
+    const { rx, ry, y: ly } = P.lens
+    pen.save()
+    pen.globalAlpha = a
+    pen.translate(x, y)
+
+    // 진단
+    const label = kid.asd ? L('자폐 진단', 'Autism diagnosis') : L('진단 없음', 'No diagnosis')
+    text(pen, label, 0, 0, { size: 13, weight: 600, align: 'center', color: kid.asd ? [122, 82, 142] : INK })
+
+    // 배에서 장 속으로 확대
+    const { x: cx, y: cy, h } = P.child
+    const belly = [cx, cy - h * 0.3]
+    pen.fillStyle = 'rgba(255,255,255,0.55)'
+    pen.beginPath()
+    pen.moveTo(belly[0] - 5, belly[1])
+    pen.lineTo(-rx * 0.94, ly - ry * 0.45)
+    pen.lineTo(rx * 0.5, ly - ry * 0.9)
+    pen.lineTo(belly[0] + 5, belly[1])
+    pen.closePath()
+    pen.fill()
+
+    // 아이
+    const skin = kid.asd ? DX : [112, 132, 134]
+    pen.fillStyle = rgba(skin)
+    dot(pen, cx, cy - h + h * 0.17, h * 0.17)
+    pen.beginPath()
+    pen.roundRect(cx - h * 0.2, cy - h * 0.62, h * 0.4, h * 0.62, [h * 0.17, h * 0.17, 5, 5])
+    pen.fill()
+    pen.fillStyle = '#fff'
+    dot(pen, ...belly, 6)
+
+    // 접시
+    const same = phase(time, 26.4, 27)
+    const { x: px, y: py } = P.dish
+    const R = P.plate
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = 6
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    dot(pen, px, py, R)
+    pen.restore()
+    pen.strokeStyle = same > 0 ? rgba(MARK, same) : 'rgba(0,0,0,0)'
+    pen.lineWidth = 4
+    pen.beginPath()
+    pen.arc(px, py, R, 0, 7)
+    pen.stroke()
+    pen.strokeStyle = 'rgba(38,56,58,0.13)'
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.arc(px, py, R * 0.83, 0, 7)
+    pen.stroke()
+
+    // 끼니마다 접시의 음식이 입으로 간다
+    const many = kid.eats.length > 3
+    const places = kid.eats.map((f, i) => {
+      if (!many) return [f, px + (i ? 13 : -13), py]
+      const t = -Math.PI / 2 + (i * Math.PI * 2) / kid.eats.length
+      return [f, px + R * 0.6 * Math.cos(t), py + R * 0.6 * Math.sin(t)]
+    })
+    const size = many ? 7.6 : 11.5
+    const meal = Math.floor((time - kid.t) / kid.gap)
+    const eating = meal >= 0 && meal < MEALS
+    const u = eating ? (time - kid.t) / kid.gap - meal : 0
+    const mouth = [cx + 3, cy - h * 0.77]
+    for (const [f, fx, fy] of places) {
+      const go = eating ? phase(u, 0.08, 0.4) : 0
+      const fresh = eating ? phase(u, 0.62, 0.8) : 1 // 다음 끼니가 접시에 놓인다
+      if (go < 1) food(pen, f, mix(fx, mouth[0], go), mix(fy, mouth[1], go) - 10 * Math.sin(Math.PI * go), size * mix(1, 0.35, go))
+      else if (fresh > 0) food(pen, f, fx, fy, size * fresh)
+    }
+
+    // 장 속
+    pen.save()
+    pen.beginPath()
+    pen.ellipse(0, ly, rx, ry, 0, 0, 7)
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.25)'
+    pen.shadowBlur = 7
+    pen.shadowOffsetY = 2
+    pen.fillStyle = 'rgb(232,170,158)'
+    pen.fill()
+    pen.restore()
+    pen.clip()
+    // 융털처럼 안으로 볼록한 장벽
+    pen.fillStyle = 'rgb(253,243,238)'
+    pen.beginPath()
+    for (let i = 0; i <= 180; i++) {
+      const t = (i / 180) * Math.PI * 2
+      const k = 0.9 - 0.035 * (1 + Math.cos(t * 26))
+      pen.lineTo(rx * k * Math.cos(t), ly + ry * k * Math.sin(t))
+    }
+    pen.fill()
+    // 내려온 음식 조각
+    if (eating) {
+      const random = seeded(100 * n + meal)
+      for (const f of kid.eats) {
+        const bits = many ? 2 : 7
+        for (let i = 0; i < bits; i++) {
+          const bx = (random() - 0.5) * 1.35 * rx
+          const by = (random() - 0.5) * 1.2 * ry
+          const v = phase(u, 0.38 + 0.12 * random(), 0.7)
+          const b = v * (1 - phase(u, 0.8, 1))
+          if (b <= 0) continue
+          pen.fillStyle = rgba(FOODS[f].hue, 0.45 * b)
+          pen.fillRect(mix(bx * 0.4, bx, v) - 2, mix(ly - ry, ly + by, v) - 2, 4, 4)
+        }
+      }
+    }
+    for (const c of kid.cells) {
+      const grow = c.born < 0 ? 1 : phase(time, c.born, c.born + 0.9)
+      const die = phase(time, c.dies, c.dies + 0.9)
+      if (grow <= 0 || die >= 1) continue
+      const src = c.from ? c.from.p : c.p
+      const wx = 1.3 * Math.sin(0.9 * time + c.p.wob)
+      const wy = 1.3 * Math.cos(0.8 * time + 1.7 * c.p.wob)
+      const gx = mix(src.x, c.p.x, grow)
+      const gy = mix(src.y, c.p.y, grow)
+      // 네모 자리를 타원 안으로 옮긴다
+      const ex = gx * Math.sqrt(1 - (gy * gy) / 2) * rx * 0.78
+      const ey = gy * Math.sqrt(1 - (gx * gx) / 2) * ry * 0.76
+      const { form, hue } = FOODS[c.f]
+      germ(pen, form, hue, ex + wx, ly + ey + wy, c.p.turn + 0.12 * Math.sin(0.7 * time + c.p.wob), mix(0.86, 0.5, die) * mix(0.6, 1, Math.min(1, grow * 2)), (1 - die) * clamp(grow * 4))
+    }
+    pen.restore()
+    const lit = Math.max(phase(time, 12.6, 13.2) * (1 - phase(time, 15.8, 16.4)) * (early ? 1 : 0), phase(time, 27, 27.6))
+    if (lit > 0) {
+      pen.strokeStyle = rgba(MARK, lit)
+      pen.lineWidth = 4
+      pen.beginPath()
+      pen.ellipse(0, ly, rx, ry, 0, 0, 7)
+      pen.stroke()
+    }
+    const k = count(kid, time)
+    text(pen, L(`세균 ${k}종류`, `${k} kinds of bacteria`), 0, ly + ry + 16, { size: 13, weight: 700, align: 'center' })
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+
+    // 식단이 같은 두 아이를 묶는다
+    const tie = phase(time, MOVE[1], MOVE[1] + 0.7)
+    const names = [L('골고루 먹는 식단', 'Varied diet'), L('몇 가지만 먹는 식단', 'Only a few foods')]
+    if (tie > 0) names.forEach((s, g) => {
+      const box = P.narrow ? [6, 22 + 308 * g, 338, 302] : [8 + 355 * g, 32, 351, 374]
+      pen.fillStyle = `rgba(255,255,255,${0.42 * tie})`
+      pen.beginPath()
+      pen.roundRect(...box, 8)
+      pen.fill()
+      text(pen, s, box[0] + box[2] / 2, box[1] + (P.narrow ? 19 : 22), { size: 15, weight: 600, a: tie, align: 'center' })
+    })
+    text(pen, L('모식도, 연구 자료가 아님', 'Illustration, not study data'), P.W - 12, P.narrow ? 12 : 17, { size: 11, a: 0.8, align: 'right' })
+    KIDS.forEach((kid, n) => child(pen, kid, n, time, view))
+  }
+
+  function caption(time, { L }) {
+    if (time < 5.4) return L('자폐 아이 가운데는 음식을 가려 먹는 아이가 많다. 여기서는 두 아이의 장 속이 같은 종류의 세균으로 시작한다.', 'Many autistic children are selective eaters. Here both children start with the same kinds of gut bacteria.')
+    if (time < 12.2) return L('먹은 음식은 그 음식을 쓰는 세균을 기른다. 먹이가 오지 않는 세균은 끼니마다 줄어든다.', 'Each food feeds the bacteria that use it. Bacteria whose food never arrives dwindle meal after meal.')
+    if (time < MOVE[0]) return L('이 두 아이만 견주면 장내 세균이 자폐와 이어진 것처럼 보인다. 그러나 두 아이는 식단도 다르다.', 'Compare only these two and gut bacteria seem to go with autism. But the two children also differ in what they eat.')
+    if (time < 26.2) return L('이제 골고루 먹는 자폐 아이와 몇 가지만 먹는 진단 없는 아이를 더한다.', 'Now add an autistic child with a varied diet and an undiagnosed child who eats only a few foods.')
+    return L('식단이 같으면 진단이 달라도 장 속이 비슷하다. 247명을 조사한 연구에서 세균은 식단과 뚜렷이 이어졌고 진단과는 거의 이어지지 않았다. 한 시점의 자료라서 진단 전의 영향은 가리지 못한다.', 'With the same diet, the gut looks alike whatever the diagnosis. In the study of 247 children, bacteria were clearly linked to diet but barely to diagnosis. Its single time point cannot rule out effects before diagnosis.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 640] : [722, 420]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('네 아이의 접시와 장 속. 골고루 먹는 두 아이는 자폐 진단이 있든 없든 세균이 여덟 종류다. 몇 가지만 먹는 두 아이는 진단이 있든 없든 네 종류다.', 'Plates and gut bacteria of four children. The two with a varied diet have eight kinds of bacteria, with or without an autism diagnosis. The two who eat only a few foods have four kinds, with or without a diagnosis.'),
+  })
+})()
+</script>
+</body>
+</html>
