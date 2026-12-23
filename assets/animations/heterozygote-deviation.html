@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a straight line leaves behind at a dominant variant</title>
+</head>
+<body>
+<noscript><img src="heterozygote-deviation.png" alt="A straight line fits an additive variant exactly, but at a dominant variant the heterozygotes stay above it" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 15장. 우성 효과를 재는 법. 유전자형별 자료에 직선을 맞추고, 직선을 뺀 뒤 이형접합에 남는 차이를 본다.
+ *
+ * 사람 그림 하나가 한 사람이다. 가산 변이의 평균은 0, 1, 2이고 우성 변이의 평균은 0, 1, 1이다(본문의 값).
+ * A와 B의 빈도가 같으므로 AA, AB, BB의 수는 1:2:1이다. 직선은 그려진 사람 전체에 최소제곱으로 맞춘 것이다.
+ * 우성 변이에서 직선은 0.25, 0.75, 1.25를 지나고, 빼고 남는 평균은 -0.25, +0.25, -0.25다.
+ * 이 모양이 빈도 0.5일 때의 우성 부호화 [-p/(1-p), 1, -(1-p)/p] = [-1, 1, -1]과 같다(Palmer 2023).
+ * 사람마다의 흩어짐은 모의 값이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const UP = [214, 106, 84]
+  const DOWN = [92, 126, 178]
+  const LINE = [150, 112, 168]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  /* ---- 자료 ---- */
+  const COUNT = [12, 24, 12]
+  const SD = 0.21
+  /** 표준정규 분포의 분위수(이분법). 묶음마다 평균이 정확히 0이 된다. */
+  const quantile = (p) => {
+    const cdf = (z) => {
+      let s = 0
+      for (let i = 0; i < 400; i++) s += Math.exp(-0.5 * (((i + 0.5) / 400) * z) ** 2)
+      return 0.5 + (s * z) / 400 / Math.sqrt(2 * Math.PI)
+    }
+    let [lo, hi] = [-4, 4]
+    for (let i = 0; i < 40; i++) {
+      const m = (lo + hi) / 2
+      if (cdf(m) < p) lo = m
+      else hi = m
+    }
+    return (lo + hi) / 2
+  }
+  const NOISE = COUNT.map((n) => Array.from({ length: n }, (_, i) => SD * quantile((i + 0.5) / n)))
+  const VARIANTS = [{ mean: [0, 1, 2] }, { mean: [0, 1, 1] }]
+  VARIANTS.forEach((v, k) => {
+    const random = seeded(3 + k)
+    v.people = []
+    COUNT.forEach((n, x) => NOISE[x].forEach((e) => v.people.push({ x, y: v.mean[x] + e, at: random() })))
+    const n = v.people.length
+    const mx = v.people.reduce((s, p) => s + p.x, 0) / n
+    const my = v.people.reduce((s, p) => s + p.y, 0) / n
+    v.slope = v.people.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / v.people.reduce((s, p) => s + (p.x - mx) ** 2, 0)
+    v.base = my - v.slope * mx
+    v.middle = my
+    v.fit = (x) => v.base + v.slope * x
+  })
+  // 처음 소개하는 사람: 가산 변이의 AB 가운데 평균에 가장 가까운 사람
+  const LEAD = VARIANTS[0].people.filter((p) => p.x === 1).reduce((a, b) => (Math.abs(b.y - 1) < Math.abs(a.y - 1) ? b : a))
+
+  /* ---- 시각(초) ---- */
+  const SHRINK = [3.6, 4.8]
+  const ARRIVE = [5, 8.4]
+  const MEANS = 9.2
+  const TILT = [11, 13.6]
+  const GAP = 15.2
+  const DROP = [19.4, 23]
+  const LEFT = 23.6
+  const SECONDS = 31
+
+  /* ---- 배치 ---- */
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 508, x0: [8, 179], w: 163, dx: 52, unit: 62, top: [48, 280], zero: 238, pair: 306, bottom: [352, 492], flat: 432, s: 0.82, title: 13 }
+      : { narrow, W: 722, H: 500, x0: [18, 371], w: 333, dx: 104, unit: 64, top: [44, 276], zero: 234, pair: 303, bottom: [350, 484], flat: 426, s: 1, title: 14 }
+    // 사람이 겹치지 않게 옆으로 비켜 세운다
+    const w = 8.4 * P.s
+    const h = 15.5 * P.s
+    for (const v of VARIANTS) {
+      const put = []
+      for (const p of [...v.people].sort((a, b) => Math.abs(a.y - v.mean[a.x]) - Math.abs(b.y - v.mean[b.x]))) {
+        for (let i = 0; ; i++) {
+          const dx = ((i + 1) >> 1) * (i % 2 ? 1 : -1) * w * 0.5
+          if (put.some((q) => q.x === p.x && Math.abs(q.dx - dx) < w && Math.abs(q.y - p.y) * P.unit < h)) continue
+          p.dx = dx
+          put.push(p)
+          break
+        }
+      }
+    }
+  }
+  const colX = (k, x) => P.x0[k] + P.w / 2 + (x - 1) * P.dx
+  const topY = (y) => P.zero - y * P.unit
+  const flatY = (y) => P.flat - y * P.unit
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  /** 사람. (x, y)는 몸의 가운데다. */
+  function person(pen, x, y, s, color, a) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, y - 4.9 * s, 2.5 * s, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - 3.4 * s, y - 1.7 * s, 6.8 * s, 9 * s, [3.2 * s, 3.2 * s, 1.2 * s, 1.2 * s])
+    pen.fill()
+  }
+
+  /** 상동 염색체 한 쌍. 띠가 변이 자리이고 글자가 대립유전자다. */
+  function pair(pen, x, y, copies, s, a) {
+    if (a <= 0) return
+    for (const side of [0, 1]) {
+      const cx = x + (side - 0.5) * 17 * s
+      const w = 12 * s
+      const h = 44 * s
+      const allele = side >= 2 - copies ? 'B' : 'A'
+      pen.save()
+      pen.globalAlpha = a
+      pen.beginPath()
+      // 동원체가 잘록한 모양
+      const [l, r, t, b, c] = [cx - w / 2, cx + w / 2, y - h / 2, y + h / 2, y - h * 0.2]
+      pen.moveTo(l, t + w / 2)
+      pen.arc(cx, t + w / 2, w / 2, Math.PI, 0)
+      pen.lineTo(r, c - 3 * s)
+      pen.quadraticCurveTo(r - 3.4 * s, c, r, c + 3 * s)
+      pen.lineTo(r, b - w / 2)
+      pen.arc(cx, b - w / 2, w / 2, 0, Math.PI)
+      pen.lineTo(l, c + 3 * s)
+      pen.quadraticCurveTo(l + 3.4 * s, c, l, c - 3 * s)
+      pen.closePath()
+      pen.fillStyle = '#b9c8c8'
+      pen.fill()
+      pen.fillStyle = allele === 'B' ? rgba(TEAL) : '#fff'
+      pen.fillRect(l, y - 1 * s, w, 14 * s)
+      pen.restore()
+      text(pen, allele, cx, y + 6.4 * s, { size: 11 * s, weight: 700, color: allele === 'B' ? [255, 255, 255] : INK, a, align: 'center' })
+    }
+  }
+
+  function card(pen, x, [y0, y1], w, a) {
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.16)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.fillRect(x, y0, w, y1 - y0)
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const shrink = phase(time, ...SHRINK)
+    const drop = phase(time, ...DROP)
+    const below = phase(time, DROP[0] - 0.7, DROP[0])
+    const pw = 26 * P.s // 평균 막대의 반 너비
+    const reach = P.narrow ? 0.42 : 0.4 // 직선이 바깥으로 나가는 길이
+
+    VARIANTS.forEach((v, k) => {
+      const on = k === 0 ? 1 : phase(time, SHRINK[1] - 0.5, SHRINK[1])
+      const x0 = P.x0[k]
+      card(pen, x0, P.top, P.w, on)
+      const names = k === 0 ? [L('가산 변이', 'Additive variant'), '0–1–2'] : [L('우성 변이', 'Dominant variant'), '0–1–1']
+      text(pen, names[0], x0 + 1, P.top[0] - 17, { size: P.title, weight: 600, a: on })
+      const shown = phase(time, MEANS, MEANS + 0.6)
+      text(pen, names[1], x0 + P.w - 1, P.top[0] - 17, { size: P.title, weight: 700, a: on * shown, align: 'right' })
+      text(pen, L('형질 값 ↑', 'Trait value ↑'), x0 + 8, P.top[0] + 13, { size: 11, a: 0.85 * on })
+
+      for (const x of [0, 1, 2]) {
+        const lead = k === 0 && x === 1
+        // 처음 소개한 사람의 염색체 한 쌍이 AB 자리로 내려온다
+        const s = lead ? mix(1.55, P.narrow ? 0.78 : 0.86, shrink) : P.narrow ? 0.78 : 0.86
+        const px = colX(k, x) + (lead ? mix(36, 0, shrink) : 0)
+        const py = lead ? mix(topY(LEAD.y), P.pair, shrink) : P.pair
+        pair(pen, px, py, x, s, lead ? phase(time, 0.9, 1.5) : on * phase(time, SHRINK[1] - 0.3, SHRINK[1] + 0.2))
+        text(pen, ['AA', 'AB', 'BB'][x], colX(k, x), P.pair + (P.narrow ? 25 : 28), { size: 12, weight: 600, a: on * phase(time, SHRINK[1] - 0.3, SHRINK[1] + 0.2), align: 'center' })
+      }
+      if (below > 0) {
+        card(pen, x0, P.bottom, P.w, below)
+        text(pen, L('직선을 뺀 뒤', 'After removing the line'), x0 + 8, P.bottom[0] + 13, { size: 11, a: 0.85 * phase(time, DROP[1] - 0.5, DROP[1]) })
+      }
+
+      /* 사람 */
+      const calm = phase(time, MEANS, MEANS + 0.8) // 평균이 나오면 사람은 옅어진다
+      for (const p of v.people) {
+        const x = colX(k, p.x) + p.dx
+        if (p === LEAD) {
+          person(pen, mix(colX(0, 1) - 30, x, shrink), topY(p.y), mix(6, P.s, shrink), TEAL, phase(time, 0.2, 0.8) * mix(1, 0.42, calm))
+        } else {
+          const t = mix(ARRIVE[0], ARRIVE[1] - 0.7, p.at)
+          const u = phase(time, t, t + 0.7)
+          person(pen, x, topY(p.y) - 22 * (1 - u), P.s, TEAL, u * mix(0.9, 0.42, calm))
+        }
+        if (drop > 0) person(pen, x, mix(topY(p.y), flatY(p.y - v.fit(p.x)), drop), P.s, TEAL, 0.42 * Math.min(1, drop * 4))
+      }
+
+      /* 최소제곱 직선 */
+      const lineOn = phase(time, TILT[0] - 0.6, TILT[0])
+      const slope = v.slope * phase(time, ...TILT)
+      const stroke = (y, a) => {
+        if (a <= 0) return
+        pen.strokeStyle = rgba(LINE, a)
+        pen.lineWidth = 2.5
+        pen.beginPath()
+        pen.moveTo(colX(k, -reach), y(-reach))
+        pen.lineTo(colX(k, 2 + reach), y(2 + reach))
+        pen.stroke()
+      }
+      stroke((x) => topY(v.middle + slope * (x - 1)), lineOn)
+      stroke((x) => mix(topY(v.fit(x)), flatY(0), drop), Math.min(1, drop * 4))
+
+      /* 평균과, 평균이 직선에서 벗어난 만큼 */
+      for (const x of [0, 1, 2]) {
+        const cx = colX(k, x)
+        const rest = v.mean[x] - v.fit(x)
+        const bar = (y, a) => {
+          if (a <= 0) return
+          pen.fillStyle = rgba(INK, a)
+          pen.fillRect(cx - pw / 2 - 4, y - 1.75, pw + 8, 3.5)
+        }
+        const gap = (y0, y1, a, lit) => {
+          if (a <= 0 || Math.abs(rest) < 0.01) return
+          if (lit > 0) {
+            pen.fillStyle = rgba(MARK, 0.75 * lit)
+            pen.fillRect(cx - 11, Math.min(y0, y1) - 5, 22, Math.abs(y1 - y0) + 10)
+          }
+          pen.fillStyle = rgba(rest > 0 ? UP : DOWN, a)
+          pen.fillRect(cx - 5, Math.min(y0, y1), 10, Math.abs(y1 - y0))
+        }
+        const g = phase(time, GAP + (x === 1 ? 0 : 1), GAP + (x === 1 ? 0.7 : 1.7))
+        const yf = topY(v.fit(x))
+        const ym = topY(v.mean[x])
+        gap(yf, mix(yf, ym, g), g > 0 ? 1 : 0, g * (1 - phase(time, DROP[0] - 0.8, DROP[0])))
+        bar(ym, phase(time, MEANS, MEANS + 0.6))
+        if (drop > 0) {
+          const a = Math.min(1, drop * 4)
+          gap(mix(yf, flatY(0), drop), mix(ym, flatY(rest), drop), a, 0)
+          bar(mix(ym, flatY(rest), drop), a)
+        }
+      }
+
+      /* 남은 모양 */
+      const left = phase(time, LEFT, LEFT + 0.9)
+      if (left > 0) {
+        pen.strokeStyle = rgba(INK, 0.9 * left)
+        pen.lineWidth = 1.5
+        pen.setLineDash([4, 3])
+        pen.beginPath()
+        for (const x of [0, 1, 2]) pen.lineTo(colX(k, x), flatY(v.mean[x] - v.fit(x)))
+        pen.stroke()
+        pen.setLineDash([])
+        const words = k === 0 ? L('남는 것이 없다', 'Nothing left') : L('AB만 높다', 'AB stands above')
+        text(pen, words, P.narrow ? x0 + 8 : x0 + P.w - 8, P.bottom[0] + (P.narrow ? 29 : 13), { size: 12, weight: 700, color: k ? UP : INK, a: left, align: P.narrow ? 'left' : 'right' })
+      }
+    })
+  }
+
+  function caption(time, { L }) {
+    if (time < 4.6) return L('이 사람은 A 하나와 B 하나를 지녀 유전자형이 AB다. 서 있는 높이가 이 사람의 형질 값이다.', 'This person carries one A and one B, so the genotype is AB. How high they stand is their trait value.')
+    if (time < MEANS) return L('B를 0개, 1개, 2개 지닌 사람을 나누어 세운다. 왼쪽과 오른쪽은 서로 다른 변이다. (모의 데이터)', 'People line up by how many copies of B they carry: 0, 1 or 2. Left and right are two different variants. (Simulated data)')
+    if (time < TILT[0] - 0.4) return L('가로 막대는 유전자형마다의 평균이다. 왼쪽은 B마다 같은 만큼 오르고, 오른쪽은 B 하나로 이미 다 오른다.', 'The bars mark the average of each genotype. On the left every B adds the same amount. On the right one B is already enough.')
+    if (time < GAP - 0.2) return L('모든 사람에게 가장 가까운 직선을 맞춘다. 이 직선이 가산 효과다. 우성 변이에서도 직선은 위로 기운다.', 'Fit the straight line that comes closest to everyone. This line is the additive effect, and it rises even for the dominant variant.')
+    if (time < DROP[0] - 0.4) return L('왼쪽 직선은 세 평균을 모두 지난다. 오른쪽에서는 AB가 직선보다 위에, AA와 BB가 아래에 있다.', 'On the left the line passes through all three averages. On the right AB lies above the line, and AA and BB lie below it.')
+    if (time < LEFT) return L('각 사람의 값에서 직선의 높이를 뺀다. 가산 효과로 설명되는 만큼이 사라진다.', 'Subtract the height of the line from every person. Everything the additive effect explains is gone.')
+    return L('왼쪽에는 차이가 남지 않는다. 오른쪽에는 AB가 AA와 BB보다 높은 모양이 남고, 이것이 우성 효과로 재는 부분이다.', 'On the left no difference remains. On the right AB still stands above both AA and BB, and that is what gets measured as the dominance effect.')
+  }
+
+  conceptAnimation({
+    seconds: SECONDS,
+    size: ({ narrow }) => (narrow ? [350, 508] : [722, 500]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('유전자형 AA, AB, BB별 형질 값에 직선을 맞춘다. 가산 변이는 직선을 빼면 차이가 남지 않고, 우성 변이는 AB가 AA와 BB보다 높게 남는다.', 'A straight line is fitted to trait values for genotypes AA, AB and BB. After the line is removed, nothing is left at the additive variant, while AB stays above AA and BB at the dominant variant.'),
+  })
+})()
+</script>
+</body>
+</html>

@@ -87,6 +87,14 @@ Notice the dominance encoding: it's 0–1–0. This captures whether being a het
 
 The key word here is "orthogonalized." In math, orthogonal means "independent" or "perpendicular"—two things that don't overlap. By orthogonalizing the dominance encoding, the analysis ensures that additive and dominance effects are statistically independent. Each one captures its own unique contribution to the trait.
 
+<iframe src="../assets/animations/heterozygote-deviation.html" title="What a straight line leaves behind at a dominant variant" loading="lazy" style="display:block;width:100%;height:600px;margin:1.5em 0 1em;border:0">
+
+![What a straight line leaves behind at a dominant variant](../assets/animations/heterozygote-deviation.png)
+
+</iframe>
+
+The animation shows where the 0–1–0 shape comes from. Each figure is one simulated person, sorted by genotype at two variants, one additive (0–1–2) and one dominant (0–1–1), with alleles A and B equally common. The best-fitting straight line is the additive effect, and it rises at both variants. Once that line is subtracted, the three genotypes at the additive variant are level, but at the dominant variant AB still stands above both AA and BB. That leftover is what the dominance encoding measures.
+
 ---
 
 ### Explaining "Orthogonalized Dominance" Without Math
@@ -118,6 +126,14 @@ Here's what was found:
 - The **dominance component** was detected at **183 genomic loci**, but it accounted for only about **0.5% of the additive variance** on average.
 
 In other words, dominance effects are real—they exist—but they're rare and weak compared to additive effects. For the vast majority of traits, what matters is the cumulative sum of thousands of small additive variants, not a handful of dominant ones.
+
+<iframe src="../assets/animations/sum-across-genome.html" title="Additive and dominance effects added up along the genome" loading="lazy" style="display:block;width:100%;height:582px;margin:1.5em 0 1em;border:0">
+
+![Additive and dominance effects added up along the genome](../assets/animations/sum-across-genome.png)
+
+</iframe>
+
+The animation adds up these effects along chromosomes 1 to 22 for 40 simulated people at 1,000 variants. One variant moves a person only slightly, but the additive effects together carry people far apart. The lower panel adds the dominance deviations of the same people at the same variants, on the same scale, with their variance set to 0.5% of the additive variance. Everyone ends with nearly the same trait value.
 
 One more thing: the additive and dominance components were **orthogonal**—statistically independent. This means they captured genuinely different aspects of genetic architecture. Additive effects tell you how many effect alleles you carry. Dominance effects tell you whether being a heterozygote gives you something special.
 

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small effects added up along the genome</title>
+</head>
+<body>
+<noscript><img src="sum-across-genome.png" alt="Additive effects summed along 22 chromosomes spread people apart, while dominance effects summed over the same loci hardly do" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 15장. 작은 효과가 유전체를 따라 더해져 사람 사이의 차이가 되는 과정. 같은 사람, 같은 자리에서
+ * 가산 효과의 합과 우성 효과의 합을 같은 눈금으로 견준다.
+ *
+ * 실제 값: 염색체 1~22번의 길이(GRCh38). 우성 분산 = 가산 분산의 0.5%(본문의 값).
+ * 모의 값: 변이 자리 1,000곳의 위치, 빈도, 효과와 40명의 유전자형(하디-바인베르크 비율로 뽑는다).
+ *   가산: a * (x - 2p). 우성: d * [-p/(1-p), 1, -(1-p)/p][x] (Palmer 2023의 우성 부호화, 분산이 d^2이다).
+ *   첫 여덟 자리는 확대해 보여 주므로 간격과 효과의 크기를 고르게 두었다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const UP = [214, 106, 84]
+  const DOWN = [92, 126, 178]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  /* ---- 유전체와 사람 ---- */
+  const MB = [248.956, 242.194, 198.295, 190.215, 181.538, 170.806, 159.346, 145.139, 138.395, 133.797, 135.087, 133.275, 114.364, 107.044, 101.991, 90.338, 83.257, 80.373, 58.618, 64.444, 46.71, 50.818]
+  const START = MB.map((_, i) => MB.slice(0, i).reduce((s, v) => s + v, 0))
+  const GENOME = MB.reduce((s, v) => s + v, 0)
+  const LOCI = 1000
+  const PEOPLE = 40
+  const NEAR = 8 // 확대해서 보여 주는 자리의 수
+  const NEARMB = 26
+  const random = seeded(438)
+  const normal = () => Math.sqrt(-2 * Math.log(random() + 1e-12)) * Math.cos(2 * Math.PI * random())
+  const sites = Array.from({ length: LOCI }, (_, i) => ({
+    at: i < NEAR ? 2.6 + i * 3 + 0.8 * (random() - 0.5) : NEARMB + random() * (GENOME - NEARMB),
+    p: i < NEAR ? 0.3 + 0.2 * random() : 0.05 + 0.45 * random(),
+    a: i < NEAR ? (random() < 0.5 ? -1 : 1) * (0.8 + 0.8 * random()) : normal(),
+    d: normal(),
+  })).sort((s, t) => s.at - t.at)
+  const va = sites.reduce((s, v) => s + 2 * v.p * (1 - v.p) * v.a ** 2, 0)
+  const vd = sites.reduce((s, v) => s + v.d ** 2, 0)
+  for (const v of sites) {
+    v.a /= Math.sqrt(va) // 가산 효과의 합의 표준편차를 1로 둔다
+    v.d *= Math.sqrt(0.005 / vd)
+  }
+  const people = Array.from({ length: PEOPLE }, (_, n) => {
+    const add = [0]
+    const dom = [0]
+    const copies = []
+    const strands = []
+    sites.forEach(({ p, a, d }, i) => {
+      const s = [random() < p ? 1 : 0, random() < p ? 1 : 0]
+      const x = s[0] + s[1]
+      strands.push(s)
+      copies.push(x)
+      add.push(add[i] + a * (x - 2 * p))
+      dom.push(dom[i] + d * [-p / (1 - p), 1, -(1 - p) / p][x])
+    })
+    return { add, dom, copies, strands, slot: ((n * 17) % PEOPLE) / (PEOPLE - 1) }
+  })
+  const ME = people[0]
+
+  /* ---- 시각(초) ---- */
+  const WALK = [1.6, 8]
+  const OUT = [8.8, 11.4]
+  const REST = [11.4, 15.2]
+  const ALL = [16.4, 21]
+  const DOM = [22.6, 26.6]
+  const SECONDS = 31
+
+  /* ---- 배치 ---- */
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 456, x0: 14, w: 246, card: [8, 334], end: [272, 334], top: [34, 270], mid: 152, sd: 39, strip: 294, low: [350, 444], flat: 400, s: 0.82, near: 20, title: 13 }
+      : { narrow, W: 722, H: 482, x0: 26, w: 560, card: [18, 686], end: [602, 692], top: [36, 284], mid: 160, sd: 41, strip: 309, low: [362, 470], flat: 420, s: 1, near: 24, title: 14 }
+    P.nums = narrow ? [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22]
+    const far = Math.max(...people.flatMap((p) => p.add.map(Math.abs)))
+    P.sd = Math.min(P.sd, (P.top[1] - P.mid - 8) / far) // 가장 멀리 간 사람도 카드 안에 든다
+    for (const p of people) {
+      for (const key of ['add', 'dom']) {
+        const path = new Path2D()
+        const y0 = key === 'add' ? P.mid : P.flat
+        path.moveTo(P.x0, y0)
+        sites.forEach((v, i) => {
+          const x = P.x0 + (v.at / GENOME) * P.w
+          path.lineTo(x, y0 - p[key][i + 1] * P.sd)
+        })
+        path.lineTo(P.x0 + P.w, y0 - p[key][LOCI] * P.sd)
+        p[key + 'Path'] = path
+      }
+    }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function person(pen, x, y, s, color, a) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, y - 4.9 * s, 2.5 * s, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - 3.4 * s, y - 1.7 * s, 6.8 * s, 9 * s, [3.2 * s, 3.2 * s, 1.2 * s, 1.2 * s])
+    pen.fill()
+  }
+  function card(pen, [y0, y1], a) {
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.16)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.fillRect(P.card[0], y0, P.card[1], y1 - y0)
+    pen.restore()
+  }
+  const slotX = (p) => mix(P.end[0] + 5, P.end[1] - 5, p.slot)
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const z = phase(time, ...OUT) // 0 확대, 1 유전체 전체
+    const sx = P.w / (NEARMB ** (1 - z) * GENOME ** z) // 1 Mb의 너비
+    const sy = P.sd * P.near ** (1 - z)
+    const X = (mb) => P.x0 + mb * sx
+
+    /* 카드 */
+    card(pen, P.top, 1)
+    text(pen, L('가산 효과의 합', 'Additive effects, added up'), P.card[0] + 1, P.top[0] - 15, { size: P.title, weight: 600 })
+    pen.fillStyle = rgba(INK, 0.3)
+    pen.fillRect(P.x0, P.mid - 0.5, P.card[0] + P.card[1] - P.x0 - 8, 1)
+    text(pen, L('형질 값 ↑', 'Trait value ↑'), P.card[0] + 8, P.top[0] + 13, { size: 11, a: 0.85 })
+    text(pen, L('평균', 'average'), P.card[0] + P.card[1] - 8, P.mid + 10, { size: 11, a: 0.85 * (1 - phase(time, REST[1] - 1, REST[1] - 0.4)), align: 'right' })
+    const low = phase(time, DOM[0] - 1.2, DOM[0] - 0.4)
+    if (low > 0) {
+      card(pen, P.low, low)
+      text(pen, L('우성 효과의 합 (같은 사람, 같은 눈금)', P.narrow ? 'Dominance effects (same people and scale)' : 'Dominance effects, added up (same people, same scale)'), P.card[0] + 1, P.low[0] - 14, { size: P.title - (P.narrow ? 1 : 0), weight: 600, a: low })
+      pen.fillStyle = rgba(INK, 0.3 * low)
+      pen.fillRect(P.x0, P.flat - 0.5, P.card[0] + P.card[1] - P.x0 - 8, 1)
+    }
+
+    /* 읽는 자리 */
+    const clip = (x1, draw) => {
+      pen.save()
+      pen.beginPath()
+      pen.rect(P.x0 - 1, P.top[0], Math.max(0, x1 - P.x0 + 1), P.low[1] - P.top[0])
+      pen.clip()
+      draw()
+      pen.restore()
+    }
+    const head = (x, y0, y1, a) => {
+      if (a <= 0) return
+      pen.fillStyle = rgba(MARK, 0.8 * a)
+      pen.fillRect(x - 2, y0, 4, y1 - y0)
+    }
+
+    /* 염색체 한 쌍씩 */
+    const thick = mix(15, 6, z)
+    const gap = mix(4, 2, z)
+    const row = (s) => P.strip + (s - 0.5) * (thick + gap)
+    pen.save()
+    pen.beginPath()
+    pen.rect(P.x0 - 1, P.strip - 40, P.w + 2, 80)
+    pen.clip()
+    MB.forEach((mb, c) => {
+      const l = X(START[c]) + 0.8
+      const r = X(START[c] + mb) - 0.8
+      if (l > P.x0 + P.w + 4) return
+      pen.fillStyle = c % 2 ? '#9fb3b3' : '#b9c8c8'
+      for (const s of [0, 1]) {
+        pen.beginPath()
+        pen.roundRect(l, row(s) - thick / 2, r - l, thick, Math.min(thick / 2, (r - l) / 2))
+        pen.fill()
+      }
+    })
+    pen.restore()
+    const nums = phase(time, OUT[1] - 0.5, OUT[1])
+    for (const n of P.nums) text(pen, String(n), X(START[n - 1] + MB[n - 1] / 2), P.strip + 18, { size: 11, a: nums, align: 'center' })
+    text(pen, L('염색체', 'Chr'), P.x0 + P.w + 7, P.strip + (P.narrow ? 0 : 0), { size: 11, a: nums })
+    text(pen, L('1번 염색체의 시작 부분, 한 쌍', 'Start of chromosome 1, both copies'), P.x0, P.strip + 30, { size: 11, a: 0.9 * (1 - phase(time, OUT[0], OUT[0] + 0.5)) })
+
+    /* 1. 한 사람의 첫 자리들 */
+    const walked = clamp((time - WALK[0]) / (WALK[1] - WALK[0])) * NEAR
+    const close = 1 - phase(time, OUT[0], OUT[0] + 1)
+    for (let i = 0; i < NEAR; i++) {
+      const v = sites[i]
+      const x = X(v.at)
+      const read = clamp((walked - i) * 1.6)
+      for (const s of [0, 1]) {
+        const b = ME.strands[i][s]
+        const w = P.narrow ? 13 : 16
+        pen.fillStyle = b ? rgba(TEAL, close) : `rgba(255,255,255,${close})`
+        pen.fillRect(x - w / 2, row(s) - thick / 2, w, thick)
+        text(pen, b ? 'B' : 'A', x, row(s) + 0.5, { size: 11, weight: 700, color: b ? [255, 255, 255] : INK, a: close, align: 'center' })
+      }
+      if (read > 0 && read < 1) head(x, P.top[0] + 26, P.strip - thick - gap / 2 - 1, Math.sin(Math.PI * read))
+    }
+    if (time < REST[0] + 0.01) {
+      const reach = walked >= NEAR ? NEARMB : mix(walked < 1 ? 0 : sites[Math.floor(walked) - 1].at, sites[Math.floor(walked)].at, clamp((walked % 1) * 1.6))
+      let y = P.mid
+      const seg = (x1, y1, x2, y2, color, w) => {
+        pen.strokeStyle = rgba(color)
+        pen.lineWidth = w
+        pen.beginPath()
+        pen.moveTo(x1, y1)
+        pen.lineTo(x2, y2)
+        pen.stroke()
+      }
+      let from = 0
+      for (let i = 0; i < NEAR; i++) {
+        const go = clamp((walked - i - 0.45) / 0.45)
+        const to = Math.min(reach, sites[i].at)
+        if (to > from) seg(X(from), y, X(to), y, INK, 2)
+        if (go <= 0) break
+        const next = P.mid - mix(ME.add[i], ME.add[i + 1], go) * sy
+        seg(X(to), y, X(to), next, z > 0.35 ? INK : next < y ? UP : DOWN, mix(6, 2, clamp(z * 2)))
+        y = next
+        from = to
+        if (i === NEAR - 1) seg(X(from), y, X(mix(from, NEARMB, go)), y, INK, 2)
+      }
+      const near = 1 - phase(time, OUT[0], OUT[0] + 0.8)
+      if (time > 0.4) person(pen, X(walked >= NEAR ? NEARMB : Math.min(reach, NEARMB)) + (P.narrow ? 2 : 6), y, mix(1, 1.7, near), UP, phase(time, 0.4, 1))
+    }
+
+    /* 2. 나머지 유전체와 다른 사람들 */
+    const from = P.x0 + (NEARMB / GENOME) * P.w
+    const mine = mix(from, P.x0 + P.w, clamp((time - REST[0]) / (REST[1] - REST[0])))
+    const every = mix(P.x0, P.x0 + P.w, clamp((time - ALL[0]) / (ALL[1] - ALL[0])))
+    if (time > ALL[0]) {
+      clip(every, () => {
+        pen.lineWidth = 0.8
+        pen.strokeStyle = rgba(TEAL, 0.32)
+        for (const p of people) if (p !== ME) pen.stroke(p.addPath)
+      })
+      if (every < P.x0 + P.w) head(every, P.top[0] + 22, P.strip - 9, 1)
+    }
+    if (time > REST[0]) {
+      clip(mine, () => {
+        pen.lineWidth = 2
+        pen.strokeStyle = rgba(UP)
+        pen.stroke(ME.addPath)
+      })
+      if (mine < P.x0 + P.w) head(mine, P.top[0] + 22, P.strip - 9, 1)
+    }
+    /* 3. 우성 효과 */
+    const dom = mix(P.x0, P.x0 + P.w, clamp((time - DOM[0]) / (DOM[1] - DOM[0])))
+    if (time > DOM[0]) {
+      clip(dom, () => {
+        pen.lineWidth = 0.8
+        pen.strokeStyle = rgba(TEAL, 0.32)
+        for (const p of people) if (p !== ME) pen.stroke(p.domPath)
+        pen.lineWidth = 2
+        pen.strokeStyle = rgba(UP)
+        pen.stroke(ME.domPath)
+      })
+      if (dom < P.x0 + P.w) head(dom, P.strip + 28, P.low[1] - 6, 1)
+    }
+
+    /* 끝에 선 사람들 */
+    const stand = (p, key, y0, at) => {
+      const u = phase(time, at, at + 0.6)
+      if (u <= 0) return
+      const y = y0 - p[key][LOCI] * P.sd
+      person(pen, mix(P.x0 + P.w, slotX(p), u), y, P.s * (p === ME ? 1.25 : 1), p === ME ? UP : TEAL, u * (p === ME ? 1 : 0.8))
+    }
+    for (const [key, y0, others, own] of [['add', P.mid, ALL[1], REST[1]], ['dom', P.flat, DOM[1], DOM[1]]]) {
+      for (const p of people) if (p !== ME) stand(p, key, y0, others)
+      stand(ME, key, y0, own)
+    }
+  }
+
+  function caption(time, { L }) {
+    if (time < WALK[1] + 0.6) return L('한 사람의 염색체를 따라가며 변이 자리를 하나씩 읽는다. 자리마다 지닌 대립유전자에 따라 형질 값이 조금 오르거나 내린다.', 'Follow one person along the chromosomes, one variant at a time. At each, the alleles they carry nudge the trait slightly up or down.')
+    if (time < REST[1] + 0.8) return L('유전체 전체로 넓히면 한 자리의 효과는 보이지 않을 만큼 작다. 1,000곳의 효과가 더해져 이 사람의 위치가 정해진다. (모의 데이터)', 'Across the whole genome a single step is too small to see. The sum over 1,000 variants decides where this person ends up. (Simulated data)')
+    if (time < DOM[0] - 1) return L('다른 39명도 같은 1,000곳을 읽는다. 저마다 다른 대립유전자를 지녀 서로 멀리 벌어진다.', 'Now 39 more people, read at the same 1,000 variants. Each carries a different set of alleles, and they spread far apart.')
+    if (time < DOM[1] + 0.4) return L('같은 사람, 같은 자리에서 이번에는 이형접합이 직선에서 벗어난 만큼만 더한다. 우성 분산은 본문의 값인 가산 분산의 0.5%로 두었다.', 'Same people, same variants, but now add only the dominance deviations. Their variance is set to 0.5% of the additive variance, the value given in the text.')
+    return L('우성 효과도 자리마다 있지만 다 더해도 사람들의 형질 값은 거의 같다. 사람 사이의 차이는 대부분 가산 효과의 합이다.', 'The dominance deviations are there, but even added up they leave everyone with almost the same trait value. Most of the difference between people is the additive sum.')
+  }
+
+  conceptAnimation({
+    seconds: SECONDS,
+    size: ({ narrow }) => (narrow ? [350, 456] : [722, 482]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('40명의 형질 값이 염색체 1번부터 22번까지 1,000개 변이의 효과를 더하며 달라진다. 가산 효과의 합은 사람들을 넓게 벌리고, 우성 효과의 합은 거의 벌리지 않는다.', 'Trait values of 40 people as the effects of 1,000 variants are added from chromosome 1 to 22. Additive effects spread the people widely, dominance effects hardly at all.'),
+  })
+})()
+</script>
+</body>
+</html>
