@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a stalled replication fork switches templates</title>
+</head>
+<body>
+<noscript><img src="template-switching.png" alt="A new DNA strand leaves its fork after segment 3, copies segment 11 at another fork, and returns at segment 5" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 13장. 복제 포크의 정지와 주형 교체(FoSTeS).
+ *
+ * 번호는 염색체에서의 순서다. 첫 포크의 새 가닥은 1, 2, 3을 복사하고 4의 손상 앞에서 멈춘다. 가닥의 끝이
+ * 떨어져 나와 다른 포크의 드러난 주형 11에 붙어 복사를 이어 가고, 다시 첫 포크로 돌아와 5부터 복사한다.
+ * 끝의 몇 염기가 옮겨 간 자리의 주형과 짝을 이룬다(미세상동성). 새 가닥의 순서는 TRACK에서 나온다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const HOME = [45, 106, 106]
+  const AWAY = [214, 106, 84]
+  const PALE = [150, 166, 168]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // 새 가닥이 복사하는 순서: [구간, 포크, 시작, 끝]
+  const TRACK = [
+    [1, 0, -2, -1], [2, 0, 0.4, 2.2], [3, 0, 2.2, 4],
+    [11, 1, 10.6, 13.8],
+    [5, 0, 18.2, 20], [6, 0, 20, 21.8],
+  ]
+  const GRIPS = ['CAG', 'TTC'] // 갈아탈 때 새 가닥의 끝 염기. 좁은 화면에서는 끝 두 개만 보인다
+  const STALL = 4
+  const HOP = [7.4, 9.8] // 첫 포크에서 둘째 포크로
+  const BACK = [15, 17.4] // 다시 첫 포크로
+  const REST = [21.8, 22.8] // 나머지 염색체가 이어진다
+  const NAME = 23.4
+  const END = 29
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const seg = narrow ? 44 : 82
+    const x0 = narrow ? 10 : 34
+    const col = narrow ? 32 : 60
+    P = {
+      W, H: narrow ? 480 : 480, seg, x0, narrow, font: view.font, h: narrow ? 16 : 19,
+      y: narrow ? [78, 254] : [76, 256], off: narrow ? 21 : 25, // 주형과 새 가닥의 간격
+      rows: [364, 432], col, rx: narrow ? 15 : 60, dots: narrow ? 28 : 56,
+    }
+    P.grip = GRIPS.map((s) => (narrow ? s.slice(-2) : s))
+    P.lw = narrow ? 11 : 13 // 글자 한 칸
+    P.hold = P.grip[0].length * P.lw // 끝 염기들의 너비
+    // 첫 포크의 1구간과 둘째 포크의 9구간이 시작하는 자리. 11은 4의 바로 아래에 온다.
+    P.start = [x0, x0 + 3 * seg - 2 * seg]
+  }
+  const X = (n) => (n < 9 ? P.start[0] + (n - 1) * P.seg : P.start[1] + (n - 9) * P.seg)
+  const hue = (n) => (n < 9 ? HOME : AWAY)
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  /** 가닥의 한 구간. solid는 새로 만든 가닥, 아니면 주형이다. part는 그린 비율, trim은 따로 그릴 끝 염기의 너비다. */
+  function piece(pen, n, x, y, w, solid, part = 1, alpha = 1, trim = 0) {
+    if (part <= 0 || alpha <= 0) return
+    const { h, narrow } = P
+    pen.globalAlpha = alpha
+    pen.fillStyle = solid ? rgba(hue(n), 1) : '#fff'
+    const shown = solid ? Math.min(w * part, w - trim) : w
+    pen.fillRect(x, y - h / 2, shown, h)
+    if (!solid) {
+      pen.fillStyle = rgba(hue(n), 0.2)
+      pen.fillRect(x, y - h / 2, shown, h)
+      pen.strokeStyle = rgba(hue(n), 0.75)
+      pen.lineWidth = 1.2
+      pen.strokeRect(x + 0.6, y - h / 2 + 0.6, w - 1.2, h - 1.2)
+    } else {
+      pen.fillStyle = 'rgba(255,255,255,0.85)'
+      pen.fillRect(x, y - h / 2, 1.2, h)
+    }
+    if (part > 0.6 && (solid || n !== 4)) { // 주형의 4는 손상 표시 안에 적는다
+      pen.font = `700 ${narrow ? 12 : 13.5}px ${P.font}`
+      pen.textAlign = 'center'
+      pen.fillStyle = solid ? `rgba(255,255,255,${clamp((part - 0.6) * 4)})` : rgba(hue(n).map((v) => v * 0.8), 1)
+      pen.fillText(String(n), x + (w - trim) / 2, y + (narrow ? 4.2 : 4.8))
+    }
+    pen.globalAlpha = 1
+  }
+  function letters(pen, word, right, y, alpha) {
+    if (alpha <= 0) return
+    const { h, lw: w } = P
+    ;[...word].forEach((b, i) => {
+      const x = right - (word.length - i) * w
+      pen.globalAlpha = alpha
+      pen.fillStyle = rgba(BASE[b], 1)
+      pen.fillRect(x + 0.4, y - h / 2, w - 0.8, h)
+      pen.fillStyle = '#fff'
+      pen.font = `700 11.5px ${P.font}`
+      pen.textAlign = 'center'
+      pen.fillText(b, x + w / 2, y + 4.2)
+      pen.globalAlpha = 1
+    })
+  }
+  function enzyme(pen, x, y, r, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.shadowColor = 'rgba(28,52,56,0.28)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 3
+    pen.fillStyle = 'rgba(118,138,140,0.55)'
+    pen.beginPath()
+    pen.ellipse(x - r * 0.3, y, r * 0.8, r, 0, 0, 7)
+    pen.ellipse(x + r * 0.5, y + r * 0.1, r * 0.66, r * 0.78, 0, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+
+  /** 복제 포크. open은 두 가닥이 갈라지는 자리, dir은 상대 가닥이 벌어지는 쪽(+1 아래, -1 위)이다. */
+  function fork(pen, k, open, from, to, shift = 0) {
+    const { W, h, off, narrow, seg } = P
+    const y = P.y[k]
+    const dir = k ? -1 : 1
+    const wide = narrow ? 34 : 38 // 벌어진 거리
+    const other = (x) => y + dir * (off + wide * (1 - phase(x, open - 6, open + (narrow ? 40 : 66))))
+    const a = k ? X(9) : -10
+    // 상대 가닥과, 그 가닥에 붙은 새 가닥
+    pen.lineWidth = 1.2
+    pen.strokeStyle = rgba(PALE, 0.7)
+    pen.beginPath()
+    for (let x = Math.max(a, 0) + 4; x < W; x += narrow ? 7 : 9) {
+      const yo = other(x)
+      if (x > open + (narrow ? 26 : 44)) {
+        pen.moveTo(x, y + (dir * h) / 2)
+        pen.lineTo(x, yo)
+      } else if (x < open - (narrow ? 34 : 60)) {
+        pen.moveTo(x, yo)
+        pen.lineTo(x, yo + dir * 11)
+      } else {
+        pen.moveTo(x, yo)
+        pen.lineTo(x, yo - dir * 6)
+      }
+    }
+    pen.stroke()
+    pen.strokeStyle = rgba(PALE, 1)
+    pen.lineWidth = narrow ? 4 : 5
+    pen.lineCap = 'butt'
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    for (let x = a; x <= W + 10; x += 4) pen[x === a ? 'moveTo' : 'lineTo'](x, other(x))
+    pen.stroke()
+    pen.lineWidth = narrow ? 3 : 4
+    pen.strokeStyle = rgba(PALE, 0.6)
+    pen.beginPath()
+    pen.moveTo(a, other(a) + dir * 13)
+    pen.lineTo(Math.max(a, open - (narrow ? 32 : 58)), other(a) + dir * 13)
+    pen.stroke()
+    // 주형
+    for (let n = from; n <= to; n++) if (X(n) < W) piece(pen, n, X(n), y, seg, false, 1, 1, n === 10 ? shift : 0)
+  }
+
+  const newY = (k) => P.y[k] + (k ? -1 : 1) * P.off
+
+  function paint(pen, time, view) {
+    const { W, H, seg, h, off, narrow, rows, col, rx, lw, hold, grip: GRIP } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const small = { size: narrow ? 11.5 : 12.5, weight: 600 }
+    const bold = { size: narrow ? 13 : 14.5, weight: 700 }
+
+    const done = TRACK.map(([, , a, b]) => clamp((time - a) / (b - a)))
+    const hop = phase(time, ...HOP)
+    const back = phase(time, ...BACK)
+
+    // 새 가닥의 끝이 있는 자리
+    let tip
+    const end = (n, k) => [X(n) + seg, newY(k)]
+    if (time < HOP[0]) {
+      const i = done.slice(0, 3).filter((v) => v > 0).length - 1
+      tip = [X(TRACK[i][0]) + seg * done[i], newY(0)]
+    } else if (time < BACK[0]) {
+      const goal = [X(11) + seg * done[3], newY(1)]
+      const from = end(3, 0)
+      tip = hop < 1 ? [mix(from[0], X(11), hop) - Math.sin(Math.PI * hop) * (narrow ? 14 : 30), mix(from[1], goal[1], hop)] : goal
+    } else {
+      const from = end(11, 1)
+      const i = done[5] > 0 ? 5 : 4
+      tip = back < 1 ? [mix(from[0], X(5), back) + Math.sin(Math.PI * back) * (narrow ? 14 : 30), mix(from[1], newY(0), back)] : [X(TRACK[i][0]) + seg * done[i], newY(0)]
+    }
+
+    // 포크. 멈춘 뒤에도 앞쪽 가닥은 조금 더 벌어져 5의 앞부분이 드러난다.
+    const lead = narrow ? 22 : 34
+    const stallOpen = mix(X(4) + lead, X(5) + seg * 0.75, phase(time, STALL, STALL + 2.2))
+    const open0 = time < STALL ? tip[0] + lead : Math.max(stallOpen, time > BACK[1] ? tip[0] + lead : 0)
+    fork(pen, 0, open0, 1, 8)
+    const spell = [phase(time, STALL + 1, STALL + 1.6), phase(time, BACK[0] - 1.2, BACK[0] - 0.6)] // 끝 염기의 글자가 드러난다
+    fork(pen, 1, X(12) + lead * 0.4, 9, 14, hold * spell[0])
+    // 둘째 포크의 제 새 가닥은 10까지만 와 있다.
+    piece(pen, 9, X(9), newY(1), seg, true, 1, 0.45)
+    piece(pen, 10, X(10), newY(1), seg, true, narrow ? 0.2 : 0.42, 0.45)
+
+    // 손상
+    {
+      const x = X(4) + seg * (narrow ? 0.25 : 0.27)
+      const y = P.y[0]
+      pen.fillStyle = rgba(INK, 1)
+      pen.beginPath()
+      for (let i = 0; i < 16; i++) {
+        const r = (i % 2 ? 0.55 : 1) * (narrow ? 10 : 13)
+        const a = (Math.PI * i) / 8
+        pen[i ? 'lineTo' : 'moveTo'](x + r * Math.cos(a), y + r * Math.sin(a))
+      }
+      pen.fill()
+      text(pen, x, y + 4.5, '4', 1, { size: narrow ? 11 : 12.5, weight: 700, align: 'center', color: [255, 255, 255] })
+      text(pen, X(4) + seg / 2, y - h / 2 - 11, L('4에 손상', narrow ? 'damage' : 'damage in 4'), 1, { ...small, align: 'center' })
+    }
+    // 끝 염기가 새 주형과 막 짝을 이룬 자리
+    ;[[X(11), 1, HOP[1]], [X(5), 0, BACK[1]]].forEach(([x, k, landed]) => {
+      const glow = phase(time, landed - 0.2, landed + 0.3) * (1 - phase(time, landed + 2.2, landed + 3))
+      pen.fillStyle = rgba(MARK, glow)
+      pen.fillRect(x - hold - 4, Math.min(newY(k), P.y[k]) - h / 2 - 5, hold + 8, off + h + 10)
+    })
+    // 주형과 새 가닥 사이의 짝
+    pen.strokeStyle = rgba(INK, 0.45)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    TRACK.forEach(([n, k], i) => {
+      const dir = k ? -1 : 1
+      const away = (i === 2 && time > HOP[0]) || (i === 3 && time > BACK[0]) ? hold : 0
+      for (let x = X(n) + 5; x < X(n) + Math.min(seg * done[i], seg - away); x += narrow ? 7 : 9) {
+        pen.moveTo(x, P.y[k] + (dir * h) / 2)
+        pen.lineTo(x, newY(k) - (dir * h) / 2)
+      }
+    })
+    pen.stroke()
+
+    // 새 가닥: 옮겨 가는 동안에도 하나로 이어져 있다.
+    const link = (from, to, bow) => {
+      pen.beginPath()
+      pen.moveTo(...from)
+      pen.bezierCurveTo(from[0] + bow, mix(from[1], to[1], 0.3), to[0] - bow, mix(from[1], to[1], 0.7), ...to)
+      pen.lineCap = 'round'
+      pen.strokeStyle = 'rgba(233,238,238,0.95)'
+      pen.lineWidth = narrow ? 9 : 11
+      pen.stroke()
+      pen.strokeStyle = rgba(INK, 0.85)
+      pen.lineWidth = narrow ? 4 : 5
+      pen.stroke()
+    }
+    if (time > HOP[0]) link([X(3) + seg - hold, newY(0)], [(hop < 1 ? tip[0] : X(11)) - hold, hop < 1 ? tip[1] : newY(1)], narrow ? 8 : 14)
+    if (time > BACK[0]) link([X(11) + seg - hold, newY(1)], [(back < 1 ? tip[0] : X(5)) - hold, back < 1 ? tip[1] : newY(0)], narrow ? 8 : 14)
+    TRACK.forEach(([n, k], i) => {
+      const trim = n === 3 ? hold * spell[0] : n === 11 ? hold * spell[1] : 0
+      piece(pen, n, X(n), newY(k), seg, true, done[i], 1, trim)
+    })
+
+    // 복제 효소는 새 가닥의 끝에 있다.
+    const alive = 1 - phase(time, 21.8, 22.4)
+    const lane = hop < 1 ? mix(-off / 2, off / 2, hop) : mix(off / 2, -off / 2, back)
+    enzyme(pen, tip[0] + (narrow ? 5 : 8), tip[1] + lane, narrow ? 22 : 28, alive * (hop > 0 && hop < 1 || back > 0 && back < 1 ? 0.7 : 1))
+
+    // 끝의 몇 염기가 새 주형과 짝을 이룬다.
+    ;[[[X(11), newY(1)], hop, HOP[1]], [[X(5), newY(0)], back, BACK[1]]].forEach(([goal, e, landed], i) => {
+      if (spell[i] <= 0) return
+      const k = i ? 0 : 1
+      const dir = k ? -1 : 1
+      const bound = phase(time, landed - 0.2, landed + 0.3)
+      letters(pen, [...GRIP[i]].map((b) => PAIR[b]).join(''), goal[0], P.y[k], spell[i])
+      const at = e <= 0 ? (i ? [X(11) + seg, newY(1)] : [X(3) + seg, newY(0)]) : e < 1 ? tip : goal
+      letters(pen, GRIP[i], at[0], at[1], spell[i])
+      if (bound > 0) {
+        pen.strokeStyle = rgba(INK, 0.7 * bound)
+        pen.lineWidth = 1.6
+        pen.beginPath()
+        for (let j = 0; j < GRIP[i].length; j++) {
+          pen.moveTo(goal[0] - (j + 0.5) * lw, P.y[k] + (dir * h) / 2)
+          pen.lineTo(goal[0] - (j + 0.5) * lw, goal[1] - (dir * h) / 2)
+        }
+        pen.stroke()
+      }
+    })
+
+    // 이름표
+    text(pen, narrow ? 10 : 16, P.y[0] - h / 2 - (narrow ? 34 : 34), L('멈춘 복제 포크', 'Stalled replication fork'), phase(time, STALL, STALL + 0.6), bold)
+    text(pen, narrow ? 10 : 16, P.y[0] - h / 2 - 34, L('복제 포크', 'Replication fork'), 1 - phase(time, STALL, STALL + 0.6), bold)
+    text(pen, narrow ? 10 : 16, P.y[1] + h / 2 + (narrow ? 24 : 25), L('가까이 있는 다른 복제 포크', 'Another replication fork nearby'), 1, bold)
+
+    // 번호의 순서를 견준다. 아래 줄은 새 가닥이 복사되는 대로 채워진다.
+    const place = (i) => rx + i * col - (i > 6 ? col - P.dots : 0)
+    const rest = phase(time, ...REST)
+    const name = phase(time, NAME, NAME + 0.7)
+    text(pen, rx, rows[0] - h / 2 - 8, L('원래 순서', 'Original order'), 1, small)
+    text(pen, rx, rows[1] - h / 2 - 8, L('새 가닥의 순서', 'Order in the new strand'), 1, small)
+    ;[1, 2, 3, 4, 5, 6, null, 10, 11, 12].forEach((n, i) => {
+      if (n === null) rows.forEach((y, r) => text(pen, place(6) + P.dots / 2, y + 4, '· · ·', r ? rest : 1, { size: 14, weight: 700, align: 'center' }))
+      else {
+        piece(pen, n, place(i), rows[0], col, true)
+        if (i > 6) piece(pen, n, place(i), rows[1], col, true, 1, rest)
+      }
+    })
+    TRACK.forEach(([n], i) => {
+      if (n === 11 && name > 0) {
+        pen.fillStyle = rgba(MARK, name)
+        pen.fillRect(place(i) - 4, rows[1] - h / 2 - 4, col + 8, h + 8)
+      }
+      piece(pen, n, place(i), rows[1], col, true, done[i])
+    })
+    if (name > 0) {
+      const mid = place(3) + col / 2
+      pen.strokeStyle = rgba(INK, name)
+      pen.lineWidth = narrow ? 1.8 : 2.4
+      pen.beginPath()
+      pen.moveTo(place(3) + 5, rows[0] + h / 2 - 1)
+      pen.lineTo(place(3) + col - 5, rows[0] - h / 2 + 1)
+      pen.stroke()
+      text(pen, mid, rows[0] - h / 2 - 8, L('4 결실', '4 deleted'), name, { ...small, align: 'center', weight: 700 })
+      text(pen, mid, rows[1] + h / 2 + 18, L('11이 한 번 더', narrow ? 'extra 11' : 'an extra copy of 11'), name, { ...small, align: 'center', weight: 700 })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 480] : [722, 480]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < STALL) return L('복제 포크에서 새 DNA 가닥(진한 색)이 주형을 따라 복사된다. 번호는 염색체에서의 순서이다.', 'At a replication fork, a new DNA strand (solid color) is copied from its template. Numbers give the order along the chromosome.')
+      if (time < HOP[0] - 0.2) return L('주형의 4에 손상이 있어 복제가 멈춘다. 새 가닥의 끝은 3에서 더 나아가지 못한다.', 'Damage at segment 4 stops the copying. The end of the new strand is stuck after segment 3.')
+      if (time < 10.6) return L('새 가닥의 끝이 떨어져 나와 다른 포크의 주형에 붙는다. 염기 몇 개만 맞아도 붙을 수 있다(미세상동성).', 'The free end lets go and lands on the template of another fork. A match of only a few bases is enough (microhomology).')
+      if (time < BACK[0]) return L('복제가 그 자리에서 이어져 11이 복사된다.', 'Copying resumes there, and segment 11 is added to the new strand.')
+      if (time < REST[1]) return L('끝이 다시 원래 포크로 돌아와 손상을 지난 5부터 복사한다.', 'The end switches back to the first fork and continues from segment 5, beyond the damage.')
+      return L('새 가닥에는 4가 없고 그 자리에 11이 들어갔다. 주형을 두 번 갈아탄 한 번의 사건에서 결실과 중복이 함께 생겼다.', 'The new strand has lost segment 4 and carries segment 11 in its place. One event with two switches made a deletion and a duplication together.')
+    },
+    alt: ({ L }) =>
+      L(
+        '복제 포크의 새 가닥이 1, 2, 3을 복사하고 4의 손상 앞에서 멈춘다. 가닥의 끝이 다른 포크로 옮겨 가 11을 복사한 뒤 돌아와 5와 6을 복사한다. 새 가닥의 순서는 1, 2, 3, 11, 5, 6이다.',
+        'A new strand copies segments 1, 2 and 3 and stops at damage in segment 4. Its end moves to another fork, copies segment 11, then returns and copies 5 and 6. The new order is 1, 2, 3, 11, 5, 6.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

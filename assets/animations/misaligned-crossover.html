@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a misaligned crossover makes a deletion and a duplication</title>
+</head>
+<body>
+<noscript><img src="misaligned-crossover.png" alt="After a crossover between misaligned repeats, one chromosome carries gene A twice and the other has lost it" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 13장. 비대립 상동 재조합(NAHR).
+ *
+ * 상동 염색체 두 개(청록, 보라)에는 유전자 A의 양쪽에 거의 같은 반복 서열이 같은 방향으로 하나씩 있다.
+ * 아래 염색체가 밀려 위쪽의 반복 2와 아래쪽의 반복 1이 짝지으면, 그 안에서 일어난 교차가 한 염색체에는
+ * 유전자 A를 두 번, 다른 염색체에는 한 번도 남기지 않는다. 두 산물의 순서는 분자 좌표에서 계산한다.
+ * 확대한 서열은 Alu 공통 서열의 일부이고, 반복 1에는 CpG 자리의 흔한 치환 하나(C>T)를 넣었다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const REP = [214, 106, 84]
+  const ONE = [45, 106, 106] // 위 염색체
+  const TWO = [150, 112, 168] // 아래 염색체
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const REPEAT = 115 // 유전자 A의 가운데에서 반복의 가운데까지
+  const HALF = 34 // 반복 길이의 절반
+  const GENE = 46 // 유전자 길이의 절반
+  const SEQ2 = 'CGGTGGCTCACGCCTGTAATCCCA'
+  const SEQ1 = 'CGGTGGCTCATGCCTGTAATCCCA'
+
+  const SLIP = [4.4, 7.8]
+  const LENS = 8.6
+  const BEND = [14.4, 16.6] // 네 팔이 가운데로 모인다
+  const APART = [18, 21.4]
+  const NAME = 21.6
+  const END = 29
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    P = {
+      W, H: narrow ? 430 : 436, cx: W / 2, u: narrow ? 0.62 : 1.18, narrow, font: view.font,
+      far: [122, 242], near: narrow ? [122, 170] : [122, 176], drop: 54, last: [258, 386], memo: [62, 104],
+      amp: narrow ? 7 : 8.5, period: narrow ? 30 : 38, lens: 294,
+    }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha, w, h, size) {
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 2)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+
+  /** 이중 나선. at(s)는 축 위의 자리, hue(s)는 그 자리의 색이다. 꼬임은 s에 붙어 있어 분자와 함께 움직인다. */
+  function helix(pen, at, from, to, hue, alpha = 1) {
+    const { amp, period } = P
+    const n = Math.ceil((to - from) / 2)
+    const dots = []
+    for (let i = 0; i <= n; i++) {
+      const s = mix(from, to, i / n)
+      const [x, y] = at(s)
+      const [a, b] = [at(s - 1), at(s + 1)]
+      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+      const w = (2 * Math.PI * s) / period
+      dots.push({ x, y, nx: -(b[1] - a[1]) / d, ny: (b[0] - a[0]) / d, c: Math.cos(w), z: Math.sin(w), hue: hue(s) })
+    }
+    pen.globalAlpha = alpha
+    pen.lineCap = 'round'
+    const every = period / 7
+    pen.lineWidth = 1.5
+    for (let s = Math.ceil(from / every) * every; s < to; s += every) {
+      const q = dots[Math.min(n, Math.round(((s - from) / (to - from)) * n))]
+      if (Math.abs(q.c) < 0.28) continue
+      const w = amp * q.c
+      pen.strokeStyle = rgba(q.hue, 0.42)
+      pen.beginPath()
+      pen.moveTo(q.x + q.nx * w, q.y + q.ny * w)
+      pen.lineTo(q.x - q.nx * w, q.y - q.ny * w)
+      pen.stroke()
+    }
+    for (const front of [false, true]) {
+      for (const side of [1, -1]) {
+        let i = 0
+        while (i < n) {
+          if (dots[i].z * side >= 0 !== front) { i++; continue }
+          let j = i
+          while (j < n && dots[j].z * side >= 0 === front && dots[j].hue === dots[i].hue) j++
+          pen.beginPath()
+          for (let k = i; k <= j; k++) pen[k === i ? 'moveTo' : 'lineTo'](dots[k].x + dots[k].nx * amp * dots[k].c * side, dots[k].y + dots[k].ny * amp * dots[k].c * side)
+          if (front) {
+            pen.strokeStyle = 'rgba(233,238,238,0.9)'
+            pen.lineWidth = 5
+            pen.stroke()
+          }
+          pen.strokeStyle = rgba(front ? dots[i].hue : dots[i].hue.map((v) => mix(v, 233, 0.38)), 1)
+          pen.lineWidth = front ? 3 : 2.2
+          pen.stroke()
+          i = j
+        }
+      }
+    }
+    pen.globalAlpha = 1
+  }
+
+  /** 반복 서열: 방향이 보이는 화살 모양 바탕 */
+  function repeat(pen, x, y, a, b, lit) {
+    const { u } = P
+    const h = P.narrow ? 14 : 17
+    const [p, q] = [x + a * u, x + b * u]
+    const tip = HALF * u
+    pen.beginPath()
+    if (a <= -HALF) pen.moveTo(x - tip, y - h)
+    else pen.moveTo(p, y - h)
+    pen.lineTo(Math.min(q, x + tip - 9), y - h)
+    if (b >= HALF) pen.lineTo(x + tip + 4, y)
+    pen.lineTo(Math.min(q, x + tip - 9), y + h)
+    pen.lineTo(p, y + h)
+    pen.closePath()
+    pen.fillStyle = '#e9eeee'
+    pen.fill()
+    pen.fillStyle = rgba(REP, 0.34)
+    pen.fill()
+    if (lit > 0) {
+      pen.fillStyle = rgba(MARK, lit)
+      pen.fill()
+    }
+  }
+  function gene(pen, x, y) {
+    const { u } = P
+    const h = P.narrow ? 14 : 17
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.26)'
+    pen.shadowBlur = 7
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x - GENE * u, y - h, 2 * GENE * u, 2 * h, 4)
+    pen.fill()
+    pen.restore()
+  }
+
+  /** 교차 뒤의 분자는 왼쪽 팔과 오른쪽 팔의 높이가 다르다. 교차점 근처에서 부드럽게 잇는다. */
+  const path = (left, right, reach) => (x) => mix(left, right, 0.5 + 0.5 * Math.tanh(((x - P.cx) / reach) * 2.1))
+
+  const bendAt = (time) => phase(time, BEND[0] - 0.4, BEND[1])
+
+  function paint(pen, time, view) {
+    const { W, H, cx, u, narrow, far, near, last } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const slip = phase(time, ...SLIP)
+    const close = phase(time, SLIP[1] - 0.6, SLIP[1] + 0.5)
+    const shift = REPEAT * slip
+    // 서열을 확대하는 동안에만 두 염색체가 위로 올라간다.
+    const low = P.drop * (1 - phase(time, SLIP[1] - 0.4, LENS + 0.2) + phase(time, BEND[0] - 0.7, BEND[0] + 0.3))
+    const wide = 16 * bendAt(time)
+    const yT = mix(far[0], near[0], close) + low - wide
+    const yB = mix(far[1], near[1], close) + low + wide
+    const swapped = time >= BEND[1]
+    const bend = phase(time, ...BEND)
+    const apart = phase(time, ...APART)
+    const lens = phase(time, LENS, LENS + 0.8) * (1 - phase(time, BEND[0] - 0.9, BEND[0] - 0.2))
+    const xT = (m) => cx + (m - shift) * u // 위 염색체의 분자 좌표
+    const xB = (m) => cx + (m + shift) * u
+    const small = { size: narrow ? 11.5 : 12.5, weight: 600, align: 'center' }
+
+    // 네 팔의 높이
+    let dupL = yT, dupR = yB, delL = yB, delR = yT
+    if (swapped) {
+      dupL = mix(yT, last[0], apart)
+      dupR = mix(yB, last[0], apart)
+      delL = mix(yB, last[1], apart)
+      delR = mix(yT, last[1], apart)
+    }
+    const mid = (yT + yB) / 2
+    const reach = narrow ? 40 : 66
+    // 교차 전에는 네 팔의 끝이 가운데로 휘고, 교차 뒤에는 이어진 두 분자가 X로 만난다.
+    const arm = (y) => (x) => mix(y, mid, bend * (1 - Math.tanh((Math.abs(x - cx) / reach) * 2.1)))
+    const yTop = arm(yT)
+    const yBot = arm(yB)
+    const dup = path(dupL, dupR, reach)
+    const del = path(delL, delR, reach)
+
+    // 짝지은 염기 자리를 잇는 가는 선
+    const tie = (1 - slip * 4) * (time < SLIP[0] + 1 ? 1 : 0)
+    if (tie > 0) {
+      pen.strokeStyle = rgba(INK, 0.3 * tie)
+      pen.lineWidth = 1
+      pen.setLineDash([2, 4])
+      pen.beginPath()
+      for (const m of [-REPEAT, 0, REPEAT]) {
+        pen.moveTo(cx + m * u, yT + 20)
+        pen.lineTo(cx + m * u, yB - 20)
+      }
+      pen.stroke()
+      pen.setLineDash([])
+    }
+
+    // 서열 확대
+    if (lens > 0) {
+      const w = narrow ? 13.4 : 25
+      const h = narrow ? 19 : 25
+      const n = SEQ1.length
+      const x0 = cx - ((n - 1) * w) / 2
+      const top = P.lens
+      pen.fillStyle = rgba(MARK, 0.3 * lens)
+      pen.beginPath()
+      pen.moveTo(cx - HALF * u, yB + 18)
+      pen.lineTo(cx + HALF * u, yB + 18)
+      pen.lineTo(x0 + n * w - w / 2 + 6, top - h / 2 - 8)
+      pen.lineTo(x0 - w / 2 - 6, top - h / 2 - 8)
+      pen.fill()
+      pen.save()
+      pen.globalAlpha = lens
+      pen.shadowColor = 'rgba(28,52,56,0.26)'
+      pen.shadowBlur = 9
+      pen.shadowOffsetY = 3
+      pen.fillStyle = '#fff'
+      pen.beginPath()
+      pen.roundRect(x0 - w / 2 - 6, top - h / 2 - 8, n * w + 12, 2 * h + 34, 5)
+      pen.fill()
+      pen.restore()
+      let same = 0
+      for (let i = 0; i < n; i++) {
+        const seen = phase(time, LENS + 0.6 + 0.09 * i, LENS + 0.9 + 0.09 * i) * lens
+        const x = x0 + i * w
+        tile(pen, x, top, SEQ2[i], lens, w - 1.6, h, narrow ? 11 : 14)
+        tile(pen, x, top + h + 18, SEQ1[i], lens, w - 1.6, h, narrow ? 11 : 14)
+        if (SEQ1[i] === SEQ2[i]) {
+          same++
+          pen.strokeStyle = rgba(INK, 0.75 * seen)
+          pen.lineWidth = 2
+          pen.beginPath()
+          pen.moveTo(x, top + h / 2 + 4)
+          pen.lineTo(x, top + h / 2 + 14)
+          pen.stroke()
+        }
+      }
+      text(pen, cx, top + 1.5 * h + 46, L(`${n}염기 가운데 ${same}개가 같다`, `${same} of ${n} bases are identical`), lens * phase(time, LENS + 2.8, LENS + 3.4), { ...small, size: narrow ? 12.5 : 14, weight: 700 })
+      const lx = x0 - w / 2 - 4
+      text(pen, lx, top - h / 2 - 15, L('위 염색체의 반복 2', 'repeat 2, upper chromosome'), lens, { ...small, align: 'left', color: ONE, halo: true })
+      text(pen, lx, top + 1.5 * h + (narrow ? 66 : 46), L('아래 염색체의 반복 1', 'repeat 1, lower chromosome'), lens, { ...small, align: 'left', color: TWO.map((v) => v * 0.85) })
+    }
+
+    // 바탕: 유전자와 반복
+    const pairLit = 0.75 * phase(time, SLIP[1], SLIP[1] + 0.6) * (1 - phase(time, BEND[0], BEND[0] + 1))
+    const [gT, gB] = [xT(0), xB(0)]
+    const row = [[xT(-REPEAT), dup], [xB(REPEAT), dup], [cx, dup], [cx, del]]
+    if (!swapped) {
+      gene(pen, gT, yTop(gT))
+      gene(pen, gB, yBot(gB))
+      const fade = 1 - bend
+      for (const [x, f, on] of [[xT(-REPEAT), yTop, 0], [xT(REPEAT), yTop, 1], [xB(-REPEAT), yBot, 1], [xB(REPEAT), yBot, 0]]) {
+        pen.globalAlpha = on ? fade : 1
+        repeat(pen, x, f(x), -HALF, HALF, on * pairLit)
+        pen.globalAlpha = 1
+      }
+    } else {
+      gene(pen, gT, dup(gT))
+      gene(pen, gB, dup(gB))
+      for (const [x, f] of row) {
+        pen.globalAlpha = x === cx ? phase(time, APART[0] + 1.6, APART[1]) : 1
+        repeat(pen, x, f(x), -HALF, HALF, 0)
+        pen.globalAlpha = 1
+      }
+    }
+
+    // 나선. 반복은 화면 밖까지 이어진다.
+    const side = W / 2 + 30
+    if (!swapped) {
+      const phaseT = shift * u
+      helix(pen, (s) => [cx + s - phaseT, yTop(cx + s - phaseT)], -side + phaseT, side + phaseT, () => ONE)
+      helix(pen, (s) => [cx + s + phaseT, yBot(cx + s + phaseT)], -side - phaseT, side - phaseT, () => TWO)
+    } else {
+      const hue = (a, b) => (s) => (s < 0 ? a : b)
+      helix(pen, (s) => [cx + s, del(cx + s)], -side, side, hue(TWO, ONE))
+      helix(pen, (s) => [cx + s, dup(cx + s)], -side, side, hue(ONE, TWO))
+    }
+
+    // 이름표
+    const tag = narrow ? 21 : 26
+    const lab = (x, y, str, a, color) => text(pen, x, y, str, a, { ...small, color })
+    const repColor = REP.map((v) => v * 0.8)
+    const before = 1 - phase(time, BEND[0], BEND[0] + 0.7)
+    const R = (n) => L(`반복 ${n}`, `repeat ${n}`)
+    const A = L('유전자 A', 'gene A')
+    if (before > 0) {
+      lab(gT, yT - tag, A, before, INK)
+      lab(gB, yB + tag + 9, A, before, INK)
+      lab(xT(-REPEAT), yT - tag, R(1), before, repColor)
+      lab(xT(REPEAT), yT - tag, R(2), before, repColor)
+      lab(xB(-REPEAT), yB + tag + 9, R(1), before, repColor)
+      lab(xB(REPEAT), yB + tag + 9, R(2), before, repColor)
+      text(pen, 16, narrow ? 34 : 36, L('상동 염색체 한 쌍', 'A pair of homologous chromosomes'), before, { size: narrow ? 13 : 14.5, weight: 700 })
+    }
+    const cross = phase(time, BEND[1] - 0.4, BEND[1] + 0.2) * (1 - phase(time, APART[0], APART[0] + 0.8))
+    text(pen, cx, yT - (narrow ? 32 : 38), L('반복 안에서 교차', 'crossover inside the repeats'), cross, { ...small, size: narrow ? 13 : 14.5, weight: 700 })
+    const name = phase(time, NAME, NAME + 0.8)
+    if (name > 0) {
+      // 어긋난 짝을 위에 다시 보여 원인과 결과를 한 그림에 남긴다.
+      const [m1, m2] = P.memo
+      pen.globalAlpha = name
+      gene(pen, gT, m1)
+      gene(pen, gB, m2)
+      repeat(pen, xT(-REPEAT), m1, -HALF, HALF, 0)
+      repeat(pen, xB(REPEAT), m2, -HALF, HALF, 0)
+      repeat(pen, cx, m1, -HALF, HALF, 0.75)
+      repeat(pen, cx, m2, -HALF, HALF, 0.75)
+      pen.globalAlpha = 1
+      helix(pen, (s) => [cx + s, m1], -side, side, () => ONE, name)
+      helix(pen, (s) => [cx + s, m2], -side, side, () => TWO, name)
+      pen.lineWidth = 3.4
+      pen.lineCap = 'round'
+      for (const d of [-1, 1]) {
+        pen.strokeStyle = rgba(INK, name)
+        pen.beginPath()
+        pen.moveTo(cx - 13 * d, m1 + 9)
+        pen.lineTo(cx + 13 * d, m2 - 9)
+        pen.stroke()
+      }
+      text(pen, 16, m1 - 32, L('어긋난 짝', 'Misaligned pair'), name, { size: narrow ? 13 : 14.5, weight: 700 })
+      text(pen, cx, m1 - 24, L('교차', 'crossover'), name, { ...small, weight: 700 })
+      for (const x of [gT, gB]) lab(x, last[0] - tag, A, name, INK)
+      lab(xT(-REPEAT), last[0] - tag, R(1), name, repColor)
+      lab(xB(REPEAT), last[0] - tag, R(2), name, repColor)
+      lab(cx, last[0] - tag, R('2/1'), name, repColor)
+      lab(cx, last[1] - tag, R('1/2'), name, repColor)
+      const big = { size: narrow ? 16 : 19, weight: 700 }
+      const sub = { size: narrow ? 12.5 : 14 }
+      const gap = narrow ? 48 : 52
+      const words = [[L('중복', 'Duplication'), L('유전자 A가 두 번', 'gene A twice'), last[0]], [L('결실', 'Deletion'), L('유전자 A가 없다', 'gene A is gone'), last[1]]]
+      for (const [a, b, y] of words) {
+        text(pen, 16, y - gap, a, name, big)
+        pen.font = `700 ${big.size}px ${P.font}`
+        text(pen, 16 + pen.measureText(a).width + 10, y - gap, b, name, sub)
+      }
+    }
+    // 교차하는 순간의 빛
+    const spark = flash(time, BEND[1] - 0.15, 1.2)
+    if (spark > 0.02) {
+      pen.fillStyle = rgba(MARK, 0.6 * spark)
+      pen.beginPath()
+      pen.arc(cx, mid, 26, 0, 7)
+      pen.fill()
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 430] : [722, 436]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < SLIP[0]) return L('감수분열에서 짝을 지은 두 상동 염색체이다. 유전자 A의 양쪽에 거의 같은 반복 서열이 하나씩 있고, 지금은 같은 자리끼리 마주 본다.', 'Two homologous chromosomes pair in meiosis. Nearly identical repeats flank gene A, and here every position faces its true partner.')
+      if (time < LENS) return L('염색체가 어긋나 위쪽의 반복 2가 아래쪽의 반복 1과 마주 본다.', 'The chromosomes slip, and repeat 2 above now faces repeat 1 below.')
+      if (time < BEND[0]) return L('두 반복은 자리가 다르지만 서열이 거의 같다. 그래서 세포는 이 둘을 올바른 짝으로 여긴다.', 'The two repeats sit at different positions, but their sequences are almost the same. The cell treats them as a proper match.')
+      if (time < APART[0] + 0.4) return L('짝지은 반복 안에서 교차가 일어나 두 염색체가 오른쪽 부분을 서로 바꾼다.', 'A crossover inside the paired repeats makes the two chromosomes trade their right-hand parts.')
+      return L('한 번의 교차로 한 염색체에는 유전자 A가 두 번 들어가고, 다른 염색체에서는 유전자 A가 사라진다. 중복과 결실이 함께 생긴다.', 'From one crossover, one chromosome carries gene A twice and the other has lost it. A duplication and a deletion form together.')
+    },
+    alt: ({ L }) =>
+      L(
+        '상동 염색체 두 개가 어긋나게 짝지어 위쪽의 반복 2와 아래쪽의 반복 1이 마주 본다. 그 안에서 교차가 일어나 한 염색체에는 유전자 A가 두 번 들어가고 다른 염색체에서는 유전자 A가 사라진다.',
+        'Two homologous chromosomes misalign so that repeat 2 of one pairs with repeat 1 of the other. A crossover inside the repeats leaves one chromosome with two copies of gene A and the other with none.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

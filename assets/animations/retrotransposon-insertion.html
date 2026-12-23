@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How an Alu element copies itself into a new place</title>
+</head>
+<body>
+<noscript><img src="retrotransposon-insertion.png" alt="The original Alu stays in place while a new copy sits at another site, flanked by the same eight bases on both sides" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 13장. 이동성 유전 인자의 삽입(MEI).
+ *
+ * 원래 자리의 Alu가 RNA로 옮겨지고, RNA는 새 자리로 간다. 새 자리의 두 가닥은 8염기 어긋나게 잘린다.
+ * 아래 가닥의 절단면(5'-TTTT/AA-3')에 남은 T가 RNA의 A 꼬리와 짝을 이루고, 역전사 효소가 거기서부터 RNA를
+ * DNA로 옮긴다. 둘째 가닥이 채워지면 어긋난 8염기가 양쪽에 한 벌씩 남는다(표적 자리 중복, TSD).
+ * 상보 가닥과 양쪽의 8염기는 코드에서 계산한다. 새 자리의 서열은 예시이고 Alu의 길이는 축척대로가 아니다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const ALU = [150, 112, 168]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  let LEFT = 'GCAGTT'
+  const TSD = 'AAAAGTCT' // 위 가닥. 아래 가닥은 TTTTCAGA(왼쪽이 3' 쪽)
+  let RIGHT = 'GACCTA'
+
+  const COPY = [3.4, 7.4] // 전사
+  const GO = [7.8, 10.6] // RNA가 새 자리로 간다
+  const NICK = [11.2, 12.6] // 아래 가닥, 위 가닥
+  const OPEN = [13.2, 15]
+  const DOCK = [14.6, 16]
+  const FIRST = [16.8, 20.4] // 역전사
+  const SECOND = [21.2, 24.2] // 둘째 가닥
+  const FILL = [24.4, 25.6]
+  const TWIN = 26
+  const END = 31
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    LEFT = narrow ? 'AGTT' : 'GCAGTT' // 좁은 화면에서는 양쪽을 짧게 보여 준다
+    RIGHT = narrow ? 'GACC' : 'GACCTA'
+    const w = narrow ? 11 : 19 // 염기 한 칸
+    const body = narrow ? 78 : 172 // 새 Alu가 차지하는 너비
+    P = {
+      W, H: 420, cx: W / 2, w, h: narrow ? 17 : 22, body, narrow, font: view.font,
+      home: 92, site: 308, gap: narrow ? 26 : 32, amp: narrow ? 7 : 8.5, period: narrow ? 30 : 38,
+      src: narrow ? [W / 2 - 60, W / 2 + 28] : [W / 2 - 110, W / 2 + 62],
+    }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha = 1) {
+    if (alpha <= 0) return
+    const { w, h, narrow } = P
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2 + 0.6, cy - h / 2, w - 1.2, h, 2)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${narrow ? 11 : 13}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + (narrow ? 4 : 4.7))
+    pen.globalAlpha = 1
+  }
+
+  /** 이중 나선. at(s)는 축 위의 자리, hue(s)는 그 자리의 색이다. */
+  function helix(pen, y, from, to, hue) {
+    const { amp, period } = P
+    const n = Math.ceil((to - from) / 2)
+    const dot = (i) => {
+      const x = mix(from, to, i / n)
+      const a = (2 * Math.PI * x) / period
+      return { x, c: Math.cos(a), z: Math.sin(a), hue: hue(x) }
+    }
+    const dots = Array.from({ length: n + 1 }, (_, i) => dot(i))
+    pen.lineCap = 'round'
+    pen.lineWidth = 1.5
+    for (let x = from; x < to; x += period / 7) {
+      const c = Math.cos((2 * Math.PI * x) / period)
+      if (Math.abs(c) < 0.28) continue
+      pen.strokeStyle = rgba(hue(x), 0.42)
+      pen.beginPath()
+      pen.moveTo(x, y + amp * c)
+      pen.lineTo(x, y - amp * c)
+      pen.stroke()
+    }
+    for (const front of [false, true]) {
+      for (const side of [1, -1]) {
+        let i = 0
+        while (i < n) {
+          if (dots[i].z * side >= 0 !== front) { i++; continue }
+          let j = i
+          while (j < n && dots[j].z * side >= 0 === front && dots[j].hue === dots[i].hue) j++
+          pen.beginPath()
+          for (let k = i; k <= j; k++) pen[k === i ? 'moveTo' : 'lineTo'](dots[k].x, y + amp * dots[k].c * side)
+          if (front) {
+            pen.strokeStyle = 'rgba(233,238,238,0.9)'
+            pen.lineWidth = 5
+            pen.stroke()
+          }
+          pen.strokeStyle = rgba(front ? dots[i].hue : dots[i].hue.map((v) => mix(v, 233, 0.38)), 1)
+          pen.lineWidth = front ? 3 : 2.2
+          pen.stroke()
+          i = j
+        }
+      }
+    }
+  }
+
+  /** RNA 한 가닥: 한쪽으로 염기가 나온 물결선. 오른쪽 끝은 A 꼬리다. curl이 0이면 곧게 펴진다. */
+  function rna(pen, x0, x1, y, curl, time, alpha = 1, part = [0, 1]) {
+    const { narrow, w } = P
+    const [a, b] = [mix(x0, x1, part[0]), mix(x0, x1, part[1])]
+    if (b - a < 1 || alpha <= 0) return
+    const wave = (x) => y + curl * (7 * Math.sin((x - x0) / 26 + time * 1.4) + 3 * Math.sin((x - x0) / 11 - time))
+    pen.globalAlpha = alpha
+    pen.strokeStyle = rgba(ALU, 0.75)
+    pen.lineWidth = 1.6
+    pen.beginPath()
+    for (let x = x0 + 4; x < b; x += narrow ? 5 : 6.4) {
+      if (x < a) continue
+      pen.moveTo(x, wave(x))
+      pen.lineTo(x, wave(x) + (narrow ? 7 : 9))
+    }
+    pen.stroke()
+    pen.strokeStyle = rgba(ALU, 1)
+    pen.lineWidth = 3
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let x = a; x <= b; x += 2) pen[x === a ? 'moveTo' : 'lineTo'](x, wave(x))
+    pen.stroke()
+    pen.globalAlpha = 1
+    return wave
+  }
+
+  /** 효소: 본문에 나오는 중합 효소와 역전사 효소. 반투명한 덩어리 */
+  function enzyme(pen, x, y, r, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.shadowColor = 'rgba(28,52,56,0.28)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 3
+    pen.fillStyle = 'rgba(118,138,140,0.62)'
+    pen.beginPath()
+    pen.ellipse(x - r * 0.32, y - r * 0.12, r * 0.86, r, 0.2, 0, 7)
+    pen.ellipse(x + r * 0.5, y + r * 0.14, r * 0.7, r * 0.8, -0.3, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+
+  function strand(pen, a, b, y, side) {
+    // Alu 부분의 DNA 가닥. side는 염기가 나온 방향이다.
+    if (b - a < 1) return
+    const { h } = P
+    pen.fillStyle = rgba(ALU, 1)
+    pen.fillRect(a, y - h / 2, b - a, h)
+    pen.fillStyle = 'rgba(255,255,255,0.22)'
+    pen.fillRect(a, side > 0 ? y + h / 2 - 3 : y - h / 2, b - a, 3)
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, cx, w, h, body, narrow, home, site, gap, src } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const small = { size: narrow ? 11.5 : 12.5, weight: 600 }
+    const bold = { size: narrow ? 13 : 14.5, weight: 700 }
+    const aluInk = ALU.map((v) => v * 0.82)
+    const n = TSD.length
+
+    // 원래 자리
+    text(pen, 16, home - 46, L('원래 자리', 'Original site'), 1, bold)
+    pen.fillStyle = rgba(ALU, 0.16)
+    pen.beginPath()
+    pen.roundRect(src[0] - 2, home - 17, src[1] - src[0] + 4, 34, 4)
+    pen.fill()
+    helix(pen, home, -20, W + 20, (x) => (x > src[0] && x < src[1] ? ALU : TEAL))
+    text(pen, (src[0] + src[1]) / 2, home - 25, L('Alu, 약 300염기쌍', narrow ? 'Alu, ~300 bp' : 'Alu, about 300 base pairs'), 1, { ...small, align: 'center', color: aluInk })
+
+    // 새 자리의 배치. 벌어지기 전에는 두 조각이 8염기를 나눠 갖는다.
+    const open = phase(time, ...OPEN)
+    const width = (LEFT.length + n + RIGHT.length) * w
+    const spread = (body + n * w) * open
+    const xl = cx - width / 2 - spread / 2 // 왼쪽 조각의 시작
+    const xr = cx - width / 2 + LEFT.length * w + spread / 2 // 오른쪽 조각의 시작(아래 가닥)
+    const top = site - gap / 2
+    const bot = site + gap / 2
+    const at = (x, i) => x + (i + 0.5) * w
+    const insert = [xl + (LEFT.length + n) * w, xr] // Alu가 들어갈 자리
+
+    text(pen, 16, site - (narrow ? 72 : 78), L('새 자리', 'New site'), 1, bold)
+    // 바깥쪽으로 이어지는 뼈대
+    pen.fillStyle = rgba(TEAL, 1)
+    for (const y of [top, bot]) {
+      const o = y === top ? -h / 2 - 1.5 : h / 2 - 0.5
+      pen.fillRect(-5, y + o, xl + 5 + (LEFT.length + (y === top ? n : 0)) * w, 2.4)
+      const r0 = xr + (y === top ? n * w : 0)
+      pen.fillRect(r0, y + o, W - r0 + 5, 2.4)
+    }
+    // 화면 끝까지 염기쌍의 가로대
+    pen.strokeStyle = rgba(TEAL, 0.4)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    for (let x = xl - w / 2; x > -5; x -= w / 2) { pen.moveTo(x, top - h / 2); pen.lineTo(x, bot + h / 2) }
+    for (let x = xr + (n + RIGHT.length) * w + w / 2; x < W + 5; x += w / 2) { pen.moveTo(x, top - h / 2); pen.lineTo(x, bot + h / 2) }
+    pen.stroke()
+
+    // 표적 자리 중복의 바탕
+    const twin = phase(time, TWIN, TWIN + 0.7)
+    const cutLit = phase(time, NICK[1], NICK[1] + 0.5) * (1 - phase(time, OPEN[1], OPEN[1] + 1))
+    if (twin > 0 || cutLit > 0) {
+      pen.fillStyle = rgba(MARK, Math.max(twin, cutLit))
+      const pad = narrow ? 4 : 6
+      for (const x of [xl + LEFT.length * w, xr]) {
+        pen.beginPath()
+        pen.roundRect(x - 1, top - h / 2 - pad, n * w + 2, gap + h + 2 * pad, 3)
+        pen.fill()
+      }
+    }
+
+    ;[...LEFT].forEach((b, i) => {
+      tile(pen, at(xl, i), top, b)
+      tile(pen, at(xl, i), bot, PAIR[b])
+    })
+    ;[...RIGHT].forEach((b, i) => {
+      tile(pen, at(xr, n + i), top, b)
+      tile(pen, at(xr, n + i), bot, PAIR[b])
+    })
+    const pop = (i, k) => phase(time, mix(FILL[0], FILL[1] - 0.35, (i + k * n) / (2 * n)), mix(FILL[0], FILL[1] - 0.35, (i + k * n) / (2 * n)) + 0.35)
+    ;[...TSD].forEach((b, i) => {
+      tile(pen, at(xl, LEFT.length + i), top, b) // 위 가닥은 왼쪽 조각에
+      tile(pen, at(xr, i), bot, PAIR[b]) // 아래 가닥은 오른쪽 조각에
+      if (open > 0) {
+        tile(pen, at(xl, LEFT.length + i), bot, PAIR[b], pop(i, 0))
+        tile(pen, at(xr, i), top, b, pop(i, 1))
+      }
+    })
+
+    // 어긋난 절단
+    const cutX = [cx - width / 2 + LEFT.length * w, cx - width / 2 + (LEFT.length + n) * w]
+    const nick = (x, y, t, dir) => {
+      const a = phase(time, t, t + 0.35) * (1 - phase(time, OPEN[0], OPEN[0] + 0.4))
+      if (a <= 0) return
+      pen.strokeStyle = rgba(INK, a)
+      pen.lineWidth = 2.6
+      pen.beginPath()
+      pen.moveTo(x, y - (dir > 0 ? h / 2 + 2 : h / 2 + 9))
+      pen.lineTo(x, y + (dir > 0 ? h / 2 + 9 : h / 2 + 2))
+      pen.stroke()
+    }
+    nick(cutX[0], bot, NICK[0], 1)
+    nick(cutX[1], top, NICK[1], -1)
+    const cut = phase(time, NICK[1], NICK[1] + 0.5) * (1 - phase(time, OPEN[0] + 0.4, OPEN[1]))
+    text(pen, cx - width / 2 + (LEFT.length + n / 2) * w, bot + h / 2 + 26, L(`두 가닥이 ${n}염기 어긋나게 잘린다`, `two strands cut ${n} bases apart`), cut, { ...small, align: 'center' })
+
+    // RNA
+    const made = clamp((time - COPY[0]) / (COPY[1] - COPY[0]))
+    const go = phase(time, ...GO)
+    const dock = phase(time, ...DOCK)
+    const first = phase(time, ...FIRST)
+    const second = phase(time, ...SECOND)
+    const tail = 4 * w // A 꼬리
+    if (made > 0 && second < 1) {
+      const len = body
+      const ax = src[0]
+      const wait = site - (narrow ? 104 : 108)
+      const free = [mix(ax, cx - len / 2 - tail / 2, go), mix(home + 34, wait, go)]
+      const x0 = mix(free[0], insert[0], dock)
+      const y = mix(free[1], top - h / 2 + 5, dock)
+      const curl = 1 - dock
+      const wave = rna(pen, x0, x0 + len, y, curl, time, 1, [second, made])
+      const tailIn = phase(time, COPY[1] - 0.2, COPY[1] + 0.4)
+      for (let i = 0; i < 4 && wave; i++) {
+        const x = x0 + len + (i + 0.5) * w
+        const ty = mix(wave(x), top, dock)
+        tile(pen, x, ty, 'A', tailIn * (1 - phase(time, SECOND[1] - 0.4, SECOND[1])))
+      }
+      const lab = phase(time, COPY[1] - 0.6, COPY[1]) * (1 - phase(time, SECOND[0] - 0.4, SECOND[0]))
+      const ly = mix(y + (narrow ? 27 : 31), top - h / 2 - 12, dock)
+      text(pen, x0 + len / 2, ly, L('Alu의 RNA 사본', narrow ? 'RNA copy' : 'RNA copy of Alu'), lab, { ...small, align: 'center', color: aluInk, halo: true })
+    }
+    // 전사 효소
+    const pol = phase(time, COPY[0] - 0.9, COPY[0] - 0.2) * (1 - phase(time, COPY[1], COPY[1] + 0.6))
+    enzyme(pen, mix(src[0], src[1], made), home + 2, narrow ? 19 : 23, pol)
+
+    // 역전사: 아래 가닥이 오른쪽에서 왼쪽으로 자란다.
+    if (first > 0) strand(pen, mix(insert[1], insert[0], first), insert[1], bot, 1)
+    if (second > 0) strand(pen, insert[0], mix(insert[0], insert[1], second), top, -1)
+    const rt = phase(time, FIRST[0] - 0.8, FIRST[0] - 0.1) * (1 - phase(time, FIRST[1], FIRST[1] + 0.6))
+    const rx = mix(insert[1], insert[0], first)
+    enzyme(pen, rx, site + 3, narrow ? 27 : 33, rt)
+    text(pen, cx, bot + h / 2 + (narrow ? 32 : 36), L('역전사 효소: RNA를 DNA로', narrow ? 'reverse transcriptase' : 'reverse transcriptase copies RNA into DNA'), rt, { ...small, align: 'center' })
+
+    // 완성
+    const mid = (insert[0] + insert[1]) / 2
+    text(pen, mid, top - h / 2 - 12, L('새 Alu 사본', narrow ? 'new Alu copy' : 'new Alu copy, about 300 base pairs'), phase(time, FILL[1] - 0.4, FILL[1] + 0.2), { ...small, align: 'center', color: aluInk })
+    if (twin > 0) {
+      const y = bot + h / 2 + (narrow ? 26 : 30)
+      const xs = [xl + (LEFT.length + n / 2) * w, xr + (n / 2) * w]
+      pen.strokeStyle = rgba(INK, 0.6 * twin)
+      pen.lineWidth = 1.4
+      pen.beginPath()
+      pen.moveTo(xs[0], y - 13)
+      pen.lineTo(xs[0], y - 4)
+      pen.lineTo(xs[1], y - 4)
+      pen.lineTo(xs[1], y - 13)
+      pen.stroke()
+      text(pen, (xs[0] + xs[1]) / 2, y + 14, L(`같은 ${n}염기가 양쪽에: 표적 자리 중복(TSD)`, narrow ? `same ${n} bases twice: target-site duplication` : `the same ${n} bases on both sides: target-site duplication (TSD)`), twin, { ...small, align: 'center' })
+      text(pen, (src[0] + src[1]) / 2, home + 36, L('그대로 남아 있다', 'still in place'), twin, { ...small, align: 'center' })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 420] : [722, 420]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < COPY[0] - 0.9) return L('Alu 하나가 염색체의 한 자리에 있다. 아래는 멀리 떨어진 다른 자리의 서열이다.', 'One Alu element sits in a chromosome. Below is the sequence of a distant site that has no Alu.')
+      if (time < GO[0]) return L('RNA 중합 효소(회색)가 Alu를 RNA로 전사한다. DNA에 있던 Alu는 잘려 나가지 않는다.', 'RNA polymerase (gray) transcribes the Alu into RNA. The Alu in the DNA is not cut out.')
+      if (time < NICK[0] - 0.3) return L('RNA 사본이 새 자리로 간다.', 'The RNA copy travels to a new site.')
+      if (time < FIRST[0] - 0.4) return L('새 자리의 두 가닥이 어긋나게 잘려 벌어진다. 드러난 T에 RNA의 A 꼬리가 짝을 이룬다.', 'The two strands of the new site are cut at staggered positions and open. The A tail of the RNA pairs with the exposed Ts.')
+      if (time < SECOND[0] - 0.3) return L('역전사 효소가 RNA를 읽어 DNA 가닥을 만든다. 새 DNA는 염색체에 이어진 채로 자란다.', 'Reverse transcriptase reads the RNA and builds DNA. The new strand grows directly from the cut chromosome.')
+      if (time < TWIN - 0.2) return L('둘째 가닥이 만들어지고, 한 가닥만 남아 있던 양쪽의 빈칸도 채워진다.', 'The second strand is made, and the single-stranded gaps on both sides are filled in.')
+      return L('원래 Alu는 그대로이고 새 Alu가 하나 늘었다. 어긋나게 잘린 자리가 양쪽에서 채워져 같은 서열이 두 번 남는다. 새 자리의 서열은 예시이다.', 'The original Alu is untouched and the genome has gained a second one. Filling the staggered cut left the same bases on both sides. Example sequence.')
+    },
+    alt: ({ L }) =>
+      L(
+        '원래 자리의 Alu가 RNA로 전사되고, RNA 사본이 새 자리로 가서 역전사되어 DNA로 끼어든다. 원래 Alu는 남아 있고, 새 Alu의 양쪽에는 같은 여덟 염기가 한 벌씩 놓인다.',
+        'An Alu element is transcribed into RNA. The RNA travels to a new site and is reverse-transcribed into DNA there. The original Alu remains, and the new Alu is flanked by the same eight bases on both sides.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

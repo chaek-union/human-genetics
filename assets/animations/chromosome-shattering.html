@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chromothripsis: a chromosome shatters and is rejoined in the wrong order</title>
+</head>
+<body>
+<noscript><img src="chromosome-shattering.png" alt="Ribbons connect each piece of the original chromosome to its new place; pieces are shuffled, flipped or lost" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 13장. 염색체 파쇄(chromothripsis).
+ *
+ * 긴팔의 한 구역이 한 번에 PIECES개로 부서진다. 조각의 길이, 잃는 조각, 이어지는 순서와 방향은 난수로 정하고,
+ * 아래 염색체의 배열과 두 염색체를 잇는 띠는 그 결과에서 계산한다. 색은 원래 자리다. 뒤집힌 조각의 띠는
+ * 꼬이고, 잃은 조각은 띠가 없다. 이어 붙이는 일은 상동 서열 없이 끝끼리 잇는 수선(NHEJ)이다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const RAMP = [[92, 126, 178], [58, 142, 128], [214, 150, 20], [214, 106, 84], [150, 112, 168]]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  const PIECES = 24
+  const LOST = 6
+  const CEN = 0.27 // 동원체
+  const ZONE = [0.4, 0.88] // 부서지는 구역
+  const SEED = 11
+
+  const CRACK = 3.2
+  const BURST = [4, 6.6]
+  const JOIN = [8.6, 18]
+  const CLOSE = [18, 19.4] // 오른쪽 끝이 붙는다
+  const TRACE = [20.4, 23.4]
+  const NAME = 23.8
+  const END = 31
+
+  const hueAt = (p) => {
+    const t = clamp((p - ZONE[0]) / (ZONE[1] - ZONE[0])) * (RAMP.length - 1)
+    const i = Math.min(RAMP.length - 2, Math.floor(t))
+    return RAMP[i].map((v, k) => mix(v, RAMP[i + 1][k], t - i))
+  }
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 460 : 450
+    const random = seeded(SEED)
+    const sizes = Array.from({ length: PIECES }, () => 0.45 + 1.1 * random())
+    const sum = sizes.reduce((a, b) => a + b, 0)
+    let at = ZONE[0]
+    const pieces = sizes.map((s, i) => {
+      const from = at
+      at += (s / sum) * (ZONE[1] - ZONE[0])
+      return { i, from, to: at }
+    })
+    // 잃는 조각: 양 끝을 빼고 고른다.
+    const pool = pieces.slice(1, -1)
+    const shuffle = (list) => {
+      const a = [...list]
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1))
+        ;[a[i], a[j]] = [a[j], a[i]]
+      }
+      return a
+    }
+    shuffle(pool).slice(0, LOST).forEach((p) => (p.lost = true))
+    const order = shuffle(pieces.filter((p) => !p.lost))
+    let put = ZONE[0]
+    order.forEach((p, k) => {
+      p.k = k
+      p.flip = random() < 0.5
+      p.new = put
+      put += p.to - p.from
+      p.t = mix(JOIN[0], JOIN[1] - 0.7, k / (order.length - 1))
+    })
+    const x0 = narrow ? 14 : 28
+    const len = W - 2 * x0
+    const [ya, yb] = [narrow ? 78 : 78, narrow ? 372 : 356]
+    // 흩어진 자리: 원래 자리 아래에 고루 퍼진다.
+    const cols = narrow ? 6 : 8
+    const spots = shuffle(pieces.map((_, i) => i))
+    pieces.forEach((p, i) => {
+      const s = spots[i]
+      const w = narrow ? W - 40 : W * 0.72
+      p.sx = (narrow ? 20 : W * 0.2) + ((s % cols) + 0.5 + 0.5 * (random() - 0.5)) * (w / cols)
+      p.sy = ya + 62 + (Math.floor(s / cols) + 0.5 + 0.5 * (random() - 0.5)) * ((yb - ya - 116) / Math.ceil(PIECES / cols))
+      p.spin = (random() - 0.5) * 5
+      p.out = [random() * 40 - 20, 26 + 20 * random()]
+    })
+    P = { W, H, narrow, font: view.font, pieces, order, end: put, x0, len, ya, yb, h: narrow ? 22 : 28 }
+  }
+  const X = (p) => P.x0 + p * P.len
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /** 염색체의 윤곽: 양 끝은 둥글고 동원체에서 잘록하다. */
+  function outline(pen, y) {
+    const { h } = P
+    const [a, c, b] = [X(0), X(CEN), X(1)]
+    const r = h / 2
+    const n = r * 0.75
+    pen.beginPath()
+    pen.moveTo(a + r, y - r)
+    pen.lineTo(c - n * 1.5, y - r)
+    pen.quadraticCurveTo(c - n * 0.6, y - r, c, y - r * 0.42)
+    pen.quadraticCurveTo(c + n * 0.6, y - r, c + n * 1.5, y - r)
+    pen.lineTo(b - r, y - r)
+    pen.arc(b - r, y, r, -Math.PI / 2, Math.PI / 2)
+    pen.lineTo(c + n * 1.5, y + r)
+    pen.quadraticCurveTo(c + n * 0.6, y + r, c, y + r * 0.42)
+    pen.quadraticCurveTo(c - n * 0.6, y + r, c - n * 1.5, y + r)
+    pen.lineTo(a + r, y + r)
+    pen.arc(a + r, y, r, Math.PI / 2, Math.PI * 1.5)
+    pen.closePath()
+  }
+  const BANDS = [[0.05, 0.085], [0.12, 0.18], [0.205, 0.225], [0.31, 0.335], [0.36, 0.385], [0.9, 0.925], [0.945, 0.965]]
+  /** 부서지지 않은 부분. from~to만 그린다. */
+  function arm(pen, y, from, to, dx, alpha) {
+    const { h } = P
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(dx, 0)
+    pen.beginPath()
+    pen.rect(X(from) - (from ? 0 : 20), y - h, X(to) - X(from) + (from ? 0 : 20) + (to === 1 ? 20 : 0), 2 * h + 8)
+    pen.clip()
+    outline(pen, y)
+    pen.fillStyle = '#c3cfd0'
+    pen.fill()
+    pen.clip()
+    pen.fillStyle = '#8fa1a3'
+    for (const [a, b] of BANDS) pen.fillRect(X(a), y - h, (b - a) * P.len, 2 * h)
+    pen.restore()
+  }
+  /** 조각 하나. 가운데를 기준으로 돌리고, 흰 갈매기표가 원래의 왼쪽에서 오른쪽을 가리킨다. */
+  function shard(pen, p, x, y, angle, alpha, rough) {
+    if (alpha <= 0) return
+    const { h, len, narrow } = P
+    const w = (p.to - p.from) * len
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(x, y)
+    pen.rotate(angle)
+    if (rough > 0) {
+      pen.shadowColor = 'rgba(28,52,56,0.3)'
+      pen.shadowBlur = 6 * rough
+      pen.shadowOffsetY = 2 * rough
+    }
+    const z = (narrow ? 1.6 : 2.6) * rough // 부서진 단면
+    const r = h / 2
+    const shade = pen.createLinearGradient(-w / 2, 0, w / 2, 0)
+    shade.addColorStop(0, rgba(hueAt(p.from), 1))
+    shade.addColorStop(1, rgba(hueAt(p.to), 1))
+    pen.fillStyle = shade
+    pen.beginPath()
+    pen.moveTo(-w / 2, -r)
+    pen.lineTo(w / 2, -r)
+    for (let i = 1; i < 5; i++) pen.lineTo(w / 2 + (i % 2 ? z : -z), -r + (h * i) / 5)
+    pen.lineTo(w / 2, r)
+    pen.lineTo(-w / 2, r)
+    for (let i = 4; i > 0; i--) pen.lineTo(-w / 2 + (i % 2 ? z : -z), -r + (h * i) / 5)
+    pen.closePath()
+    pen.fill()
+    pen.shadowColor = 'transparent'
+    const c = Math.min(4.5, w * 0.26)
+    pen.strokeStyle = 'rgba(255,255,255,0.9)'
+    pen.lineWidth = narrow ? 1.4 : 1.8
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    pen.moveTo(-c / 2, -c * 1.2)
+    pen.lineTo(c / 2, 0)
+    pen.lineTo(-c / 2, c * 1.2)
+    pen.stroke()
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, pieces, order, end, len, ya, yb, h } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const bold = { size: narrow ? 13 : 14.5, weight: 700 }
+    const small = { size: narrow ? 11.5 : 12.5, weight: 600 }
+    const kept = order.length
+    const flips = order.filter((p) => p.flip).length
+
+    const crack = phase(time, CRACK, CRACK + 0.7)
+    const fall = phase(time, ...BURST)
+    const trace = phase(time, TRACE[0], TRACE[0] + 0.8)
+    const name = phase(time, NAME, NAME + 0.8)
+    const gone = time > BURST[0]
+
+    // 원래 염색체: 부서진 뒤에는 옅은 자국으로 남고, 끝에서 견주려고 다시 나타난다.
+    const before = gone ? mix(0.16, 1, trace) : 1
+    arm(pen, ya, 0, ZONE[0], 0, before)
+    arm(pen, ya, ZONE[1], 1, 0, before)
+    for (const p of pieces) {
+      const mid = (X(p.from) + X(p.to)) / 2
+      if (!gone) shard(pen, p, mid + (Math.sin(time * 38 + p.i) * 1.1 * crack), ya + Math.cos(time * 41 + 2 * p.i) * 1.3 * crack, 0, 1, crack)
+      else shard(pen, p, mid, ya, 0, before * (p.lost ? mix(1, 0.3, trace) : 1), 0)
+    }
+
+    // 두 염색체를 잇는 띠
+    if (time > TRACE[0]) {
+      const [y0, y1] = [ya + h / 2 + 2, yb - h / 2 - 2]
+      const ribbon = (a, b, c, d, color, grow) => {
+        if (grow <= 0) return
+        pen.save()
+        pen.beginPath()
+        pen.rect(0, y0, W, (y1 - y0) * grow)
+        pen.clip()
+        const m = (y0 + y1) / 2
+        pen.beginPath()
+        pen.moveTo(a, y0)
+        pen.bezierCurveTo(a, m, c, m, c, y1)
+        pen.lineTo(d, y1)
+        pen.bezierCurveTo(d, m, b, m, b, y0)
+        pen.closePath()
+        pen.fillStyle = color
+        pen.fill()
+        pen.restore()
+      }
+      const g = phase(time, TRACE[0] + 0.3, TRACE[1])
+      ribbon(X(0) + 6, X(ZONE[0]), X(0) + 6, X(ZONE[0]), 'rgba(143,161,163,0.15)', g)
+      ribbon(X(ZONE[1]), X(1) - 6, X(end), X(end + 1 - ZONE[1]) - 6, 'rgba(143,161,163,0.15)', g)
+      for (const p of order) {
+        const [c, d] = [X(p.new), X(p.new + p.to - p.from)]
+        ribbon(X(p.from) + 0.4, X(p.to) - 0.4, p.flip ? d : c, p.flip ? c : d, rgba(hueAt((p.from + p.to) / 2), 0.5), g)
+      }
+    }
+
+    // 떨어지는 양 팔
+    if (gone) {
+      const y = mix(ya, yb, fall)
+      arm(pen, y, 0, ZONE[0], 0, 1)
+      const close = phase(time, ...CLOSE)
+      const drift = narrow ? 0 : 6
+      arm(pen, y, ZONE[1], 1, mix(drift * fall, (end - ZONE[1]) * len, close), 1)
+    }
+
+    // 조각들
+    if (gone) {
+      for (const p of pieces) {
+        const w = p.to - p.from
+        const home = [(X(p.from) + X(p.to)) / 2, ya]
+        const e = 1 - (1 - clamp((time - BURST[0]) / (BURST[1] - BURST[0]))) ** 3
+        const float = [Math.sin(time * 0.9 + p.i) * 3 * e, Math.cos(time * 0.8 + 1.7 * p.i) * 3 * e]
+        let x = mix(home[0], p.sx, e) + float[0]
+        let y = mix(home[1], p.sy, e) + float[1]
+        let a = p.spin * e + 0.12 * Math.sin(time * 0.7 + p.i) * e
+        let rough = 1
+        let alpha = 1
+        if (p.lost) {
+          const d = phase(time, 11 + (p.i % 6) * 0.9, 14.5 + (p.i % 6) * 0.9)
+          x += p.out[0] * d
+          y += p.out[1] * d
+          alpha = 1 - d
+        } else {
+          const j = phase(time, p.t, p.t + 0.75)
+          x = mix(x, X(p.new + w / 2), j)
+          y = mix(y, yb, j)
+          a = mix(a, p.flip ? Math.PI : 0, j)
+          rough = 1 - phase(time, p.t + 0.6, p.t + 1)
+        }
+        shard(pen, p, x, y, a, alpha, rough)
+      }
+      // 이어진 자리
+      for (const p of order) {
+        const f = flash(time, p.t + 0.7, 1)
+        if (f > 0.02) {
+          pen.fillStyle = rgba(MARK, f)
+          pen.fillRect(X(p.new) - 2.5, yb - h / 2 - 6, 5, h + 12)
+        }
+      }
+      const f = flash(time, CLOSE[1] - 0.05, 1.2)
+      if (f > 0.02) {
+        pen.fillStyle = rgba(MARK, f)
+        pen.fillRect(X(end) - 2.5, yb - h / 2 - 6, 5, h + 12)
+      }
+    }
+
+    // 잃은 조각의 표시
+    if (name > 0) {
+      for (const p of pieces.filter((q) => q.lost)) {
+        const mid = (X(p.from) + X(p.to)) / 2
+        const s = narrow ? 3 : 4
+        pen.strokeStyle = rgba(INK, name)
+        pen.lineWidth = narrow ? 1.6 : 2
+        pen.beginPath()
+        pen.moveTo(mid - s, ya - h / 2 - 5 - 2 * s)
+        pen.lineTo(mid + s, ya - h / 2 - 5)
+        pen.moveTo(mid + s, ya - h / 2 - 5 - 2 * s)
+        pen.lineTo(mid - s, ya - h / 2 - 5)
+        pen.stroke()
+      }
+    }
+
+    // 이름표
+    text(pen, X(0), ya - h / 2 - 14, gone && time > TRACE[0] ? L('부서지기 전', 'Before') : L('염색체 하나', 'One chromosome'), gone ? trace : 1, bold)
+    text(pen, X(1), ya - h / 2 - (narrow ? 32 : 14), L(`× 잃은 조각 ${LOST}개`, `× ${LOST} pieces lost`), name, { ...small, align: 'right' })
+    text(pen, X(0), yb + h / 2 + 24, L('다시 이어진 뒤', 'After repair'), Math.max(trace, phase(time, CLOSE[1], CLOSE[1] + 0.6)), bold)
+    text(pen, X(ZONE[0]), yb + h / 2 + (narrow ? 44 : 24), L(`${kept}조각의 순서가 섞이고 ${flips}개가 뒤집혔다`, `${kept} pieces shuffled, ${flips} of them flipped`), name, { ...small, align: 'left' })
+    if (time > CRACK && time < TRACE[0]) text(pen, narrow ? X(0) : X(0), narrow ? ya + 48 : (ya + yb) / 2 - 30, L(`${PIECES}조각`, `${PIECES} pieces`), phase(time, BURST[1] - 1, BURST[1]) * (1 - phase(time, JOIN[0] + 2, JOIN[0] + 3)), { ...bold, halo: true })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 460] : [722, 450]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < CRACK) return L('염색체 하나이다. 긴팔의 한 구역은 원래 자리에 따라 색을 칠했다.', 'One chromosome. A region of its long arm is colored by original position.')
+      if (time < JOIN[0]) return L('한 번의 사건으로 이 구역이 수십 조각으로 부서진다. 흰 꺾쇠는 조각의 원래 방향이다.', 'In a single event, this region shatters into dozens of pieces. The white chevron marks the original direction of each piece.')
+      if (time < TRACE[0]) return L('세포는 원래 순서를 모르는 채로 끝과 끝을 잇는다. 순서가 섞이고, 일부는 뒤집히며, 남은 조각은 사라진다.', 'The cell joins end to end without knowing the original order. Pieces are shuffled, some are flipped, and those left out are lost.')
+      return L('띠는 같은 조각을 잇고, 꼬인 띠는 뒤집힌 조각이다. 많은 절단점이 한 구역에 몰려 있고 나머지 염색체는 그대로이다. 모의 데이터.', 'Ribbons connect the same piece, and a twisted ribbon means a flipped one. Many breakpoints crowd one region, and the rest of the chromosome is intact. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '염색체 긴팔의 한 구역이 스물네 조각으로 부서졌다가 뒤섞인 순서로 다시 이어진다. 여섯 조각은 사라지고 일부는 뒤집힌다. 절단점은 모두 그 구역에 몰려 있다.',
+        'A region of a chromosome arm shatters into twenty-four pieces that are rejoined in a scrambled order. Six pieces are lost and some are flipped. All breakpoints lie within that region.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

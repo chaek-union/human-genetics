@@ -101,6 +101,14 @@ But sometimes things go wrong. If two repetitive sequences that aren't actually 
 
 NAHR happens most often in regions with **segmental duplications**—large blocks of highly similar sequence scattered throughout the genome. The breakpoints (where the DNA breaks and rejoins) fall within these homologous regions, and the resulting SVs are typically deletions, duplications, or inversions.
 
+The animation below follows one such event. Two nearly identical repeats lie on either side of gene A. When the chromosomes slip, repeat 2 of one chromosome pairs with repeat 1 of the other, and a crossover takes place inside the paired repeats. One chromosome ends up with two copies of gene A, and the other has none.
+
+<iframe src="../assets/animations/misaligned-crossover.html" title="How a misaligned crossover makes a deletion and a duplication" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
+
+![How a misaligned crossover makes a deletion and a duplication](../assets/animations/misaligned-crossover.png)
+
+</iframe>
+
 ### Non-Homologous End Joining (NHEJ)
 
 What happens when a chromosome suffers a double-strand break—both strands of the DNA double helix snap? Cells have repair mechanisms, but they're not always precise. **Non-homologous end joining** (NHEJ) is a quick-and-dirty repair method: the cell just glues the broken ends back together without looking for matching sequences to guide the repair.
@@ -121,17 +129,41 @@ The result is a copy number gain—you've inserted new DNA that wasn't there bef
 
 Mobile element insertions are common—we each carry hundreds of them—and they're constantly creating new genetic variation. The distinctive size peaks in the SV distribution we saw earlier come directly from these insertions.
 
+The animation below shows how an Alu element copies itself and where the target-site duplication comes from. The original Alu stays in place, and only its RNA copy travels. At the new site, the two DNA strands are cut a few bases apart. Reverse transcriptase builds the new DNA on the cut end, and when the single-stranded gaps are filled, the bases between the two cuts appear on both sides of the insertion.
+
+<iframe src="../assets/animations/retrotransposon-insertion.html" title="How an Alu element copies itself into a new place" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
+
+![How an Alu element copies itself into a new place](../assets/animations/retrotransposon-insertion.png)
+
+</iframe>
+
 ### Replication-Based Mechanisms (Fork Stalling and Template Switching)
 
 DNA replication isn't always smooth. Sometimes the replication fork—the Y-shaped structure where DNA is being copied—stalls. Maybe it hits a difficult-to-replicate sequence, or there's damage in the DNA. When this happens, the replication machinery might switch to a different DNA template to finish copying, then switch back. This is called **fork stalling and template switching (FoSTeS)**.
 
 If the machinery switches to the wrong template or switches multiple times, the result is a complex SV with multiple breakpoints and rearrangements. These can be copy number neutral (like inversions) or altering (like duplications), and they tend to occur in **fragile sites**—regions of the genome that are prone to replication stress.
 
+The animation below follows the end of one new strand. Copying stops at damage in segment 4. The free end moves to another fork, where a few matching bases are enough to hold it, and copies segment 11. It then switches back and continues from segment 5. The finished strand reads 1, 2, 3, 11, 5, 6, so a single event has produced both a deletion and a duplication.
+
+<iframe src="../assets/animations/template-switching.html" title="How a stalled replication fork switches templates" loading="lazy" style="display:block;width:100%;height:579px;margin:1.5em 0 1em;border:0">
+
+![How a stalled replication fork switches templates](../assets/animations/template-switching.png)
+
+</iframe>
+
 ### Chromothripsis
 
 **Chromothripsis** is the most dramatic mechanism—the name literally means "chromosome shattering." In a single catastrophic event, a chromosome or chromosomal region breaks into dozens or hundreds of pieces. The cell's repair machinery then frantically tries to reassemble the pieces, but not always in the right order. The result is a complex SV with multiple breakpoints clustered in one region, often combining deletions, duplications, and inversions.
 
 Chromothripsis is rare in healthy individuals but more common in cancer, where it can drive tumor evolution by disrupting multiple genes at once. When it does occur, it leaves a distinctive signature: many breakpoints concentrated in a small genomic region, with evidence of chaotic reassembly.
+
+The animation below shows one region of a chromosome breaking into 24 pieces. The pieces are joined end to end in a scrambled order. Some are flipped, and six are never rejoined and are lost. The ribbons at the end trace each piece from its old position to its new one: the breakpoints crowd into one region, while the rest of the chromosome is unchanged.
+
+<iframe src="../assets/animations/chromosome-shattering.html" title="Chromothripsis: a chromosome shatters and is rejoined in the wrong order" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
+
+![Chromothripsis: a chromosome shatters and is rejoined in the wrong order](../assets/animations/chromosome-shattering.png)
+
+</iframe>
 
 ---
 
