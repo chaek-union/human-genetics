@@ -62,6 +62,14 @@ The key is remembering to count both alleles from homozygotes and one allele fro
 
 **Counting rule**: Each heterozygote contributes 1 variant allele, each homozygote contributes 2 variant alleles.
 
+The animation below applies this rule to 20 simulated people, then to the single heterozygote in gnomAD. Watch the chromosome copies leave each person: the denominator is the number of copies, not the number of people.
+
+<iframe src="../assets/animations/allele-count.html" title="Counting gene copies to get an allele frequency" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![Counting gene copies to get an allele frequency](../assets/animations/allele-count.png)
+
+</iframe>
+
 ---
 
 ## Minor Allele Frequency (MAF)
@@ -152,6 +160,14 @@ There's a striking pattern in genomic data: **the more severe a variant's functi
 
 This gradient reflects selection intensity. Variants that break genes completely are removed quickly. Variants with subtle effects take longer to remove, or may drift to moderate frequency if their effects are small enough.
 
+The animation below shows how this gradient builds up. It follows 500 new variants of each type in a simulated population of 500 people. The fitness costs are chosen for illustration, not measured from real variants.
+
+<iframe src="../assets/animations/effect-frequency.html" title="New synonymous, missense and nonsense variants followed for 1,000 generations" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![New synonymous, missense and nonsense variants followed for 1,000 generations](../assets/animations/effect-frequency.png)
+
+</iframe>
+
 ### Selection Coefficient and Population Size
 
 The fate of a new variant depends on two things:
@@ -175,6 +191,14 @@ If your selection coefficient is smaller than this threshold, the variant behave
 - Only large fitness effects overcome drift
 - Mildly harmful variants behave neutrally
 - More deleterious alleles persist by chance
+
+The animation below starts with drift alone, as each generation copies randomly chosen gene copies from the one before. It then puts the same harmful allele (s = 1%) into a population of 25 people and a population of 5,000. This is a simulation, and Ne here equals the number of people.
+
+<iframe src="../assets/animations/drift-selection.html" title="The same harmful allele in a small and a large population" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![The same harmful allele in a small and a large population](../assets/animations/drift-selection.png)
+
+</iframe>
 
 Human populations have moderate effective sizes (Ne ≈ 10,000-50,000, depending on ancestry), so selection can act on variants with effect sizes down to about 0.01-0.001%. But that still means many mildly deleterious variants persist at low frequency, drifting around until selection eventually removes them or they disappear by chance.
 

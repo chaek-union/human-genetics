@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why harmful variants stay rare</title>
+</head>
+<body>
+<noscript><img src="effect-frequency.png" alt="Frequencies of 500 new synonymous, missense and nonsense variants followed for 1,000 generations" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 20장 The Frequency-Function Relationship. 해로운 변이일수록 드물게 남는 과정.
+ *
+ * 같은 코돈(CAA)에서 염기 하나가 바뀌어 동의, 미스센스, 넌센스 변이가 된다. 종류마다 새 변이 500개가
+ * 1,000세대에 걸쳐 고르게 생기고, 저마다 사본 1개(0.1%)에서 시작한다. 선 하나가 변이 하나의 빈도다.
+ * 사본이 모두 없어지면 선이 바닥 아래로 떨어진다. 노란 점은 지금 살아 있는 변이다.
+ *
+ * 실제 값: 코돈과 아미노산(CAA Gln, CAG Gln, CGA Arg, TAA Stop), 빈도 구간(본문의 5%와 1%).
+ * 모형(모의 데이터)
+ *   500명, 사본 1,000개의 Wright-Fisher 모형. 다음 세대의 사본 수를 이항분포(1000, p(1 - s) / (1 - ps))에서
+ *   뽑는다. s는 0, 2%, 20%로 정한 값이며 실제 변이의 추정값이 아니다. 같은 모형을 80번 돌리면 5%를 넘는
+ *   변이가 500개 가운데 평균 8.1, 2.5, 0개다. 난수 씨앗은 그 평균에 가까운 표본으로 골랐다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const COPIES = 1000
+  const GENS = 1000
+  const NEW = 500
+
+  function next(random, k, s) {
+    const p = k / COPIES
+    const q = (p * (1 - s)) / (1 - p * s)
+    if (COPIES * q < 30) {
+      // 이항분포의 누적확률을 거꾸로 찾는다
+      let u = random()
+      let pr = (1 - q) ** COPIES
+      let j = 0
+      while (u > pr && j < COPIES) {
+        u -= pr
+        j++
+        pr *= (((COPIES - j + 1) / j) * q) / (1 - q)
+      }
+      return j
+    }
+    let j = 0
+    for (let i = 0; i < COPIES; i++) j += random() < q
+    return j
+  }
+  function simulate(seed, s) {
+    const random = seeded(seed)
+    return Array.from({ length: NEW }, (_, i) => {
+      const born = Math.floor(((i + random()) * GENS) / NEW)
+      const n = [1]
+      for (let g = born, k = 1; k > 0 && k < COPIES && g < GENS; g++) n.push((k = next(random, k, s)))
+      const over = n.findIndex((k) => k > 0.05 * COPIES)
+      return { born, n, common: over < 0 ? Infinity : born + over }
+    })
+  }
+  const KINDS = [
+    { ko: '동의 변이', en: 'Synonymous', to: 'CAG', at: 2, aa: 'Gln', s: 0, seed: 57, color: [92, 126, 178] },
+    { ko: '미스센스 변이', en: 'Missense', to: 'CGA', at: 1, aa: 'Arg', s: 0.02, seed: 22, color: [150, 112, 168] },
+    { ko: '넌센스 변이', en: 'Nonsense', to: 'TAA', at: 0, aa: 'Stop', s: 0.2, seed: 1, color: [196, 72, 52] },
+  ].map((kind) => {
+    const variants = simulate(kind.seed, kind.s)
+    return { ...kind, variants, top: Math.max(...variants.flatMap((v) => v.n)) / COPIES }
+  })
+
+  // 시각(초)
+  const MUTATE = [0.9, 1.5, 2.1]
+  const RUN = [5, 23]
+  const SAY = 23.6
+  const END = 28.5
+  const genAt = (time) => GENS * clamp((time - RUN[0]) / (RUN[1] - RUN[0])) ** 2.5
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 612, rows: [0, 202, 404], chart: { x: 82, y: 66, w: 260, h: 112 } }
+      : { narrow, W: 722, H: 470, cols: [100, 308, 516], chart: { x: 0, y: 142, w: 198, h: 252 } }
+    const C = P.chart
+    const y = (k) => (k > 0 ? C.y + (C.h * -Math.log10(k / COPIES)) / 3 : C.y + C.h + 9)
+    P.y = y
+    for (const kind of KINDS) {
+      // 가로는 세대, 세로는 화면 좌표. 가로 배율은 그릴 때 정한다.
+      kind.all = new Path2D()
+      for (const v of kind.variants) {
+        v.path = new Path2D()
+        v.n.forEach((k, g) => (g ? v.path.lineTo(v.born + g, y(k)) : v.path.moveTo(v.born, y(k))))
+        kind.all.addPath(v.path)
+      }
+    }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function codon(pen, word, x, y, size, a, hit, hot) {
+    ;[...word].forEach((b, i) => {
+      const cx = x + size * (i + 0.5)
+      if (i === hit && hot > 0) {
+        pen.fillStyle = rgba(MARK, a * hot)
+        pen.fillRect(cx - size / 2 - 2, y - size / 2 - 3, size + 4, size + 6)
+      }
+      pen.fillStyle = rgba(BASE[b], a)
+      pen.beginPath()
+      pen.roundRect(cx - size / 2 + 0.6, y - size / 2, size - 1.2, size, 2)
+      pen.fill()
+      text(pen, b, cx, y + 0.6, { size: Math.max(11, size * 0.72), weight: 700, color: [255, 255, 255], a, align: 'center' })
+    })
+  }
+
+  /** 변이가 단백질을 바꾸는 모습: 그대로, 한 칸만 바뀜, 도중에 끊김 */
+  function protein(pen, kind, x, y, w, a, u) {
+    const h = 11
+    const hit = x + w * 0.42
+    const cut = kind.aa === 'Stop'
+    pen.save()
+    pen.globalAlpha = a
+    if (cut && u > 0) {
+      pen.strokeStyle = rgba(INK, 0.45 * u)
+      pen.setLineDash([3, 3])
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.roundRect(x + 0.5, y - h / 2, w - 1, h, 5)
+      pen.stroke()
+      pen.setLineDash([])
+    }
+    pen.save()
+    pen.beginPath()
+    pen.rect(x, y - h, cut ? mix(w, w * 0.42, u) : w, h * 2)
+    pen.clip()
+    pen.fillStyle = rgba(TEAL)
+    pen.beginPath()
+    pen.roundRect(x, y - h / 2, w, h, 5)
+    pen.fill()
+    pen.restore()
+    if (kind.aa === 'Arg') {
+      pen.fillStyle = rgba(MARK, u)
+      pen.fillRect(hit - 4, y - h / 2 - 2, 8, h + 4)
+    }
+    pen.restore()
+  }
+
+  function head(pen, kind, n, time, L) {
+    const a = phase(time, 0.1, 0.6)
+    const u = phase(time, MUTATE[n], MUTATE[n] + 0.4)
+    const v = phase(time, MUTATE[n] + 0.5, MUTATE[n] + 1.1)
+    const hot = u * (1 - phase(time, 4.4, 5.2) * 0.45)
+    const name = L(kind.ko, kind.en)
+    const cost = L(`적합도 손해 s = ${100 * kind.s}%`, `fitness cost s = ${100 * kind.s}%`)
+    const c = phase(time, 3.4, 4)
+    const size = P.narrow ? 14 : 16
+    if (P.narrow) {
+      text(pen, name, 8, 16, { size: 13.5, weight: 700, a })
+      codon(pen, 'CAA', 112, 16, size, a, -1, 0)
+      text(pen, '→', 164, 16, { size: 13, a: u, align: 'center' })
+      codon(pen, kind.to, 174, 16, size, u, kind.at, hot)
+      text(pen, kind.aa === 'Stop' ? 'Gln → Stop' : `Gln → ${kind.aa}`, 226, 16, { size: 12, weight: 600, a: v })
+      protein(pen, kind, 112, 38, 104, a, v)
+      text(pen, L('단백질', 'protein'), 226, 38, { size: 11, a: 0.85 * a })
+      text(pen, `s = ${100 * kind.s}%`, 342, 38, { size: 12, weight: 600, a: c, align: 'right' })
+    } else {
+      text(pen, name, 0, 18, { size: 15, weight: 700, a })
+      codon(pen, 'CAA', 0, 46, size, a, -1, 0)
+      text(pen, '→', 58.5, 46, { size: 15, a: u, align: 'center' })
+      codon(pen, kind.to, 69, 46, size, u, kind.at, hot)
+      text(pen, `Gln → ${kind.aa}`, 126, 46.5, { size: 12, weight: 600, a: v })
+      protein(pen, kind, 0, 77, 117, a, v)
+      text(pen, L('단백질', 'protein'), 126, 77, { size: 12, a: 0.85 * a })
+      text(pen, cost, 0, 105, { size: 12.5, weight: 600, a: c })
+    }
+  }
+
+  function chart(pen, kind, time, L, first) {
+    const C = P.chart
+    const on = phase(time, 2.8, 3.6)
+    if (on <= 0) return
+    const gen = genAt(time)
+    const wide = Math.max(40, gen)
+    const sx = C.w / wide
+    const [y5, y1] = [P.y(50), P.y(10)]
+    pen.save()
+    pen.globalAlpha = on
+    pen.fillStyle = 'rgba(255,255,255,0.88)'
+    pen.fillRect(C.x, C.y, C.w, C.h + 9)
+    pen.fillStyle = rgba(INK, 0.35)
+    for (const y of [y5, y1]) for (let x = C.x; x < C.x + C.w; x += 6) pen.fillRect(x, y - 0.5, 3, 1)
+    if (first) {
+      const s = P.narrow ? 11 : 12.5
+      for (const [mid, name, range] of [
+        [(C.y + y5) / 2, L('흔한 변이', 'Common'), '> 5%'],
+        [(y5 + y1) / 2, L('저빈도', P.narrow ? 'Low-freq.' : 'Low-frequency'), '1–5%'],
+        [(y1 + C.y + C.h) / 2, L('희귀 변이', 'Rare'), '< 1%'],
+      ]) {
+        text(pen, name, C.x - 8, mid - 7, { size: s, weight: 600, align: 'right' })
+        text(pen, range, C.x - 8, mid + 7, { size: 11, align: 'right' })
+      }
+    }
+
+    // 변이마다 빈도의 자취. 지금까지의 부분만 보인다.
+    const m = new DOMMatrix([sx, 0, 0, 1, C.x, 0])
+    pen.save()
+    pen.beginPath()
+    pen.rect(C.x, C.y - 2, gen * sx, C.h + 11)
+    pen.clip()
+    pen.lineJoin = 'round'
+    const thin = new Path2D()
+    thin.addPath(kind.all, m)
+    pen.strokeStyle = rgba(kind.color, mix(0.85, 0.42, clamp(gen / 300)))
+    pen.lineWidth = mix(2, 1, clamp(gen / 300))
+    pen.stroke(thin)
+    let common = 0
+    for (const v of kind.variants) {
+      if (v.common > gen) continue
+      common++
+      const bold = new Path2D()
+      bold.addPath(v.path, m)
+      pen.strokeStyle = rgba(kind.color)
+      pen.lineWidth = 2.2
+      pen.stroke(bold)
+    }
+    pen.restore()
+
+    // 지금 살아 있는 변이
+    const g = Math.floor(gen)
+    if (gen > 0)
+      for (const v of kind.variants) {
+        const f = gen - v.born
+        if (f < 0) break
+        const k = v.n[Math.floor(f)]
+        if (!k) continue
+        const later = v.n[Math.min(v.n.length - 1, Math.floor(f) + 1)]
+        pen.fillStyle = rgba(MARK)
+        pen.strokeStyle = rgba(INK, 0.8)
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.arc(C.x + gen * sx, mix(P.y(k), P.y(later), f % 1), 3.2, 0, 7)
+        pen.fill()
+        pen.stroke()
+      }
+    const foot = C.y + C.h + (P.narrow ? 19 : 22)
+    text(pen, L(`${g.toLocaleString('en-US')}세대`, `Generation ${g.toLocaleString('en-US')}`), C.x + C.w, foot, { size: 11, align: 'right' })
+
+    const say = phase(time, RUN[0] + 0.5, RUN[0] + 1)
+    const end = phase(time, SAY, SAY + 0.5)
+    const top = 100 * kind.top
+    const best = L(`가장 높았던 빈도 ${top.toFixed(top < 10 ? 1 : 0)}%`, `highest: ${top.toFixed(top < 10 ? 1 : 0)}%`)
+    if (P.narrow) {
+      text(pen, L(`흔해진 변이 ${common}/${NEW}`, `${common} of ${NEW} became common`), C.x, 56, { size: 12, weight: 700, a: say })
+      text(pen, best, C.x, foot, { size: 11, a: end })
+    } else {
+      text(pen, L(`${NEW}개 중 ${common}개가 흔해졌다`, `${common} of ${NEW} became common`), C.x, C.y + C.h + 45, { size: 13.5, weight: 700, a: say })
+      text(pen, best, C.x, C.y + C.h + 64, { size: 12, a: end })
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    KINDS.forEach((kind, n) => {
+      pen.save()
+      if (P.narrow) pen.translate(0, P.rows[n])
+      else pen.translate(P.cols[n], 0)
+      head(pen, kind, n, time, view.L)
+      chart(pen, kind, time, view.L, P.narrow || n === 0)
+      pen.restore()
+    })
+  }
+
+  const counts = KINDS.map((k) => k.variants.filter((v) => v.common < Infinity).length)
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 612] : [722, 470]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < 3.4) return L('같은 코돈에서 염기 하나가 바뀐 세 변이다. 아미노산이 그대로이거나, 다른 아미노산으로 바뀌거나, 단백질이 도중에 끊긴다.', 'Three single-base changes in the same codon. One keeps the amino acid, one swaps it, and one cuts the protein short.')
+      if (time < RUN[0] + 0.3) return L('모형에서는 해로울수록 다음 세대에 덜 전해지게 했다. 적합도 손해 s는 0, 2%, 20%로 정한 값이다.', 'In this model, the more harmful a variant is, the less often it is passed on. The fitness costs (s) are set to 0, 2% and 20%.')
+      if (time < 11.5) return L('선 하나가 새 변이 하나다. 500명의 사본 1,000개 가운데 1개에서 시작하고, 대부분은 몇 세대 안에 사라진다(바닥으로 떨어지는 선).', 'Each line is one new variant. It starts as 1 of the 1,000 copies in 500 people, and most drop out through the floor within a few generations.')
+      if (time < 17.5) return L('새 변이는 세 종류에서 같은 수로 계속 생긴다. 노란 점은 지금 살아 있는 변이다. 해가 없는 동의 변이 가운데 몇 개는 우연히 높이 오른다.', 'New variants keep arising at the same rate in all three groups. Yellow dots are the ones alive now. With no cost, a few synonymous variants drift upward.')
+      if (time < SAY) return L('미스센스 변이는 오르다가 선택에 밀려 내려온다. 넌센스 변이는 거의 모두 1%에 이르기 전에 사라진다.', 'Missense variants climb a little and are pushed back by selection. Almost no nonsense variant even reaches 1%.')
+      return L('새로 생긴 수는 같아도 해로운 변이일수록 드문 채로 남는다. 그래서 흔한 변이는 대개 큰 해가 없다. 모의 데이터.', 'Equal numbers arose, but the more harmful the variant, the rarer it stayed. That is why common variants seldom do much harm. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        `종류마다 새 변이 500개를 1,000세대 동안 따라간 모의 결과. 5%를 넘어 흔해진 변이는 동의 변이 ${counts[0]}개, 미스센스 변이 ${counts[1]}개, 넌센스 변이 ${counts[2]}개다.`,
+        `Simulation of 500 new variants of each type over 1,000 generations. ${counts[0]} synonymous, ${counts[1]} missense and ${counts[2]} nonsense variants rose above 5% and became common.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>

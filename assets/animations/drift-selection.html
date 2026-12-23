@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How population size decides whether drift or selection wins</title>
+</head>
+<body>
+<noscript><img src="drift-selection.png" alt="A harmful allele drifts to 0% or 100% in a population of 25 people and declines steadily in a population of 5,000" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 20장 Selection Coefficient and Population Size. 표류와 선택, 그리고 s > 1/Ne.
+ *
+ * 앞부분: 한 줄이 한 세대의 유전자 사본 20개(10명)다. 다음 세대의 사본은 앞 세대에서 무작위로 고른 사본을
+ * 베낀다. 여러 번 뽑힌 사본도 있고 한 번도 뽑히지 않아 사라지는 사본도 있다. T와 A의 경계가 세대마다
+ * 움직이는 것이 표류다. 사본을 T, A 순으로 늘어놓았으므로 이어진 선이 엇갈리지 않는다.
+ *
+ * 뒷부분: 같은 해로운 T(s = 1%)를 25명의 집단과 5,000명의 집단에 넣고 300세대를 돌린다.
+ *
+ * 모형(모의 데이터)
+ *   Wright-Fisher 모형. 다음 세대의 T 사본 수는 이항분포(2N, p(1 - s) / (1 - ps))에서 뽑는다. s는 사본
+ *   하나마다 줄어드는 적합도다. 사본이 10,000개일 때는 이항분포를 정규분포로 어림한다.
+ *   s = 1%, 처음 빈도 40%, Ne = N. 25명의 집단에서 T가 고정될 확률은 이론값 0.29, 이 코드로 4,000번 돌린
+ *   값 0.30이다. 난수 씨앗은 열 번 가운데 세 번 고정되는, 평균에 가까운 표본으로 골랐다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  /* ---- 앞부분의 모형: 사본 20개, 선택 없음 ---- */
+  const SMALL = 20
+  const rows = (() => {
+    const random = seeded(45)
+    const out = [{ t: 8, from: [] }]
+    for (let g = 1; g < 8; g++) {
+      const from = Array.from({ length: SMALL }, () => Math.floor(random() * SMALL)).sort((a, b) => a - b)
+      out.push({ from, t: from.filter((i) => i < out[g - 1].t).length })
+    }
+    return out
+  })()
+
+  /* ---- 뒷부분의 모형 ---- */
+  const S = 0.01
+  const GENS = 300
+  const P0 = 0.4
+  function wrightFisher(random, copies) {
+    let k = Math.round(P0 * copies)
+    const out = [k / copies]
+    for (let g = 0; g < GENS; g++) {
+      const p = k / copies
+      const q = (p * (1 - S)) / (1 - p * S)
+      if (k === 0 || k === copies) {
+        // 사라졌거나 고정되면 더 바뀌지 않는다
+      } else if (copies <= 1000) {
+        k = 0
+        for (let i = 0; i < copies; i++) k += random() < q
+      } else {
+        const z = Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random())
+        k = Math.max(0, Math.min(copies, Math.round(copies * q + Math.sqrt(copies * q * (1 - q)) * z)))
+      }
+      out.push(k / copies)
+    }
+    return out
+  }
+  const POPS = [
+    { n: 25, seed: 56, grid: [10, 5] },
+    { n: 5000, seed: 4, grid: [200, 50] },
+  ].map((pop) => {
+    const random = seeded(pop.seed)
+    return { ...pop, runs: Array.from({ length: 10 }, () => wrightFisher(random, 2 * pop.n)) }
+  })
+
+  // 시각(초)
+  const birth = [0.2, 2.4, 6.2, 7.2, 8, 8.8, 9.6, 10.4] // 세대마다 사본이 생기는 때
+  const span = [0.5, 2.6, 0.7, 0.6, 0.6, 0.6, 0.6, 0.6]
+  const EDGE = 11.4
+  const TWO = 14 // 두 집단으로 넘어간다
+  const RUN = [17, 23]
+  const MORE = [24, 27]
+  const SAY = 27.6
+  const END = 32
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 560, x0: 12, pitch: 13.7, tile: 13, y0: 52, step: 68, count: 294, panels: [[0, 0], [0, 280]], pw: 350, grid: { x: 12, y: 34, w: 140, h: 70 }, info: { x: 166, y: 52 }, chart: { x: 46, y: 122, w: 292, h: 112 }, axis: 246, say: 266 }
+      : { narrow, W: 722, H: 470, x0: 84, pitch: 26, tile: 22, y0: 44, step: 56, count: 624, panels: [[0, 0], [361, 0]], pw: 361, grid: { x: 48, y: 44, w: 180, h: 90 }, info: { x: 244, y: 66 }, chart: { x: 48, y: 160, w: 296, h: 226 }, axis: 400, say: 436 }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function tile(pen, x, y, base, a, w = P.tile, h = P.narrow ? 16 : 20) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(BASE[base], a)
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y - h / 2, w, h, 2)
+    pen.fill()
+    text(pen, base, x, y + 0.6, { size: P.narrow ? 11 : 13, weight: 700, color: [255, 255, 255], a, align: 'center' })
+  }
+
+  /* ---- 세대마다 사본을 베끼는 장면 ---- */
+  function lineage(pen, time, L) {
+    const gone = 1 - phase(time, TWO - 0.8, TWO)
+    if (gone <= 0) return
+    pen.save()
+    pen.globalAlpha = gone
+    const X = (i) => P.x0 + P.pitch * (i + 0.5)
+    const Y = (g) => P.y0 + P.step * g
+    const half = P.narrow ? 8 : 10
+    const at = (g, i) => birth[g] + (span[g] * i) / SMALL
+    rows.forEach((row, g) => {
+      // 앞 세대에서 뽑힌 사본으로 이어지는 선
+      row.from.forEach((p, i) => {
+        const u = phase(time, at(g, i), at(g, i) + 0.3)
+        if (u <= 0) return
+        const base = p < rows[g - 1].t ? 'T' : 'A'
+        const [xa, ya, xb, yb] = [X(p), Y(g - 1) + half, X(i), Y(g) - half]
+        pen.strokeStyle = rgba(BASE[base], 0.85)
+        pen.lineWidth = P.narrow ? 1.6 : 2.2
+        pen.beginPath()
+        pen.moveTo(xa, ya)
+        pen.lineTo(mix(xa, xb, u), mix(ya, yb, u))
+        pen.stroke()
+      })
+      for (let i = 0; i < SMALL; i++) {
+        const a = phase(time, at(g, i) + (g ? 0.25 : 0), at(g, i) + (g ? 0.4 : 0.3))
+        const lost = g < 7 && !rows[g + 1].from.includes(i)
+        const drop = lost ? phase(time, birth[g + 1] + span[g + 1] + 0.3, birth[g + 1] + span[g + 1] + 0.7) : 0
+        tile(pen, X(i), Y(g), i < row.t ? 'T' : 'A', a * mix(1, 0.3, drop))
+      }
+      const a = phase(time, birth[g] + span[g] + (g ? 0.3 : 0), birth[g] + span[g] + 0.6)
+      if (!P.narrow) text(pen, L(`${g + 1}세대`, `Gen. ${g + 1}`), P.x0 - 12, Y(g), { size: 12.5, a: phase(time, birth[g], birth[g] + 0.3), align: 'right' })
+      text(pen, `${row.t}/${SMALL}`, P.count, Y(g), { size: P.narrow ? 13 : 14, weight: 700, color: BASE.T.map((v) => v * 0.85), a })
+      if (!P.narrow) text(pen, `${(100 * row.t) / SMALL}%`, P.count + 54, Y(g), { size: 13, a })
+    })
+    text(pen, P.narrow ? L('한 줄이 한 세대: 10명의 사본 20개', 'One row = one generation, 20 copies') : L('한 줄이 한 세대: 10명의 유전자 사본 20개', 'One row is one generation: 20 gene copies from 10 people'), P.x0, P.narrow ? 24 : 16, { size: 12.5, weight: 600, a: phase(time, 0.2, 0.7) })
+    text(pen, L('T 사본', 'T copies'), P.count, P.narrow ? 24 : 16, { size: 12, a: phase(time, 0.6, 1) })
+    // 경계선이 빈도의 자취다
+    const e = phase(time, EDGE, EDGE + 1.4)
+    if (e > 0) {
+      const reach = e * 7
+      pen.lineJoin = 'round'
+      for (const [w, c] of [[P.narrow ? 6 : 8, '#fff'], [P.narrow ? 3.4 : 4.6, rgba(MARK)]]) {
+        pen.strokeStyle = c
+        pen.lineWidth = w
+        pen.beginPath()
+        for (let g = 0; g <= 7; g++) {
+          const f = Math.min(g, reach)
+          const i = Math.min(6, Math.floor(f))
+          const x = P.x0 + P.pitch * mix(rows[i].t, rows[i + 1].t, f - i)
+          pen.lineTo(x, Y(f))
+          if (g >= reach) break
+        }
+        pen.stroke()
+      }
+    }
+    pen.restore()
+  }
+
+  /* ---- 두 집단 ---- */
+  function population(pen, time, L, pop, n) {
+    const [ox, oy] = P.panels[n]
+    const on = phase(time, TWO + 0.1 + 0.5 * n, TWO + 0.7 + 0.5 * n)
+    if (on <= 0) return
+    const { grid: G, chart: C, info: I } = P
+    pen.save()
+    pen.globalAlpha = on
+    pen.translate(ox, oy)
+    const copies = 2 * pop.n
+    const gen = Math.floor(clamp((time - RUN[0]) / (RUN[1] - RUN[0])) * GENS)
+    const p = pop.runs[0][gen]
+    text(pen, L(`${pop.n.toLocaleString('en-US')}명, 유전자 사본 ${copies.toLocaleString('en-US')}개`, `${pop.n.toLocaleString('en-US')} people, ${copies.toLocaleString('en-US')} gene copies`), G.x - (P.narrow ? 0 : 26), G.y - 18, { size: P.narrow ? 13 : 14, weight: 600 })
+
+    // 지금 세대의 모든 사본. T를 왼쪽에 모았다.
+    const [cols, lines] = pop.grid
+    const [cw, ch] = [G.w / cols, G.h / lines]
+    const t = Math.round(p * copies)
+    pen.fillStyle = rgba(BASE.A)
+    pen.fillRect(G.x, G.y, G.w, G.h)
+    pen.fillStyle = rgba(BASE.T)
+    const full = Math.floor(t / lines)
+    pen.fillRect(G.x, G.y, full * cw, G.h)
+    pen.fillRect(G.x + full * cw, G.y, cw, (t % lines) * ch)
+    pen.fillStyle = cols > 20 ? 'rgba(233,238,238,0.28)' : 'rgba(233,238,238,1)'
+    const gap = cols > 20 ? 0.3 : 1.4
+    for (let i = 1; i < cols; i++) pen.fillRect(G.x + i * cw - gap / 2, G.y, gap, G.h)
+    for (let j = 1; j < lines; j++) pen.fillRect(G.x, G.y + j * ch - gap / 2, G.w, gap)
+    if (cols <= 20) for (let k = 0; k < copies; k++) text(pen, k < t ? 'T' : 'A', G.x + (Math.floor(k / lines) + 0.5) * cw, G.y + ((k % lines) + 0.5) * ch + 0.5, { size: 11, weight: 700, color: [255, 255, 255], align: 'center' })
+
+    text(pen, L(`${gen}세대`, `Generation ${gen}`), I.x, I.y, { size: 12.5 })
+    text(pen, `T ${(100 * p).toFixed(p > 0 && p < 1 && cols > 20 ? 1 : 0)}%`, I.x, I.y + 24, { size: P.narrow ? 19 : 21, weight: 700, color: BASE.T.map((v) => v * 0.85) })
+
+    // 빈도의 자취
+    const x = (g) => C.x + (C.w * g) / GENS
+    const y = (q) => C.y + C.h * (1 - q)
+    pen.fillStyle = 'rgba(255,255,255,0.8)'
+    pen.fillRect(C.x, C.y, C.w, C.h)
+    pen.fillStyle = rgba(INK, 0.35)
+    for (const q of [0, 1]) pen.fillRect(C.x, y(q) - 0.5, C.w, 1)
+    for (const q of [0, 0.5, 1]) text(pen, `${100 * q}%`, C.x - 6, y(q), { size: 11, align: 'right' })
+    text(pen, L('T의 빈도', 'T frequency'), C.x, y(1) - 9, { size: 11 })
+    text(pen, '0', C.x, P.axis, { size: 11, align: 'center' })
+    text(pen, L('세대', 'generations'), C.x + C.w / 2, P.axis, { size: 11, align: 'center' })
+    text(pen, String(GENS), C.x + C.w, P.axis, { size: 11, align: 'right' })
+    pop.runs.forEach((run, r) => {
+      const upto = r ? Math.floor(clamp((time - MORE[0]) / (MORE[1] - MORE[0])) * GENS) : gen
+      if (!upto) return
+      pen.strokeStyle = rgba(BASE.T, r ? 0.5 : 1)
+      pen.lineWidth = r ? 1.4 : 2.6
+      pen.lineJoin = 'round'
+      pen.beginPath()
+      for (let g = 0; g <= upto; g++) pen.lineTo(x(g), y(run[g]))
+      pen.stroke()
+      if (upto < GENS) {
+        pen.fillStyle = rgba(r ? BASE.T : MARK)
+        pen.strokeStyle = rgba(INK, r ? 0 : 0.8)
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.arc(x(upto), y(run[upto]), r ? 2.2 : 4.6, 0, 7)
+        pen.fill()
+        pen.stroke()
+      }
+    })
+
+    // s와 1/Ne
+    const weigh = phase(time, SAY, SAY + 0.6)
+    const line = 1 / pop.n
+    const sign = S > line ? '>' : '<'
+    const fixed = pop.runs.filter((run) => run[GENS] === 1).length
+    text(pen, `s = 1%  ${sign}  1/Ne = ${100 * line}%`, P.narrow ? C.x : C.x + C.w / 2, P.say, { size: P.narrow ? 13 : 15, weight: 700, a: weigh, align: P.narrow ? 'left' : 'center' })
+    const verdict = S > line ? L('선택', 'selection') : L('표류', 'drift')
+    if (P.narrow) text(pen, verdict, C.x + C.w, P.say, { size: 13, weight: 700, a: weigh, align: 'right', color: BASE.T.map((v) => v * 0.85) })
+    else text(pen, S > line ? L('열 번 모두 T가 줄었다', 'T fell in all 10 runs') : L(`열 번 중 ${fixed}번은 T가 100%가 되었다`, `T reached 100% in ${fixed} of 10 runs`), C.x + C.w / 2, P.say + 20, { size: 12.5, a: weigh, align: 'center' })
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    lineage(pen, time, view.L)
+    POPS.forEach((pop, n) => population(pen, time, view.L, pop, n))
+  }
+
+  const fixedSmall = POPS[0].runs.filter((run) => run[GENS] === 1).length
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 560] : [722, 470]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < birth[1]) return L('열 사람이 지닌 유전자 사본 20개다. T가 8개, A가 12개다. 여기서 T는 이롭지도 해롭지도 않다.', 'The 20 gene copies carried by 10 people: 8 have T and 12 have A. For now, T is neither helpful nor harmful.')
+      if (time < birth[2]) return L('다음 세대의 사본은 저마다 앞 세대의 사본 하나를 우연히 물려받는다. 여러 번 전해지는 사본도 있고, 흐려진 사본처럼 전해지지 못하는 것도 있다.', 'Each copy in the next generation comes from one randomly chosen copy in the last. Some are passed on several times, and the faded ones not at all.')
+      if (time < TWO - 0.4) return L('세대마다 우연이 되풀이되면 T의 빈도가 이리저리 움직인다. 이것이 유전적 표류다.', 'Chance repeats every generation, so the frequency of T wanders. This is genetic drift.')
+      if (time < RUN[0]) return L('이제 T가 해롭다고 하자. T는 A보다 1% 덜 전해진다(s = 1%). 작은 집단과 큰 집단이 모두 T 40%에서 시작한다.', 'Now let T be harmful: it is passed on 1% less often than A (s = 1%). A small and a large population both start with 40% T.')
+      if (time < RUN[0] + (RUN[1] - RUN[0]) * 0.58) return L('네모 안에는 그 세대의 모든 사본이 있다. 아래에는 T의 빈도를 세대마다 이어 그린다.', 'Each block holds every gene copy in the current generation. Below it, the frequency of T is traced from one generation to the next.')
+      if (time < MORE[0]) return L('작은 집단에서는 우연의 폭이 1%의 손해보다 커서, 해로운 T가 오히려 모두를 차지했다. 큰 집단에서는 T가 꾸준히 줄어든다.', 'In the small population the swings of chance outweigh the 1% cost, and the harmful T even takes over. In the large one, T declines steadily.')
+      if (time < SAY) return L('같은 조건으로 아홉 번 더 돌린다. 작은 집단의 결과는 매번 다르고, 큰 집단의 결과는 거의 같다.', 'Run it nine more times. The small population ends differently each time, and the large one almost the same.')
+      return L(`작은 집단에서는 s가 1/Ne보다 작아 표류가 결과를 정하고, 큰 집단에서는 s가 1/Ne보다 커서 선택이 정한다. 모의 데이터.`, 'In the small population s is below 1/Ne and drift decides the outcome. In the large one s is above 1/Ne and selection does. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        `s가 1%인 해로운 대립유전자 T를 40%에서 시작해 300세대 동안 열 번씩 돌린 모의 결과. 25명의 집단에서는 ${fixedSmall}번은 100%가 되고 나머지는 사라졌다. 5,000명의 집단에서는 열 번 모두 꾸준히 줄었다.`,
+        `Ten simulated runs of 300 generations for a harmful allele T with s = 1%, starting at 40%. In a population of 25 people T reached 100% in ${fixedSmall} runs and was lost in the others. In a population of 5,000 it declined steadily in all ten.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>
