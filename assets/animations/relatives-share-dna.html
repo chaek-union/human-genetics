@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatives who share more DNA are more alike in height</title>
+</head>
+<body>
+<noscript><img src="relatives-share-dna.png" alt="Simulated identical twins, siblings and first cousins: the more DNA a pair shares, the more strongly their heights are correlated" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 16장 Covariance and Relatedness. 친척이 나눠 가진 DNA가 많을수록 키가 함께 움직이는 과정.
+ *
+ * 위에는 한 쌍의 상염색체 22쌍이 있고 둘이 함께 물려받은 구간이 청록이다. 아래에는 첫 사람의 키 순서로
+ * 늘어선 쌍들이 있다. 선은 모의 실험의 모든 쌍을 첫 사람의 키로 나누어 낸 평균이다.
+ * 오른쪽은 나눠 가진 DNA의 비율과 키의 상관이고, 기울기가 유전율이다.
+ *
+ * 모의 데이터: 염색체마다 유전 거리(cM, 성별 평균의 어림값)만큼 교차를 일으켜 조상의 염색체를 자손에게 물려준다.
+ * 20 cM마다 유전자 자리 하나를 두고 조상 염색체마다 +1이나 -1을 준다. 자리의 합이 유전값이고, 유전율이
+ * 0.80이 되도록 환경값을 더한다. 우성과 함께 겪는 환경은 없다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const ONE = [112, 128, 132]
+  const TWO = [92, 126, 178]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  /* ---- 모의 실험 ---- */
+  const CM = [285, 269, 223, 214, 205, 193, 187, 168, 167, 181, 158, 175, 126, 119, 141, 134, 128, 118, 108, 108, 62, 74]
+  const TOTAL = CM.reduce((a, b) => a + b)
+  const H2 = 0.8
+  const PAIRS = 2000
+  const COLS = 12 // 넓은 화면에 세우는 쌍의 수
+  const LOCI = CM.map((len) => Array.from({ length: Math.round(len / 20) }, (_, i) => (i + 0.5) * (len / Math.round(len / 20))))
+  const SITES = LOCI.reduce((n, list) => n + list.length, 0)
+  const random = seeded(1)
+  const normal = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random())
+
+  // 염색체 한 벌 = 염색체마다 [끝 위치, 조상 번호]의 목록
+  const founder = (id) => CM.map((len) => [[len, id]])
+  /** 두 벌이 교차를 거쳐 한 벌이 된다. */
+  const gamete = (a, b) => CM.map((len, c) => {
+    const cuts = []
+    for (let x = -100 * Math.log(1 - random()); x < len; x -= 100 * Math.log(1 - random())) cuts.push(x)
+    cuts.push(len)
+    let from = 0
+    let side = random() < 0.5
+    const out = []
+    for (const to of cuts) {
+      const hap = (side ? a : b)[c]
+      let k = 0
+      while (hap[k][0] <= from) k++
+      while (hap[k][0] < to) out.push(hap[k++])
+      out.push([to, hap[k][1]])
+      from = to
+      side = !side
+    }
+    return out
+  })
+  const child = (p, q) => [gamete(...p), gamete(...q)]
+  const make = {
+    twins() { const one = child([founder(0), founder(1)], [founder(2), founder(3)]); return [one, one] },
+    siblings() { const p = [founder(0), founder(1)], q = [founder(2), founder(3)]; return [child(p, q), child(p, q)] },
+    cousins() {
+      const p = [founder(0), founder(1)], q = [founder(2), founder(3)]
+      return [child(child(p, q), [founder(4), founder(5)]), child(child(p, q), [founder(6), founder(7)])]
+    },
+  }
+  /** 둘이 같은 조상에게서 함께 받은 구간. 염색체 한 벌마다 [시작, 끝]을 준다. */
+  function shared([a, b]) {
+    const marks = [0, 1].map(() => [0, 1].map(() => CM.map(() => [])))
+    let sum = 0
+    CM.forEach((len, c) => {
+      for (const h of [0, 1]) for (const k of [0, 1]) {
+        let x = 0
+        while (x < len - 1e-6) {
+          const s = a[h][c].find((v) => v[0] > x + 1e-9), t = b[k][c].find((v) => v[0] > x + 1e-9)
+          const end = Math.min(s[0], t[0])
+          if (s[1] === t[1]) {
+            for (const list of [marks[0][h][c], marks[1][k][c]]) {
+              const prev = list.at(-1)
+              if (prev && Math.abs(prev[1] - x) < 1e-6) prev[1] = end
+              else list.push([x, end])
+            }
+            sum += end - x
+          }
+          x = end
+        }
+      }
+    })
+    return { marks, share: sum / (2 * TOTAL) }
+  }
+  const correlate = (xs, ys) => {
+    const n = xs.length, mx = xs.reduce((a, b) => a + b) / n, my = ys.reduce((a, b) => a + b) / n
+    let xy = 0, xx = 0, yy = 0
+    xs.forEach((x, i) => { xy += (x - mx) * (ys[i] - my); xx += (x - mx) ** 2; yy += (ys[i] - my) ** 2 })
+    return xy / Math.sqrt(xx * yy)
+  }
+  const SCALE = Math.sqrt(H2 / (2 * SITES))
+
+  const KINDS = [
+    { key: 'twins', name: ['일란성 쌍둥이', 'Identical twins'], from: 0.3, share: 1 },
+    { key: 'siblings', name: ['형제자매', 'Siblings'], from: 10.6, share: 0.5 },
+    { key: 'cousins', name: ['사촌', 'First cousins'], from: 19, share: 0.125 },
+  ]
+  for (const kind of KINDS) {
+    const pairs = []
+    let allShare = 0
+    for (let i = 0; i < PAIRS; i++) {
+      const two = make[kind.key]()
+      // 자리마다 난수 하나의 비트가 조상 염색체 여덟 개의 대립유전자(+1, -1)다
+      const allele = LOCI.map((list) => list.map(() => Math.floor(random() * 256)))
+      const z = two.map((haps) => {
+        let g = 0
+        for (const hap of haps) for (let c = 0; c < CM.length; c++) {
+          let k = 0
+          for (let l = 0; l < LOCI[c].length; l++) {
+            while (hap[c][k][0] < LOCI[c][l]) k++
+            g += (allele[c][l] >> hap[c][k][1]) & 1 ? 1 : -1
+          }
+        }
+        return g * SCALE + normal() * Math.sqrt(1 - H2)
+      })
+      pairs.push({ two, z })
+      if (i < 100) allShare += shared(two).share / 100
+    }
+    kind.mean = allShare
+    kind.r = correlate(pairs.map((p) => p.z[0]), pairs.map((p) => p.z[1]))
+    pairs.sort((a, b) => a.z[0] - b.z[0])
+    // 화면에 세울 쌍: 키 순서로 나눈 묶음마다 한 쌍. 전체의 상관과 가장 비슷한 조합을 고른다.
+    kind.sets = [COLS, 9].map((n) => {
+      const size = PAIRS / n
+      const bins = Array.from({ length: n }, (_, i) => pairs.slice(Math.floor(i * size), Math.floor((i + 1) * size)))
+      let best = null
+      for (let k = 0; k < 150; k++) {
+        const set = bins.map((b) => b[Math.floor((0.3 + 0.4 * random()) * b.length)])
+        const far = Math.abs(correlate(set.map((p) => p.z[0]), set.map((p) => p.z[1])) - kind.r) + (set.some((p) => Math.abs(p.z[1]) > 2.1) ? 1 : 0)
+        if (!best || far < best.far) best = { far, set }
+      }
+      // 염색체를 보여 줄 쌍: 앞쪽 반에서 비율이 평균에 가까운 쌍
+      const pick = best.set.map((p, i) => [Math.abs(shared(p.two).share - kind.share) + (i < n / 2 ? 0.2 : 0), i]).sort((a, b) => a[0] - b[0])[0][1]
+      return { set: best.set, pick, ...shared(best.set[pick].two), line: bins.map((b) => [0, 1].map((m) => b.reduce((s, p) => s + p.z[m], 0) / b.length)) }
+    })
+  }
+  const slope = KINDS.reduce((s, k) => s + k.share * k.r, 0) / KINDS.reduce((s, k) => s + k.share ** 2, 0)
+
+  /* ---- 배치 ---- */
+  const ALL = 26.8 // 세 관계를 나란히 놓는 때
+  const FIT = 28.6
+  const END = 33.4
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 640, x0: 14, x1: 336, n: 1, gene: { x: 40, y: [42, 92], len: 38, bar: 4 }, ground: 332, tall: 106, sd: 20, w: 14, plot: { x: 66, y: 414, w: 250, h: 170 } }
+      : { narrow, W: 722, H: 470, x0: 18, x1: 470, n: 0, gene: { x: 50, y: [48, 108], len: 46, bar: 5.4 }, ground: 436, tall: 142, sd: 27, w: 15.5, plot: { x: 536, y: 76, w: 158, h: 320 } }
+    P.pitch = (P.x1 - P.x0) / (narrow ? 9 : COLS)
+    P.step = (P.x1 - P.gene.x + 4) / 22
+  }
+  const headAt = (z) => P.ground - P.tall - z * P.sd
+  const px = (v) => P.plot.x + v * P.plot.w
+  const py = (v) => P.plot.y + (1 - v) * P.plot.h
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  /** 서 있는 사람. top은 머리끝이고 키가 달라도 머리 크기는 같다. */
+  function person(pen, x, top, ground, w, color, a) {
+    if (a <= 0 || ground - top < 10) return
+    const r = w * 0.36, h = ground - top, neck = top + 2 * r + 1.2, hip = neck + (h - 2 * r) * 0.44
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, top + r, r, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - w * 0.5, neck, w, (hip - neck) * 0.98, [w * 0.34, w * 0.34, 2, 2])
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - w * 0.31, hip - 4, w * 0.27, ground - hip + 4, 1.5)
+    pen.roundRect(x + w * 0.04, hip - 4, w * 0.27, ground - hip + 4, 1.5)
+    pen.fill()
+  }
+
+  function genomes(pen, view, kind, time, a, small) {
+    const set = kind.sets[P.n]
+    const { x, y, len, bar } = P.gene
+    const paintAt = kind.from + 1
+    let done = 0
+    for (const m of [0, 1]) {
+      const color = m ? TWO : ONE
+      person(pen, P.x0 + 9, y[m] + 2, y[m] + len - 4, 12, color, a)
+      CM.forEach((cm, c) => {
+        const read = phase(time, paintAt + c * 0.085, paintAt + c * 0.085 + 0.7)
+        for (const h of [0, 1]) {
+          const left = x + c * P.step + h * (bar + 1.4)
+          const tall = (cm / CM[0]) * len
+          pen.save()
+          pen.beginPath()
+          pen.roundRect(left, y[m], bar, tall, bar / 2)
+          pen.fillStyle = rgba([255, 255, 255], a)
+          pen.fill()
+          pen.clip()
+          for (const [s, e] of set.marks[m][h][c]) {
+            const to = Math.min(e, read * cm)
+            if (to <= s) continue
+            pen.fillStyle = rgba([58, 142, 128], a)
+            pen.fillRect(left, y[m] + (s / cm) * tall, bar, ((to - s) / cm) * tall)
+            if (!m) done += to - s
+          }
+          pen.restore()
+          pen.strokeStyle = rgba(INK, 0.32 * a)
+          pen.lineWidth = 0.7
+          pen.beginPath()
+          pen.roundRect(left, y[m], bar, tall, bar / 2)
+          pen.stroke()
+          if (read > 0 && read < 1) {
+            pen.fillStyle = rgba(MARK, a)
+            pen.fillRect(left - 0.7, y[m] + read * tall - 1.5, bar + 1.4, 3)
+          }
+        }
+      })
+    }
+    if (small) return
+    const { L } = view
+    text(pen, L(...kind.name), P.x0, 24, { size: 15, weight: 600, a })
+    const show = a * phase(time, paintAt, paintAt + 0.4)
+    text(pen, L(`이 쌍이 나눠 가진 DNA ${Math.round((100 * done) / (2 * TOTAL))}%`, `DNA shared by this pair: ${Math.round((100 * done) / (2 * TOTAL))}%`), P.x1, 24, { size: 12.5, weight: 600, color: [36, 112, 100], a: show, align: 'right' })
+  }
+
+  function lineup(pen, view, kind, time, a, small) {
+    const { set, pick, line } = kind.sets[P.n]
+    const first = kind === KINDS[0]
+    const t0 = kind.from + (first ? 3.6 : 3)
+    const center = (i) => P.x0 + (i + 0.5) * P.pitch
+    const off = P.w * 0.56
+    const bright = small ? 0 : a * phase(time, kind.from, kind.from + 0.5)
+    const g = phase(time, t0 + 2.7, t0 + 3.9)
+    const dim = a * (1 - 0.5 * g) // 평균선이 나오면 사람은 옅어진다
+    // 염색체를 보여 준 쌍은 노란 자리에 선다
+    pen.fillStyle = rgba(MARK, 0.55 * bright)
+    pen.beginPath()
+    pen.roundRect(center(pick) - P.pitch / 2 + 1.5, P.ground + 2, P.pitch - 3, 6, 3)
+    pen.fill()
+    pen.fillStyle = rgba(INK, 0.28 * a)
+    pen.fillRect(P.x0, P.ground, P.x1 - P.x0, 1)
+    pen.setLineDash([4, 4])
+    pen.strokeStyle = rgba(INK, 0.4 * a)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.moveTo(P.x0, headAt(0))
+    pen.lineTo(P.x1, headAt(0))
+    pen.stroke()
+    pen.setLineDash([])
+    set.forEach((p, i) => {
+      const early = i === pick
+      const s = early ? kind.from + 0.3 : t0 + i * 0.07
+      const t = early ? kind.from + 0.3 : t0 + 0.9 + i * 0.11
+      const u = phase(time, s, s + 0.5), v = phase(time, t, t + 0.6)
+      person(pen, center(i) - off, mix(P.ground - 12, headAt(p.z[0]), u), P.ground, P.w, ONE, dim * u)
+      person(pen, center(i) + off, mix(P.ground - 12, headAt(p.z[1]), v), P.ground, P.w, TWO, dim * v)
+    })
+    // 모든 쌍의 평균
+    if (g > 0) {
+      const curve = (m, color, width) => {
+        pen.strokeStyle = rgba(color, a * Math.min(1, g * 3))
+        pen.lineWidth = width
+        pen.lineJoin = pen.lineCap = 'round'
+        pen.beginPath()
+        line.forEach((z, i) => pen.lineTo(center(i), headAt(z[m] * g)))
+        pen.stroke()
+      }
+      curve(0, [84, 98, 102], small ? 4 : 2.2)
+      curve(1, [52, 88, 150], small ? 6 : 3.2)
+    }
+    if (small) return
+    const { L } = view
+    const y = P.ground + 21
+    text(pen, L('한 사람', 'one person'), P.x0 + 14, y, { size: 11.5, a })
+    text(pen, L('그 친척', 'the relative'), P.x0 + (P.narrow ? 90 : 96), y, { size: 11.5, a })
+    pen.fillStyle = rgba(ONE, a)
+    pen.fillRect(P.x0, y - 5, 9, 9)
+    pen.fillStyle = rgba(TWO, a)
+    pen.fillRect(P.x0 + (P.narrow ? 76 : 82), y - 5, 9, 9)
+    text(pen, L('키 차이는 크게 그림', 'height differences enlarged'), P.x1, y, { size: 11, a: 0.75 * a, align: 'right' })
+    if (g > 0) text(pen, L(`선: ${PAIRS.toLocaleString('en-US')}쌍의 평균`, `lines: averages of ${PAIRS.toLocaleString('en-US')} pairs`), P.x0, P.narrow ? 160 : 186, { size: 11.5, weight: 600, a: a * g })
+  }
+
+  /** 세 관계를 위아래로 놓는다. 왼쪽은 두 사람의 염색체, 오른쪽은 같은 쌍들의 키다. */
+  function together(pen, view, a) {
+    if (a <= 0) return
+    const { L } = view
+    const row = P.narrow ? 119 : 148
+    const full = P.x1 - P.x0
+    const k = P.narrow ? 0.48 : 0.485
+    KINDS.forEach((kind, i) => {
+      const top = 8 + i * row
+      text(pen, L(...kind.name), P.x0, top + 14, { size: 14, weight: 600, a })
+      text(pen, L(`나눠 가진 DNA 평균 ${kind.share * 100}%`, `share ${kind.share * 100}% of DNA on average`), P.x1, top + 14, { size: 12, weight: 600, color: [36, 112, 100], a, align: 'right' })
+      const base = top + (P.narrow ? 106 : 134)
+      pen.save()
+      pen.translate(P.x0 * (1 - k), base - (P.narrow ? 72 : 88) - P.gene.y[0] * k)
+      pen.scale(k, k)
+      genomes(pen, view, kind, END, a, true)
+      pen.restore()
+      pen.save()
+      pen.translate(P.x0 + full * (1 - k) - P.x0 * k, base - P.ground * k)
+      pen.scale(k, k)
+      lineup(pen, view, kind, END, a, true)
+      pen.restore()
+    })
+    if (!P.narrow) text(pen, L('회색은 한 사람, 파랑은 그 친척, 선은 2,000쌍의 평균', 'gray: one person · blue: the relative · lines: averages of 2,000 pairs'), P.x0, 458, { size: 11, a: 0.8 * a })
+  }
+
+  function plot(pen, view, time) {
+    const { L } = view
+    const { x, y, w, h } = P.plot
+    const a = phase(time, 0.2, 0.8)
+    pen.fillStyle = rgba([255, 255, 255], 0.78 * a)
+    pen.fillRect(x - 6, y - 12, w + 18, h + 12)
+    pen.fillStyle = rgba(INK, 0.45 * a)
+    pen.fillRect(x, y - 12, 1, h + 13)
+    pen.fillRect(x, y + h, w + 12, 1)
+    text(pen, L('키의 상관계수', 'Correlation of heights'), x - (P.narrow ? 30 : 32), y - 28, { size: 12.5, weight: 600, a })
+    for (const v of [0, 0.5, 1]) text(pen, String(v), x - 10, py(v), { size: 11, a: 0.8 * a, align: 'right' })
+    for (const v of [0, 0.5, 1]) text(pen, `${v * 100}%`, px(v), y + h + 13, { size: 11, a: 0.8 * a, align: 'center' })
+    text(pen, L('나눠 가진 DNA(평균)', 'DNA shared, on average'), x + w / 2, y + h + 31, { size: 12, weight: 600, a, align: 'center' })
+
+    const go = phase(time, FIT, FIT + 1.4)
+    if (go > 0) {
+      pen.strokeStyle = rgba(TEAL, 0.9)
+      pen.lineWidth = 2.5
+      pen.beginPath()
+      pen.moveTo(px(0), py(0))
+      pen.lineTo(px(1.04 * go), py(1.04 * go * slope))
+      pen.stroke()
+    }
+    KINDS.forEach((k, i) => {
+      const land = (i ? KINDS[i].from + 3 : k.from + 3.6) + 4.1
+      const t = phase(time, land, land + 0.8)
+      if (t <= 0) return
+      const tx = px(k.share), ty = py(k.r)
+      const sx = P.narrow ? P.x1 - 20 : P.x1 - 8, sy = headAt(k.sets[P.n].line.at(-1)[1])
+      const cx = mix(sx, tx, t), cy = mix(sy, ty, t)
+      const glow = 1 - phase(time, land + 1.2, land + 2)
+      if (glow > 0) {
+        pen.fillStyle = rgba(MARK, 0.9 * glow)
+        pen.beginPath()
+        pen.arc(cx, cy, 11, 0, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba([52, 88, 150])
+      pen.beginPath()
+      pen.arc(cx, cy, 6, 0, 7)
+      pen.fill()
+      const on = phase(time, land + 0.7, land + 1.1)
+      const right = i === 0
+      const lx = right ? tx + 4 : tx + 12, ly = right ? ty - 30 : ty + (i === 2 ? 7 : 13)
+      const name = L(...k.name)
+      text(pen, name, lx, ly, { size: 12, a: on, align: right ? 'right' : 'left' })
+      pen.font = `400 12px ${P.font}`
+      if (i === 2) text(pen, k.r.toFixed(2), lx + pen.measureText(name).width + 5, ly, { size: 13, weight: 700, a: on })
+      else text(pen, k.r.toFixed(2), lx, ly + 15, { size: 13, weight: 700, a: on, align: right ? 'right' : 'left' })
+    })
+    const s = phase(time, FIT + 1.2, FIT + 1.8)
+    if (s > 0) {
+      const label = `h² = ${slope.toFixed(2)}`
+      const bx = P.narrow ? px(0.07) : px(0.05), by = P.narrow ? py(0.8) : py(0.68)
+      text(pen, L('선의 기울기', 'slope of the line'), bx, by - 18, { size: 12, a: s })
+      pen.font = `700 17px ${P.font}`
+      const lw = pen.measureText(label).width
+      pen.fillStyle = rgba(MARK, 0.75 * s)
+      pen.fillRect(bx - 3, by - 9, lw + 6, 20)
+      text(pen, label, bx, by + 1, { size: 17, weight: 700, a: s })
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    KINDS.forEach((kind, i) => {
+      const out = KINDS[i + 1]?.from ?? ALL
+      const a = phase(time, kind.from, kind.from + 0.4) * (1 - phase(time, out - 0.45, out - 0.05))
+      if (a <= 0) return
+      genomes(pen, view, kind, time, a)
+      lineup(pen, view, kind, time, a)
+    })
+    together(pen, view, phase(time, ALL, ALL + 0.6))
+    plot(pen, view, time)
+  }
+
+  function caption(time, { L }) {
+    if (time < 3.8) return L('일란성 쌍둥이 한 쌍의 상염색체 22쌍이다. 청록은 둘이 똑같이 물려받은 DNA이고, 이 쌍은 모든 구간이 같다.', 'One pair of identical twins and their 22 pairs of autosomes. Teal marks DNA that both inherited alike, and twins match everywhere.')
+    if (time < KINDS[1].from - 0.2) return L('쌍둥이 여러 쌍을 한 사람의 키 순서로 세운다(모의 데이터). 한쪽이 크면 다른 쪽도 크다. 함께 움직이는 이 정도가 공분산이다.', 'Line up many twin pairs by the height of one twin (simulated data). When one is tall, so is the other. This moving together is covariance.')
+    if (time < KINDS[2].from - 0.2) return L('형제자매는 부모의 유전체를 저마다 무작위로 절반씩 받아 평균 50%를 나눠 가진다. 키가 큰 사람의 형제자매는 평균보다 크지만 그 차이는 절반쯤이다.', 'Siblings each receive a random half of each parent’s genome, so they share about 50%. Siblings of tall people are taller than average, but only about half as much as twins.')
+    if (time < ALL) return L('사촌은 평균 12.5%만 나눠 가진다. 한 사람의 키로 사촌의 키를 거의 짐작할 수 없다.', 'First cousins share only about 12.5%. One cousin’s height tells you very little about the other’s.')
+    return L('나눠 가진 DNA에 비례해 상관이 커진다. 유전 효과가 더해지고 환경이 친척끼리 비슷하지 않다면, 이 선의 기울기가 유전율 h²이다.', 'Correlation rises in proportion to shared DNA. If genetic effects simply add up and relatives do not share environments, the slope of this line is the heritability, h².')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 640] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L(`모의 데이터에서 일란성 쌍둥이, 형제자매, 사촌이 나눠 가진 DNA는 100%, 50%, 12.5%이고 키의 상관은 ${KINDS.map((k) => k.r.toFixed(2)).join(', ')}이다. 이 점들을 지나는 선의 기울기가 유전율 ${slope.toFixed(2)}이다.`, `In simulated data, identical twins, siblings and first cousins share 100%, 50% and 12.5% of their DNA, and their heights correlate at ${KINDS.map((k) => k.r.toFixed(2)).join(', ')}. The slope of the line through these points is the heritability, ${slope.toFixed(2)}.`),
+  })
+  window.check = { kinds: KINDS.map((k) => [k.key, k.r, k.mean, k.sets.map((s) => s.share)]), slope }
+})()
+</script>
+</body>
+</html>

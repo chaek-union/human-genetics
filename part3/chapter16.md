@@ -135,6 +135,14 @@ Genetic relatives share DNA, so their traits tend to covary. The more DNA they s
 
 The pattern is clear: **closer relatives, stronger covariance**. This relationship forms the mathematical basis for estimating heritability. If you know how much DNA two relatives share and how similar their traits are, you can work backward to estimate how much of the trait variation is due to genetics.
 
+<iframe src="../assets/animations/relatives-share-dna.html" title="Relatives who share more DNA are more alike in height" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![Relatives who share more DNA are more alike in height](../assets/animations/relatives-share-dna.png)
+
+</iframe>
+
+The animation simulates 2,000 pairs each of identical twins, siblings and first cousins. Each child receives recombined chromosomes from its parents, so the shared segments you see come from the simulated inheritance itself. Heights are the sum of many small additive effects plus a random environment, with heritability set to 0.80. Real relatives also share homes and meals, which this simulation leaves out. That shared environment is the caveat we will meet in twin studies.
+
 ### Twin Studies
 
 Twin studies are one of the classic methods for estimating heritability. The idea is to compare two types of twins:
@@ -155,6 +163,14 @@ Modern genetics offers a more direct approach: estimate heritability from geneti
 
 Here's how it works. Take a large sample of unrelated individuals—say, 50,000 people. Measure a trait like height. Then compare genetic similarity (based on SNPs) to trait similarity. If people who are slightly more genetically similar also tend to have more similar heights, that tells you genetics influences the trait.
 
+<iframe src="../assets/animations/snp-similarity-slope.html" title="How tiny SNP similarities between unrelated people reveal heritability" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![How tiny SNP similarities between unrelated people reveal heritability](../assets/animations/snp-similarity-slope.png)
+
+</iframe>
+
+The animation compares every pair among 450 simulated people. Some pairs of unrelated people are slightly more similar at their SNPs than others, but a single pair tells you almost nothing. The trend appears only when a very large number of pairs are averaged, which is why real studies need tens of thousands of people. The heritability built into this simulation is 0.50, and it is not an estimate for real human height.
+
 One popular method is **LDSC (linkage disequilibrium score regression)**, which we encountered in the previous section. LDSC estimates heritability by looking at how strongly trait-associated SNPs correlate with nearby SNPs due to linkage disequilibrium.
 
 For height, SNP-based heritability comes out to about **h² ≈ 0.68**. That's a bit lower than the twin-study estimate of 0.80, and there are a few reasons why. SNP-based heritability typically uses common SNPs (MAF > 1%), so it misses some rare variants. Also, it doesn't capture structural variants or other genetic differences that SNP chips don't detect well.
@@ -174,6 +190,14 @@ h² = VA / VP
 ```
 
 Heritability depends on both the numerator (genetic variance) and the denominator (total phenotypic variance). If environmental variance changes, the denominator changes, and so does heritability—even if genetic variance stays the same.
+
+<iframe src="../assets/animations/same-genes-new-environment.html" title="The same genes give a lower heritability when environments differ more" loading="lazy" style="display:block;width:100%;height:579px;margin:1.5em 0 1em;border:0">
+
+![The same genes give a lower heritability when environments differ more](../assets/animations/same-genes-new-environment.png)
+
+</iframe>
+
+The animation grows the same simulated people twice. Their genes, and therefore VA, are identical both times. Only the spread of food changes, and heritability falls from 0.68 to 0.35. The genetic variants have not become weaker. They now account for a smaller share of a larger total.
 
 Let's look at a few examples:
 

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimating heritability from tiny genetic similarities between unrelated people</title>
+</head>
+<body>
+<noscript><img src="snp-similarity-slope.png" alt="Simulated pairs of unrelated people: the average height match rises with SNP similarity, and the slope is the heritability" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 16장 SNP-Based Heritability. 혈연이 없는 두 사람의 작은 SNP 유사도가 유전율로 이어지는 과정.
+ *
+ * 왼쪽은 사람마다 SNP에서 지닌 대립유전자의 수(0, 1, 2)이고 앞의 사람 그림은 키다. 두 사람을 골라 SNP마다
+ * 견주면 평면의 점 하나가 된다. 모든 쌍을 찍으면 경향이 보이지 않지만, 유사도로 나누어 평균을 내고
+ * 세로축을 확대하면 직선이 드러난다. 기울기가 유전율이다(Haseman-Elston 회귀).
+ *
+ * 모의 데이터: 450명, 서로 독립인 SNP 150개(빈도 0.1~0.5)에 모두 가산 효과를 주고 유전율을 0.50으로 두었다.
+ * 유사도는 표준화한 대립유전자 수의 곱을 SNP에 걸쳐 평균한 값이고, 키의 일치는 표준화한 키의 곱이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const ONE = [112, 128, 132]
+  const BLUE = [92, 126, 178]
+  const CORAL = [214, 106, 84]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  /* ---- 모의 실험 ---- */
+  const N = 450
+  const M = 150
+  const H2 = 0.5
+  const random = seeded(4)
+  const normal = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random())
+  const count = Array.from({ length: N }, () => new Uint8Array(M))
+  const X = Array.from({ length: N }, () => new Float32Array(M))
+  const height = new Float64Array(N)
+  for (let m = 0; m < M; m++) {
+    const p = 0.1 + 0.4 * random()
+    for (let i = 0; i < N; i++) count[i][m] = (random() < p) + (random() < p)
+    let mean = 0, ss = 0
+    for (let i = 0; i < N; i++) mean += count[i][m] / N
+    for (let i = 0; i < N; i++) ss += (count[i][m] - mean) ** 2 / N
+    const effect = normal() * Math.sqrt(H2 / M)
+    for (let i = 0; i < N; i++) {
+      X[i][m] = (count[i][m] - mean) / Math.sqrt(ss)
+      height[i] += X[i][m] * effect
+    }
+  }
+  for (let i = 0; i < N; i++) height[i] += normal() * Math.sqrt(1 - H2)
+  {
+    let mean = 0, ss = 0
+    for (const v of height) mean += v / N
+    for (const v of height) ss += (v - mean) ** 2 / N
+    for (let i = 0; i < N; i++) height[i] = (height[i] - mean) / Math.sqrt(ss)
+  }
+  const similar = (i, j) => {
+    const a = X[i], b = X[j]
+    let s = 0
+    for (let m = 0; m < M; m++) s += a[m] * b[m]
+    return s / M
+  }
+  const COUNT = (N * (N - 1)) / 2
+  // 유사도로 나눈 여덟 구간. 양 끝은 그보다 먼 쌍까지 담는다.
+  const EDGE = 0.16
+  const BINS = 8
+  const bins = Array.from({ length: BINS }, () => ({ n: 0, x: 0, y: 0 }))
+  const cloud = []
+  let sx = 0, sy = 0, sxy = 0, sxx = 0
+  for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+    const x = similar(i, j), y = height[i] * height[j]
+    sx += x; sy += y; sxy += x * y; sxx += x * x
+    const b = bins[Math.max(0, Math.min(BINS - 1, Math.floor(((x + EDGE) / (2 * EDGE)) * BINS)))]
+    b.n++; b.x += x; b.y += y
+    if (random() < 3600 / COUNT && Math.abs(x) < 0.265) cloud.push([x, y, random()])
+  }
+  for (const b of bins) { b.x /= b.n; b.y /= b.n }
+  const slope = (sxy - (sx * sy) / COUNT) / (sxx - (sx * sx) / COUNT)
+  const base = sy / COUNT - (slope * sx) / COUNT
+
+  // 표에 놓는 사람. 앞의 두 쌍은 유사도와 키의 관계가 다른 예시다.
+  const SHOW = 20 // 보이는 SNP
+  const pickPair = (test, used) => {
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
+      if (used.includes(i) || used.includes(j)) continue
+      if (test(similar(i, j), height[i], height[j])) return [i, j]
+    }
+    return [0, 1]
+  }
+  const near = pickPair((s, a, b) => s > 0.14 && s < 0.19 && a > 0.9 && b > 0.8 && a < 1.7 && b < 1.7, [])
+  const far = pickPair((s, a, b) => s < -0.13 && s > -0.18 && a > 0.8 && b < -0.8 && a < 1.7 && b > -1.7, near)
+  const rest = []
+  for (let i = 40; rest.length < 4; i++) if (!near.includes(i) && !far.includes(i) && Math.abs(height[i]) < 1.8) rest.push(i)
+  const PEOPLE = [near[0], rest[0], far[0], near[1], rest[1], far[1], rest[2], rest[3]]
+
+  /* ---- 시각(초) ---- */
+  const DEMO = [
+    { pair: near, from: 2.6, scan: [3.4, 6.2], land: 7 },
+    { pair: far, from: 8.6, scan: [9, 11], land: 11.6 },
+  ]
+  const FILL = [13.2, 17.4]
+  const SLICE = [18.2, 21.4]
+  const ZOOM = [22.4, 24.8]
+  const LINE = 25.4
+  const END = 31
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 660, table: { x: 48, y: 48, cell: 14.4, row: 27, rows: 6 }, comp: { y: 236 }, plot: { x: 52, y: 384, w: 284, h: 214 } }
+      : { narrow, W: 722, H: 470, table: { x: 54, y: 56, cell: 14.6, row: 29, rows: 8 }, comp: { y: 318 }, plot: { x: 434, y: 56, w: 274, h: 350 } }
+    P.people = narrow ? [near[0], far[0], near[1], rest[0], far[1], rest[1]] : PEOPLE
+  }
+  const XMAX = 0.27
+  const px = (v) => P.plot.x + ((v + XMAX) / (2 * XMAX)) * P.plot.w
+  const yMax = (time) => 4.2 / Math.pow(4.2 / 0.16, phase(time, ...ZOOM))
+  const py = (v, max) => P.plot.y + P.plot.h / 2 - (v / max) * (P.plot.h / 2)
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function person(pen, x, top, ground, w, color, a) {
+    if (a <= 0 || ground - top < 8) return
+    const r = w * 0.36, h = ground - top, neck = top + 2 * r + 0.8, hip = neck + (h - 2 * r) * 0.44
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, top + r, r, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - w * 0.5, neck, w, (hip - neck) * 0.98, [w * 0.34, w * 0.34, 1.5, 1.5])
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - w * 0.31, hip - 2, w * 0.27, ground - hip + 2, 1)
+    pen.roundRect(x + w * 0.04, hip - 2, w * 0.27, ground - hip + 2, 1)
+    pen.fill()
+  }
+  const SHADE = [[255, 255, 255], [196, 220, 216], [122, 176, 168]]
+  function genotype(pen, i, x, y, h, a) {
+    const { cell } = P.table
+    for (let m = 0; m < SHOW; m++) {
+      const c = count[i][m]
+      pen.fillStyle = rgba(SHADE[c], a)
+      pen.fillRect(x + m * cell, y - h / 2, cell - 1, h)
+      text(pen, String(c), x + (m + 0.5) * cell - 0.5, y + 0.5, { size: 11, a: 0.85 * a, align: 'center' })
+    }
+  }
+
+  function table(pen, view, time) {
+    const { L } = view
+    const T = P.table
+    const a = phase(time, 0.1, 0.7)
+    text(pen, L('SNP마다 지닌 대립유전자의 수', 'Allele copies at each SNP'), T.x, T.y - 28, { size: 12.5, weight: 600, a })
+    text(pen, L('150개 중 20개', '20 of 150 SNPs'), T.x + SHOW * T.cell - 1, T.y - 28, { size: 11, a: 0.8 * a, align: 'right' })
+    P.people.forEach((i, k) => {
+      const on = phase(time, 0.2 + k * 0.12, 0.7 + k * 0.12)
+      const y = T.y + k * T.row
+      const active = DEMO.some((d) => d.pair.includes(i) && time > d.from && time < d.land + 1.2)
+      if (active) {
+        pen.fillStyle = rgba(MARK, 0.8)
+        pen.fillRect(T.x - 38, y - T.row / 2 + 0.5, SHOW * T.cell + 40, T.row - 1)
+      }
+      const ground = y + T.row / 2 - 2
+      person(pen, T.x - 20, ground - 19 - height[i] * 2.8, ground, 7.5, ONE, on)
+      genotype(pen, i, T.x, y, T.row - 9, on)
+    })
+  }
+
+  /** 고른 두 사람을 아래로 내려 SNP마다 견준다. */
+  function compare(pen, view, time) {
+    const { L } = view
+    const T = P.table
+    const y0 = P.comp.y
+    for (const d of DEMO) {
+      const a = phase(time, d.from, d.from + 0.5) * (1 - phase(time, d.land + 1.1, d.land + 1.5))
+      if (a <= 0) continue
+      const [i, j] = d.pair
+      const move = phase(time, d.from, d.from + 0.8)
+      const rows = [y0 + 30, y0 + 74]
+      const reach = clamp((time - d.scan[0]) / (d.scan[1] - d.scan[0])) * SHOW
+      for (let m = 0; m < SHOW; m++) {
+        const v = X[i][m] * X[j][m]
+        const s = clamp((reach - m) * 1.5) * a
+        if (s <= 0) continue
+        const x = T.x + m * T.cell
+        // 두 사람의 유전형이 같은 쪽으로 치우친 SNP는 청록, 반대쪽이면 주황
+        const size = Math.min(1, 0.35 + Math.abs(v) * 0.4)
+        pen.fillStyle = rgba(v > 0 ? [58, 142, 128] : CORAL, s)
+        pen.beginPath()
+        pen.roundRect(x + (T.cell - 1) * (0.5 - size * 0.32), y0 + 52 - 8 * size, (T.cell - 1) * 0.64 * size, 16 * size, 2)
+        pen.fill()
+      }
+      ;[i, j].forEach((who, k) => {
+        const start = T.y + P.people.indexOf(who) * T.row
+        const y = mix(start, rows[k], move)
+        genotype(pen, who, T.x, y, T.row - 9, a)
+      })
+      // 키를 평균선과 견준다
+      const gx = [T.x - 33, T.x - 15]
+      const ground = y0 + 83
+      const mid = ground - 40
+      ;[i, j].forEach((who, k) => person(pen, gx[k], mid - height[who] * 9, ground, 11, k ? BLUE : ONE, a * move))
+      pen.strokeStyle = rgba(INK, 0.55 * a * move)
+      pen.setLineDash([3, 3])
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.moveTo(T.x - 43, mid)
+      pen.lineTo(T.x - 5, mid)
+      pen.stroke()
+      pen.setLineDash([])
+      const s = similar(i, j)
+      const known = a * phase(time, d.scan[1], d.scan[1] + 0.4)
+      const ly = y0 + 101
+      text(pen, s > 0 ? L('평균보다 조금 더 닮음', 'slightly more alike than average') : L('평균보다 조금 덜 닮음', 'slightly less alike than average'), T.x, ly, { size: 12, weight: 600, color: s > 0 ? [36, 112, 100] : [176, 74, 54], a: known })
+      text(pen, L('키', 'height'), T.x - 24, ly, { size: 11, a: 0.8 * a * move, align: 'center' })
+    }
+    // 모든 쌍을 견주는 동안과 그 뒤
+    const a = phase(time, FILL[0], FILL[0] + 0.5)
+    if (a <= 0) return
+    const done = clamp((time - FILL[0]) / (FILL[1] - FILL[0]))
+    text(pen, L('견준 쌍', 'Pairs compared'), T.x, y0 + 30, { size: 13, weight: 600, a })
+    text(pen, Math.round(COUNT * done * done).toLocaleString('en-US'), T.x, y0 + 54, { size: 22, weight: 700, a })
+    text(pen, L('혈연이 없는 450명에서 나오는 모든 쌍', 'every pair among 450 unrelated people'), T.x, y0 + 78, { size: 12, a })
+    text(pen, L(`점 하나가 한 쌍, 그중 ${cloud.length.toLocaleString('en-US')}쌍을 그림`, `one dot = one pair (${cloud.length.toLocaleString('en-US')} of them drawn)`), T.x, y0 + 97, { size: 12, a })
+  }
+
+  function plot(pen, view, time) {
+    const { L } = view
+    const { x, y, w, h } = P.plot
+    const max = yMax(time)
+    const a = phase(time, 1.4, 2.2)
+    pen.fillStyle = rgba([255, 255, 255], 0.85 * a)
+    pen.fillRect(x, y, w, h)
+    text(pen, L('키의 일치', 'Height match'), x - (P.narrow ? 38 : 0), y - (P.narrow ? 16 : 28), { size: 12.5, weight: 600, a })
+    text(pen, L('SNP 유사도', 'SNP similarity'), x + w / 2, y + h + (P.narrow ? 38 : 38), { size: 12.5, weight: 600, a, align: 'center' })
+    text(pen, L('덜 닮음', 'less alike'), x + 2, y + h + 15, { size: 11, a: 0.8 * a })
+    text(pen, L('평균', 'average'), px(0), y + h + 15, { size: 11, a: 0.8 * a, align: 'center' })
+    text(pen, L('더 닮음', 'more alike'), x + w - 2, y + h + 15, { size: 11, a: 0.8 * a, align: 'right' })
+
+    pen.save()
+    pen.beginPath()
+    pen.rect(x, y, w, h)
+    pen.clip()
+    // 유사도로 나눈 구간
+    const step = (2 * EDGE) / BINS
+    const nowBin = ((time - SLICE[0]) / (SLICE[1] - SLICE[0])) * BINS
+    if (nowBin > 0) bins.forEach((b, k) => {
+      const t = clamp(nowBin - k)
+      if (t <= 0) return
+      const l = k ? px(-EDGE + k * step) : x, r = k < BINS - 1 ? px(-EDGE + (k + 1) * step) : x + w
+      const hot = nowBin < BINS + 0.6 ? clamp(1 - Math.abs(nowBin - k - 0.7)) : 0
+      pen.fillStyle = k % 2 ? rgba(TEAL, 0.07 * t) : rgba(TEAL, 0.14 * t)
+      pen.fillRect(l, y, r - l, h)
+      if (hot > 0) { pen.fillStyle = rgba(MARK, 0.5 * hot); pen.fillRect(l, y, r - l, h) }
+    })
+    pen.fillStyle = rgba(INK, 0.3 * a)
+    pen.fillRect(x, py(0, max) - 0.5, w, 1)
+    pen.fillRect(px(0) - 0.5, y, 1, h)
+    // 쌍마다 점 하나
+    const done = clamp((time - FILL[0]) / (FILL[1] - FILL[0]))
+    if (done > 0) {
+      const fade = mix(0.42, 0.28, phase(time, ...ZOOM))
+      pen.fillStyle = rgba([84, 112, 156], fade)
+      for (const [cx, cy, when] of cloud) {
+        if (when > done * done) continue
+        const v = py(cy, max)
+        if (v < y - 3 || v > y + h + 3) continue
+        pen.fillRect(px(cx) - 1, v - 1, 2, 2)
+      }
+    }
+    // 평균과 직선
+    const go = phase(time, LINE, LINE + 1.3)
+    if (go > 0) {
+      pen.strokeStyle = rgba(TEAL, 0.95)
+      pen.lineWidth = 3
+      pen.beginPath()
+      const from = -0.23, to = mix(from, 0.23, go)
+      pen.moveTo(px(from), py(base + slope * from, max))
+      pen.lineTo(px(to), py(base + slope * to, max))
+      pen.stroke()
+    }
+    bins.forEach((b, k) => {
+      const t = phase(nowBin - k, 0.5, 1)
+      if (t <= 0) return
+      pen.beginPath()
+      pen.arc(px(b.x), py(b.y, max), 6.5 * t, 0, 7)
+      pen.fillStyle = '#fff'
+      pen.fill()
+      pen.beginPath()
+      pen.arc(px(b.x), py(b.y, max), 5 * t, 0, 7)
+      pen.fillStyle = rgba([196, 72, 52])
+      pen.fill()
+    })
+    pen.restore()
+
+    // 두 예시 쌍이 점이 된다
+    for (const d of DEMO) {
+      const t = phase(time, d.land, d.land + 0.9)
+      if (t <= 0 || time > FILL[0] + 1.5) continue
+      const [i, j] = d.pair
+      const tx = px(similar(i, j)), ty = py(height[i] * height[j], max)
+      const cx = mix(P.table.x + SHOW * P.table.cell * 0.5, tx, t), cy = mix(P.comp.y + 52, ty, t)
+      const q = 1 - phase(time, FILL[0] + 0.6, FILL[0] + 1.4)
+      pen.fillStyle = rgba(MARK, 0.9 * q * (1 - phase(time, d.land + 1.4, d.land + 2)))
+      pen.beginPath()
+      pen.arc(cx, cy, 10, 0, 7)
+      pen.fill()
+      pen.fillStyle = rgba([52, 88, 150], q)
+      pen.beginPath()
+      pen.arc(cx, cy, 4.5, 0, 7)
+      pen.fill()
+    }
+    // 세로축이 뜻하는 것
+    const mark = a * (1 - phase(time, ZOOM[0] - 0.4, ZOOM[0]))
+    const say = (s, top) => {
+      pen.font = `400 11.5px ${P.font}`
+      const tw = pen.measureText(s).width
+      pen.fillStyle = `rgba(255,255,255,${0.85 * mark})`
+      pen.fillRect(x + 4, top - 8, tw + 6, 16)
+      text(pen, s, x + 7, top, { size: 11.5, a: mark })
+    }
+    say(L('+ 둘 다 크거나 둘 다 작다', '+ both tall or both short'), y + 13)
+    say(L('− 한 사람만 크다', '− one tall, one short'), y + h - 13)
+    const z = phase(time, ZOOM[1] - 0.6, ZOOM[1])
+    const m = phase(time, SLICE[0] + 0.6, SLICE[0] + 1.2)
+    pen.fillStyle = rgba([196, 72, 52], m)
+    const kx = P.narrow ? x + w - (view.lang === 'ko' ? 92 : 118) : x + w - (view.lang === 'ko' ? 92 : 118), ky = y - (P.narrow ? 16 : 28)
+    pen.beginPath()
+    pen.arc(kx, ky, 4.5, 0, 7)
+    pen.fill()
+    text(pen, L('구간마다의 평균', 'average of each slice'), x + w, ky, { size: 11.5, a: m, align: 'right' })
+    if (z > 0) text(pen, L('세로로 26배 확대', 'vertical axis enlarged 26×'), x + 7, y + h - 13, { size: 11.5, a: z })
+    const s = phase(time, LINE + 1, LINE + 1.6)
+    if (s > 0) {
+      const label = `h² = ${slope.toFixed(2)}`
+      const bx = x + 12, by = y + 42
+      text(pen, L('선의 기울기', 'slope of the line'), bx, by - 19, { size: 12, a: s })
+      pen.font = `700 17px ${P.font}`
+      pen.fillStyle = rgba(MARK, 0.75 * s)
+      pen.fillRect(bx - 3, by - 10, pen.measureText(label).width + 6, 20)
+      text(pen, label, bx, by, { size: 17, weight: 700, a: s })
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    table(pen, view, time)
+    compare(pen, view, time)
+    plot(pen, view, time)
+  }
+
+  function caption(time, { L }) {
+    if (time < DEMO[0].from) return L('혈연이 없는 사람들의 유전형과 키다(모의 데이터). 가로줄 하나가 한 사람이다.', 'Genotypes and heights of unrelated people (simulated data). Each row is one person.')
+    if (time < DEMO[1].from) return L('두 사람을 SNP마다 견준다. 유전형이 같은 쪽으로 치우치면 청록, 반대쪽이면 주황이고, 드문 대립유전자가 겹칠수록 막대가 크다. 모두 평균하면 SNP 유사도가 된다.', 'Compare two people SNP by SNP. Teal means their genotypes lean the same way, orange the opposite way, and sharing a rare allele counts more. The average is their SNP similarity.')
+    if (time < FILL[0]) return L('다른 두 사람은 유전형이 조금 덜 닮았고, 한 사람은 크고 한 사람은 작다. 한 쌍이 그림에서 점 하나가 된다.', 'Another two people are slightly less alike, and one is tall while the other is short. Each pair becomes one dot.')
+    if (time < SLICE[0]) return L('가능한 모든 쌍을 견준다. 키는 환경과 우연으로도 달라지므로 점만 보아서는 경향이 보이지 않는다.', 'Now compare every possible pair. Height also varies for other reasons, so the dots alone show no clear trend.')
+    if (time < ZOOM[0]) return L('SNP 유사도로 구간을 나누고 구간마다 키의 일치를 평균한다. 평균은 모두 0에 가깝다.', 'Cut the pairs into slices by SNP similarity and average the height match in each slice. All averages sit close to zero.')
+    if (time < LINE) return L('0 근처를 확대하면 평균이 오른쪽으로 갈수록 높아진다.', 'Zoom in near zero, and the averages rise from left to right.')
+    return L(`유전형이 조금 더 닮은 쌍은 키도 조금 더 닮았다. 기울기 ${slope.toFixed(2)}은 모의 데이터를 만들 때 정한 유전율 0.50과 거의 같다.`, `Pairs with slightly more similar genotypes have slightly more similar heights. The slope, ${slope.toFixed(2)}, is close to the heritability of 0.50 built into the simulation.`)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 660] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L(`모의 데이터에서 혈연이 없는 450명의 모든 쌍을 견주었다. SNP가 조금 더 닮은 쌍일수록 키의 일치가 평균적으로 높고, 그 기울기가 유전율 ${slope.toFixed(2)}이다.`, `All pairs among 450 simulated unrelated people. Pairs with slightly more similar SNP genotypes match slightly more in height on average, and the slope is the heritability, ${slope.toFixed(2)}.`),
+  })
+  window.check = { slope, base, near: [similar(...near), height[near[0]], height[near[1]]], far: [similar(...far), height[far[0]], height[far[1]]], bins: bins.map((b) => [b.n, +b.x.toFixed(3), +b.y.toFixed(3)]) }
+})()
+</script>
+</body>
+</html>
