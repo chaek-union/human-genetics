@@ -104,14 +104,6 @@ If everything is null, the points fall on a diagonal line (y = x). If there are 
 
 But if the *entire* distribution is shifted upward—not just the tail—that's a problem. It suggests **confounding**, often from something called **population stratification**. This happens when your cases and controls come from different ancestral backgrounds, and the genetic differences between populations create false associations. Modern GWAS methods correct for this using principal components or linear mixed models.
 
-<iframe src="../assets/animations/ancestry-confounding.html" title="How population stratification creates a false association" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
-
-![How population stratification creates a false association](../assets/animations/ancestry-confounding.png)
-
-</iframe>
-
-The animation follows one SNP that has no effect on the disease. Its G allele is common in one ancestral background and rare in the other, and the cases happen to come mostly from the first. Comparing everyone together makes G look like a risk allele. Comparing people within the same background makes the difference disappear. Real corrections treat ancestry as a continuous measure rather than two separate groups, but they rest on the same comparison. The people are simulated.
-
 In the DCM study, the QQ plot looked good. Most points fell on the diagonal, with upward deviation only at the tail where the 80 significant loci lived. This confirms the associations are real, not artifacts of confounding.
 
 Together, the Manhattan plot tells you *where* the associations are, and the QQ plot tells you *whether* they're trustworthy.
