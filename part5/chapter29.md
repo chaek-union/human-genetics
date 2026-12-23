@@ -70,6 +70,14 @@ So we normalize the data:
 
 - **TPM (Transcripts Per Million)**: Similar to FPKM but rescaled so that all TPM values in a sample sum to 1 million. This makes cross-sample comparisons more intuitive.
 
+The animation below follows three genes from mRNA to TPM. Genes A and B have the same number of mRNAs, but A is four times longer and gives four times as many reads. Dividing by gene length removes that difference. Sequencing the same sample twice as deep doubles every read count, but the share of each gene, which TPM reports, stays the same.
+
+<iframe src="../assets/animations/reads-to-tpm.html" title="How read counts become TPM" loading="lazy" style="display:block;width:100%;height:593px;margin:1.5em 0 1em;border:0">
+
+![How read counts become TPM](../assets/animations/reads-to-tpm.png)
+
+</iframe>
+
 Once you have normalized expression values, you can compare conditions. Tools like **DESeq2** and **edgeR** perform statistical tests to identify **differentially expressed genes (DEGs)**—genes that are significantly up- or downregulated between two conditions (e.g., disease vs healthy, or cell type A vs cell type B).
 
 RNA-seq can also measure **alternative splicing**—the process where different combinations of exons are joined together to create multiple mRNA isoforms from a single gene. Some genes produce dozens of isoforms, each potentially coding for a slightly different protein. By counting reads that span exon junctions, you can quantify which isoforms are present.
@@ -167,6 +175,14 @@ Key Innovation: BARCODING
 **Figure: Single-cell RNA-seq captures individual cellular identities**. Unlike bulk RNA-seq, single-cell approaches isolate individual cells before sequencing. In droplet-based methods (like 10x Genomics, shown here), each cell is encapsulated in a tiny oil droplet along with a gel bead carrying a unique barcode sequence. When the cell lyses inside the droplet, its mRNA molecules are captured and tagged with that cell's specific barcode during reverse transcription. This means that even though all cells are pooled together for sequencing, every sequencing read can be traced back to its cell of origin using the barcode. The result is a **cell-by-gene matrix** where each row represents one cell's complete transcriptome. This reveals cellular heterogeneity that's completely hidden in bulk RNA-seq—you can discover rare cell types, transitional states, and cell-to-cell variability that bulk sequencing averages away. For example, in brain tissue, single-cell RNA-seq can distinguish dozens of neuronal subtypes, glial populations, and vascular cells that all look identical when bulk-sequenced. [Source: Microbe Notes. Single Cell Sequencing](https://microbenotes.com/single-cell-sequencing/).
 
 The output is a **cell-by-gene matrix**: each row is a cell, each column is a gene, and each value is the expression level in that cell.
+
+The animation below measures the same eight brain cells twice. In bulk RNA-seq, the mRNA of all the cells mixes and one total remains for each gene. In single-cell RNA-seq, each cell's molecules get a barcode before they mix, so every read returns to the row of its cell. Adding up each column gives the bulk profile again. *SLC17A7* and *CX3CR1* have the same bulk total, but one comes from three excitatory neurons and the other from a single microglial cell.
+
+<iframe src="../assets/animations/bulk-and-single-cell.html" title="What a cell barcode keeps and bulk RNA-seq loses" loading="lazy" style="display:block;width:100%;height:579px;margin:1.5em 0 1em;border:0">
+
+![What a cell barcode keeps and bulk RNA-seq loses](../assets/animations/bulk-and-single-cell.png)
+
+</iframe>
 
 By clustering cells with similar expression profiles, you can identify distinct cell types. For example, scRNA-seq of blood reveals T cells (high *CD3*, *CD4*, *CD8*), B cells (high *CD19*, *MS4A1*), monocytes (high *CD14*, *LYZ*), and NK cells (high *NCAM1*, *NKG7*).
 
@@ -381,6 +397,14 @@ The output is an **accessibility map**:
 - Valleys indicate closed chromatin
 - The width of peaks can tell you about nucleosome positioning
 
+The animation below shows that each ATAC-seq fragment carries two kinds of information. Its position tells you where Tn5 could reach the DNA, and many fragments together form a peak over the open stretch. Its length tells you what lay between the two cuts: a short fragment held no nucleosome, one of about 200 bp held one, and one of about 400 bp held two.
+
+<iframe src="../assets/animations/atac-fragment-length.html" title="What the position and the length of ATAC-seq fragments show" loading="lazy" style="display:block;width:100%;height:630px;margin:1.5em 0 1em;border:0">
+
+![What the position and the length of ATAC-seq fragments show](../assets/animations/atac-fragment-length.png)
+
+</iframe>
+
 ATAC-seq is fast, requires very little input (as few as 500 cells), and works well for rare cell types. It's now widely used in single-cell form (**scATAC-seq**) to profile chromatin accessibility in thousands of individual cells, revealing cell-type-specific regulatory landscapes.
 
 By looking for enriched transcription factor motifs within ATAC-seq peaks, you can infer which TFs are likely driving gene expression in that cell type—even if you don't have ChIP-seq data for those factors.
@@ -445,6 +469,14 @@ Key Advantages over ChIP-seq:
 **Figure: CUT&RUN provides high-resolution maps of protein-DNA binding**. Unlike ChIP-seq, CUT&RUN doesn't require formaldehyde crosslinking or sonication. Instead, cells are gently permeabilized and incubated with an antibody targeting your protein of interest (for example, a histone modification like H3K27ac or a transcription factor like CTCF). A Protein A-Micrococcal Nuclease (pA-MNase) fusion protein is then added, which binds to the antibody's Fc region, positioning the nuclease right at the site where your target protein sits on the DNA. When calcium is added to activate the MNase, it cuts the DNA immediately adjacent to the binding site—typically within 50-100 base pairs. These small DNA fragments diffuse out of the nucleus into the surrounding buffer, where they're collected and sequenced. **The key innovation is targeted cleavage**: instead of fragmenting all the chromatin and then selecting bound fragments (like ChIP-seq), CUT&RUN only cuts DNA right where your protein binds, giving you extremely sharp, high-resolution peaks with very low background noise. The lack of crosslinking also means no artifacts from protein-protein crosslinks, and the method works with far fewer cells than ChIP-seq (as few as 100 cells). This makes CUT&RUN particularly powerful for studying rare cell types, difficult-to-ChIP transcription factors, and generating clean, publication-quality chromatin profiles. [Source: BioRender. CUT&RUN Procedure](https://www.biorender.com/template/cut-run-procedure).
 
 Because the nuclease cuts right at the binding site, CUT&RUN produces very sharp peaks with high signal-to-noise ratio. It requires less material than ChIP-seq, doesn't need crosslinking (which can introduce artifacts), and works well for both histone marks and transcription factors.
+
+The animation below compares ChIP-seq and CUT&RUN at the same CTCF site. ChIP-seq shears all of the chromatin and then selects the pieces that carry CTCF, so its fragments are long and some unrelated pieces remain. CUT&RUN cuts only beside CTCF inside the intact nucleus, and only the short fragments leave. With the same number of fragments, ChIP-seq gives a broad peak over background and CUT&RUN gives a narrow one.
+
+<iframe src="../assets/animations/chip-and-cutrun.html" title="Why ChIP-seq peaks are broad and CUT&amp;RUN peaks are narrow" loading="lazy" style="display:block;width:100%;height:660px;margin:1.5em 0 1em;border:0">
+
+![Why ChIP-seq peaks are broad and CUT&RUN peaks are narrow](../assets/animations/chip-and-cutrun.png)
+
+</iframe>
 
 ---
 

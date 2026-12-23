@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why ChIP-seq peaks are broad and CUT&amp;RUN peaks are narrow</title>
+</head>
+<body>
+<noscript><img src="chip-and-cutrun.png" alt="ChIP-seq fragments form a broad peak over background, and CUT&amp;RUN fragments form a narrow peak at the same CTCF site" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 29장. 같은 CTCF 결합 자리에서 ChIP-seq와 CUT&RUN의 조각이 남는 방식.
+ *
+ * ChIP-seq는 염색질을 모두 조각낸 뒤 항체와 자성 비드로 CTCF가 붙은 조각을 건진다. 조각이 200~500염기로
+ * 길고, 씻어도 비드에 남는 조각이 있어 봉우리가 넓고 바탕이 있다. CUT&RUN은 온전한 핵 안에서 항체에 붙은
+ * MNase가 CTCF 바로 옆만 자르고, 짧은 조각만 핵 밖으로 나온다. 남은 염색질은 핵 안에 있어 읽히지 않는다.
+ * 두 방법에서 같은 수의 조각을 난수로 만들고(길이는 본문의 값), 쌓인 높이는 그 조각에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORE = [150, 112, 168]
+  const CTCF = [214, 106, 84]
+  const ANTI = [92, 126, 178]
+  const NUC = [72, 88, 98]
+  const BEAD = [128, 104, 90]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const dark = (c) => c.map((v) => v * 0.78)
+
+  const REPEAT = 200 // 뉴클레오솜 간격(염기)
+  const COUNT = 40 // 방법마다 쌓는 조각의 수
+  const T = {
+    link: 2.6, sonic: 4.8, anti: 6.4, bead: 7.8, wash: 9.4, map: 11.3,
+    run: 13.6, tether: 15.4, ca: 17, cut: [18.2, 18.8], out: 19.6, map2: 21.4,
+    reset: 22.6, many: [23.4, 28], peak: 28.6, end: 34,
+  }
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 580 : 560
+    const slots = narrow ? 8 : 12
+    const gap = narrow ? 3 : 5 // CTCF가 앉은 자리. 뉴클레오솜이 없다
+    const x0 = narrow ? 14 : 26
+    const k = (W - 2 * x0) / (slots * REPEAT)
+    const end = slots * REPEAT
+    const p0 = (gap + 0.5) * REPEAT
+    // 초음파로 끊기는 자리. 조각 하나가 200~500염기다
+    const cuts = narrow ? [0, 210, 595, 1005, 1210, end] : [0, 390, 810, 1210, 1415, 1790, 1995, end]
+    const r = seeded(5)
+    const pieces = cuts.slice(1).map((b, i) => ({ a: cuts[i], b, hit: cuts[i] < p0 && p0 < b, dy: (i % 2 ? 1 : -1) * (5 + 5 * r()), rot: (r() - 0.5) * 0.2, late: r() }))
+    const stuck = narrow ? 3 : 4 // 씻어도 비드에 남는 조각
+
+    const stack = (list) => {
+      const rows = []
+      return list.map((f, i) => {
+        let row = 0
+        while (rows[row] && rows[row].some(([p, q]) => f[0] < q + 5 && p < f[1] + 5)) row++
+        ;(rows[row] ||= []).push(f)
+        return { a: Math.max(0, f[0]), b: Math.min(end, f[1]), row, i }
+      })
+    }
+    const mixUp = (list, random) => list.map((f) => [random(), f]).sort((a, b) => a[0] - b[0]).map((v) => v[1])
+    const chip = (random) => {
+      const list = []
+      const n = Math.round(COUNT * (narrow ? 0.5 : 0.42))
+      for (let i = 0; i < COUNT - 2; i++) {
+        const len = mix(200, 500, random())
+        const a = i < n - 1 ? p0 - len * mix(0.08, 0.92, random()) : mix(-len * 0.5, end - len * 0.5, random())
+        list.push([Math.round(a), Math.round(a + len)])
+      }
+      const hit = pieces.find((p) => p.hit)
+      return [[hit.a, hit.b], [pieces[stuck].a, pieces[stuck].b], ...mixUp(list, random)]
+    }
+    const first = [p0 - 62, p0 + 60]
+    const run = (random) => {
+      const list = []
+      for (let i = 0; i < COUNT - 1; i++) {
+        if (i < COUNT - 3) list.push([Math.round(p0 - mix(25, 65, random())), Math.round(p0 + mix(25, 65, random()))])
+        else {
+          const a = mix(0, end - 130, random())
+          list.push([Math.round(a), Math.round(a + mix(60, 130, random()))])
+        }
+      }
+      return [first, ...mixUp(list, random)]
+    }
+    const curve = (list) => {
+      const v = []
+      for (let p = 0; p <= end; p += 5) v.push([p, list.filter((f) => f.a <= p && p < f.b).length])
+      return v
+    }
+    const half = narrow ? 290 : 280
+    const make = (list, from, y, floor) => {
+      const s = stack(list)
+      s.forEach((f, i) => (f.t = i < from.length ? from[i] : mix(T.many[0], T.many[1] - 0.9, (i - from.length) / (s.length - from.length - 1))))
+      return { list: s, curve: curve(s), y, floor, firsts: from.length }
+    }
+    P = {
+      W, H, slots, gap, x0, k, end, p0, pieces, stuck, first, narrow, half,
+      r: narrow ? 13 : 18, font: view.font,
+      chip: make(chip(seeded(41)), [T.map, T.map + 0.35], narrow ? 82 : 80, half - 20),
+      run: make(run(seeded(17)), [T.map2], half + (narrow ? 82 : 78), H - 20),
+    }
+    P.pitch = Math.min(2.7, (narrow ? 104 : 106) / Math.max(...P.run.list.map((f) => f.row + 1)))
+  }
+
+  const X = (p) => P.x0 + p * P.k
+  function text(pen, x, y, str, alpha, { size = 12, weight = 600, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /* ---- 실제 물건의 모양 ---- */
+
+  function helix(pen, xa, xb, y) {
+    if (xb - xa < 1) return
+    const amp = P.narrow ? 3.2 : 4
+    const turn = P.narrow ? 11 : 14
+    pen.lineWidth = 0.9
+    pen.strokeStyle = rgba(TEAL, 0.5)
+    pen.beginPath()
+    for (let x = Math.ceil(xa / 3.5) * 3.5; x < xb; x += 3.5) {
+      const d = amp * Math.sin((2 * Math.PI * x) / turn)
+      pen.moveTo(x, y - d)
+      pen.lineTo(x, y + d)
+    }
+    pen.stroke()
+    pen.lineWidth = 1.8
+    pen.strokeStyle = rgba(TEAL)
+    for (const s of [1, -1]) {
+      pen.beginPath()
+      for (let i = 0, n = Math.ceil((xb - xa) / 1.8); i <= n; i++) {
+        const x = mix(xa, xb, i / n)
+        pen[i ? 'lineTo' : 'moveTo'](x, y + s * amp * Math.sin((2 * Math.PI * x) / turn))
+      }
+      pen.stroke()
+    }
+  }
+  function nucleosome(pen, x, y, r) {
+    pen.save()
+    pen.translate(x, y)
+    for (const d of [3.5, 2]) {
+      pen.fillStyle = 'rgba(28,52,56,0.07)'
+      pen.beginPath()
+      pen.arc(0, d, r * 0.86 + d * 0.5, 0, 7)
+      pen.fill()
+    }
+    const g = pen.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r)
+    g.addColorStop(0, rgba([214, 192, 224]))
+    g.addColorStop(1, rgba(CORE))
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.arc(0, 0, r * 0.86, 0, 7)
+    pen.fill()
+    pen.lineCap = 'round'
+    for (const s of [-0.36, 0.3])
+      for (const [color, w] of [['#fff', 0.36], [rgba(TEAL), 0.24]]) {
+        pen.beginPath()
+        pen.moveTo(-r * 0.98, r * (s + 0.12))
+        pen.quadraticCurveTo(0, r * (s + 0.62), r * 0.98, r * (s - 0.12))
+        pen.strokeStyle = color
+        pen.lineWidth = r * w
+        pen.stroke()
+      }
+    pen.restore()
+  }
+  /** CTCF. DNA를 감싸 쥔 둥근 단백질 */
+  function protein(pen, x, y, r) {
+    const g = pen.createRadialGradient(x - r * 0.4, y - r * 0.5, r * 0.1, x, y, r * 1.2)
+    g.addColorStop(0, rgba([244, 178, 160]))
+    g.addColorStop(1, rgba(CTCF))
+    pen.fillStyle = g
+    pen.strokeStyle = '#fff'
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.ellipse(x, y, r * 0.86, r * 1.1, 0, 0, 7)
+    pen.fill()
+    pen.stroke()
+  }
+  /** 항체. 두 팔 끝이 (x, y)의 표적을 잡고 줄기가 아래로 뻗는다 */
+  function antibody(pen, x, y, s, alpha, tilt = 0) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.translate(x, y)
+    pen.rotate(tilt)
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+    for (const [color, w] of [['#fff', 0.42], [rgba(ANTI), 0.27]]) {
+      pen.strokeStyle = color
+      pen.lineWidth = s * w
+      pen.beginPath()
+      pen.moveTo(-s * 0.55, s * 0.05)
+      pen.lineTo(0, s * 0.62)
+      pen.lineTo(0, s * 1.4)
+      pen.moveTo(s * 0.55, s * 0.05)
+      pen.lineTo(0, s * 0.62)
+      pen.stroke()
+    }
+    pen.restore()
+  }
+  /** 자성 비드. 겉에 항체의 줄기를 잡는 Protein A/G가 있다 */
+  function bead(pen, x, y, r, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.fillStyle = rgba(BEAD, 0.75)
+    for (let i = 0; i < 14; i++) {
+      const a = (Math.PI * 2 * i) / 14
+      pen.beginPath()
+      pen.arc(x + r * 1.04 * Math.cos(a), y + r * 1.04 * Math.sin(a), r * 0.13, 0, 7)
+      pen.fill()
+    }
+    const g = pen.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.05, x, y, r)
+    g.addColorStop(0, 'rgb(206,190,178)')
+    g.addColorStop(1, rgba(BEAD))
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fill()
+    pen.restore()
+  }
+  /** Protein A와 이어진 MNase. 입을 벌려 DNA를 자른다. dir은 자르는 쪽 */
+  function nuclease(pen, x, y, s, alpha, bite, dir) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.translate(x, y)
+    pen.scale(dir, 1)
+    pen.rotate(-0.9)
+    const a = 0.62 * (1 - bite) + 0.04
+    pen.fillStyle = rgba(NUC)
+    pen.strokeStyle = '#fff'
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.moveTo(0, 0)
+    pen.arc(0, 0, s, a, Math.PI * 2 - a)
+    pen.closePath()
+    pen.fill()
+    pen.stroke()
+    pen.restore()
+  }
+  /** 핵막. 구멍이 있는 두 겹의 막 */
+  function envelope(pen, y, alpha, open = 0) {
+    if (alpha <= 0) return
+    const h = P.narrow ? 32 : 36
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.fillStyle = 'rgba(250,243,236,0.95)'
+    pen.beginPath()
+    pen.roundRect(5, y - h, P.W - 10, 2 * h, 24)
+    pen.fill()
+    pen.strokeStyle = 'rgba(166,134,116,0.95)'
+    pen.lineWidth = 1.5
+    pen.setLineDash(open > 0 ? [26 * (1 - open) + 1, 7 + 40 * open] : [26, 7])
+    for (const d of [0, 3.4]) {
+      pen.beginPath()
+      pen.roundRect(5 + d, y - h + d, P.W - 10 - 2 * d, 2 * (h - d), 24 - d)
+      pen.stroke()
+    }
+    pen.restore()
+  }
+
+  /** 염색질 한 도막. DNA, 뉴클레오솜, 있으면 CTCF */
+  function chromatin(pen, a, b, y, { hole = null, ctcf = true, sway = 0 } = {}) {
+    if (hole) {
+      helix(pen, X(a), X(hole[0]), y)
+      helix(pen, X(hole[1]), X(b), y)
+    } else helix(pen, X(a), X(b), y)
+    for (let i = 0; i < P.slots; i++) {
+      const m = (i + 0.5) * REPEAT
+      if (i === P.gap || m < a || m > b) continue
+      nucleosome(pen, X(m), y + sway * Math.sin(1.7 * i), P.r)
+    }
+    if (ctcf && a < P.p0 && P.p0 < b && !hole) protein(pen, X(P.p0), y, P.r * 0.54)
+  }
+  /** 단백질과 DNA를 묶은 공유 결합 */
+  function links(pen, a, b, y, alpha) {
+    if (alpha <= 0) return
+    pen.strokeStyle = rgba([196, 140, 0], alpha)
+    pen.lineWidth = 2
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let i = 0; i < P.slots; i++) {
+      const m = (i + 0.5) * REPEAT
+      if (m < a || m > b) continue
+      const r = i === P.gap ? P.r * 0.5 : P.r * 0.8
+      for (const s of [-1, 1]) {
+        const x = X(m) + s * r
+        pen.moveTo(x - 2.6, y - 2.6)
+        pen.lineTo(x + 2.6, y + 2.6)
+        pen.moveTo(x + 2.6, y - 2.6)
+        pen.lineTo(x - 2.6, y + 2.6)
+      }
+    }
+    pen.stroke()
+  }
+
+  /* ---- 두 방법 ---- */
+
+  function drawChip(pen, time) {
+    const { chip, pieces, stuck, p0, end, r, narrow, W } = P
+    const y = chip.y
+    const back = phase(time, T.reset, T.reset + 0.7) // 다음 세포의 온전한 염색질
+    const lyse = phase(time, T.sonic - 0.9, T.sonic)
+    envelope(pen, y, 1 - lyse, lyse)
+    envelope(pen, y, back)
+    if (time < T.sonic || back > 0) {
+      const shake = phase(time, T.sonic - 0.7, T.sonic) * (time < T.sonic ? 1 : 0)
+      pen.save()
+      pen.globalAlpha = time < T.sonic ? 1 : back
+      pen.translate(1.6 * shake * Math.sin(time * 60), 1.2 * shake * Math.cos(time * 47))
+      chromatin(pen, 0, end, y)
+      if (time < T.sonic) links(pen, 0, end, y, phase(time, T.link, T.link + 0.6))
+      pen.restore()
+    }
+    if (time < T.sonic || back >= 1) return
+    const s = narrow ? 11 : 14
+    const apart = phase(time, T.sonic, T.sonic + 0.9)
+    const beadR = narrow ? 15 : 18
+    const cx = X(p0)
+    const lift = -8 * apart
+    const cy = y + lift + r * 0.55 // CTCF의 아래쪽
+    const by = cy + s * 1.4 + beadR
+    pieces.forEach((f, i) => {
+      const mx = (X(f.a) + X(f.b)) / 2
+      let dx = 0
+      let dy = f.dy * apart
+      let rot = f.rot * apart
+      let alpha = 1
+      if (f.hit) {
+        dy = lift
+        rot = 0
+        alpha = 1 - phase(time, T.map, T.map + 0.6)
+      } else if (i === stuck) {
+        // 비드 겉에 그대로 달라붙어 씻겨 나가지 않는다.
+        const go = phase(time, T.bead + 0.7, T.wash + 0.4)
+        const half = (X(f.b) - X(f.a)) / 2
+        dx = mix(0, cx + beadR + half * 0.72 - mx + (narrow ? 4 : 6), go)
+        dy = mix(dy, by + beadR * 0.55 - y, go)
+        rot = mix(rot, 0.22, go)
+        alpha = 1 - phase(time, T.map + 0.35, T.map + 0.95)
+      } else {
+        const go = phase(time, T.wash + 0.5 * f.late, T.wash + 1.3 + 0.5 * f.late)
+        dx = go * W * 0.55
+        dy += 10 * go * Math.sin(3 * time + i)
+        alpha = 1 - phase(go, 0.35, 0.95)
+      }
+      if (alpha <= 0) return
+      pen.save()
+      pen.globalAlpha = alpha * (1 - back)
+      pen.translate(mx + dx, y + dy + (f.hit ? 0 : 1.4 * Math.sin(1.6 * time + i)) * apart)
+      pen.rotate(rot)
+      pen.translate(-mx, -y)
+      chromatin(pen, f.a + 5, f.b - 5, y)
+      links(pen, f.a, f.b, y, 1 - phase(time, T.sonic + 0.6, T.sonic + 1.6))
+      pen.restore()
+    })
+    const fade = 1 - phase(time, T.map, T.map + 0.6)
+    const near = phase(time, T.anti, T.anti + 1.2)
+    const dock = phase(time, T.bead, T.bead + 1.1)
+    pen.globalAlpha = fade
+    bead(pen, cx + mix(narrow ? -60 : -110, 0, dock), by + mix(24, 0, dock), beadR, phase(time, T.bead - 0.2, T.bead + 0.4))
+    antibody(pen, cx + mix(narrow ? -50 : -80, 0, near), cy + mix(34, 0, near), s, phase(time, T.anti - 0.2, T.anti + 0.4), 0.7 * (1 - near))
+    pen.globalAlpha = 1
+    // 물로 씻기
+    const wash = phase(time, T.wash - 0.1, T.wash + 0.3) * (1 - phase(time, T.wash + 1.5, T.wash + 2))
+    if (wash > 0) {
+      pen.strokeStyle = `rgba(96,138,160,${0.5 * wash})`
+      pen.lineWidth = 1.6
+      pen.lineCap = 'round'
+      for (let i = 0; i < (narrow ? 8 : 15); i++) {
+        const go = (time * 330 + i * 131) % (W + 60)
+        const yy = y - 28 + ((i * 37) % (narrow ? 88 : 96))
+        pen.beginPath()
+        for (let q = 0; q <= 26; q += 2) pen.lineTo(go - 40 + q, yy + 2 * Math.sin(q * 0.35))
+        pen.stroke()
+      }
+    }
+  }
+
+  /** 자르는 자리를 확대한 모습. 같은 그림을 원 안에 크게 그린다 */
+  function lens(pen, time) {
+    const { run, p0, narrow, r } = P
+    const show = phase(time, T.run + 0.5, T.run + 1.1) * (1 - phase(time, T.out - 0.3, T.out + 0.2))
+    if (show <= 0) return
+    const R = narrow ? 56 : 60
+    const z = narrow ? 2.7 : 2.3
+    const x = X(p0)
+    const y = run.y
+    const cy = y + (narrow ? 32 : 36) + R + 9
+    pen.save()
+    pen.globalAlpha = show
+    pen.fillStyle = 'rgba(38,56,58,0.09)'
+    pen.beginPath()
+    pen.moveTo(x - r * 0.8, y + r)
+    pen.lineTo(x - R * 0.97, cy - R * 0.2)
+    pen.lineTo(x + R * 0.97, cy - R * 0.2)
+    pen.lineTo(x + r * 0.8, y + r)
+    pen.fill()
+    pen.beginPath()
+    pen.arc(x, cy, R, 0, 7)
+    pen.fillStyle = 'rgb(250,243,236)'
+    pen.fill()
+    pen.save()
+    pen.clip()
+    pen.translate(x, cy - 12)
+    pen.scale(z, z)
+    pen.translate(-x, -y)
+    runScene(pen, time, show)
+    pen.restore()
+    pen.strokeStyle = rgba(INK, 0.75)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.arc(x, cy, R, 0, 7)
+    pen.stroke()
+    pen.restore()
+  }
+
+  function drawRun(pen, time) {
+    envelope(pen, P.run.y, 1)
+    runScene(pen, time, 1)
+    lens(pen, time)
+  }
+
+  function runScene(pen, time, base) {
+    const { run, first, p0, end, r, narrow } = P
+    const y = run.y
+    const back = phase(time, T.reset, T.reset + 0.7)
+    const s = narrow ? 11 : 13
+    const cutBoth = time > T.cut[1]
+    pen.save()
+    const hole = time > T.out && back < 1 ? first : null
+    chromatin(pen, 0, end, y, { hole, ctcf: !cutBoth })
+    if (hole && back > 0) {
+      pen.globalAlpha = back
+      helix(pen, X(first[0]), X(first[1]), y)
+      protein(pen, X(p0), y, r * 0.54)
+    }
+    pen.restore()
+    if (time < T.run || time > T.map2 + 0.7) {
+      if (cutBoth && !hole) protein(pen, X(p0), y, r * 0.54)
+      return
+    }
+    // 잘린 조각은 핵막의 구멍으로 나간다.
+    const go = phase(time, T.out, T.out + 1.7)
+    const dy = go * (narrow ? 64 : 72)
+    const fade = 1 - phase(time, T.map2, T.map2 + 0.6)
+    const near = phase(time, T.run, T.run + 1.5)
+    const tie = phase(time, T.tether, T.tether + 1.3)
+    const cx = X(p0)
+    const cy = y + r * 0.5
+    pen.save()
+    pen.globalAlpha = fade * base
+    pen.translate(1.2 * go * Math.sin(2 * time), dy)
+    T.cut.forEach((t, i) => {
+      const hit = flash(time, t, 1.1)
+      if (hit > 0 && go < 0.05) {
+        pen.fillStyle = rgba(MARK, 0.95 * hit)
+        pen.beginPath()
+        pen.arc(X(first[i]), y, narrow ? 9 : 12, 0, 7)
+        pen.fill()
+      }
+    })
+    if (go > 0) helix(pen, X(first[0]) + 1, X(first[1]) - 1, y)
+    if (time > T.run) protein(pen, cx, y, r * 0.54)
+    antibody(pen, cx + mix(narrow ? -40 : -70, 0, near), cy + mix(46, 0, near), s, phase(time, T.run, T.run + 0.4), 0.6 * (1 - near))
+    // MNase 두 분자가 항체 줄기에 붙는다.
+    for (const d of [-1, 1]) {
+      const bite = Math.max(0, 1 - Math.abs(time - T.cut[d < 0 ? 0 : 1]) / 0.25)
+      // 칼슘이 들어오면 자를 자리로 올라갔다가, 자른 뒤 항체 곁으로 돌아온다.
+      const at = T.cut[d < 0 ? 0 : 1]
+      const reach = phase(time, at - 0.8, at - 0.1) * (1 - phase(time, at + 0.25, at + 0.75))
+      const hx = cx + d * s * 0.7
+      const hy = cy + s * 1.12
+      const mx = mix(hx, X(first[d < 0 ? 0 : 1]) - d * s * 0.05, reach) + d * (1 - tie) * (narrow ? 40 : 66)
+      const my = mix(hy, y + s * 0.42, reach) + (1 - tie) * 44
+      if (tie >= 1) {
+        pen.strokeStyle = rgba(NUC)
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.moveTo(cx, cy + s * 1.15)
+        pen.lineTo(mx, my)
+        pen.stroke()
+      }
+      nuclease(pen, mx, my, s * 0.42, phase(time, T.tether, T.tether + 0.4), bite, d)
+    }
+    pen.restore()
+    // 칼슘 이온
+    const ca = phase(time, T.ca, T.ca + 0.9)
+    const gone = 1 - phase(time, T.cut[1], T.cut[1] + 0.5)
+    if (ca > 0 && gone > 0) {
+      const random = seeded(3)
+      for (let i = 0; i < 9; i++) {
+        const a = random() * 7
+        const d = mix(narrow ? 56 : 80, 16 + 14 * random(), ca)
+        pen.fillStyle = rgba([58, 142, 128], Math.min(1, 3 * ca) * gone)
+        pen.beginPath()
+        pen.arc(cx + d * Math.cos(a + 0.5 * time), cy + s + d * 0.5 * Math.sin(a + 0.5 * time), 2.4, 0, 7)
+        pen.fill()
+      }
+    }
+  }
+
+  /** 읽은 조각을 참조 유전체의 제자리에 쌓는다 */
+  function pile(pen, set, time, color, fade) {
+    const { pitch, k } = P
+    const thin = pitch - 0.8
+    for (const f of set.list) {
+      if (time < f.t) continue
+      const s = phase(time, f.t, f.t + (f.i < set.firsts ? 1.2 : 0.8))
+      const target = set.floor - 4 - pitch * (f.row + 0.5)
+      const y = mix(f.i < set.firsts ? set.floor - 68 : set.y + 44, target, s)
+      const thick = f.i < set.firsts ? mix(6, thin, s) : thin
+      pen.fillStyle = rgba(color, 0.85 * Math.min(1, 4 * s) * (1 - fade))
+      pen.fillRect(X(f.a), y - thick / 2, (f.b - f.a) * k, thick)
+    }
+    pen.fillStyle = rgba(INK)
+    pen.fillRect(X(0), set.floor - 2, P.end * k, 4)
+    if (fade <= 0) return
+    const base = set.floor - 4
+    pen.beginPath()
+    pen.moveTo(X(0), base)
+    for (const [p, v] of set.curve) pen.lineTo(X(p), base - v * pitch)
+    pen.lineTo(X(P.end), base)
+    pen.fillStyle = rgba(color, 0.9 * fade)
+    pen.fill()
+    pen.strokeStyle = rgba(INK, fade)
+    pen.lineWidth = 1.2
+    pen.lineJoin = 'round'
+    pen.stroke()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, chip, run, p0, r, narrow, half, pitch } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const title = { size: narrow ? 13 : 14, weight: 700 }
+    const small = { size: narrow ? 11.5 : 12 }
+    const peak = phase(time, T.peak, T.peak + 0.9)
+    const span = (a, b) => phase(time, a, a + 0.5) * (1 - phase(time, b - 0.4, b))
+
+    pen.fillStyle = rgba(INK, 0.16)
+    pen.fillRect(0, half, W, 1)
+    // 지금 설명하지 않는 쪽은 흐리게 둔다.
+    const dimRun = 0.62 * (phase(time, T.link - 0.6, T.link) - phase(time, T.run - 0.7, T.run))
+    const dimChip = 0.62 * (phase(time, T.run - 0.7, T.run) - phase(time, T.reset - 0.4, T.reset + 0.2))
+
+    if (peak > 0) {
+      pen.fillStyle = rgba(MARK, 0.95 * peak)
+      for (const set of [chip, run]) pen.fillRect(X(p0) - 2.5, set.y + (narrow ? 32 : 36), 5, set.floor - set.y - (narrow ? 34 : 38))
+    }
+    drawChip(pen, time)
+    pile(pen, chip, time, TEAL, peak)
+    text(pen, X(0), 25, 'ChIP-seq', 1, title)
+    text(pen, X(0), chip.floor + 15, L('참조 유전체', 'Reference genome'), 1, { size: 11 })
+    text(pen, X(p0) + (narrow ? 0 : 0), chip.y - (narrow ? 38 : 42), 'CTCF', phase(time, 0.5, 1) * (1 - phase(time, T.sonic - 1.2, T.sonic - 0.7)) + peak, { ...small, align: 'center', color: dark(CTCF) })
+    text(pen, X(P.narrow ? 1300 : 1700), chip.y - (narrow ? 38 : 42), L('뉴클레오솜', 'nucleosomes'), phase(time, 0.5, 1) * (1 - phase(time, T.link - 0.4, T.link)), { ...small, align: 'center', color: dark(CORE) })
+    text(pen, W - P.x0, 25, L('포름알데히드로 고정', 'fixed with formaldehyde'), span(T.link, T.sonic - 0.4), { ...small, align: 'right', color: [150, 104, 0] })
+    text(pen, W - P.x0, 25, L('모두 200~500염기로 조각낸다', narrow ? 'cut into 200–500 bp' : 'everything is sheared into 200–500 bp pieces'), span(T.sonic, T.anti + 0.3), { ...small, align: 'right' })
+    const s = narrow ? 11 : 14
+    text(pen, X(p0) - (narrow ? 14 : 18), chip.y + r + s + (narrow ? 8 : 8), L('CTCF 항체', 'CTCF antibody'), span(T.anti + 0.9, T.bead + 0.1), { ...small, align: 'right', color: dark(ANTI), halo: true })
+    text(pen, X(p0) - (narrow ? 22 : 28), chip.y + (narrow ? 52 : 62), L('자성 비드', 'magnetic bead'), span(T.bead + 0.9, T.map + 0.1), { ...small, align: 'right', color: dark(BEAD), halo: true })
+    text(pen, W - P.x0, 25, L('붙지 않은 조각을 씻어 낸다', narrow ? 'wash' : 'unbound pieces are washed away'), span(T.wash, T.map), { ...small, align: 'right' })
+    if (dimChip > 0) {
+      pen.fillStyle = `rgba(233,238,238,${dimChip})`
+      pen.fillRect(0, 0, W, half)
+    }
+
+    drawRun(pen, time)
+    pile(pen, run, time, TEAL, peak)
+    text(pen, X(0), half + (narrow ? 25 : 24), 'CUT&RUN', 1, title)
+    text(pen, X(0), run.floor + 15, L('참조 유전체', 'Reference genome'), 1, { size: 11 })
+    text(pen, W - P.x0, half + (narrow ? 25 : 24), L('핵은 그대로 둔다', 'the nucleus stays intact'), span(T.run - 0.4, T.tether + 0.4), { ...small, align: 'right' })
+    const side = X(p0) + (narrow ? 64 : 72)
+    const low = run.y + (narrow ? 97 : 105)
+    text(pen, side, low + 6, L('CTCF 항체', 'CTCF antibody'), span(T.run + 1.1, T.tether + 0.4), { ...small, color: dark(ANTI) })
+    text(pen, side, low + 6, 'pA-MNase', span(T.tether + 0.5, T.ca + 0.1), { ...small, color: NUC })
+    text(pen, side, low + 6, L('Ca²⁺가 MNase를 켠다', narrow ? 'Ca²⁺ turns it on' : 'Ca²⁺ switches MNase on'), span(T.ca + 0.1, T.cut[0] + 0.1), { ...small, color: dark([58, 142, 128]) })
+    text(pen, side, low + 6, L('양옆을 자른다', narrow ? 'both sides are cut' : 'cuts on both sides'), span(T.cut[0] + 0.1, T.out + 0.2), small)
+    text(pen, X(p0) + (narrow ? 22 : 30), run.y + (narrow ? 74 : 84), L('짧은 조각만 나온다', narrow ? 'short fragment leaves' : 'only the short fragment leaves'), span(T.out + 1.2, T.map2 + 0.5), small)
+    if (dimRun > 0) {
+      pen.fillStyle = `rgba(233,238,238,${dimRun})`
+      pen.fillRect(0, half + 1, W, H - half)
+    }
+
+    // 같은 수의 조각
+    const many = phase(time, T.many[0], T.many[0] + 0.8)
+    for (const set of [chip, run]) text(pen, W - P.x0, set.y + (narrow ? 50 : 56), L(`많은 세포의 조각 ${COUNT}개`, `${COUNT} fragments from many cells`), many * (1 - (narrow ? peak : 0)), { ...small, align: 'right' })
+    const tall = Math.max(...chip.curve.filter(([p]) => Math.abs(p - p0) < 50).map((c) => c[1])) * pitch
+    text(pen, X(p0) + (narrow ? 58 : 100), chip.floor - Math.max(40, tall * 0.9), L('넓은 봉우리', 'Broad peak'), peak, title)
+    text(pen, X(p0) + (narrow ? 58 : 100), chip.floor - Math.max(40, tall * 0.9) + 16, L('바탕이 남는다', 'with background'), peak, { ...small, weight: 400 })
+    text(pen, X(p0) + (narrow ? 26 : 34), run.floor - 62, L('좁은 봉우리', 'Narrow peak'), peak, title)
+    text(pen, X(p0) + (narrow ? 26 : 34), run.floor - 46, L('바탕이 적다', 'little background'), peak, { ...small, weight: 400 })
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 580] : [722, 560]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T.link - 0.2) return L('같은 염색질의 같은 자리에 CTCF가 붙어 있다. 두 방법으로 이 자리를 찾는다.', 'CTCF sits at the same site on the same chromatin. Two methods look for this site.')
+      if (time < T.anti - 0.2) return L('ChIP-seq는 단백질을 DNA에 고정하고 세포를 깨뜨린 뒤, 염색질을 모두 조각낸다.', 'ChIP-seq fixes proteins to the DNA, breaks the cells open and shears all of the chromatin.')
+      if (time < T.map - 0.1) return L('항체와 비드가 CTCF가 붙은 조각을 붙잡는다. 나머지는 씻겨 나가지만 비드에 그냥 달라붙은 조각도 조금 남는다.', 'An antibody and a bead hold the piece that carries CTCF. The rest is washed away, but some other pieces cling to the bead.')
+      if (time < T.run - 0.3) return L('남은 조각을 모두 읽는다. 조각이 결합 자리보다 훨씬 길고, 다른 자리의 조각도 섞인다.', 'All the pieces that remain are sequenced. They are much longer than the binding site, and some come from elsewhere.')
+      if (time < T.ca - 0.1) return L('CUT&RUN은 염색질을 조각내지 않는다. 항체가 핵 안의 CTCF에 붙고, DNA를 자르는 효소 MNase가 그 항체에 붙는다.', 'CUT&RUN does not shear the chromatin. The antibody binds CTCF inside the nucleus, and the DNA-cutting enzyme MNase binds the antibody.')
+      if (time < T.reset) return L('칼슘을 넣으면 MNase가 CTCF의 양옆을 자른다. 짧은 조각만 핵 밖으로 나오고 나머지 염색질은 안에 남는다.', 'Calcium switches MNase on, and it cuts on both sides of CTCF. Only the short fragment leaves the nucleus, and the rest stays inside.')
+      if (time < T.peak) return L('두 방법에서 같은 수의 조각을 모아 참조 유전체의 제자리에 놓는다.', 'The same number of fragments from each method is placed on the reference genome.')
+      return L('ChIP-seq는 모두 자른 뒤 골라내므로 봉우리가 넓고 바탕이 남는다. CUT&RUN은 표적 옆만 자르므로 봉우리가 좁고 바탕이 적다. 모의 데이터.', 'ChIP-seq cuts everything and then selects, so its peak is broad and background remains. CUT&RUN cuts only beside the target, so its peak is narrow with little background. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '위쪽 ChIP-seq에서는 염색질을 모두 조각낸 뒤 항체와 비드로 CTCF가 붙은 조각을 건져, 넓은 봉우리와 바탕이 생긴다. 아래쪽 CUT&RUN에서는 핵 안에서 MNase가 CTCF 양옆만 잘라 짧은 조각이 나오고, 같은 자리에 좁은 봉우리가 생긴다.',
+        'In ChIP-seq, above, all chromatin is sheared and an antibody on a bead recovers the pieces with CTCF, which gives a broad peak over background. In CUT&RUN, below, MNase cuts only on both sides of CTCF inside the intact nucleus, and the short fragments give a narrow peak at the same site.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

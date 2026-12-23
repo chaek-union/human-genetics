@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How read counts become TPM</title>
+</head>
+<body>
+<noscript><img src="reads-to-tpm.png" alt="Reads piled on three genes of different length, with raw counts, reads per kilobase and TPM at two sequencing depths" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 29장. 리드 수가 TPM이 되기까지.
+ *
+ * 길이가 다른 세 유전자의 mRNA를 같은 길이로 조각내어 읽는다. 긴 유전자는 조각이 많아 mRNA 수가 같아도
+ * 리드가 많다. 1kb 창 안의 리드를 세면 길이의 영향이 없어지고, 그 값들의 합에서 차지하는 몫을 100만으로
+ * 나타내면 시퀀싱을 두 배로 해도 값이 같다. 조각마다 리드가 하나(또는 둘)씩 나온다고 두고, 표의 수는
+ * 모두 본문의 TPM 식으로 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const dark = (c) => c.map((v) => v * 0.78)
+
+  const PIECE = 0.5 // 조각 하나(kb)
+  const GENES = [
+    { name: 'A', kb: 4, mrna: 3, color: [214, 106, 84] },
+    { name: 'B', kb: 1, mrna: 3, color: [92, 126, 178] },
+    { name: 'C', kb: 2, mrna: 6, color: [58, 142, 128] },
+  ]
+  /** 본문의 식: (리드 수 / 길이) / (모든 유전자의 리드 수 / 길이의 합) × 10⁶ */
+  const table = [1, 2].map((depth) => {
+    const reads = GENES.map((g) => (g.mrna * g.kb * depth) / PIECE)
+    const perKb = reads.map((n, i) => n / GENES[i].kb)
+    const sum = perKb.reduce((a, b) => a + b, 0)
+    return { reads, perKb, sum, tpm: perKb.map((v) => (v / sum) * 1e6) }
+  })
+  const READS = GENES.flatMap((g, gene) => Array.from({ length: g.mrna }, (_, m) => Array.from({ length: g.kb / PIECE }, (_, s) => ({ gene, m, s }))).flat())
+
+  const T = { cut: 3, pile: 4.4, count: 5.4, ask: 7.6, win: 10.6, per: 12, strip: 14.6, norm: 16.4, deep: 19.4, per2: 21.4, strip2: 22.8, norm2: 24.6, mark: 27, end: 31 }
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    P = narrow
+      ? { W: 350, H: 552, x: 14, kb: 33, base: [128, 226, 366], row: 7, gap: 14, col: [190, 240, 306], dep: 160, head: 36, strip: [440, 496], sx: 14, unit: 322 / 48, full: 240, bar: 22 }
+      : { W: 722, H: 494, x: 28, kb: 62, base: [128, 222, 358], row: 7, gap: 14, col: [388, 496, 624], dep: 320, head: 38, strip: [416, 454], sx: 122, unit: 11.6, full: 420, bar: 24 }
+    P.narrow = narrow
+    P.font = view.font
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 600, align = 'left', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  /** mRNA에서 잘린 조각. flat이 1이면 쌓인 리드가 된다 */
+  function piece(pen, x, y, w, color, flat, alpha) {
+    if (alpha <= 0) return
+    if (flat < 1) {
+      pen.strokeStyle = rgba(color, alpha)
+      pen.lineWidth = mix(2.6, 5.2, flat)
+      pen.lineCap = 'butt'
+      pen.beginPath()
+      for (let i = 0, n = Math.ceil(w / 1.5); i <= n; i++) pen.lineTo(x + (w * i) / n, y + 2.6 * (1 - flat) * Math.sin((x + (w * i) / n) * 0.62))
+      pen.stroke()
+    } else {
+      pen.fillStyle = rgba(color, alpha)
+      pen.fillRect(x, y - 2.6, w, 5.2)
+    }
+  }
+  const comma = (v) => Math.round(v).toString().replace(/\B(?=(\d{3})+$)/g, ',')
+
+  function paint(pen, time, view) {
+    const { W, H, x: x0, kb, base, row, gap, col, dep, head, strip, sx, unit, full, bar, narrow } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const small = { size: narrow ? 11.5 : 12.5 }
+    const num = { size: narrow ? 14 : 16, weight: 700, align: 'center' }
+    const span = (a, b) => phase(time, a, a + 0.5) * (1 - phase(time, b - 0.4, b))
+    const seen = phase(time, 0, 0.5)
+    const deep = phase(time, T.deep, T.deep + 1.2)
+    const cut = phase(time, T.cut, T.cut + 0.7)
+    const w = kb * PIECE
+
+    // 표의 제목
+    const shows = [phase(time, T.pile, T.pile + 0.6), phase(time, T.per - 0.4, T.per + 0.2), phase(time, T.norm + 0.6, T.norm + 1.2)]
+    const words = [L('리드 수', 'Reads'), L(narrow ? '1kb당' : '1kb당 리드', narrow ? 'per kb' : 'Reads per kb'), 'TPM']
+    words.forEach((s, i) => text(pen, col[i], head - 10, s, shows[i], { size: narrow ? 12 : 13.5, weight: 700, align: 'center' }))
+
+    // 마지막에 견주는 칸: mRNA 수와 TPM
+    const mark = phase(time, T.mark, T.mark + 0.7)
+    const ask = span(T.ask, T.win - 0.2)
+    const box = (x, y, bw, bh, a) => {
+      if (a <= 0) return
+      pen.fillStyle = rgba(MARK, 0.75 * a)
+      pen.beginPath()
+      pen.roundRect(x, y, bw, bh, 5)
+      pen.fill()
+    }
+    const lines = (g) => [base[g] - (narrow ? 24 : 26), base[g] - 2]
+    GENES.forEach((g, i) => {
+      const [y1, y2] = lines(i)
+      box(col[2] - (narrow ? 32 : 46), y1 - 17, narrow ? 64 : 92, y2 - y1 + 24, mark)
+      if (i < 2) box(col[0] - 20, y1 - 17, 40, 24, ask)
+    })
+
+    GENES.forEach((g, i) => {
+      const y = base[i]
+      const topRow = y - 8 - gap * g.mrna - 7
+      if (i) {
+        pen.fillStyle = rgba(INK, 0.12)
+        pen.fillRect(x0, y - gap * g.mrna - 38, W - 2 * x0, 1)
+      }
+      // 이름과 mRNA 수
+      text(pen, x0, topRow, L(`유전자 ${g.name}`, `Gene ${g.name}`), seen, { size: narrow ? 12.5 : 14, weight: 700, color: dark(g.color) })
+      const nx = x0 + (narrow ? (view.lang === 'en' ? 47 : 50) : view.lang === 'en' ? 58 : 60)
+      box(nx + 1, topRow - 13, narrow ? 62 : 68, 18, Math.max(i < 2 ? ask : 0, mark))
+      text(pen, nx + 6, topRow, L(`mRNA ${g.mrna}개`, `${g.mrna} mRNAs`), seen, small)
+      // 유전자의 길이
+      pen.fillStyle = rgba(INK)
+      pen.fillRect(x0, y, g.kb * kb, 3)
+      for (let q = 0; q <= g.kb; q++) pen.fillRect(x0 + q * kb - 0.75, y, 1.5, 7)
+      text(pen, x0 + g.kb * kb + 6, y + 6, `${g.kb} kb`, seen * (narrow && i === 0 ? 0 : 1), { ...small, weight: 400 })
+      if (narrow && i === 0) text(pen, x0 + g.kb * kb, y + 18, '4 kb', seen, { ...small, weight: 400, align: 'right' })
+    })
+
+    // 조각과 쌓인 리드
+    for (const f of READS) {
+      const g = GENES[f.gene]
+      const y = base[f.gene]
+      const down = phase(time, T.pile + 0.04 * f.s + 0.1 * f.m, T.pile + 0.9 + 0.04 * f.s + 0.1 * f.m)
+      const y0 = y - 8 - gap * f.m
+      const y1 = y - 4 - row * f.m
+      const apart = cut * mix(narrow ? 4.5 : 7, 1.6, down)
+      const loose = cut * (1 - down) * 2.4 * Math.sin(2.1 * f.s + 1.7 * f.m + 1.5 * time)
+      const x = x0 + f.s * w
+      piece(pen, x + apart / 2, mix(y0, y1, down) + loose, w - apart, g.color, down, seen)
+      const hit = flash(time, T.cut + 0.04 * f.s, 0.7)
+      if (hit > 0 && f.s && time < T.pile) {
+        pen.fillStyle = rgba(MARK, hit)
+        pen.fillRect(x - 2, y0 - 6, 4, 12)
+      }
+      // poly(A) 꼬리
+      if (f.s === g.kb / PIECE - 1 && cut < 1) {
+        pen.strokeStyle = rgba(g.color, seen * (1 - cut))
+        pen.lineWidth = 2.6
+        pen.beginPath()
+        pen.moveTo(x + w, y0)
+        pen.lineTo(x + w + (narrow ? 6 : 10), y0)
+        pen.stroke()
+      }
+      // 두 배로 읽으면 조각마다 리드가 하나 더 나온다
+      if (deep > 0) piece(pen, x + 0.8, mix(y1, y - 4 - row * (g.mrna + f.m), deep), w - 1.6, g.color.map((v) => mix(v, 255, 0.3)), 1, Math.min(1, 3 * deep))
+    }
+
+    // 1kb 창
+    GENES.forEach((g, i) => {
+      const y = base[i]
+      for (const [k, t0, t1] of [[0, T.win, T.strip], [1, T.per2 - 0.9, T.strip2]]) {
+        const on = span(t0, t1)
+        if (on <= 0) continue
+        const slide = phase(time, t0 + 0.2, t0 + 1) * (k ? 0 : 1)
+        const rows = g.mrna * (k + 1)
+        const wx = x0 + (g.kb - 1) * kb * (k ? 0 : 1 - slide)
+        pen.strokeStyle = rgba(MARK, on)
+        pen.lineWidth = 3.5
+        pen.strokeRect(wx, y - 1.5 - row * rows - 3, kb, row * rows + 6)
+        // 창 안의 리드가 표로 간다
+        const t = k ? T.per2 : T.per
+        const go = phase(time, t, t + 1.2)
+        if (go > 0 && go < 1)
+          for (let r = 0; r < rows; r++) for (let s = 0; s < 2; s++) {
+            const px = mix(x0 + s * w, col[1] - 8 + 8 * s, go)
+            const py = mix(y - 4 - row * r, lines(i)[k] - 5, go)
+            piece(pen, px, py, mix(w - 1.6, 6, go), g.color, 1, 1 - phase(go, 0.8, 1))
+          }
+      }
+    })
+
+    // 표의 수
+    const depthOn = phase(time, T.deep, T.deep + 0.6)
+    GENES.forEach((g, i) => {
+      const ys = lines(i)
+      table.forEach((t, k) => {
+        const y = ys[k]
+        const up = k ? phase(time, T.deep + 0.2, T.deep + 1.4) : phase(time, T.pile + 0.6, T.pile + 2)
+        const color = dark(g.color)
+        text(pen, dep, y, k ? L('2배', '2×') : L('1배', '1×'), depthOn, { size: 11.5, weight: 400, align: 'center' })
+        text(pen, col[0], y, String(Math.round(t.reads[i] * up)), up > 0 ? 1 : 0, { ...num, color })
+        const p = k ? phase(time, T.per2 + 0.9, T.per2 + 1.4) : phase(time, T.per + 0.9, T.per + 1.4)
+        text(pen, col[1], y, String(t.perKb[i]), p, { ...num, color })
+        const q = k ? phase(time, T.norm2 + 0.9, T.norm2 + 1.5) : phase(time, T.norm + 0.9, T.norm + 1.5)
+        text(pen, col[2], y, comma(t.tpm[i]), q, { ...num, size: narrow ? 13 : 16, color })
+      })
+    })
+
+    // 1kb당 리드를 한 줄로 이은 띠와 100만으로 맞춘 길이
+    ;[1, 0].forEach((k) => {
+      const t = table[k] // 두 번째 띠의 조각이 첫 번째 띠의 뒤로 지나간다
+      const t0 = k ? T.strip2 : T.strip
+      const t1 = k ? T.norm2 : T.norm
+      const y = strip[k]
+      const norm = phase(time, t1, t1 + 1.2)
+      const scale = mix(unit, full / t.sum, norm)
+      let at = 0
+      GENES.forEach((g, i) => {
+        const go = phase(time, t0 + 0.15 * i, t0 + 1.1 + 0.15 * i)
+        if (go <= 0) return
+        const width = t.perKb[i] * scale
+        const bx = mix(col[1] - 10, sx + at, go)
+        const by = mix(lines(i)[k] - 12, y, go)
+        pen.fillStyle = rgba(g.color, Math.min(1, 3 * go))
+        pen.fillRect(bx, by, mix(20, width - 1.5, go), mix(14, bar, go))
+        const word = norm > 0.5 ? (narrow ? `${Math.round(t.tpm[i] / 1000)}k` : comma(t.tpm[i])) : String(t.perKb[i])
+        text(pen, sx + at + width / 2, y + bar / 2 + 4.5, word, phase(go, 0.9, 1) * (norm > 0.5 ? 2 * norm - 1 : 1 - 2 * norm), { size: 12, weight: 700, align: 'center', color: [255, 255, 255] })
+        at += width
+      })
+      const on = phase(time, t0 + 0.2, t0 + 0.9)
+      const word = k ? L('두 배로 읽은 시료', narrow ? 'Sequenced twice as deep' : 'Twice as deep') : L('처음 시료', 'First run')
+      if (narrow) text(pen, sx, y - 7, word, on, small)
+      else text(pen, sx - 10, y + bar / 2 + 4.5, word, on, { ...small, align: 'right' })
+      text(pen, sx + t.sum * scale + 7, y + bar / 2 + 4.5, norm > 0.5 ? (narrow ? '= 1,000,000' : L('= 1,000,000(100만)', '= 1,000,000')) : L(`합 ${t.sum}`, narrow ? `${t.sum}` : `sum ${t.sum}`), phase(time, t0 + 1.2, t0 + 1.7) * (norm > 0.5 ? 2 * norm - 1 : 1 - 2 * norm) * (narrow && k && norm < 0.5 ? 0 : 1), small)
+    })
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 552] : [722, 494]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T.cut) return L('유전자 A와 B는 mRNA가 똑같이 3개이고, C는 6개이다. 유전자의 길이는 서로 다르다.', 'Genes A and B have the same number of mRNAs, three each, and C has six. The genes differ in length.')
+      if (time < T.ask) return L('mRNA를 짧게 조각내어 읽는다. 긴 mRNA에서는 조각이 많이 나오므로 리드도 많다.', 'The mRNAs are cut into short pieces and read. A long mRNA gives more pieces, so it gives more reads.')
+      if (time < T.win - 0.2) return L('A의 리드는 B의 네 배이다. mRNA 수는 같고, A가 네 배 길 뿐이다.', 'A has four times as many reads as B. Their mRNA numbers are the same, and A is just four times longer.')
+      if (time < T.strip - 0.2) return L('길이 1kb 안의 리드만 세면 A와 B가 같아진다. 리드 수를 유전자 길이로 나눈 값이다.', 'Counting only the reads within 1 kb makes A and B equal. This is the read count divided by gene length.')
+      if (time < T.deep - 0.2) return L('이 값을 모두 더한 것을 100만으로 놓고 각 유전자의 몫을 적는다. 이것이 TPM이다.', 'Set the sum of these values to one million and write down the share of each gene. This is TPM.')
+      if (time < T.strip2 - 0.1) return L('같은 시료를 두 배로 읽으면 리드 수도, 1kb당 리드도 두 배가 된다.', 'Sequencing the same sample twice as deep doubles both the reads and the reads per kb.')
+      if (time < T.mark - 0.2) return L('합도 두 배가 되었으므로 100만에 맞추면 각 유전자의 몫은 그대로이다.', 'The sum doubles too, so once it is scaled to one million, the share of each gene stays the same.')
+      return L('TPM의 비 1:1:2는 처음 mRNA 수의 비와 같고 시퀀싱 양에 따라 바뀌지 않는다. 세 유전자만 있는 모형이다.', 'The TPM ratio of 1:1:2 matches the original mRNA numbers and does not change with depth. This is a model with only three genes.')
+    },
+    alt: ({ L }) =>
+      L(
+        '길이가 4kb, 1kb, 2kb이고 mRNA가 3, 3, 6개인 세 유전자의 리드는 24, 6, 24개이다. 1kb당 리드는 6, 6, 12이고 TPM은 250,000, 250,000, 500,000이다. 두 배로 읽으면 리드 수는 두 배가 되지만 TPM은 같다.',
+        'Three genes of 4, 1 and 2 kb with 3, 3 and 6 mRNAs give 24, 6 and 24 reads. Reads per kb are 6, 6 and 12, and TPM values are 250,000, 250,000 and 500,000. Sequencing twice as deep doubles the reads but leaves TPM unchanged.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

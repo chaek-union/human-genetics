@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a cell barcode keeps and bulk RNA-seq loses</title>
+</head>
+<body>
+<noscript><img src="bulk-and-single-cell.png" alt="A cell-by-gene matrix from single-cell RNA-seq above the one-row bulk profile, which equals the sum of its columns" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 29장. 같은 세포 여덟 개를 bulk RNA-seq와 single-cell RNA-seq로 잴 때.
+ *
+ * bulk에서는 세포를 한꺼번에 녹여 mRNA가 섞이고, 유전자마다 합계 하나만 남는다. single-cell에서는 섞기 전에
+ * 세포마다 다른 바코드가 mRNA에서 만든 cDNA에 붙는다. 똑같이 섞이지만 바코드로 원래 세포의 줄에 돌아간다.
+ * 행렬의 세로 합은 bulk의 한 줄과 같다. SLC17A7과 CX3CR1은 bulk에서 똑같이 6이지만 앞의 것은 세 세포에서
+ * 2씩, 뒤의 것은 한 세포에서 6이 나왔다. 합계는 세포의 mRNA 목록에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const dark = (c) => c.map((v) => v * 0.78)
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const TAU = Math.PI * 2
+
+  // 본문의 뇌세포 표지 유전자
+  const GENES = [['SLC17A7', [214, 106, 84]], ['GAD1', [92, 126, 178]], ['GFAP', [58, 142, 128]], ['MBP', [176, 128, 30]], ['CX3CR1', [150, 112, 168]]]
+  const CELLS = [
+    { code: 'ACGT', name: ['흥분성 신경세포', 'Excitatory neuron'], rna: [[0, 2]] },
+    { code: 'CTGA', name: ['흥분성 신경세포', 'Excitatory neuron'], rna: [[0, 2]] },
+    { code: 'GATC', name: ['흥분성 신경세포', 'Excitatory neuron'], rna: [[0, 2]] },
+    { code: 'TGCA', name: ['억제성 신경세포', 'Inhibitory neuron'], rna: [[1, 4]] },
+    { code: 'AGTC', name: ['별아교세포', 'Astrocyte'], rna: [[2, 3]] },
+    { code: 'CATG', name: ['별아교세포', 'Astrocyte'], rna: [[2, 2]] },
+    { code: 'GCAT', name: ['희소돌기아교세포', 'Oligodendrocyte'], rna: [[3, 5]] },
+    { code: 'TCAG', name: ['미세아교세포', 'Microglia'], rna: [[4, 6]] },
+  ]
+  const PLACE = [3, 0, 6, 1, 7, 4, 2, 5] // 조직 안에서 놓인 자리. 같은 종류가 모여 있지 않다
+  const MOL = CELLS.flatMap((c, cell) => c.rna.flatMap(([gene, n]) => Array.from({ length: n }, (_, nth) => ({ cell, gene, nth, of: n }))))
+  const COUNT = CELLS.map((_, c) => GENES.map((_, g) => MOL.filter((m) => m.cell === c && m.gene === g).length))
+  const TOTAL = GENES.map((_, g) => MOL.filter((m) => m.gene === g).length)
+  {
+    const r = seeded(12)
+    const order = (key) => MOL.map((m) => [r(), m]).sort((a, b) => a[0] - b[0]).forEach(([, m], i) => (m[key] = i))
+    order('one') // 첫 번째 섞임에서의 순서
+    order('two') // 두 번째 섞임에서의 순서
+    MOL.forEach((m) => (m.a = (r() - 0.5) * 0.7))
+  }
+
+  const T = { lyse: 2.6, pool: 3.1, read: [5.4, 8.4], ask: 8.8, reset: 11.4, drop: 12.4, melt: 13.9, tag: 14.3, burst: 17.2, sort: [19.8, 24.2], name: 24.9, sum: 26.6, mark: 28.6, end: 33 }
+
+  let P
+  function setup({ narrow }) {
+    const W = narrow ? 350 : 722
+    const H = narrow ? 590 : 480
+    const c = narrow ? [175, 158] : [166, 248]
+    const gap = narrow ? 64 : 82
+    const hex = [[-1, -1], [0, -1], [1, -1], [-0.5, 0], [0.5, 0], [-1, 1], [0, 1], [1, 1]]
+    const tissue = CELLS.map((_, i) => {
+      const [u, v] = hex[PLACE[i]]
+      return [c[0] + u * gap, c[1] + v * gap * 0.92]
+    })
+    const drops = CELLS.map((_, i) => {
+      const n = PLACE[i]
+      return narrow ? [46 + 86 * (n % 4), 96 + 124 * Math.floor(n / 4)] : [88 + 156 * (n % 2), 82 + 106 * Math.floor(n / 2)]
+    })
+    const tube = narrow ? { x: 14, y: 46, w: 322, h: 252, cols: 5 } : { x: 66, y: 46, w: 200, h: 416, cols: 2 }
+    P = {
+      W, H, narrow, tissue, drops, tube,
+      cellR: narrow ? 29 : 37,
+      dropR: narrow ? 41 : 49,
+      grid: narrow
+        ? { x: 98, w: 48.6, y: 338, h: 23, y2: 72, h2: 52, foot: 542, shift: 0 }
+        : { x: 436, w: 54, y: 72, h: 39, y2: 72, h2: 39, foot: 412, shift: -70 },
+    }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 600, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /** mRNA 한 가닥. 가운데가 (x, y)이고 오른쪽 끝이 poly(A) 꼬리다 */
+  function strand(pen, x, y, a, s, color, alpha) {
+    if (alpha <= 0 || s <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.translate(x, y)
+    pen.rotate(a)
+    pen.scale(s, s)
+    pen.strokeStyle = rgba(color)
+    pen.lineWidth = 3
+    pen.lineCap = 'round'
+    pen.beginPath()
+    for (let i = 0; i <= 28; i++) pen.lineTo(i - 14, 3 * Math.sin(i * 0.85) * (i > 21 ? 0 : 1))
+    pen.stroke()
+    pen.restore()
+  }
+  /** 바코드 꼬리표 */
+  function tag(pen, x, y, s, code, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.translate(x, y)
+    pen.scale(s, s)
+    pen.fillStyle = '#fff'
+    pen.strokeStyle = rgba(INK, 0.75)
+    pen.lineWidth = 1.1
+    pen.beginPath()
+    pen.roundRect(-17, -7.5, 34, 15, 2.5)
+    pen.fill()
+    pen.stroke()
+    if (s > 0.75) text(pen, 0, 4, code, 1, { size: 12, weight: 700, align: 'center', font: MONO })
+    else {
+      pen.fillStyle = rgba(INK, 0.8)
+      for (let i = 0; i < 4; i++) pen.fillRect(-13 + 7.2 * i, -4, 2 + 'ACGT'.indexOf(code[i]), 8)
+    }
+    pen.restore()
+  }
+  function cell(pen, x, y, r, open) {
+    if (open >= 1) return
+    pen.save()
+    pen.globalAlpha *= 1 - open
+    pen.fillStyle = 'rgba(250,240,233,0.97)'
+    pen.strokeStyle = rgba([150, 118, 104], 0.95)
+    pen.lineWidth = Math.max(1.2, r * 0.05)
+    if (open > 0) pen.setLineDash([r * 0.35 * (1 - open * 0.6), r * 0.5 * open])
+    pen.beginPath()
+    pen.arc(x, y, r * (1 + 0.2 * open), 0, TAU)
+    pen.fill()
+    pen.stroke()
+    pen.setLineDash([])
+    pen.fillStyle = 'rgba(205,180,168,0.8)'
+    pen.beginPath()
+    pen.arc(x, y, r * 0.34, 0, TAU)
+    pen.fill()
+    pen.restore()
+  }
+  function bead(pen, x, y, r, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    const g = pen.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.1, x, y, r)
+    g.addColorStop(0, '#fff')
+    g.addColorStop(1, 'rgb(176,188,190)')
+    pen.fillStyle = g
+    pen.strokeStyle = rgba(INK, 0.55)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.arc(x, y, r, 0, TAU)
+    pen.fill()
+    pen.stroke()
+    pen.restore()
+  }
+  function vessel(pen, alpha) {
+    if (alpha <= 0) return
+    const { x, y, w, h } = P.tube
+    const r = P.narrow ? 40 : 90
+    const wall = () => {
+      pen.beginPath()
+      pen.moveTo(x, y)
+      pen.lineTo(x, y + h - r)
+      pen.quadraticCurveTo(x, y + h, x + r, y + h)
+      pen.lineTo(x + w - r, y + h)
+      pen.quadraticCurveTo(x + w, y + h, x + w, y + h - r)
+      pen.lineTo(x + w, y)
+    }
+    pen.save()
+    pen.globalAlpha *= alpha
+    wall()
+    pen.fillStyle = 'rgba(214,232,241,0.85)'
+    pen.fill()
+    pen.strokeStyle = 'rgba(96,138,160,0.9)'
+    pen.lineWidth = 2
+    pen.stroke()
+    pen.beginPath()
+    pen.moveTo(x - 5, y)
+    pen.lineTo(x + w + 5, y)
+    pen.lineWidth = 3.5
+    pen.lineCap = 'round'
+    pen.stroke()
+    pen.restore()
+  }
+
+  /* ---- 자리 ---- */
+
+  const inCell = (m, [x, y], r, time) => {
+    const a = (TAU * (m.nth + 0.3)) / m.of + m.cell * 1.3 + 0.08 * Math.sin(0.9 * time + m.cell)
+    return { x: x + 0.66 * r * Math.cos(a), y: y + 0.66 * r * Math.sin(a), a: a + Math.PI / 2, s: r / 58 }
+  }
+  const inTube = (m, key, time) => {
+    const { x, y, w, h, cols } = P.tube
+    const n = m[key]
+    const rows = Math.ceil(MOL.length / cols)
+    const col = n % cols
+    const row = Math.floor(n / cols)
+    const pad = P.narrow ? 8 : 16
+    return {
+      x: x + pad + ((w - 2 * pad) * (col + 0.5)) / cols + 2.5 * Math.sin(1.1 * time + n),
+      y: y + 20 + ((h - (P.narrow ? 38 : 62)) * (row + 0.5)) / rows + 2 * Math.cos(1.3 * time + 2 * n),
+      a: m.a, s: P.narrow ? 0.8 : 1,
+    }
+  }
+  const boxAt = (time) => {
+    const { grid } = P
+    const e = phase(time, T.name - 0.4, T.name + 0.8)
+    const h = mix(grid.h, grid.h2, e)
+    const y = mix(grid.y, grid.y2, e)
+    return { x: grid.x + grid.shift * e, w: grid.w, y, h, foot: grid.foot, e }
+  }
+  const blend = (a, b, t) => {
+    const turn = Math.atan2(Math.sin(b.a - a.a), Math.cos(b.a - a.a))
+    return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), a: a.a + turn * t, s: mix(a.s, b.s, t) }
+  }
+  const landOne = (m) => mix(T.read[0], T.read[1] - 1, m.one / (MOL.length - 1)) + 1
+  const landTwo = (m) => mix(T.sort[0], T.sort[1] - 1, m.two / (MOL.length - 1)) + 1
+
+  function drawMatrix(pen, time, view) {
+    const { narrow, W } = P
+    const { L } = view
+    const b = boxAt(time)
+    const bulk = phase(time, T.pool + 0.8, T.pool + 1.6)
+    const full = phase(time, T.drop + 0.4, T.drop + 1.4)
+    const name = phase(time, T.name + 0.2, T.name + 1)
+    const mark = Math.max(phase(time, T.ask, T.ask + 0.6) * (1 - phase(time, T.reset - 0.2, T.reset + 0.3)), phase(time, T.mark, T.mark + 0.6))
+    const bh = narrow ? 30 : 38
+    const right = b.x + 5 * b.w
+    const inkOf = (v) => (v ? INK : [150, 160, 162])
+
+    // 유전자 이름은 지금 쓰는 표의 위에 둔다.
+    const headY = narrow ? mix(b.foot - 9, b.y - 9, full) : mix(b.foot - 9, b.y - 9, full)
+    GENES.forEach(([g, color], j) => text(pen, b.x + (j + 0.5) * b.w, headY, g, bulk, { size: narrow ? 11 : 11.5, weight: 700, align: 'center', color: dark(color) }))
+
+    if (full > 0) {
+      pen.save()
+      pen.globalAlpha = full
+      pen.fillStyle = 'rgba(28,52,56,0.12)'
+      pen.fillRect(b.x + 1, b.y + 3, 5 * b.w, 8 * b.h)
+      pen.fillStyle = '#fff'
+      pen.fillRect(b.x, b.y, 5 * b.w, 8 * b.h)
+      pen.restore()
+      CELLS.forEach((c, i) => {
+        const y = b.y + i * b.h
+        const low = narrow ? mix(y + b.h / 2, y + 34, b.e) : y + b.h / 2
+        if (i) {
+          pen.fillStyle = rgba(INK, 0.13 * full)
+          pen.fillRect(b.x, y - 0.5, 5 * b.w, 1)
+        }
+        GENES.forEach(([, color], j) => {
+          const v = MOL.filter((m) => m.cell === i && m.gene === j && time >= landTwo(m)).length
+          const x = b.x + j * b.w
+          if (v) {
+            pen.fillStyle = rgba(color, 0.12 + 0.09 * v)
+            pen.fillRect(x + 1, y + 1, b.w - 2, b.h - 2)
+          }
+          text(pen, x + b.w / 2, y + b.h / 2 + 5, String(v), full * (v ? 1 : phase(time, T.sort[1] - 0.6, T.sort[1])), { size: 14, weight: v ? 700 : 400, align: 'center', color: inkOf(v) })
+        })
+        tag(pen, b.x - 22, low, narrow ? 0.94 : 1, c.code, full)
+        if (name > 0) {
+          const [cx, cy, r] = narrow ? [b.x - 62, low, 13] : [b.x - 62, low, 15]
+          pen.save()
+          pen.globalAlpha = name
+          cell(pen, cx, cy, r, 0)
+          MOL.filter((m) => m.cell === i).forEach((m) => {
+            const q = inCell(m, [cx, cy], r, 0)
+            strand(pen, q.x, q.y, q.a, q.s, GENES[m.gene][1], 1)
+          })
+          pen.restore()
+          if (narrow) text(pen, 4, y + 14, L(...c.name), name, { size: 11 })
+          else text(pen, cx - r - 9, cy + 4, L(...c.name), name, { size: 12.5, align: 'right' })
+        }
+      })
+    }
+
+    // 강조: bulk에서 같은 6인 두 유전자
+    if (mark > 0)
+      for (const j of [0, 4]) {
+        pen.strokeStyle = rgba(MARK, mark)
+        pen.lineWidth = 4
+        pen.strokeRect(b.x + j * b.w + 1, b.foot + 1, b.w - 2, bh - 2)
+        if (time > T.mark) {
+          const rows = j ? [7, 1] : [0, 3]
+          pen.strokeRect(b.x + j * b.w + 1, b.y + rows[0] * b.h + 1, b.w - 2, rows[1] * b.h - 2)
+        }
+      }
+
+    if (bulk > 0) {
+      pen.save()
+      pen.globalAlpha = bulk
+      pen.fillStyle = 'rgba(28,52,56,0.12)'
+      pen.fillRect(b.x + 1, b.foot + 3, 5 * b.w, bh)
+      pen.fillStyle = '#fff'
+      pen.fillRect(b.x, b.foot, 5 * b.w, bh)
+      pen.restore()
+      GENES.forEach(([, color], j) => {
+        const v = MOL.filter((m) => m.gene === j && time >= landOne(m)).length
+        const x = b.x + j * b.w
+        pen.fillStyle = rgba(color, v ? 0.12 + 0.09 * v : 0)
+        pen.fillRect(x + 1, b.foot + 1, b.w - 2, bh - 2)
+        if (mark > 0 && (j === 0 || j === 4)) {
+          pen.strokeStyle = rgba(MARK, mark)
+          pen.lineWidth = 4
+          pen.strokeRect(x + 2, b.foot + 2, b.w - 4, bh - 4)
+        }
+        if (v) text(pen, x + b.w / 2, b.foot + bh / 2 + 5, String(v), bulk, { size: 15, weight: 700, align: 'center' })
+      })
+      text(pen, b.x - 9, b.foot + bh / 2 + 5, 'Bulk', bulk, { size: narrow ? 13 : 14, weight: 700, align: 'right' })
+    }
+    // 세로 합이 bulk의 한 줄이 된다.
+    const go = phase(time, T.sum, T.sum + 1.3)
+    if (go > 0 && go < 1)
+      CELLS.forEach((_, i) =>
+        GENES.forEach(([, color], j) => {
+          if (!COUNT[i][j]) return
+          text(pen, b.x + (j + 0.5) * b.w, mix(b.y + (i + 0.5) * b.h, b.foot + bh / 2, go) + 5, String(COUNT[i][j]), 1 - phase(go, 0.75, 1), { size: 14, weight: 700, align: 'center', color: dark(color) })
+        })
+      )
+    const said = phase(time, T.sum + 0.2, T.sum + 0.9)
+    text(pen, narrow ? right : b.x - 56, b.foot + (narrow ? bh + 14 : bh / 2 + 5), L('세로로 더한 값', 'sum of each column'), said, { size: narrow ? 11.5 : 12, weight: 400, align: 'right' })
+    // 첫 부분에서 묻는 말
+    const ask = phase(time, T.ask, T.ask + 0.6) * (1 - phase(time, T.reset - 0.3, T.reset + 0.2))
+    text(pen, right, b.foot - (narrow ? 34 : 34), L('어느 세포에서 나왔을까?', 'Which cells made them?'), ask, { size: 14, weight: 700, align: 'right' })
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, tissue, drops, cellR, dropR, tube } = P
+    const { L } = view
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const title = { size: narrow ? 13 : 14, weight: 700 }
+    const small = { size: narrow ? 11.5 : 12 }
+    const span = (a, b) => phase(time, a, a + 0.5) * (1 - phase(time, b - 0.4, b))
+    const second = time >= T.reset
+
+    const pour1 = span(T.lyse + 0.2, T.reset - 0.1)
+    const pour2 = span(T.burst + 0.2, T.name)
+    vessel(pen, Math.max(pour1, pour2))
+    drawMatrix(pen, time, view)
+
+    const head = narrow ? 22 : 26
+    const hx = narrow ? 14 : 20
+    text(pen, hx, head, L('뇌 조직의 세포 여덟 개', 'Eight cells from brain tissue'), span(0, T.lyse + 0.4), title)
+    text(pen, hx, head, L('Bulk RNA-seq: 한꺼번에 녹인다', 'Bulk RNA-seq: all lysed together'), span(T.lyse + 0.4, T.reset), title)
+    text(pen, hx, head, L('Single-cell RNA-seq: 세포마다 물방울 하나', 'Single-cell RNA-seq: one droplet per cell'), span(T.reset + 0.1, T.burst + 0.2), title)
+    text(pen, hx, head, L('Single-cell RNA-seq: 바코드를 단 뒤 섞는다', 'Single-cell RNA-seq: mixed after barcoding'), span(T.burst + 0.2, T.name + 0.2), title)
+    text(pen, hx, head, 'Single-cell RNA-seq', phase(time, T.name + 0.3, T.name + 0.9), title)
+
+    // 세포와 물방울
+    const back = phase(time, T.reset, T.reset + 0.7)
+    const apart = phase(time, T.drop - 0.3, T.drop + 0.9)
+    const melt = second ? phase(time, T.melt, T.melt + 1.2) : phase(time, T.lyse, T.lyse + 1)
+    const gone = phase(time, T.burst, T.burst + 0.6)
+    const wrap = phase(time, T.drop + 0.6, T.drop + 1.4)
+    CELLS.forEach((c, i) => {
+      const at = second ? [mix(tissue[i][0], drops[i][0], apart), mix(tissue[i][1], drops[i][1], apart)] : tissue[i]
+      if (second && wrap > 0 && gone < 1) {
+        pen.save()
+        pen.globalAlpha = wrap * (1 - gone)
+        pen.fillStyle = 'rgba(214,232,241,0.96)'
+        pen.strokeStyle = 'rgba(96,138,160,0.85)'
+        pen.lineWidth = 1.7
+        pen.beginPath()
+        pen.arc(at[0], at[1], dropR * (1 + 0.14 * gone), 0, TAU)
+        pen.fill()
+        pen.stroke()
+        pen.restore()
+      }
+      const r = cellR * (second ? mix(1, narrow ? 0.72 : 0.7, apart) : 1)
+      const cx = at[0] - (second ? (narrow ? 9 : 11) * wrap : 0)
+      pen.save()
+      pen.globalAlpha = second ? back : phase(time, 0, 0.5)
+      cell(pen, cx, at[1], r, melt)
+      pen.restore()
+      if (second) {
+        const slide = phase(time, T.melt + 0.2, T.melt + 1.2)
+        bead(pen, mix(at[0] + (narrow ? 26 : 32), at[0], slide), at[1], narrow ? 8 : 10, wrap * (1 - gone))
+        tag(pen, at[0], at[1] + dropR + (narrow ? 13 : 1), narrow ? 0.9 : 1, c.code, wrap * (1 - gone))
+      }
+    })
+
+    // mRNA
+    const b = boxAt(time)
+    for (const m of MOL) {
+      const color = GENES[m.gene][1]
+      const i = m.cell
+      if (!second) {
+        const home = inCell(m, tissue[i], cellR, time)
+        const e1 = phase(time, T.pool + 0.02 * m.one, T.pool + 1.5 + 0.02 * m.one)
+        let q = blend(home, inTube(m, 'one', time), e1)
+        const end = landOne(m)
+        const e2 = phase(time, end - 1, end)
+        if (e2 >= 1) continue
+        q = blend(q, { x: b.x + (m.gene + 0.5) * b.w, y: b.foot + 16, a: 0, s: 0.8 }, e2)
+        strand(pen, q.x, q.y, q.a, q.s, color, phase(time, 0, 0.5) * (1 - phase(e2, 0.85, 1)))
+        continue
+      }
+      const end = landTwo(m)
+      const e4 = phase(time, end - 1, end)
+      if (e4 >= 1) continue
+      const at = [mix(tissue[i][0], drops[i][0], apart) - (narrow ? 9 : 11) * wrap, mix(tissue[i][1], drops[i][1], apart)]
+      const home = inCell(m, at, cellR * mix(1, narrow ? 0.72 : 0.7, apart), time)
+      const a = (TAU * (m.nth + 0.5)) / Math.max(4, m.of) + 0.2
+      const s = narrow ? 0.44 : 0.52
+      const rad = (narrow ? 8 : 10) + 34 * s
+      const dock = { x: drops[i][0] + rad * Math.cos(a), y: drops[i][1] + rad * Math.sin(a), a, s }
+      const e1 = phase(time, T.tag + 0.12 * m.nth, T.tag + 1.4 + 0.12 * m.nth)
+      const e2 = phase(time, T.burst + 0.2 + 0.02 * m.two, T.burst + 1.7 + 0.02 * m.two)
+      let q = blend(blend(home, dock, e1), inTube(m, 'two', time), e2)
+      q = blend(q, { x: b.x + (m.gene + 0.5) * b.w, y: b.y + (i + 0.5) * b.h, a: 0, s: 0.75 }, e4)
+      const tied = phase(time, T.tag + 1.3 + 0.12 * m.nth, T.tag + 1.7 + 0.12 * m.nth)
+      const fade = back * (1 - phase(e4, 0.85, 1))
+      // 꼬리표와 가닥이 한 줄로 이어진다.
+      pen.save()
+      pen.globalAlpha = fade
+      pen.translate(q.x, q.y)
+      pen.rotate(q.a)
+      const off = 16 * tied * q.s
+      strand(pen, off + 2 * q.s, 0, 0, q.s, color, 1)
+      if (tied > 0) tag(pen, off - 31 * q.s, 0, q.s * mix(0.8, 1, e2), CELLS[i].code, tied)
+      pen.restore()
+    }
+    text(pen, narrow ? 175 : 166, narrow ? 268 : 384, L('색은 유전자마다 다른 mRNA이다', 'Each color is mRNA from one gene'), span(0.6, T.lyse + 0.2), { ...small, align: 'center' })
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 590] : [722, 480]),
+    setup(view) {
+      setup(view)
+      P.font = view.font
+    },
+    paint,
+    caption(time, { L }) {
+      if (time < T.lyse) return L('유전체는 같지만 세포마다 다른 유전자의 mRNA를 가지고 있다.', 'The cells share one genome, but each carries mRNA from different genes.')
+      if (time < T.ask) return L('Bulk RNA-seq는 세포를 한꺼번에 녹인다. mRNA가 모두 섞이고, 유전자마다 합계 하나가 남는다.', 'Bulk RNA-seq lyses all the cells together. Their mRNA mixes, and one total remains for each gene.')
+      if (time < T.reset) return L('SLC17A7과 CX3CR1은 똑같이 6이다. 여러 세포에서 조금씩 나왔는지 한 세포에서 많이 나왔는지는 알 수 없다.', 'SLC17A7 and CX3CR1 both total 6. The total cannot tell a little from many cells apart from a lot from one cell.')
+      if (time < T.burst) return L('Single-cell RNA-seq는 같은 세포를 물방울에 하나씩 나눠 담고, 물방울마다 다른 바코드를 붙인다. 바코드는 16글자 가운데 4글자만 그렸다.', 'Single-cell RNA-seq puts each of the same cells in its own droplet, where its molecules get one barcode. Four of the 16 letters are drawn.')
+      if (time < T.name) return L('물방울을 깨면 이번에도 모두 섞인다. 그러나 바코드를 읽으면 원래 세포의 줄로 돌아간다.', 'Once the droplets are broken everything mixes again, but the barcode sends each molecule back to the row of its cell.')
+      if (time < T.mark) return L('줄마다 세포 하나의 발현이 남는다. 세로로 더하면 bulk의 값이 된다.', 'Each row keeps the expression of one cell. Adding up a column gives the bulk value.')
+      return L('같은 6이라도 SLC17A7은 흥분성 신경세포 셋에서, CX3CR1은 미세아교세포 하나에서 나왔다. 모의 데이터.', 'The same total of 6 came from three excitatory neurons for SLC17A7 and from a single microglial cell for CX3CR1. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        '세포 여덟 개의 mRNA를 한꺼번에 섞으면 유전자마다 합계 하나가 남는다. 섞기 전에 세포마다 바코드를 붙이면 세포별 발현 행렬이 되고, 행렬을 세로로 더하면 bulk의 값과 같다. 합계가 똑같이 6인 SLC17A7은 세 세포에서, CX3CR1은 한 세포에서 나왔다.',
+        'When mRNA from eight cells is mixed, one total per gene remains. When each cell gets a barcode before mixing, the result is a cell-by-gene matrix whose column sums equal the bulk values. SLC17A7 and CX3CR1 both total 6, from three cells and from one cell.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

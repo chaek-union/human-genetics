@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the position and the length of ATAC-seq fragments show</title>
+</head>
+<body>
+<noscript><img src="atac-fragment-length.png" alt="The same ATAC-seq fragments give a peak over open DNA and a length pattern that counts nucleosomes" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 29장. ATAC-seq 조각의 위치와 길이가 말해 주는 것.
+ *
+ * Tn5는 드러난 DNA만 자른다. 두 번 잘린 자리 사이에 뉴클레오솜이 없으면 조각이 짧고, 하나가 있으면
+ * 약 200염기, 둘이 있으면 약 400염기가 된다. 많은 세포의 조각을 유전체에 놓으면 열린 자리가 봉우리가
+ * 되고, 같은 조각을 길이로 다시 놓으면 뉴클레오솜의 수에 따라 무리가 갈린다.
+ * 자르는 자리만 난수로 정한다. 조각의 길이, 사이에 낀 뉴클레오솜의 수와 두 그래프는 거기서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORE = [150, 112, 168]
+  const TN5 = [92, 126, 178]
+  const ADAPT = [214, 106, 84]
+  const KIND = [[45, 106, 106], [150, 112, 168], [92, 126, 178], [150, 160, 162]] // 사이에 낀 뉴클레오솜 0, 1, 2, 3개 이상
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const dark = (c) => c.map((v) => v * 0.78)
+
+  const REPEAT = 200 // 뉴클레오솜 간격(염기)
+  const WRAP = 147 // 뉴클레오솜에 감긴 DNA(염기)
+  const LONGEST = 700
+  const BIN = 20
+  const T = { come: 3, cut: [5.2, 5.8, 6.4, 7], drop: 8.6, lay: 10.4, many: [14, 18.6], peak: 18.8, sort: [21, 26.2], name: 26.6, end: 32 }
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 540 : 530
+    const slots = narrow ? 8 : 12
+    const gap = narrow ? 3 : 5 // 뉴클레오솜이 없는 자리
+    const x0 = narrow ? 14 : 26
+    const k = (W - 2 * x0) / (slots * REPEAT)
+    const end = slots * REPEAT
+    const mid = (i) => (i + 0.5) * REPEAT
+    const open = [mid(gap - 1) + WRAP / 2, mid(gap + 1) - WRAP / 2]
+    const between = (a, b) => Array.from({ length: slots }, (_, i) => i).filter((i) => i !== gap && a < mid(i) && mid(i) < b).length
+
+    // 화면에서 직접 보이는 네 번의 절단: 뉴클레오솜이 하나, 없음, 둘 낀 세 조각
+    const first = [gap * REPEAT - 178, gap * REPEAT + 42, gap * REPEAT + 152, (gap + 3) * REPEAT - 16]
+    const shown = first.slice(1).map((b, i) => [first[i], b])
+    const random = seeded(7)
+    const list = [...shown]
+    const reach = [0.36, 0.2, 0.09, 0.03] // 열린 자리에서 멀어질수록 Tn5가 덜 닿는다
+    for (let c = 0; c < 78; c++) {
+      const cuts = []
+      const n = 2 + Math.floor(3 * random())
+      for (let i = 0; i < n; i++) {
+        const p = mix(open[0] + 6, open[1] - 6, random())
+        if (cuts.every((q) => Math.abs(q - p) > 38)) cuts.push(p) // 효소의 크기보다 가까이 자르지 못한다
+      }
+      for (let i = 0; i < slots - 1; i++) {
+        if (i === gap - 1 || i === gap) continue
+        const far = i < gap ? gap - 2 - i : i - gap - 1
+        if (random() < (reach[far] ?? 0.02)) cuts.push(mix(mid(i) + WRAP / 2 + 4, mid(i + 1) - WRAP / 2 - 4, random()))
+      }
+      cuts.sort((a, b) => a - b)
+      for (let i = 0; i + 1 < cuts.length; i++) if (cuts[i + 1] - cuts[i] <= LONGEST) list.push([cuts[i], cuts[i + 1]])
+    }
+    const rows = []
+    const bins = []
+    const frags = list.map(([a, b], i) => {
+      a = Math.round(a)
+      b = Math.round(b)
+      const kind = Math.min(3, between(a, b))
+      let row = 0
+      while (rows[row] && rows[row].some(([p, q]) => a < q + 4 && p < b + 4)) row++
+      ;(rows[row] ||= []).push([a, b])
+      const bin = Math.floor((b - a) / BIN)
+      return { a, b, len: b - a, kind, row, bin, i, nth: 0 }
+    })
+    // 막대 안에서 같은 종류끼리 모은다.
+    ;[...frags].sort((p, q) => p.kind - q.kind || p.i - q.i).forEach((f) => (f.nth = bins[f.bin] = (bins[f.bin] ?? -1) + 1))
+    frags.forEach((f, i) => {
+      const u = Math.max(0, i - 3) / (frags.length - 4)
+      f.t = i < 3 ? T.many[0] - 0.3 : mix(T.many[0], T.many[1] - 0.8, u)
+      f.s = mix(T.sort[0], T.sort[1] - 1.3, i / (frags.length - 1))
+    })
+    const cover = []
+    for (let p = 0; p <= end; p += 5) {
+      const n = [0, 0, 0, 0]
+      for (const f of frags) if (f.a <= p && p < f.b) n[f.kind]++
+      cover.push([p, n])
+    }
+    const tall = Math.max(...cover.map(([, n]) => n[0] + n[1] + n[2] + n[3]))
+    const floor = narrow ? 240 : 232
+    const axis = H - 44
+    const lx = narrow ? 18 : 60
+    P = {
+      W, H, slots, gap, x0, k, end, mid, open, first, frags, cover, tall, floor, axis, lx, narrow,
+      y: 0, top: narrow ? 74 : 70, r: narrow ? 13 : 18, font: view.font,
+      lk: (W - lx - (narrow ? 14 : 40)) / LONGEST,
+      pitch: Math.min(1.6, (narrow ? 104 : 100) / tall),
+      block: 88 / (Math.max(...bins.filter((v) => v !== undefined)) + 1),
+    }
+  }
+
+  const X = (p) => P.x0 + p * P.k
+  const LX = (len) => P.lx + len * P.lk
+  function text(pen, x, y, str, alpha, { size = 12, weight = 600, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  function helix(pen, xa, xb, y) {
+    if (xb - xa < 1) return
+    const amp = P.narrow ? 3.2 : 4
+    const turn = P.narrow ? 11 : 14
+    pen.lineWidth = 0.9
+    pen.strokeStyle = rgba(TEAL, 0.5)
+    pen.beginPath()
+    for (let x = Math.ceil(xa / 3.5) * 3.5; x < xb; x += 3.5) {
+      const d = amp * Math.sin((2 * Math.PI * x) / turn)
+      pen.moveTo(x, y - d)
+      pen.lineTo(x, y + d)
+    }
+    pen.stroke()
+    pen.lineWidth = 1.8
+    pen.strokeStyle = rgba(TEAL)
+    for (const s of [1, -1]) {
+      pen.beginPath()
+      for (let i = 0, n = Math.ceil((xb - xa) / 1.8); i <= n; i++) {
+        const x = mix(xa, xb, i / n)
+        pen[i ? 'lineTo' : 'moveTo'](x, y + s * amp * Math.sin((2 * Math.PI * x) / turn))
+      }
+      pen.stroke()
+    }
+  }
+  function nucleosome(pen, x, y, r) {
+    pen.save()
+    pen.translate(x, y)
+    for (const d of [3.5, 2]) {
+      pen.fillStyle = 'rgba(28,52,56,0.07)'
+      pen.beginPath()
+      pen.arc(0, d, r * 0.86 + d * 0.5, 0, 7)
+      pen.fill()
+    }
+    const g = pen.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r)
+    g.addColorStop(0, rgba([214, 192, 224]))
+    g.addColorStop(1, rgba(CORE))
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.arc(0, 0, r * 0.86, 0, 7)
+    pen.fill()
+    pen.lineCap = 'round'
+    for (const s of [-0.36, 0.3])
+      for (const [color, w] of [['#fff', 0.36], [rgba(TEAL), 0.24]]) {
+        pen.beginPath()
+        pen.moveTo(-r * 0.98, r * (s + 0.12))
+        pen.quadraticCurveTo(0, r * (s + 0.62), r * 0.98, r * (s - 0.12))
+        pen.strokeStyle = color
+        pen.lineWidth = r * w
+        pen.stroke()
+      }
+    pen.restore()
+  }
+  /** Tn5 전이효소. 두 덩이가 붙은 효소가 어댑터 두 개를 들고 있다 */
+  function tn5(pen, x, y, r, alpha, loaded, tilt) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.translate(x, y)
+    pen.rotate(tilt)
+    pen.shadowColor = 'rgba(28,52,56,0.28)'
+    pen.shadowBlur = 6
+    pen.shadowOffsetY = 2
+    if (loaded)
+      for (const s of [-1, 1]) {
+        pen.save()
+        pen.translate(s * r * 0.75, r * 0.55)
+        pen.rotate(-s * 0.35)
+        pen.fillStyle = rgba(ADAPT, 1)
+        pen.fillRect(-2.5, 0, 5, r * 1.05)
+        pen.restore()
+      }
+    pen.fillStyle = rgba(TN5, 1)
+    for (const s of [-1, 1]) {
+      pen.beginPath()
+      pen.ellipse(s * r * 0.58, 0, r * 0.74, r * 0.88, s * 0.3, 0, 7)
+      pen.fill()
+    }
+    pen.restore()
+  }
+
+  /** DNA 끝에 붙은 어댑터 */
+  function adapters(pen, xa, xb, y) {
+    const w = P.narrow ? 5 : 7
+    pen.fillStyle = rgba(ADAPT)
+    pen.fillRect(xa, y - 4, w, 8)
+    pen.fillRect(xb - w, y - 4, w, 8)
+  }
+  const inside = (a, b) => Array.from({ length: P.slots }, (_, i) => i).filter((i) => i !== P.gap && a < P.mid(i) && P.mid(i) < b)
+
+  /** 세포 하나의 염색질과 잘려 나온 세 조각 */
+  function fiber(pen, time) {
+    const { first, end, y, mid, slots, gap, r, frags } = P
+    const cuts = first.filter((_, i) => time > T.cut[i] + 0.25)
+    const back = phase(time, T.many[0] - 0.8, T.many[0] - 0.1) // 다음 세포의 온전한 염색질
+    const whole = !cuts.length ? 1 : back
+    if (cuts.length && back < 1) {
+      pen.save()
+      pen.globalAlpha = 1 - back
+      const points = [0, ...cuts, end]
+      for (let i = 0; i + 1 < points.length; i++) {
+        const loose = cuts.length === 4 && i > 0 && i < 4
+        if (loose && time > T.drop) continue
+        const xa = X(points[i]) + (i ? 1.5 : 0)
+        const xb = X(points[i + 1]) - (i + 2 < points.length ? 1.5 : 0)
+        helix(pen, xa, xb, y)
+        pen.fillStyle = rgba(ADAPT)
+        const w = P.narrow ? 4 : 6
+        if (i) pen.fillRect(xa, y - 4, w, 8)
+        if (i + 2 < points.length) pen.fillRect(xb - w, y - 4, w, 8)
+        for (const j of inside(points[i], points[i + 1])) nucleosome(pen, X(mid(j)), y, r)
+      }
+      pen.restore()
+    }
+    if (whole > 0) {
+      pen.save()
+      pen.globalAlpha = whole
+      helix(pen, X(0), X(end), y)
+      for (let i = 0; i < slots; i++) if (i !== gap) nucleosome(pen, X(mid(i)), y, r)
+      pen.restore()
+    }
+  }
+  /** 세 조각을 길이 축에 왼쪽을 맞춰 놓는다 */
+  const LANE = [1, 0, 2]
+  function lanes(pen, time, view) {
+    const { y, axis, frags, narrow, mid, r, k, lk } = P
+    const gone = phase(time, T.many[0] - 0.4, T.many[0] + 0.3)
+    if (time < T.drop || gone >= 1) return
+    for (let i = 0; i < 3; i++) {
+      const f = frags[i]
+      const go = phase(time, T.drop + 0.35 * LANE[i], T.drop + 1.7 + 0.35 * LANE[i])
+      const lane = axis - (narrow ? 150 : 144) + LANE[i] * (narrow ? 50 : 48)
+      const xa = mix(X(f.a), LX(0), go)
+      const xb = mix(X(f.b), LX(f.len), go)
+      const yy = mix(y, lane, go)
+      const bare = phase(time, T.lay + 1 + 0.2 * LANE[i], T.lay + 1.8 + 0.2 * LANE[i]) // 단백질을 없애고 DNA만 남긴다
+      pen.save()
+      pen.globalAlpha = 1 - gone
+      helix(pen, xa, xb, yy)
+      const w = narrow ? 5 : 7
+      pen.fillStyle = rgba(ADAPT)
+      pen.fillRect(xa, yy - 4, w, 8)
+      pen.fillRect(xb - w, yy - 4, w, 8)
+      pen.globalAlpha = (1 - gone) * (1 - 0.72 * bare)
+      for (const j of inside(f.a, f.b)) nucleosome(pen, mix(xa, xb, (mid(j) - f.a) / f.len), yy, r * mix(1, narrow ? 1.25 : 1.15, go))
+      pen.restore()
+      const say = bare * (1 - gone)
+      if (say > 0) {
+        text(pen, LX(f.len) + 9, yy + 4, view.L(`${f.len}염기`, `${f.len} bp`), say, { size: 13, weight: 700, color: dark(KIND[f.kind]) })
+        pen.strokeStyle = rgba(KIND[f.kind], 0.7 * say)
+        pen.lineWidth = 1.2
+        pen.setLineDash([3, 3])
+        pen.beginPath()
+        pen.moveTo(LX(f.len), yy + 8)
+        pen.lineTo(LX(f.len), axis)
+        pen.stroke()
+        pen.setLineDash([])
+      }
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.y = P.top + (P.narrow ? 110 : 120) * (1 - phase(time, T.drop - 1.1, T.drop - 0.1)) // 처음에는 화면 가운데에 있다
+    const { W, H, y, r, k, lk, open, first, frags, cover, floor, axis, pitch, block, narrow, mid, gap } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const title = { size: narrow ? 13 : 14, weight: 700 }
+    const small = { size: narrow ? 11.5 : 12 }
+    const span = (a, b) => phase(time, a, a + 0.5) * (1 - phase(time, b - 0.4, b))
+    const peak = phase(time, T.peak, T.peak + 0.9)
+
+    const lit = span(1, T.come + 0.8)
+    if (lit > 0) {
+      pen.fillStyle = rgba(MARK, 0.8 * lit)
+      pen.beginPath()
+      pen.roundRect(X(open[0]), y - 11, X(open[1]) - X(open[0]), 22, 5)
+      pen.fill()
+    }
+    fiber(pen, time)
+    text(pen, X((open[0] + open[1]) / 2), y - r - 12, L('열린 DNA', 'open DNA'), Math.max(lit, peak), { ...small, align: 'center' })
+    text(pen, X(mid(gap + 3)), y - r - 12, L('뉴클레오솜', 'nucleosomes'), span(0.4, T.come + 0.5), { ...small, align: 'center', color: dark(CORE) })
+
+    // Tn5 네 분자
+    const size = narrow ? 7.5 : 9.5
+    first.forEach((p, i) => {
+      const born = phase(time, T.come + 0.15 * i, T.come + 0.15 * i + 0.6)
+      const near = phase(time, T.cut[i] - 1.6, T.cut[i])
+      const leave = phase(time, T.cut[i] + 0.6, T.cut[i] + 1.3)
+      const hit = flash(time, T.cut[i], 0.9)
+      if (hit > 0) {
+        pen.fillStyle = rgba(MARK, 0.9 * hit)
+        pen.beginPath()
+        pen.arc(X(p), y, narrow ? 10 : 14, 0, 7)
+        pen.fill()
+      }
+      const x = mix(X(p) + (narrow ? 14 : 30) * (i - 1.5) + 3 * Math.sin(1.7 * time + 2 * i), X(p), near)
+      const yy = mix(y + (narrow ? 58 : 64) + 3 * Math.cos(1.4 * time + i), y + size * 0.7, near) + 32 * leave
+      pen.save()
+      pen.translate(x, yy)
+      pen.scale(1, -1) // 아래에서 다가온다
+      tn5(pen, 0, 0, size, born * (1 - leave), time < T.cut[i] + 0.25, 0.2 * Math.sin(1.1 * time + i) * (1 - near))
+      pen.restore()
+    })
+    text(pen, X(first[3]) + (narrow ? 22 : 62), y + (narrow ? 62 : 68), 'Tn5', span(T.come + 0.4, T.cut[2]), { ...small, color: dark(TN5) })
+    text(pen, X(first[3]) + (narrow ? -10 : 18), y + r + 22, L('드러난 DNA만 자른다', narrow ? 'cuts exposed DNA only' : 'only exposed DNA is cut'), span(T.cut[2] + 0.2, T.drop + 0.5), { ...small, align: narrow ? 'center' : 'left', halo: true })
+
+    // 위치로 놓기
+    const seat = phase(time, T.many[0] - 0.9, T.many[0] - 0.2)
+    if (seat > 0) {
+      pen.fillStyle = rgba(INK, seat)
+      pen.fillRect(X(0), floor - 2, P.end * k, 3)
+      text(pen, X(0), floor + 15, L('유전체에서의 위치', 'Position on the genome'), seat, small)
+      text(pen, W - P.x0, floor + (narrow ? 15 : -84), L('많은 세포의 조각', 'Fragments from many cells'), seat * (1 - phase(time, T.peak - 0.5, T.peak)), { ...small, align: 'right', halo: true })
+    }
+    if (peak > 0) {
+      const base = floor - 3
+      const sum = (n, j) => n.slice(0, j).reduce((a, b) => a + b, 0)
+      for (let j = 3; j >= 0; j--) {
+        pen.beginPath()
+        pen.moveTo(X(0), base)
+        for (const [p, n] of cover) pen.lineTo(X(p), base - sum(n, j + 1) * pitch)
+        pen.lineTo(X(P.end), base)
+        pen.fillStyle = rgba(KIND[j].map((v) => mix(255, v, 0.92)), peak)
+        pen.fill()
+      }
+      text(pen, W - P.x0, floor - P.tall * pitch * 0.92, L('봉우리: 열린 자리', narrow ? 'Peak: open DNA' : 'Peak: where the DNA is open'), phase(time, T.peak + 0.2, T.peak + 0.9), { ...title, align: 'right' })
+    }
+
+    // 길이로 놓기
+    const ruler = Math.max(phase(time, T.drop + 0.5, T.drop + 1.3) * (1 - 0.0), 0)
+    if (ruler > 0) {
+      pen.fillStyle = rgba(INK, ruler)
+      pen.fillRect(LX(0), axis, LONGEST * lk, 2.5)
+      for (let v = 0; v <= 600; v += 200) {
+        pen.fillRect(LX(v) - 0.75, axis, 1.5, 7)
+        text(pen, LX(v), axis + 19, String(v), ruler, { size: 11.5, align: 'center', weight: 400 })
+      }
+      text(pen, LX(0) - (narrow ? 4 : 0), axis + 37, L('조각의 길이(염기)', 'Fragment length (bp)'), ruler, small)
+    }
+    lanes(pen, time, view)
+
+    const drawn = clamp(1 - peak)
+    for (const f of frags) {
+      if (time < f.t) continue
+      const fall = phase(time, f.t, f.t + 0.8)
+      const go = phase(time, f.s, f.s + 1.3)
+      const thin = Math.max(0.8, pitch - 0.25)
+      const py = mix(y + r + 8, floor - 3 - pitch * (f.row + 0.5), fall)
+      if (go <= 0) {
+        if (drawn > 0) {
+          pen.fillStyle = rgba(KIND[f.kind], drawn * Math.min(1, 4 * fall))
+          pen.fillRect(X(f.a), py - thin / 2, f.len * k, thin)
+        }
+        continue
+      }
+      const w0 = f.len * k
+      const w1 = BIN * lk - 1
+      const bx = LX(f.bin * BIN) + 0.5
+      const by = axis - 1 - block * (f.nth + 1)
+      const w = mix(w0, w1, go)
+      const x = mix(X(f.a), bx, go)
+      const h = mix(2, block - (block > 3 ? 0.6 : 0.2), go)
+      pen.fillStyle = rgba(KIND[f.kind], Math.min(1, 5 * go))
+      pen.fillRect(x, mix(py, by, go), w, h)
+    }
+
+    // 무리마다 두 절단 사이에 있던 것
+    const name = phase(time, T.name, T.name + 0.8)
+    if (name > 0) {
+      const top = axis - (narrow ? 146 : 142)
+      const at = narrow ? [66, 222, 432] : [80, 215, 410]
+      const word = [L('뉴클레오솜 없음', narrow ? 'none' : 'no nucleosome'), L('하나', narrow ? 'one' : 'one nucleosome'), L('둘', narrow ? 'two' : 'two nucleosomes')]
+      if (narrow && view.lang === 'ko') word[0] = '없음'
+      text(pen, LX(0) - (narrow ? 4 : 0), top - (narrow ? 26 : 24), L('두 절단 사이의 뉴클레오솜', 'Nucleosomes between the two cuts'), name, { ...small, weight: 700 })
+      at.forEach((len, i) => {
+        const half = narrow ? [15, 24, 38][i] : [18, 32, 52][i]
+        const x = LX(len)
+        const yy = top + (i === 2 ? 34 : 6)
+        pen.save()
+        pen.globalAlpha = name
+        helix(pen, x - half, x + half, yy)
+        adapters(pen, x - half, x + half, yy)
+        const rr = narrow ? 9.5 : 12
+        if (i === 1) nucleosome(pen, x, yy, rr)
+        if (i === 2) for (const d of [-1, 1]) nucleosome(pen, x + d * rr * 1.3, yy, rr)
+        pen.restore()
+        text(pen, x, yy + (i ? rr : 6) + 14, word[i], name, { ...small, align: 'center', color: dark(KIND[i]) })
+      })
+    }
+  }
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 540] : [722, 530]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T.come) return L('DNA는 대부분 뉴클레오솜에 감겨 있고, 뉴클레오솜 하나가 빠진 자리에서는 DNA가 드러난다.', 'Most DNA is wrapped around nucleosomes. Where one is missing, the DNA is exposed.')
+      if (time < T.drop - 0.1) return L('Tn5는 드러난 DNA를 자르고 잘린 끝에 어댑터(주황)를 붙인다. 뉴클레오솜에 감긴 DNA는 자르지 못한다.', 'Tn5 cuts exposed DNA and attaches adapters (orange) to the ends. It cannot cut the DNA wrapped around a nucleosome.')
+      if (time < T.many[0] - 0.4) return L('그래서 조각의 길이는 두 절단 사이에 무엇이 있었는지에 달려 있다. 뉴클레오솜이 없으면 짧고, 하나나 둘이 있으면 그만큼 길다.', 'So the length of a fragment depends on what lay between its two cuts. With no nucleosome it is short, and each nucleosome adds to it.')
+      if (time < T.sort[0] - 0.2) return L('많은 세포의 조각을 유전체의 제자리에 놓으면 열린 자리가 봉우리가 된다. 짧은 조각(청록)은 한가운데에 모인다.', 'Placed on the genome, fragments from many cells form a peak where the DNA is open. The short ones (teal) gather at its center.')
+      if (time < T.name) return L('같은 조각을 이번에는 길이에 따라 다시 놓는다.', 'Now the same fragments are arranged by length instead.')
+      return L('위치는 염색질이 열린 자리를, 길이는 그 둘레에 뉴클레오솜이 놓인 모습을 알려 준다. 모의 데이터.', 'Position shows where chromatin is open, and length shows how nucleosomes sit around it. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        'Tn5가 드러난 DNA를 잘라 나온 조각이 유전체에서 열린 자리에 봉우리를 만든다. 같은 조각을 길이로 놓으면 뉴클레오솜이 없는 짧은 조각, 하나가 낀 약 200염기 조각, 둘이 낀 약 400염기 조각으로 무리가 갈린다.',
+        'Fragments cut by Tn5 from exposed DNA form a peak where the chromatin is open. Arranged by length, the same fragments separate into short ones with no nucleosome, ones of about 200 bp with one nucleosome, and ones of about 400 bp with two.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
