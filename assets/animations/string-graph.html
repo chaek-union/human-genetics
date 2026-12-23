@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identical repeats fold an assembly into a graph, and an ultra-long read finds the path</title>
+</head>
+<body>
+<noscript><img src="string-graph.png" alt="A string graph in which one repeat is visited three times, and the linear sequence read from the path of an ultra-long read" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 2장. string graph와 울트라 롱리드.
+ *
+ * 염색체의 한 구간에 똑같은 서열 R이 세 번 나온다. HiFi 리드를 서로 겹쳐 이으면 R에서 나온 리드는 어느
+ * 사본의 것인지 구별되지 않아 한자리에 포개지고, 그 사이의 서열 A와 B는 고리가 된다. 이것이 string graph의
+ * 얽힌 곳이다. R로 들어온 길은 A로도 B로도 나갈 수 있어 두 순서가 모두 맞는다. R 하나를 통째로 지나는
+ * 울트라 롱리드가 왼쪽 서열, R, A를 한 번에 읽으면 순서가 정해지고, 그래프가 한 줄로 풀린다.
+ *
+ * 가닥은 길이가 변하지 않는 곡선이다. 곡률만 0에서 고리의 곡률까지 키워 접는다. 리드와 구간의 길이는 모두
+ * 같은 축척(kb)이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const TEAL = [45, 106, 106]
+  const REP = [214, 106, 84]
+  const COLOR = { L: [104, 124, 128], R: REP, A: [92, 126, 178], B: [150, 112, 168], E: [104, 124, 128] }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // 이 사람의 서열(kb). 두 고리의 길이는 같다.
+  const RL = 25
+  const LOOP = 86
+  const TRUE = [['L', 40], ['R', RL], ['A', LOOP], ['R', RL], ['B', LOOP], ['R', RL], ['E', 40]]
+  const OTHER = [0, 1, 4, 3, 2, 5, 6].map((i) => TRUE[i])
+  const cuts = [0]
+  for (const [, n] of TRUE) cuts.push(cuts.at(-1) + n)
+  const TOTAL = cuts.at(-1)
+  const HIFI = 20
+  const ULTRA = [18, 18 + 124] // 왼쪽 서열 22 kb, R 25 kb, A 77 kb를 이어서 읽는다
+
+  // 시각(초)
+  const READS = [1.2, 4.2]
+  const HIDE = [4.6, 5.6] // 염색체를 치운다. 조립할 때 있는 것은 리드뿐이다
+  const FOLD = [6.2, 10.4]
+  const MERGE = [11.8, 13.2] // 겹친 리드가 마디로 합쳐진다
+  const WALK = [[14.2, 17.2], [17.5, 20.5]] // 두 순서로 걸어 본다
+  const LONG = 21.3
+  const THREAD = [22.7, 26.7]
+  const PICK = [27, 28]
+  const NUMBER = [28.2, 31.4]
+  const END = 32.5
+
+  /* 고리의 곡률. 한 바퀴를 돌아 R의 오른쪽 끝에서 왼쪽 끝으로 돌아오게 하는 a를 찾는다. */
+  const bend = (() => {
+    const N = 400
+    const miss = (a) => {
+      let x = 0
+      let th = 0
+      for (let i = 0; i < N; i++) {
+        const u = (i + 0.5) / N
+        const k = (2 * Math.PI / LOOP) * (1 + a * Math.cos(2 * Math.PI * u))
+        th += (k * LOOP) / N
+        x += (Math.cos(th) * LOOP) / N
+      }
+      return x + RL
+    }
+    let [lo, hi] = [0, 1]
+    for (let i = 0; i < 40; i++) {
+      const m = (lo + hi) / 2
+      if (Math.sign(miss(m)) === Math.sign(miss(lo))) lo = m
+      else hi = m
+    }
+    const a = (lo + hi) / 2
+    return (u) => (2 * Math.PI / LOOP) * (1 + a * Math.cos(2 * Math.PI * u))
+  })()
+
+  const STEP = 1 // kb
+  /** 접힌 정도 f에서 가닥의 점들. R의 가운데 사본의 중심이 원점이다. */
+  const curve = (f) => {
+    const pts = [[0, 0, 0]]
+    let [x, y, th] = [0, 0, 0]
+    for (let s = 0; s < TOTAL; s += STEP) {
+      const m = s + STEP / 2
+      let k = 0
+      if (m > cuts[2] && m < cuts[3]) k = -bend((m - cuts[2]) / LOOP) // A는 위로
+      if (m > cuts[4] && m < cuts[5]) k = bend((m - cuts[4]) / LOOP) // B는 아래로
+      th += (k * f * STEP) / 2
+      x += Math.cos(th) * STEP
+      y += Math.sin(th) * STEP
+      th += (k * f * STEP) / 2
+      pts.push([x, y, th])
+    }
+    // 가운데 R은 늘 수평으로 둔다. A는 왼쪽 끝에서 위로, B는 오른쪽 끝에서 아래로 말린다.
+    const c = (cuts[3] + cuts[4]) / 2
+    const [cx, cy, ct] = pts[Math.round(c)]
+    const turn = -ct
+    const [co, si] = [Math.cos(turn), Math.sin(turn)]
+    return pts.map(([px, py, t]) => [(px - cx) * co - (py - cy) * si, (px - cx) * si + (py - cy) * co, t + turn])
+  }
+  const FLAT = curve(0)
+  const GRAPH = curve(1)
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const random = seeded(11)
+    const W = narrow ? 350 : 722
+    const H = narrow ? 448 : 466
+    const reads = []
+    let n = 0
+    // 리드의 시작 자리를 고르게 흩어 세 겹으로 놓는다.
+    for (let row = 0; row < 3; row++) {
+      for (let s = -HIFI + 7 * row + 3; s < TOTAL; s += HIFI + 1.6) {
+        const a = Math.max(0, s + 1.5 * random())
+        const b = Math.min(TOTAL, s + HIFI)
+        if (b - a < 5) continue
+        reads.push({ a, b, row, t: 0, i: n++ })
+      }
+    }
+    const order = reads.map((_, i) => i).sort(() => random() - 0.5)
+    order.forEach((q, i) => (reads[q].t = mix(READS[0], READS[1] - 0.8, i / reads.length)))
+    P = {
+      W, H, narrow, reads,
+      flat: narrow ? 330 / TOTAL : 676 / TOTAL,
+      zoom: narrow ? 3.1 : 3.95,
+      cx: W / 2,
+      cy: 0,
+      mid: narrow ? [225, 134] : [232, 152], // 그래프의 높이. 아래에 순서를 적을 때 위로 올라간다
+      pitch: narrow ? 6 : 7,
+      thin: narrow ? 3.6 : 4.4,
+      bar: narrow ? 9 : 12,
+      rows: narrow ? [356, 424] : [372, 438],
+      long: narrow ? 304 : 324,
+    }
+    P.font = view.font
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12.5, weight = 600, align = 'left', color = INK, halo = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  const segment = (s) => {
+    let i = 0
+    while (i < TRUE.length - 1 && s >= cuts[i + 1]) i++
+    return i
+  }
+  /** 이름표 A, B, R이 붙은 띠 하나. order는 [이름, 길이]의 목록이다 */
+  function ribbon(pen, x, y, h, list, k, upto, alpha, labels) {
+    let s = 0
+    pen.save()
+    pen.globalAlpha = alpha
+    for (const [name, len] of list) {
+      const n = Math.max(0, Math.min(len, upto - s))
+      if (n > 0) {
+        pen.fillStyle = rgba(COLOR[name], 1)
+        pen.fillRect(x + s * k, y - h / 2, n * k - (n === len ? 1.2 : 0), h)
+        if (labels && 'RAB'.includes(name) && n > len * 0.6) {
+          pen.fillStyle = '#fff'
+          pen.font = `700 ${P.narrow ? 11 : 12.5}px ${P.font}`
+          pen.textAlign = 'center'
+          pen.fillText(name, x + (s + len / 2) * k, y + (P.narrow ? 4 : 4.4))
+        }
+      }
+      s += len
+    }
+    pen.restore()
+  }
+
+  /** 접힌 정도 f의 화면 좌표를 주는 함수 */
+  function place(f, turnTo) {
+    const pts = f === 0 ? FLAT : f === 1 ? GRAPH : curve(f)
+    const k = mix(P.flat, P.zoom, turnTo)
+    // 접히는 동안 화면 밖으로 나가지 않게 가로 폭에 맞춘다.
+    let w = 0
+    let h = 0
+    for (const [x, y] of pts) {
+      w = Math.max(w, Math.abs(x))
+      h = Math.max(h, Math.abs(y))
+    }
+    const fit = Math.min(k, (P.W / 2 - 14) / w, (P.mid[0] - 34) / h)
+    return (s, off = 0) => {
+      const i = Math.min(pts.length - 2, Math.max(0, Math.floor(s)))
+      const u = clamp(s - i)
+      const [x0, y0, t0] = pts[i]
+      const [x1, y1, t1] = pts[i + 1]
+      const t = mix(t0, t1, u)
+      return [P.cx + mix(x0, x1, u) * fit - Math.sin(t) * off, P.cy + mix(y0, y1, u) * fit + Math.cos(t) * off]
+    }
+  }
+  function trace(pen, at, a, b, off) {
+    const n = Math.max(2, Math.ceil((b - a) / 1.5))
+    for (let i = 0; i <= n; i++) {
+      const s = mix(a, b, i / n)
+      const [x, y] = at(s, typeof off === 'function' ? off(s) : off)
+      pen[i ? 'lineTo' : 'moveTo'](x, y)
+    }
+  }
+  /** 가닥을 따라가며 구간마다 제 색으로 칠한다 */
+  function colored(pen, at, a, b, off, width, alpha) {
+    pen.lineWidth = width
+    pen.lineCap = 'butt'
+    pen.lineJoin = 'round'
+    for (let i = segment(a); i < TRUE.length && cuts[i] < b; i++) {
+      const [p, q] = [Math.max(a, cuts[i]), Math.min(b, cuts[i + 1])]
+      if (q <= p) continue
+      pen.strokeStyle = rgba(COLOR[TRUE[i][0]], alpha)
+      pen.beginPath()
+      trace(pen, at, p, q, off)
+      pen.stroke()
+    }
+  }
+
+  /** 포개진 사본끼리 겹치지 않게 R의 둘째 사본은 위로, 셋째 사본은 아래로 비킨다 */
+  const lane = (s) => {
+    const ease = (a, b, v) => phase(v, a, b)
+    const up = ease(cuts[2] + 30, cuts[3], s) * (1 - ease(cuts[4], cuts[5] - 30, s))
+    const down = ease(cuts[4] + 30, cuts[5], s) * (1 - ease(cuts[6], cuts[6] + 14, s))
+    return down - up
+  }
+
+  /** 그래프의 한 길. first가 0이면 A, 1이면 B를 먼저 돈다. 걸은 거리 d를 가닥의 자리로 바꾼다 */
+  const onPath = (first, d) => {
+    if (first === 0) return d
+    if (d < cuts[2]) return d
+    if (d < cuts[4]) return d - cuts[2] + cuts[4]
+    if (d < cuts[5]) return d - cuts[4] + cuts[2]
+    return d
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, reads, pitch, thin, bar, rows } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const small = { size: narrow ? 11.5 : 12.5 }
+    const f = phase(time, ...FOLD)
+    P.cy = mix(...P.mid, phase(time, MERGE[1] - 0.6, MERGE[1] + 0.6))
+    const at = place(f, f)
+    const merged = phase(time, ...MERGE)
+
+    /* 염색체. 조립하는 쪽에서는 모르는 것이므로 리드가 나온 뒤 사라진다. */
+    const seen = 1 - phase(time, ...HIDE)
+    const top = P.cy - (narrow ? 58 : 66)
+    if (seen > 0) {
+      const k = P.flat
+      const x = P.cx - (TOTAL * k) / 2
+      ribbon(pen, x, top, bar + 5, TRUE, k, TOTAL, seen, true)
+      text(pen, x, top - bar - 6, L('염색체의 한 구간, 332 kb', narrow ? 'Part of a chromosome, 332 kb' : 'Part of a chromosome, 332 kb').replace('332', Math.round(TOTAL)), seen, small)
+      text(pen, x + TOTAL * k, top - bar - 6, L('R은 똑같은 서열', narrow ? 'R = same sequence' : 'R is the same 25-kb sequence each time'), seen * phase(time, 0.3, 1), { ...small, align: 'right', color: REP.map((v) => v * 0.8) })
+    }
+
+    /* HiFi 리드 */
+    const raw = 1 - phase(time, MERGE[0] + 0.3, MERGE[1])
+    if (raw > 0) {
+      const spread = pitch * mix(1, 0.86, f) * (1 - merged)
+      for (const r of reads) {
+        if (time < r.t) continue
+        const e = phase(time, r.t, r.t + 0.9)
+        const rise = (1 - e) * (top + 8 - P.cy - (r.row - 1) * pitch)
+        const lift = (s, o) => {
+          const [x, y] = at(s, o)
+          return [x, y + rise]
+        }
+        const off = (s) => (r.row - 1 + 3 * lane(s) * f) * spread
+        colored(pen, lift, r.a, r.b - 0.8, off, thin * mix(1, narrow ? 1 : 1.1, f), raw)
+      }
+      const [x] = at(0)
+      text(pen, narrow ? 10 : x, P.cy + (narrow ? 34 : 40), L('HiFi 리드, 하나가 약 20 kb', 'HiFi reads, about 20 kb each'), phase(time, READS[0], READS[0] + 0.8) * (1 - phase(time, FOLD[0], FOLD[0] + 0.7)), small)
+    }
+
+    /* 접힌 그래프의 마디와 이음 */
+    const solid = phase(time, MERGE[0], MERGE[1])
+    const picked = phase(time, ...PICK)
+    if (solid > 0) {
+      const trim = [7, 1.6, 6.5, 0, 6.5, 0, 7] // 마디 끝에서 이음에 내주는 길이(kb)
+      // 이음
+      pen.strokeStyle = rgba(INK, 0.8 * solid)
+      pen.lineWidth = narrow ? 1.3 : 1.6
+      pen.beginPath()
+      for (let i = 1; i < cuts.length - 1; i++) trace(pen, at, cuts[i] - 9, cuts[i] + 9, 0)
+      pen.stroke()
+      for (const i of [0, 2, 4, 6, 1]) {
+        pen.save()
+        pen.shadowColor = `rgba(28,52,56,${0.28 * solid})`
+        pen.shadowBlur = 5
+        pen.shadowOffsetY = 2
+        pen.lineCap = 'round'
+        pen.strokeStyle = rgba(COLOR[TRUE[i][0]], solid)
+        pen.lineWidth = i === 1 ? bar * 1.35 : bar
+        const inset = trim[i] * solid + bar / 2 / P.zoom
+        pen.beginPath()
+        trace(pen, at, i ? cuts[i] + inset : 0, i < 6 ? cuts[i + 1] - inset : TOTAL, 0)
+        pen.stroke()
+        pen.restore()
+      }
+    }
+
+    /* 걸어 보기 */
+    WALK.forEach(([a, b], w) => {
+      const on = time > a && time < b + 0.25
+      if (!on) return
+      const d = mix(0, TOTAL, clamp((time - a) / (b - a)))
+      const fade = 1 - phase(time, b, b + 0.25)
+      pen.lineCap = 'round'
+      pen.lineWidth = narrow ? 6 : 8
+      for (let j = 0; j < 20; j++) {
+        const q = d - 1.2 * (j + 1)
+        if (q < 0) break
+        const s0 = onPath(w, q)
+        const s1 = onPath(w, q + 1.2)
+        if (Math.abs(s1 - s0) > 3) continue
+        pen.lineCap = 'butt'
+        pen.strokeStyle = rgba(MARK, fade * (1 - j / 20))
+        pen.beginPath()
+        trace(pen, at, s0, s1 + 0.1, 0)
+        pen.stroke()
+      }
+      const [x, y] = at(onPath(w, d))
+      pen.fillStyle = rgba(MARK, fade)
+      pen.beginPath()
+      pen.arc(x, y, narrow ? 6.5 : 8.5, 0, 7)
+      pen.fill()
+    })
+
+    /* 울트라 롱리드. 아래의 띠를 왼쪽부터 읽으며 그래프에 맞춰 나간다. */
+    const come = phase(time, LONG, LONG + 0.9)
+    const read = mix(ULTRA[0], ULTRA[1], clamp((time - THREAD[0]) / (THREAD[1] - THREAD[0])))
+    const bk = (narrow ? 326 : 676) / TOTAL
+    const bx = P.cx - (TOTAL * bk) / 2
+    if (come > 0) {
+      if (time > THREAD[0]) {
+        pen.lineCap = 'round'
+        pen.lineJoin = 'round'
+        for (const [w, c] of [[narrow ? 5 : 6.4, 'rgba(255,255,255,0.95)'], [narrow ? 2.6 : 3.4, rgba(INK, 1)]]) {
+          pen.strokeStyle = c
+          pen.lineWidth = w
+          pen.beginPath()
+          trace(pen, at, ULTRA[0], read, 0)
+          pen.stroke()
+        }
+        if (time < THREAD[1] + 0.3) {
+          const [x, y] = at(read)
+          pen.fillStyle = rgba(MARK, 1 - phase(time, THREAD[1], THREAD[1] + 0.3))
+          pen.beginPath()
+          pen.arc(x, y, narrow ? 6 : 7.5, 0, 7)
+          pen.fill()
+        }
+      }
+      // 읽기 전에는 속을 모르므로 잉크색이고, 그래프와 맞은 부분부터 제 색이 드러난다.
+      const y = P.long + 14 * (1 - come)
+      const h = narrow ? 11 : 13
+      const x0 = bx + ULTRA[0] * bk
+      pen.save()
+      pen.globalAlpha = come
+      pen.shadowColor = 'rgba(28,52,56,0.25)'
+      pen.shadowBlur = 5
+      pen.shadowOffsetY = 2
+      pen.fillStyle = '#fff'
+      pen.fillRect(x0 - 2, y - h / 2 - 2, (ULTRA[1] - ULTRA[0]) * bk + 4, h + 4)
+      pen.shadowColor = 'transparent'
+      pen.fillStyle = rgba(INK, 0.85)
+      pen.fillRect(x0, y - h / 2, (ULTRA[1] - ULTRA[0]) * bk, h)
+      for (let i = 0; i < TRUE.length; i++) {
+        const [p, q] = [Math.max(ULTRA[0], cuts[i]), Math.min(read, cuts[i + 1])]
+        if (q <= p) continue
+        pen.fillStyle = rgba(COLOR[TRUE[i][0]], 1)
+        pen.fillRect(bx + p * bk, y - h / 2, (q - p) * bk, h)
+        if (i && q - p > 12) {
+          pen.fillStyle = '#fff'
+          pen.font = `700 ${narrow ? 11 : 12}px ${P.font}`
+          pen.textAlign = 'center'
+          pen.fillText(TRUE[i][0], bx + ((p + q) / 2) * bk, y + 4.2)
+        }
+      }
+      if (read > ULTRA[0] && read < ULTRA[1]) {
+        pen.fillStyle = rgba(MARK, 1)
+        pen.fillRect(bx + read * bk - 2, y - h / 2 - 3, 4, h + 6)
+      }
+      pen.restore()
+      text(pen, bx + ULTRA[1] * bk + 10, y + 4.4, L(narrow ? '울트라 롱리드 하나' : '울트라 롱리드 하나, 124 kb', narrow ? 'one ultra-long read' : 'one ultra-long read, 124 kb'), come, small)
+    }
+
+    /* 가능한 두 순서 */
+    const h = narrow ? 17 : 20
+    WALK.forEach(([a, b], w) => {
+      const show = phase(time, a - 0.2, a + 0.2)
+      if (show <= 0) return
+      const list = w ? OTHER : TRUE
+      const y = rows[w] + (w ? 0 : 0)
+      const upto = mix(0, TOTAL, clamp((time - a) / (b - a)))
+      const dim = w ? 1 - 0.6 * picked : 1
+      pen.fillStyle = `rgba(255,255,255,${0.7 * show * dim})`
+      pen.fillRect(bx - 3, y - h / 2 - 3, TOTAL * bk + 6, h + 6)
+      ribbon(pen, bx, y, h, list, bk, upto, show * dim, true)
+      const known = w ? L('순서 2', 'Order 2') : L('순서 1', 'Order 1')
+      text(pen, bx, y - h / 2 - 8, known, show, small)
+      const ask = phase(time, b, b + 0.4) * (1 - picked)
+      const tail = narrow ? 48 : 54
+      text(pen, bx + tail, y - h / 2 - 8, L('그래프와 맞는다', 'fits the graph'), ask, { ...small, weight: 400 })
+      if (picked > 0) {
+        if (w) {
+          pen.strokeStyle = rgba(REP, picked)
+          pen.lineWidth = 2
+          pen.beginPath()
+          pen.moveTo(bx, y)
+          pen.lineTo(bx + TOTAL * bk * picked, y)
+          pen.stroke()
+          text(pen, bx + tail, y - h / 2 - 8, L('리드와 어긋난다', 'contradicted by the read'), picked, { ...small, weight: 400, color: REP.map((v) => v * 0.8) })
+        } else {
+          text(pen, bx + tail, y - h / 2 - 8, L('리드가 뒷받침한다', 'supported by the read'), picked, { ...small, color: TEAL })
+        }
+      }
+    })
+
+    /* 이름과 방문 순서 */
+    const label = phase(time, FOLD[1] - 0.6, FOLD[1] + 0.2)
+    const num = (i) => phase(time, NUMBER[0] + 0.42 * i, NUMBER[0] + 0.42 * i + 0.35)
+    if (label > 0) {
+      const big = { size: narrow ? 15 : 18, weight: 700, align: 'center', halo: true }
+      // 고리의 한가운데
+      const heart = (i) => {
+        const [x0, y0] = at((cuts[i] + cuts[i + 1]) / 2)
+        const [x1, y1] = at(cuts[i])
+        const [x2, y2] = at(cuts[i + 1])
+        return [(2 * x0 + x1 + x2) / 4, mix((y1 + y2) / 2, y0, 0.66)]
+      }
+      const [ax, ay] = heart(2)
+      const [qx, qy] = heart(4)
+      const [rx, ry] = at((cuts[3] + cuts[4]) / 2)
+      const go = 10 * phase(time, NUMBER[0] + 0.8, NUMBER[0] + 1.2)
+      text(pen, ax, ay + 7 - go, 'A', label * solid, { ...big, color: COLOR.A.map((v) => v * 0.8) })
+      text(pen, qx, qy + 7 - go * 0.8, 'B', label * solid, { ...big, color: COLOR.B.map((v) => v * 0.8) })
+      const high = mix(4.7 * pitch, bar * 0.7, solid) + 6
+      text(pen, rx, ry - high, 'R', label * solid, { ...big, color: REP.map((v) => v * 0.8) })
+      const depth = label * (1 - phase(time, NUMBER[0] - 0.3, NUMBER[0]))
+      text(pen, rx, ry + high + 9, L('리드가 3배', narrow ? '3× the reads' : '3 times the reads'), depth, { size: narrow ? 11 : 12.5, align: 'center', halo: true, color: REP.map((v) => v * 0.8) })
+      // 그림 2-4의 숫자처럼 길이 마디를 지나는 차례를 적는다.
+      const low = bar * 0.7 + (narrow ? 15 : 18)
+      const spot = [
+        [at(16), 0, -bar],
+        [[rx, ry], narrow ? -15 : -19, low],
+        [[ax, ay], 0, narrow ? 13 : 15],
+        [[rx, ry], 0, low],
+        [[qx, qy], 0, narrow ? 15 : 17],
+        [[rx, ry], narrow ? 15 : 19, low],
+        [at(TOTAL - 16), 0, -bar],
+      ]
+      spot.forEach(([[x, y], dx, dy], i) => {
+        const a = num(i)
+        text(pen, x + dx, y + dy, String(i + 1), a, { size: narrow ? 13 : 15, weight: 700, align: 'center', halo: true })
+        if (i === 1 || i === 3) text(pen, x + dx + (narrow ? 7.5 : 9.5), y + dy, '/', a, { size: narrow ? 12 : 14, weight: 400, align: 'center', halo: true })
+        const mid = bx + ((cuts[i] + cuts[i + 1]) / 2) * bk
+        text(pen, mid, rows[0] + h / 2 + (narrow ? 15 : 17), String(i + 1), a, { size: narrow ? 12 : 13.5, weight: 700, align: 'center' })
+      })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 448] : [722, 466]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < HIDE[0]) return L('염색체의 이 구간에는 똑같은 서열 R이 세 번 나온다. HiFi 리드는 하나가 약 20 kb여서 R을 끝까지 지나지 못한다.', 'This stretch of a chromosome contains the same sequence, R, three times. A HiFi read is about 20 kb long, too short to cross R from end to end.')
+      if (time < MERGE[0]) return L('조립할 때 있는 것은 리드뿐이다. 서로 똑같이 겹치는 리드끼리 이으면 세 R에서 나온 리드가 한자리에 포개지고, 사이의 서열 A와 B는 고리가 된다.', 'The assembler has only the reads. When it joins reads that overlap exactly, reads from all three copies of R pile onto one place, and the sequences between them, A and B, become loops.')
+      if (time < WALK[0][0] - 0.3) return L('겹친 리드를 합치면 string graph가 된다. 굵은 마디는 서열이고 가는 선은 서열끼리 이어지는 자리이다.', 'Merging the overlapping reads gives a string graph. The thick nodes are sequences, and the thin edges show where one can continue into another.')
+      if (time < LONG) return L('염색체는 이 그래프를 지나는 한 길이다. A를 먼저 돌아도 B를 먼저 돌아도 모든 마디를 알맞은 횟수로 지나므로, HiFi 리드만으로는 순서를 정할 수 없다.', 'The chromosome is one path through this graph. Going around A first or B first uses every node the right number of times, so the HiFi reads alone cannot give the order.')
+      if (time < PICK[0]) return L('울트라 롱리드 하나를 그래프에 맞춘다. R의 앞에서 시작해 R을 통째로 지나고, 끊기지 않은 채 A로 들어간다.', 'Now align one ultra-long read to the graph. It starts before R, crosses all of R, and continues into A without a break.')
+      return L('A가 먼저이다. 숫자는 길이 마디를 지나는 차례이고, R은 세 번 지난다. 그래프가 끊긴 곳 없는 한 줄의 서열로 풀렸다. 모의 예시.', 'A comes first. The numbers give the order of the walk, which visits R three times, and the graph is resolved into one continuous sequence. Simulated example.')
+    },
+    alt: ({ L }) =>
+      L(
+        '같은 서열 R이 세 번 나오는 구간을 HiFi 리드로 이으면 R이 한 마디로 포개지고 A와 B는 고리가 된다. 두 순서가 모두 그래프와 맞지만, R을 통째로 지나 A로 이어지는 울트라 롱리드가 A가 먼저임을 보인다.',
+        'A stretch with three copies of sequence R is assembled from HiFi reads. The copies collapse into one node and A and B become loops. Two orders fit the graph, and an ultra-long read that crosses R and continues into A shows that A comes first.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

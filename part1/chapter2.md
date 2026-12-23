@@ -44,6 +44,14 @@ Unlike traditional linear reference genomes that represent a single sequence, a 
 
 This approach was critical for handling repeats: when you have many identical DNA sequences (like in centromeres), a linear approach gets confused about which piece connects where. The graph shows all possibilities, and ultra-long reads spanning the repeats reveal the correct connections. The final T2T-CHM13 assembly achieved an exceptionally high accuracy with an error rate of just **1 mistake per 10 million bases**.
 
+<iframe src="../assets/animations/string-graph.html" title="Animation showing how identical repeats fold an assembly into a string graph and how an ultra-long read finds the path" loading="lazy" style="display:block;width:100%;height:565px;margin:1.5em 0 1em;border:0">
+
+![String graph in which a repeat is visited three times, with the linear sequence given by an ultra-long read](../assets/animations/string-graph.png)
+
+</iframe>
+
+*How a repeat tangles an assembly, and how one read untangles it. Reads from three identical copies of R merge into a single node, and the sequences between the copies become loops. HiFi reads fit either order of the loops. An ultra-long read that enters R from one side and leaves it on the other shows which loop comes first. The numbers along the path have the same meaning as the numbers in Figure 2-4B: they give the order in which the chromosome visits each node, so a repeat carries more than one number. The example is simulated.*
+
 While T2T-CHM13 is presented as a linear sequence (because it represents one individual), the future of genomics is moving toward **pangenome references** that better capture human genetic diversity across populations.
 
 ---
@@ -101,6 +109,14 @@ Longest gap in DXZ1: 42 kb
 ![Figure 2-6: Marker-Assisted Polishing Improves Assembly Quality](../assets/figures/Miga2020-Nature-Figure1.png)
 
 **Figure 2-6: Marker-Assisted Polishing Improves Assembly Quality**. *(See Figure 1d) Example from the GAGE locus showing coverage depth before (top) and after (bottom) marker-assisted polishing. Black dots indicate primary allele coverage, red dots show secondary alleles. The uniform coverage and elimination of secondary alleles after polishing demonstrates the dramatic quality improvement achieved by this method. Source: Miga, K.H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. Nature, 585, 79-84. https://doi.org/10.1038/s41586-020-2547-7. License: CC-BY 4.0.*
+
+<iframe src="../assets/animations/centromere-markers.html" title="Animation showing how unique 21-base markers place long reads on the correct copy of the X centromere repeat" loading="lazy" style="display:block;width:100%;height:573px;margin:1.5em 0 1em;border:0">
+
+![Long reads aligned to the DXZ1 array by their unique markers, with even read depth and a correct base kept](../assets/animations/centromere-markers.png)
+
+</iframe>
+
+*How unique markers protect a repeat during polishing. A single G that occurs in only one copy of the DXZ1 repeat makes the 21-base sequences around it unique in the array. Without such markers, reads from other copies can land here and outvote the correct base. When each read is placed where its markers match, read depth becomes even and the correct base is kept. The sequence and marker positions come from the T2T-CHM13 X chromosome, and the reads are simulated.*
 
 ### Validating the X Centromere
 
