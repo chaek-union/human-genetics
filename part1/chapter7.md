@@ -25,6 +25,14 @@ Finding those needle-in-a-haystack variants requires **annotation** (adding mean
 
 ![Figure 7-1. The four core questions of variant annotation. Each variant must be evaluated across four dimensions: genomic location, functional consequence, population frequency, and clinical relevance.](../assets/figures/chapter7_fig1.png)
 
+<iframe src="../assets/animations/variant-annotation.html" title="Four variants in CFTR get their location, effect, population frequency and clinical classification" loading="lazy" style="display:block;width:100%;height:595px;margin:1.5em 0 1em;border:0">
+
+![Four variants in CFTR get their location, effect, population frequency and clinical classification](../assets/animations/variant-annotation.png)
+
+</iframe>
+
+The animation asks the four questions about four real variants in the *CFTR* gene. In a variant file they look alike: a position and a change of one letter. On the gene, one falls in an intron and three fall in exons. Of those three, one swaps an amino acid (missense), one leaves the amino acid unchanged (synonymous), and one turns a codon into a stop (stop-gain). Population data then show that three of the variants are common, while the stop-gain, p.Gly542*, is in only about 4 of every 10,000 gene copies in gnomAD. ClinVar lists it as Pathogenic for cystic fibrosis. Note that the missense variant changes the protein and is still benign, so no single question is enough.
+
 ## Annotation Tools
 
 Three major tools automate variant annotation. Each has distinct strengths:
@@ -70,6 +78,14 @@ Variant databases form a hierarchical information structure: known variants → 
 
 **Why diversity matters:** What's common in one population may be rare in another. Population-specific data prevents misclassification.
 
+<iframe src="../assets/animations/matched-population.html" title="The CFTR variant Ile556Val looks rare in European data but is common in East Asian data" loading="lazy" style="display:block;width:100%;height:573px;margin:1.5em 0 1em;border:0">
+
+![The CFTR variant Ile556Val looks rare in European data but is common in East Asian data](../assets/animations/matched-population.png)
+
+</iframe>
+
+The animation follows one real variant, *CFTR* p.Ile556Val, through two reference populations. In gnomAD it is in 12 of about 1.17 million gene copies from European people (0.001%), so a comparison with European data alone makes it look suspiciously rare. In East Asian people it is in 1,877 of 44,708 copies (4.2%), or about 16 of every 200 people. A variant this common cannot explain a rare, severe disease, and ClinVar lists it as Benign/Likely benign.
+
 ### Tier 3: ClinVar (Clinical Interpretation)
 
 **What it is:** Clinical variant database linking variants to diseases with evidence-based classifications.
@@ -85,6 +101,14 @@ Variants are classified on a five-tier scale: **Pathogenic** (causes disease) �
 4. If "VUS" → additional evidence needed
 
 **The VUS challenge:** Many variants lack sufficient evidence for classification. As data accumulates, VUSs get reclassified—patients often recheck results annually.
+
+<iframe src="../assets/animations/vus-reclassified.html" title="SCN1A Ala104Asp moves from uncertain significance in 2018 to Pathogenic in 2021" loading="lazy" style="display:block;width:100%;height:552px;margin:1.5em 0 1em;border:0">
+
+![SCN1A Ala104Asp moves from uncertain significance in 2018 to Pathogenic in 2021](../assets/animations/vus-reclassified.png)
+
+</iframe>
+
+The animation shows a real case from ClinVar, *SCN1A* p.Ala104Asp. In 2018 a laboratory classified it as a VUS: nobody in the population data carried it, prediction tools disagreed, and no patient with it had been described. In 2020 a hospital in Argentina reported the variant in a child with Dravet syndrome ([Juanes et al. 2020](https://doi.org/10.1016/j.yebeh.2020.107322)). It was de novo, meaning that neither parent carried it. The laboratory reviewed the evidence again in 2021 and changed the classification to Pathogenic. The variant itself never changed. Only the evidence about it did.
 
 ![Figure 7-2. The three-tier variant database system. dbSNP catalogs known variants, gnomAD provides population frequencies, and ClinVar offers clinical interpretations.](../assets/figures/chapter7_fig2.png)
 

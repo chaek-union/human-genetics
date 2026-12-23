@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why a variant must be compared with people of matching ancestry</title>
+</head>
+<body>
+<noscript><img src="matched-population.png" alt="CFTR Ile556Val is almost absent from European people but common in East Asian people in gnomAD" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 7장 Tier 2: gnomAD. 같은 변이가 어느 집단과 견주느냐에 따라 드물게도 흔하게도 보이는 과정.
+ *
+ * 실제 값
+ *   변이: CFTR c.1666A>G p.Ile556Val (chr7:117587820 A>G, GRCh38). 서열은 Ensembl ENST00000003084 CDS의 554~558번 코돈.
+ *   빈도: gnomAD v4, 엑솜과 유전체의 합. 유럽(Non-Finnish European) 12/1,166,546, 동아시아 1,877/44,708.
+ *   ClinVar 7196: Benign/Likely benign(2026-12-23 확인).
+ *   1% 선: 본문의 기준(Common variants (>1%) can't cause severe childhood diseases).
+ * 계산
+ *   사람 200명 가운데 변이를 하나 이상 지닌 사람 수 = 200 × (1 - (1 - p)²).
+ * 예시
+ *   아이와, 200명 가운데 누가 변이를 지니는지.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const CODONS = [['GCA', 'Ala'], ['AGA', 'Arg'], ['ATT', 'Ile'], ['TCT', 'Ser'], ['TTA', 'Leu']]
+  const PEOPLE = 200
+  const GROUPS = [
+    { ac: 12, an: 1166546, name: ['유럽계', 'European'], enter: 3.8, read: [5.6, 10], land: 10.6 },
+    { ac: 1877, an: 44708, name: ['동아시아계', 'East Asian'], enter: 15.6, read: [17.4, 22], land: 22.6 },
+  ]
+  const FLIP = 1.8
+  const VERDICT = 25.4
+  const END = 30
+  GROUPS.forEach((g, n) => {
+    g.p = g.ac / g.an
+    g.carriers = Math.round(PEOPLE * (1 - (1 - g.p) ** 2))
+    const random = seeded(31 + n)
+    g.who = new Set()
+    while (g.who.size < g.carriers) g.who.add(Math.floor(random() * PEOPLE))
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 624, codons: CODONS.slice(1, 4), seq: [96, 46, 20], child: [34, 40], cols: 25, dx: 12.9, dy: 20.5, at: [[20, 128], [20, 350]], solo: [20, 128], axis: { x: 26, w: 298, y: 574 } }
+      : { narrow, W: 722, H: 474, codons: CODONS, seq: [236, 44, 21], child: [176, 40], cols: 20, dx: 16, dy: 20.5, at: [[30, 142], [384, 142]], solo: [207, 142], axis: { x: 40, w: 642, y: 424 } }
+    P.rows = PEOPLE / P.cols
+  }
+  // 빈도 0.0005%~20%의 로그 눈금
+  const LOW = Math.log10(0.000005)
+  const HIGH = Math.log10(0.2)
+  const axisX = (f) => P.axis.x + ((Math.log10(f) - LOW) / (HIGH - LOW)) * P.axis.w
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function letter(pen, b, x, y, size, a = 1, lit = 0) {
+    if (a <= 0) return
+    const w = size * 1.18
+    pen.fillStyle = `rgba(255,255,255,${a})`
+    pen.fillRect(x - w / 2, y - w * 0.6, w, w * 1.2)
+    pen.fillStyle = lit > 0 ? rgba(MARK, lit * a) : rgba(BASE[b], 0.15 * a)
+    pen.fillRect(x - w / 2, y - w * 0.6, w, w * 1.2)
+    text(pen, b, x, y + 0.5, { size, weight: 700, color: lit > 0.5 ? INK : BASE[b], a, align: 'center' })
+  }
+  function person(pen, x, y, k, color, a) {
+    if (a <= 0) return
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, y, 2.7 * k, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - 3.6 * k, y + 3.8 * k, 7.2 * k, 11.6 * k, [3.4 * k, 3.4 * k, 1.5 * k, 1.5 * k])
+    pen.fill()
+  }
+
+  function patient(pen, time, L) {
+    const a = phase(time, 0, 0.6)
+    const [cx, cy] = P.child
+    // 처음에는 가운데에 크게 있다가 사람들이 들어오면 위로 올라간다
+    const big = 1 - phase(time, GROUPS[0].enter - 0.8, GROUPS[0].enter + 0.1)
+    const [mx, up] = P.narrow ? [168, 250] : [434, 215]
+    const zoom = mix(1, P.narrow ? 1.06 : 1.24, big)
+    pen.save()
+    pen.translate(mix(mx, P.W / 2, big), mix(cy, up, big))
+    pen.scale(zoom, zoom)
+    pen.translate(-mx, -cy)
+    person(pen, cx, cy - 12, 2, RED, a)
+    text(pen, L('아이', 'child'), cx, cy + 32, { size: 12, a, align: 'center' })
+    const [x0, y, size] = P.seq
+    const step = size * 1.18 + 1
+    const changed = phase(time, FLIP, FLIP + 0.5)
+    P.codons.forEach(([codon, name], c) => {
+      const here = name === 'Ile'
+      const mid = x0 + (c * 3 + 1) * step + c * 4
+      for (let j = 0; j < 3; j++) {
+        const x = mid + (j - 1) * step
+        if (here && j === 0) {
+          if (changed < 1) letter(pen, 'A', x, y + 9 * changed, size, a * (1 - changed))
+          if (changed > 0) letter(pen, 'G', x, y - 11 * (1 - changed), size, a * changed, 1)
+        } else letter(pen, codon[j], x, y, size, a)
+      }
+      text(pen, here && changed > 0.5 ? 'Val' : name, mid, y + size + 5, { size: here ? 15 : 12, weight: here ? 700 : 400, a: a * (here ? 1 : 0.8), align: 'center' })
+    })
+    if (P.narrow) {
+      text(pen, 'CFTR', x0 - 11, y - 28, { size: 13, weight: 700, a, style: 'italic' })
+      text(pen, 'Ile556Val', x0 + 32, y - 28, { size: 12, a: changed })
+    }
+    else {
+      const x = x0 + 15 * step + 30
+      text(pen, 'CFTR', x, y - 7, { size: 14, weight: 700, a, style: 'italic' })
+      text(pen, 'Ile556Val', x, y + 12, { size: 13, a: changed })
+    }
+    pen.restore()
+  }
+
+  function crowd(pen, time, g, n, L) {
+    const a = phase(time, g.enter, g.enter + 0.7)
+    if (a <= 0) return
+    const slide = n === 0 ? phase(time, GROUPS[1].enter - 1, GROUPS[1].enter) : 1
+    const gx = mix(P.solo[0], P.at[n][0], n === 0 ? slide : 1)
+    const gy = mix(P.solo[1], P.at[n][1], n === 0 ? slide : 1)
+    const read = clamp((time - g.read[0]) / (g.read[1] - g.read[0])) * PEOPLE
+    let found = 0
+    for (let i = 0; i < PEOPLE; i++) {
+      const row = Math.floor(i / P.cols)
+      const from = 1 - phase(time, g.enter + row * 0.07, g.enter + 0.9 + row * 0.07) // 아래에서 줄지어 들어온다
+      const x = gx + (i % P.cols) * P.dx
+      const y = gy + row * P.dy + from * 26
+      const done = i < read
+      const hit = done && g.who.has(i)
+      const now = done && i > read - 7 && read < PEOPLE
+      if (hit) found++
+      if (hit) {
+        pen.fillStyle = rgba(MARK, 0.9 * a * (now ? 1 : 0.55))
+        pen.beginPath()
+        pen.roundRect(x - P.dx / 2, y - 4.5, P.dx, 21.5, 3)
+        pen.fill()
+      }
+      person(pen, x, y, 1, hit ? RED : now ? [232, 172, 32] : done ? TEAL : INK, a * (1 - from) * (hit || now ? 1 : done ? 0.62 : 0.25))
+    }
+    const y = gy - 22
+    const right = gx + (P.cols - 1) * P.dx + 5
+    text(pen, L(...g.name), gx - 5, y, { size: 14, weight: 700, a })
+    const b = a * phase(time, g.read[0] - 0.3, g.read[0])
+    text(pen, L(`200명 중 ${found}명이 지님`, `${found} of 200 people carry it`), right, y, { size: 12, weight: 600, color: found ? RED : INK, a: b, align: 'right' })
+    const c = phase(time, g.read[1], g.read[1] + 0.5)
+    const s = `gnomAD: ${L('유전자', '')} ${g.an.toLocaleString('en-US')}${L('벌 중', ' gene copies,')} ${g.ac.toLocaleString('en-US')}${L('벌', ' with G')}`.replace(/ +/g, ' ')
+    text(pen, s, gx - 5, gy + P.rows * P.dy + 8, { size: 12, a: 0.9 * c })
+  }
+
+  function axis(pen, time, L) {
+    const a = phase(time, GROUPS[0].land - 0.8, GROUPS[0].land - 0.2)
+    if (a <= 0) return
+    const A = P.axis
+    const line = axisX(0.01)
+    pen.fillStyle = `rgba(255,255,255,${0.8 * a})`
+    pen.fillRect(A.x, A.y - 17, A.w, 34)
+    pen.fillStyle = rgba(TEAL, 0.2 * a)
+    pen.fillRect(line, A.y - 17, A.x + A.w - line, 34)
+    pen.fillStyle = rgba(INK, 0.75 * a)
+    pen.fillRect(line - 0.75, A.y - 17, 1.5, 34)
+    text(pen, L('드물다: 원인 후보로 남긴다', P.narrow ? 'rare: keep it' : 'rare: keep it as a candidate'), line - 8, A.y - 29, { size: 12, weight: 600, a, align: 'right' })
+    text(pen, L('흔하다: 뺀다', P.narrow ? 'common: drop' : 'common: drop it'), line + 6, A.y - 29, { size: 12, weight: 600, color: TEAL, a })
+    for (const f of [0.00001, 0.0001, 0.001, 0.01, 0.1]) {
+      pen.fillStyle = rgba(INK, 0.5 * a)
+      pen.fillRect(axisX(f) - 0.5, A.y + 17, 1, 4)
+      if (!P.narrow || f < 0.1) text(pen, `${+(f * 100).toPrecision(1)}%`, axisX(f), A.y + 29, { size: 11, a: 0.85 * a, align: 'center' })
+    }
+    GROUPS.forEach((g, n) => {
+      const t = time - g.land
+      if (t <= 0) return
+      const x = axisX(g.p)
+      const k = phase(t, 0, 1.1)
+      const sx = P.at[n][0] + (P.cols / 2) * P.dx
+      const from = n === 0 ? P.solo[0] + (P.cols / 2) * P.dx : sx
+      const old = n === 0 ? phase(time, GROUPS[1].land + 0.8, GROUPS[1].land + 1.4) : 0
+      const size = P.narrow ? 15 : 17
+      if (n === 1) {
+        // 같은 변이의 값이 옮겨 갔음을 잇는다
+        const go = phase(t, 0.8, 1.6)
+        pen.font = `700 12px ${P.font}`
+        const left = axisX(GROUPS[0].p) + 22 + pen.measureText(P.narrow ? '0.001%' : `${L(...GROUPS[0].name)} 0.001%`).width
+        pen.strokeStyle = rgba(INK, 0.45 * go)
+        pen.setLineDash([3, 3])
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.moveTo(left, A.y)
+        pen.lineTo(mix(left, x - 14, go), A.y)
+        pen.stroke()
+        pen.setLineDash([])
+      }
+      letter(pen, 'G', mix(from, x, k), mix(P.at[n][1] + P.rows * P.dy * 0.6, A.y, k), size, clamp(t * 3), 1 - 0.6 * old)
+      const lab = phase(t, 1, 1.4)
+      const pct = n === 0 ? '0.001%' : `${(100 * g.p).toFixed(1)}%`
+      if (P.narrow) text(pen, pct, x + (n ? 0 : 14), A.y + (n ? 0 : 0.5), { size: 12, weight: 700, a: n ? 0 : lab })
+      else text(pen, `${L(...g.name)} ${pct}`, n ? x - 16 : x + 15, A.y + 0.5, { size: 12, weight: 700, a: n ? 0 : lab })
+      // 흔한 쪽은 칸이 좁아 눈금 아래에 적는다
+      if (n && !P.narrow) text(pen, L(...g.name), x + 15, A.y + 0.5, { size: 12, weight: 700, a: lab })
+      if (n) text(pen, pct, x, A.y + 29, { size: 13, weight: 700, color: RED, a: lab, align: 'center' })
+    })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    patient(pen, time, L)
+    GROUPS.forEach((g, n) => crowd(pen, time, g, n, L))
+    axis(pen, time, L)
+  }
+
+  function caption(time, { L }) {
+    if (time < GROUPS[0].enter) return L('동아시아계 아이의 CFTR 유전자에서 A가 G로 바뀌어 556번 아미노산이 Ile에서 Val로 바뀌었다. 병의 원인일 수 있을까?', 'In the CFTR gene of an East Asian child, an A has become a G, and amino acid 556 has changed from isoleucine to valine. Could it cause disease?')
+    if (time < GROUPS[0].land) return L('먼저 유럽계 자료와만 견준다. 그림 하나가 한 사람이고, gnomAD의 빈도로 200명을 그렸다.', 'First compare it with European people only. One figure is one person, and the 200 are drawn at the frequency in gnomAD.')
+    if (time < GROUPS[1].enter - 0.6) return L('지닌 사람이 거의 없다. 이 자료만 보면 아주 드문 변이라서 병의 원인으로 의심하게 된다.', 'Almost nobody carries it. With this reference alone the variant looks very rare, so it stays under suspicion.')
+    if (time < GROUPS[1].land) return L('이번에는 아이와 조상이 같은 동아시아계 자료와 견준다.', 'Now compare it with East Asian people, who share the child’s ancestry.')
+    if (time < VERDICT) return L('200명 중 16명이 지니고 있고 빈도는 4.2%다. 드문 중증 질환의 원인이라기에는 너무 흔하다.', 'Sixteen of 200 people carry it, a frequency of 4.2%. That is far too common for the cause of a rare, severe disease.')
+    return L('아이의 변이는 그대로인데 견주는 집단이 달라지자 판단이 바뀌었다. ClinVar도 이 변이를 Benign/Likely benign으로 적는다.', 'The child’s variant is the same, but the matching reference changes the verdict. ClinVar lists it as Benign/Likely benign.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 624] : [722, 474]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('CFTR Ile556Val은 gnomAD의 유럽계에서 0.001%로 200명 중 0명이 지니고, 동아시아계에서 4.2%로 200명 중 16명이 지닌다. 유럽계 자료만 보면 드문 변이지만 동아시아계 자료에서는 1% 선을 넘는 흔한 변이다.', 'In gnomAD, CFTR Ile556Val has a frequency of 0.001% in European people, 0 of 200 carriers, and 4.2% in East Asian people, 16 of 200 carriers. It looks rare against the European data but is above the 1% line in the East Asian data.'),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How four variants in CFTR get their annotations</title>
+</head>
+<body>
+<noscript><img src="variant-annotation.png" alt="Four CFTR variants with their location, effect on the protein, population frequency and ClinVar classification" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 7장 What is Variant Annotation?. 변이 파일에서는 똑같아 보이는 네 줄이 위치, 영향, 빈도, 임상 정보를 얻는 과정.
+ *
+ * CFTR 유전자를 실제 축척으로 그리고 변이 자리마다 염기가 보일 때까지 확대한다.
+ *
+ * 실제 값 (GRCh38)
+ *   엑손: Ensembl ENST00000003084.11(MANE Select, 27개 엑손, 단백질 1,480 아미노산). 서열: Ensembl REST.
+ *   빈도: gnomAD v4, 엑솜과 유전체의 합. rs4148686 38,162/151,922(유전체만), c.1408G>A 701,593/1,597,726,
+ *         c.1624G>T 585/1,612,120, c.2562T>G 555,917/1,611,676.
+ *   ClinVar(2026-12-23 확인): 7130 Benign/Likely benign, 7115 Pathogenic, 43577 Benign/Likely benign.
+ *         rs4148686은 등재되지 않았다.
+ * 예시
+ *   네 변이를 한 파일에 모은 것. 유전자 100벌 가운데 어느 칸이 칠해지는지.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const GENE = [117480025, 117668665]
+  const EXONS = [[117480025, 117480147], [117504253, 117504363], [117509034, 117509142], [117530899, 117531114], [117534276, 117534365], [117535248, 117535411], [117536548, 117536673], [117540100, 117540346], [117542016, 117542108], [117548641, 117548823], [117559464, 117559655], [117587739, 117587833], [117590353, 117590439], [117591934, 117592657], [117594930, 117595058], [117602826, 117602863], [117603532, 117603782], [117606674, 117606753], [117610519, 117610669], [117611581, 117611808], [117614613, 117614713], [117627522, 117627770], [117642438, 117642593], [117652842, 117652931], [117664688, 117664860], [117665459, 117665564], [117666908, 117668665]]
+  const PROTEIN = 1480
+  // seq는 변이 자리 앞뒤 22개씩. codon은 변이가 든 코돈의 첫 염기 자리다.
+  const VARS = [
+    { pos: 117494463, ref: 'C', alt: 'G', seq: 'TATAACCCAGAGCTTATCAGAGCATTTATGTCCCCAAAGAGAAAT', copies: 25, clin: null },
+    { pos: 117559479, ref: 'G', alt: 'A', seq: 'TTTCCAGACTTCACTTCTAATGGTGATTATGGGAGAACTGGAGCC', codon: 117559479, aa: 470, from: 'Val', to: 'Met', copies: 44, clin: 'benign' },
+    { pos: 117587778, ref: 'G', alt: 'T', seq: 'AGAGAAAGACAATATAGTTCTTGGAGAAGGTGGAATCACACTGAG', codon: 117587778, aa: 542, from: 'Gly', to: 'stop', copies: 0, clin: 'pathogenic' },
+    { pos: 117595001, ref: 'T', alt: 'G', seq: 'ACACATACCTTCGATATATTACTGTCCACAAGAGCTTAATTTTTG', codon: 117594999, aa: 854, from: 'Thr', to: 'Thr', copies: 34, clin: 'benign' },
+  ]
+  const CODE = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG'
+  const THREE = { F: 'Phe', L: 'Leu', S: 'Ser', Y: 'Tyr', C: 'Cys', W: 'Trp', P: 'Pro', H: 'His', Q: 'Gln', R: 'Arg', I: 'Ile', M: 'Met', T: 'Thr', N: 'Asn', K: 'Lys', V: 'Val', A: 'Ala', D: 'Asp', E: 'Glu', G: 'Gly', '*': 'stop' }
+  const amino = (c) => THREE[CODE['TCAG'.indexOf(c[0]) * 16 + 'TCAG'.indexOf(c[1]) * 4 + 'TCAG'.indexOf(c[2])]]
+
+  const DROP = 3.4 // 파일의 줄이 유전자 위로 옮겨 가는 때
+  const ZOOM = [5.6, 9.5, 14, 18.7] // 변이마다 확대를 시작하는 때
+  const HOLD = [3.7, 4.3, 4.5, 4.1] // 그 변이에 머무는 시간
+  const COUNT = 23.2
+  const CLIN = 28
+  const END = 33
+
+  const random = seeded(7)
+  VARS.forEach((v) => {
+    // 100벌 가운데 변이를 지닌 칸
+    const order = [...Array(100).keys()]
+    for (let i = 99; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1))
+      ;[order[i], order[j]] = [order[j], order[i]]
+    }
+    v.has = new Set(order.slice(0, v.copies))
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 468, x0: 12, x1: 338, card: [10, 128], y: 82, h: 22, bp: [21, 26], grow: 122, col: [51.5, 133.5, 215.5, 297.5], head: 179, loc: 222, eff: 254, bar: [70, 285], grid: [6.6, 311], num: 388, clin: 443, rows: [207, 239, 301, 420], file: [152, 200] }
+      : { narrow, W: 722, H: 496, x0: 24, x1: 698, card: [14, 148], y: 92, h: 28, bp: [24, 34], grow: 150, col: [193, 339, 485, 631], head: 200, loc: 232, eff: 258, bar: [122, 296], grid: [9, 313], num: 416, clin: 460, rows: [232, 262, 352, 460], file: [186, 250] }
+    P.full = (P.x1 - P.x0) / (GENE[1] - GENE[0])
+    P.mid = P.W / 2
+  }
+  const home = (p) => P.x0 + (p - GENE[0]) * P.full
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function sheet(pen, x, y, w, h, a = 1) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 9
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.fillRect(x, y, w, h)
+    pen.restore()
+  }
+  /** 염기 한 글자. lit이면 노란 바탕을 깐다. */
+  function letter(pen, b, x, y, size, a = 1, lit = 0) {
+    if (a <= 0) return
+    const w = size * 1.18
+    pen.fillStyle = rgba(BASE[b], 0.15 * a)
+    pen.fillRect(x - w / 2, y - w * 0.6, w, w * 1.2)
+    if (lit > 0) {
+      pen.fillStyle = rgba(MARK, lit * a)
+      pen.fillRect(x - w / 2, y - w * 0.6, w, w * 1.2)
+    }
+    text(pen, b, x, y + 0.5, { size, weight: 700, color: lit > 0.5 ? INK : BASE[b], a, align: 'center' })
+  }
+
+  /** 지금 확대하는 변이와 확대 정도 */
+  function camera(time) {
+    for (let i = VARS.length - 1; i >= 0; i--) {
+      const t = time - ZOOM[i]
+      if (t < 0) continue
+      const k = phase(t, 0, 1.3) * (1 - phase(t, HOLD[i] - 0.75, HOLD[i]))
+      return { i, k, t }
+    }
+    return { i: 0, k: 0, t: -1 }
+  }
+  const done = (time, i) => phase(time, ZOOM[i] + 1.9, ZOOM[i] + 2.3) // 뜻을 읽어 아래 칸에 적는 때
+
+  /** 확대하는 동안 유전자 화면을 키운 정도 */
+  const tall = (time) => phase(time, DROP + 1.3, ZOOM[0] + 0.2) - phase(time, COUNT - 1, COUNT)
+
+  function geneView(pen, time, L) {
+    const { i, k, t } = camera(time)
+    const v = VARS[i]
+    const s = tall(time)
+    const top = P.card[0]
+    const bottom = P.card[1] + P.grow * s
+    const Y = P.y + P.grow * 0.54 * s // 유전자가 놓이는 높이
+    sheet(pen, P.x0 - 12, top, P.x1 - P.x0 + 24, bottom - top)
+    pen.save()
+    pen.beginPath()
+    pen.rect(P.x0 - 12, top, P.x1 - P.x0 + 24, bottom - top)
+    pen.clip()
+    const scale = Math.exp(mix(Math.log(P.full), Math.log(P.bp[1]), k))
+    const centre = mix(home(v.pos), P.mid, k)
+    const X = (p) => centre + (p - v.pos) * scale
+    const close = clamp((scale - 8) / 8) // 글자가 보이는 정도
+    const size = P.narrow ? 18 : 23
+    const gap = close * (P.narrow ? 17 : 21) // 기준 서열과 변이 서열이 위아래로 갈라지는 거리
+    const band = mix(P.h, 2 * gap + size * 1.6, close)
+    // 인트론은 선, 엑손은 띠
+    const left = Math.max(P.x0 - 12, X(GENE[0]))
+    const right = Math.min(P.x1 + 12, X(GENE[1]))
+    pen.fillStyle = rgba(TEAL, 0.55)
+    pen.fillRect(left, Y - 1, right - left, 2 * (1 - close) + 0.01)
+    for (const [a, b] of EXONS) {
+      const x = Math.max(P.x0 - 20, X(a - 0.5))
+      const w = Math.min(P.x1 + 20, X(b + 0.5)) - x
+      if (w < 0) continue
+      pen.fillStyle = rgba(TEAL, mix(0.92, 0.14, close))
+      pen.fillRect(x, Y - band / 2, Math.max(P.narrow ? 1.3 : 2, w), band)
+    }
+    // 위는 기준 서열, 아래는 변이 서열
+    if (close > 0) {
+      const changed = phase(t, 1.6, 2)
+      const lit = phase(t, 1.2, 1.5)
+      for (let n = 0; n < v.seq.length; n++) {
+        const x = X(v.pos + n - 22)
+        if (x < P.x0 - 34 || x > P.x1 + 34) continue
+        letter(pen, v.seq[n], x, Y - gap, size, close, n === 22 ? 0.35 * lit : 0)
+        if (n !== 22) letter(pen, v.seq[n], x, Y + gap, size, close)
+        else {
+          if (changed < 1) letter(pen, v.ref, x, Y + gap + 10 * changed, size, close * (1 - changed))
+          if (changed > 0) letter(pen, v.alt, x, Y + gap - 12 * (1 - changed), size, close * changed, lit)
+        }
+      }
+      if (v.codon) {
+        const exon = EXONS.find(([a, b]) => v.pos >= a && v.pos <= b)
+        const now = v.seq.slice(0, 22) + (changed < 0.5 ? v.ref : v.alt) + v.seq.slice(23)
+        for (let c = -7; c <= 7; c++) {
+          const start = v.codon + c * 3
+          const n = start - v.pos + 22
+          if (start < exon[0] || start + 2 > exon[1] || n < 0 || n + 3 > now.length) continue
+          const x = X(start + 1)
+          const w = scale * 1.3
+          for (const side of [-1, 1]) {
+            const name = amino((side < 0 ? v.seq : now).slice(n, n + 3))
+            const cut = side > 0 && v.to === 'stop' && c > 0 ? 1 - 0.8 * changed : 1
+            const y = Y + side * (gap + size * 0.9)
+            pen.strokeStyle = rgba(INK, 0.4 * close * cut)
+            pen.lineWidth = 1
+            pen.beginPath()
+            pen.moveTo(x - w, y)
+            pen.lineTo(x - w, y + side * 5)
+            pen.lineTo(x + w, y + side * 5)
+            pen.lineTo(x + w, y)
+            pen.stroke()
+            const here = c === 0
+            text(pen, name, x, y + side * 17, { size: here ? 16 : 13, weight: here ? 700 : 400, color: name === 'stop' ? RED : INK, a: close * cut, align: 'center' })
+          }
+        }
+      }
+      const far = gap + size * 0.9 + (P.narrow ? 36 : 42)
+      text(pen, L('기준 서열', 'reference'), P.x0 - 2, Y - far, { size: 12, weight: 600, a: 0.75 * close })
+      text(pen, L('변이가 든 서열', 'with the variant'), P.x0 - 2, Y + far, { size: 12, weight: 600, a: 0.75 * close })
+      const place = v.codon ? L('엑손', 'exon') : L('인트론', 'intron')
+      const at = `chr7:${v.pos.toLocaleString('en-US')}`
+      text(pen, at, P.x0 - 2, top + 16, { size: 12, a: close })
+      pen.font = `400 12px ${P.font}`
+      text(pen, place, P.x0 + 8 + pen.measureText(at).width, top + 16, { size: 12, weight: 700, color: TEAL, a: close })
+    }
+    // 유전자 전체를 볼 때의 이름과 변이 핀
+    const wide = 1 - clamp(k * 4)
+    text(pen, 'CFTR', P.x0 - 2, top + 16, { size: 14, weight: 700, a: wide, style: 'italic' })
+    text(pen, L('엑손 27개, 189 kb', '27 exons, 189 kb'), P.x1 + 2, top + 16, { size: 11, a: 0.8 * wide, align: 'right' })
+    VARS.forEach((u, n) => {
+      const drop = phase(time, DROP + 0.2 + n * 0.25, DROP + 0.9 + n * 0.25)
+      const x = X(u.pos)
+      const a = drop * wide
+      if (a <= 0) return
+      const y = Y - P.h / 2 - 10 - (1 - drop) * 16
+      const dx = n === 2 ? -(P.narrow ? 7 : 5) : n === 3 ? (P.narrow ? 7 : 5) : 0
+      pen.strokeStyle = rgba(INK, 0.8 * a)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.moveTo(x + dx, y)
+      pen.lineTo(x, Y - (u.codon ? P.h / 2 : 1))
+      pen.stroke()
+      letter(pen, u.alt, x + dx, y - 6, 11, a)
+    })
+    pen.restore()
+    return wide
+  }
+
+  function variantFile(pen, time, L) {
+    const a = phase(time, 0, 0.5) * (1 - phase(time, DROP + 0.1, DROP + 0.7))
+    const [y0] = P.file
+    const w = P.narrow ? 318 : 430
+    const x = P.mid - w / 2
+    const cols = P.narrow ? [16, 92, 212, 268] : [28, 138, 292, 366]
+    const gap = P.narrow ? 34 : 40
+    sheet(pen, x, y0, w, gap * 5 + 14, a)
+    ;['CHROM', 'POS', 'REF', 'ALT'].forEach((s, n) => text(pen, s, x + cols[n], y0 + 25, { size: 11, weight: 600, a: 0.7 * a }))
+    pen.fillStyle = rgba(INK, 0.2 * a)
+    pen.fillRect(x + 12, y0 + 40, w - 24, 1)
+    VARS.forEach((v, n) => {
+      const y = y0 + 25 + gap * (n + 1)
+      const on = a * phase(time, 0.5 + n * 0.25, 0.8 + n * 0.25)
+      text(pen, 'chr7', x + cols[0], y, { size: 14, a: on })
+      text(pen, v.pos.toLocaleString('en-US'), x + cols[1], y, { size: 14, a: on })
+      // 염기 두 글자는 파일에서 아래 표의 머리로 옮겨 간다
+      const go = phase(time, DROP + 0.1 + n * 0.12, DROP + 1.2 + n * 0.12)
+      const show = phase(time, 0.5 + n * 0.25, 0.8 + n * 0.25) * (1 - done(time, n))
+      if (show <= 0) return
+      const hx = P.col[n]
+      const size = P.narrow ? 14 : 16
+      const hy = mix(y, P.head, go) + P.grow * tall(time)
+      letter(pen, v.ref, mix(x + cols[2] + 10, hx - 18, go), hy, size, show)
+      letter(pen, v.alt, mix(x + cols[3] + 10, hx + 18, go), hy, size, show)
+      arrow(pen, hx, hy, 5, show * phase(go, 0.8, 1))
+    })
+  }
+  function arrow(pen, x, y, r, a) {
+    if (a <= 0) return
+    pen.strokeStyle = rgba(INK, 0.7 * a)
+    pen.lineWidth = 1.3
+    pen.beginPath()
+    pen.moveTo(x - r, y)
+    pen.lineTo(x + r, y)
+    pen.moveTo(x + r - 3.5, y - 3)
+    pen.lineTo(x + r, y)
+    pen.lineTo(x + r - 3.5, y + 3)
+    pen.stroke()
+  }
+
+  function results(pen, time, wide, L) {
+    const { i, k } = camera(time)
+    const on = phase(time, DROP + 0.8, DROP + 1.6)
+    if (on <= 0) return
+    const s = tall(time)
+    pen.save()
+    pen.translate(0, P.grow * s)
+    // 네 질문
+    const names = [L('위치', 'Location'), L('영향', 'Function'), L('빈도', 'Population'), L('임상', 'Clinical')]
+    const notes = [null, null, L('gnomAD, 칸 하나가 유전자 한 벌', 'gnomAD, one square is one gene copy'), 'ClinVar']
+    const shown = [done(time, 0), done(time, 0), phase(time, COUNT, COUNT + 0.4), phase(time, CLIN, CLIN + 0.4)]
+    names.forEach((s, n) => {
+      if (P.narrow) {
+        const a = shown[n]
+        const note = notes[n]
+        text(pen, s, P.x0 - 2, P.rows[n], { size: 11, weight: 600, color: TEAL, a })
+        pen.font = `600 11px ${P.font}`
+        let w = pen.measureText(s).width
+        if (note) {
+          text(pen, note, P.x0 + w + 4, P.rows[n], { size: 11, a: 0.75 * a })
+          w += pen.measureText(note).width + 6
+        }
+        pen.fillStyle = rgba(TEAL, 0.25 * a)
+        pen.fillRect(P.x0 + w + 5, P.rows[n], P.x1 - P.x0 - w - 5, 1)
+      } else {
+        text(pen, s, P.x0 - 8, P.rows[n], { size: 13, weight: 600, color: TEAL, a: shown[n] })
+        if (n === 2) {
+          text(pen, 'gnomAD', P.x0 - 8, P.rows[n] + 17, { size: 11, a: 0.75 * shown[n] })
+          text(pen, L('칸 하나가 한 벌', 'square = 1 copy'), P.x0 - 8, P.rows[n] + 32, { size: 11, a: 0.75 * shown[n] })
+        }
+        if (n === 3) text(pen, 'ClinVar', P.x0 - 8, P.rows[n] + 16, { size: 11, a: 0.75 * shown[n] })
+      }
+    })
+    VARS.forEach((v, n) => {
+      const x = P.col[n]
+      const got = done(time, n)
+      // 핀에서 칸으로 이어지는 선
+      const link = on * wide * (time < DROP + 1.6 ? phase(time, DROP + 0.8, DROP + 1.6) : 1)
+      pen.strokeStyle = rgba(INK, 0.3 * link)
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.moveTo(home(v.pos), P.y + P.h / 2 + 3 - P.grow * 0.46 * s)
+      pen.lineTo(home(v.pos), P.card[1] - 8)
+      pen.lineTo(x, P.card[1] + 14)
+      pen.lineTo(x, P.head - 16)
+      pen.stroke()
+      if (i === n && k > 0) {
+        pen.fillStyle = rgba(MARK, 0.28 * k)
+        const w = P.narrow ? 78 : 138
+        pen.fillRect(x - w / 2, P.head - 16, w, (P.narrow ? 293 : 306) - P.head + 16)
+      }
+      if (got <= 0) return
+      // 코돈 전과 후
+      const size = P.narrow ? 11 : 14
+      const step = size * 1.18 + 0.5
+      const trio = v.codon ? [0, 1, 2].map((j) => v.seq[v.codon - v.pos + 22 + j]) : [v.ref]
+      const spot = v.pos - (v.codon ?? v.pos)
+      const w = trio.length * step
+      // 좁은 화면에서는 위가 기준, 아래가 변이다
+      const off = P.narrow ? 0 : w / 2 + 10
+      const up = P.narrow ? 8.5 : 0
+      trio.forEach((b, j) => {
+        const dx = (j - (trio.length - 1) / 2) * step
+        letter(pen, b, x - off + dx, P.head - up, size, got)
+        letter(pen, j === spot ? v.alt : b, x + off + dx, P.head + up, size, got, j === spot ? 1 : 0)
+      })
+      if (!P.narrow) arrow(pen, x, P.head, 6, got)
+      text(pen, v.codon ? L('엑손', 'exon') : L('인트론', 'intron'), x, P.loc, { size: P.narrow ? 12 : 13, weight: 600, a: got, align: 'center' })
+      const effect = [L('변화 없음', 'no change'), 'missense', 'stop-gain', 'synonymous'][n]
+      text(pen, effect, x, P.eff, { size: P.narrow ? 12 : 14, weight: 700, color: n === 2 ? RED : INK, a: got, align: 'center' })
+      const change = v.codon ? `${v.from}${v.aa}${v.to}` : L('코돈 밖', P.narrow ? 'no codon' : 'outside codons')
+      text(pen, change, x, P.eff + (P.narrow ? 15 : 17), { size: P.narrow ? 11 : 12, a: 0.85 * got, align: 'center' })
+      // 단백질
+      const [bw, by] = P.bar
+      const y = by
+      const full = x - bw / 2
+      const kept = v.to === 'stop' ? mix(1, (v.aa - 1) / PROTEIN, phase(time, ZOOM[n] + 2.3, ZOOM[n] + 3)) : 1
+      pen.strokeStyle = rgba(INK, 0.35 * got)
+      pen.setLineDash([2, 2])
+      if (kept < 1) pen.strokeRect(full + 0.5, y - 3.5, bw - 1, 7)
+      pen.setLineDash([])
+      pen.fillStyle = rgba(TEAL, 0.75 * got)
+      pen.fillRect(full, y - 4, bw * kept, 8)
+      if (v.codon) {
+        const mx = full + (bw * v.aa) / PROTEIN
+        pen.fillStyle = rgba(n === 2 ? RED : n === 1 ? MARK : [160, 196, 192], got)
+        pen.fillRect(mx - 1.5, y - (n === 3 ? 4 : 7), 3, n === 3 ? 8 : 14)
+      }
+      // 유전자 100벌
+      const [cell, gy] = P.grid
+      const start = COUNT + 0.3 + n * 0.75
+      const drawn = on * phase(time, start - 0.3, start)
+      if (drawn > 0) {
+        const read = clamp((time - start) / 0.9) * 100
+        const gx = x - cell * 5
+        for (let c = 0; c < 100; c++) {
+          const cx = gx + (c % 10) * cell
+          const cy = gy + Math.floor(c / 10) * cell
+          const hit = c < read && v.has.has(c)
+          const now = c < read && c > read - 6 && read < 100
+          pen.fillStyle = now ? rgba(MARK, drawn) : hit ? rgba(TEAL, drawn) : rgba(INK, 0.13 * drawn)
+          pen.fillRect(cx + 0.7, cy + 0.7, cell - 1.4, cell - 1.4)
+        }
+        const end = phase(time, start + 0.9, start + 1.2)
+        const size2 = P.narrow ? 11 : 13
+        if (P.narrow) {
+          text(pen, n === 2 ? L('10,000벌 중', '4 in') : L('100벌 중', `${v.copies} in`), x, P.num, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
+          text(pen, n === 2 ? L('4벌', '10,000') : L(`${v.copies}벌`, '100'), x, P.num + 14, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
+        } else text(pen, n === 2 ? L('10,000벌 중 4벌', '4 in 10,000 copies') : L(`100벌 중 ${v.copies}벌`, `${v.copies} in 100 copies`), x, P.num, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
+      }
+      // ClinVar
+      const at = CLIN + 0.3 + n * 0.35
+      const c = phase(time, at, at + 0.35)
+      if (c > 0) {
+        const glow = flash(time, at + 0.1, 1.4)
+        const y2 = P.clin
+        const lines = v.clin === 'benign' ? ['Benign/', 'Likely benign'] : v.clin ? ['Pathogenic'] : L(['ClinVar에', '없음'], ['not in', 'ClinVar'])
+        const weight = v.clin ? 700 : 400
+        if (n === 2) {
+          pen.fillStyle = rgba(MARK, 0.55 * glow)
+          pen.fillRect(x - (P.narrow ? 38 : 50), y2 - 13, P.narrow ? 76 : 100, 26)
+        }
+        lines.forEach((s, j) => text(pen, s, x, y2 + (j - (lines.length - 1) / 2) * 15, { size: P.narrow ? 11 : 13, weight, color: n === 2 ? RED : INK, a: c * (v.clin ? 1 : 0.75), align: 'center' }))
+      }
+    })
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const wide = geneView(pen, time, view.L)
+    results(pen, time, wide, view.L)
+    variantFile(pen, time, view.L)
+  }
+
+  function caption(time, { L }) {
+    if (time < DROP) return L('기준 유전체와 다른 네 곳을 적은 파일이다. 줄마다 위치 하나와 글자 하나의 차이뿐이라 뜻을 알 수 없다.', 'A file lists four differences from the reference genome. Each line is only a position and a change of one letter.')
+    if (time < ZOOM[0]) return L('네 변이를 CFTR 유전자 위에 놓는다. 굵은 띠가 엑손이고 가는 선이 인트론이다.', 'Place the four variants on the CFTR gene. The bars are exons and the thin line between them is intron.')
+    if (time < ZOOM[1]) return L('첫 변이는 엑손에서 멀리 떨어진 인트론 안에 있다. 단백질의 아미노산을 정하는 코돈이 아니다.', 'The first variant lies deep in an intron. No codon is there, so no amino acid changes.')
+    if (time < ZOOM[2]) return L('두 번째 변이는 엑손의 코돈을 바꾼다. 470번 아미노산이 Val에서 Met으로 바뀌는 missense variant다.', 'The second changes a codon in an exon. Amino acid 470 turns from valine to methionine: a missense variant.')
+    if (time < ZOOM[3]) return L('세 번째 변이는 Gly의 코돈을 정지 코돈으로 바꾼다. 아미노산 1,480개짜리 단백질이 541개에서 끊긴다.', 'The third turns a glycine codon into a stop. A protein of 1,480 amino acids is cut off after 541.')
+    if (time < COUNT) return L('네 번째 변이도 코돈을 바꾸지만 두 코돈이 모두 Thr을 뜻한다. 단백질은 그대로인 synonymous variant다.', 'The fourth also changes a codon, but both codons mean threonine. The protein stays the same: a synonymous variant.')
+    if (time < CLIN) return L('gnomAD에서 얼마나 흔한지 센다. 작은 칸 하나가 유전자 한 벌이다. 세 변이는 흔하고, stop-gain은 10,000벌 중 4벌뿐이다.', 'Now count how common each one is in gnomAD. One small square is one copy of the gene. Three are common, but the stop-gain is in only 4 of 10,000.')
+    return L('ClinVar는 stop-gain을 낭성 섬유증의 원인(Pathogenic)으로 적는다. 파일에서 비슷해 보이던 네 줄의 뜻이 모두 달라졌다.', 'ClinVar lists the stop-gain as Pathogenic for cystic fibrosis. Four lines that looked alike now have four different meanings.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 468] : [722, 496]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('CFTR 유전자의 변이 네 개. 인트론 변이, Val470Met missense, Gly542stop stop-gain, Thr854Thr synonymous다. gnomAD에서 앞의 하나와 둘째, 넷째는 100벌 중 25, 44, 34벌이고 stop-gain은 10,000벌 중 4벌이며 ClinVar에서 Pathogenic이다.', 'Four variants in the CFTR gene: an intron variant, the missense Val470Met, the stop-gain Gly542stop and the synonymous Thr854Thr. In gnomAD they are found in 25, 44, 0.04 and 34 of 100 gene copies. ClinVar lists the stop-gain as Pathogenic.'),
+  })
+})()
+</script>
+</body>
+</html>
