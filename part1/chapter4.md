@@ -12,9 +12,9 @@ Here's why a single reference is problematic:
 
 The solution? Don't use just one reference genome. Use many.
 
-![Figure 4-1. Why a Single Reference Genome Is Not Enough](../assets/figures/figure4-1_single_vs_multiple_reference.jpg)
+![Figure 4-1. Why a Single Reference Genome Is Not Enough](../assets/figures/figure4-1_single_vs_multiple_reference_v2.png)
 
-**Figure 4-1. Why a Single Reference Genome Is Not Enough**. When multiple individuals' genomes are aligned to a single reference (left), many variants appear as mismatches or gaps because they differ from that one reference sequence. In contrast, when a pangenome provides multiple reference sequences (right), each individual's genome can align well to at least one reference that shares similar variants, capturing the full spectrum of genetic diversity.
+**Figure 4-1. Why a Single Reference Genome Is Not Enough**. *(a) When genomes from diverse individuals are aligned to a single linear reference (GRCh38), population variants appear as mismatches, unmapped deletion gaps, or unplaced insertions. (b) When a pangenome provides multiple ancestry-diverse reference haplotypes (4 representative haplotypes A-D of 94 HPRC haplotypes shown schematically), each individual aligns closely to a matching reference with only minor private variant ticks remaining.*
 
 ---
 
@@ -24,9 +24,9 @@ A **pangenome** is a collection of multiple complete, high-quality genome sequen
 
 **The textbook analogy**: If a single reference genome is like having one textbook, a pangenome is like having a library. Different books might explain the same concept in different ways, include different examples, or contain chapters the others don't have. By consulting multiple books, you get a more complete understanding.
 
-![Figure 4-2. Linear Reference vs Pangenome Graph](../assets/figures/figure4-2_linear_vs_pangenome_graph.jpg)
+![Figure 4-2. Linear Reference vs Pangenome Graph](../assets/figures/figure4-2_linear_vs_pangenome_graph_v2.png)
 
-**Figure 4-2. Linear Reference vs Pangenome Graph**. A traditional linear reference genome (top) represents DNA as a single path, forcing all variants to be described as deviations from this one sequence. A pangenome graph (bottom) represents DNA as multiple possible paths through the same genomic regions, where each path corresponds to a different haplotype. Branches show where sequences diverge, and paths converge where sequences are identical. This structure naturally captures genetic diversity without forcing one sequence as the "correct" reference.
+**Figure 4-2. Linear Reference vs Pangenome Graph**. *(a) A single linear reference (GRCh38, corresponding to Haplotype 1) forces SNPs, insertions, and deletions to be encoded as deviations outside one backbone. (b) A pangenome variation graph aligns identical regions into shared sequence nodes and branches cleanly at each variant coordinate (SNP bubble, insertion loop, and deletion bypass) while preserving continuous paths for all three haplotypes.*
 
 The animation below builds a small pangenome graph from four sequences of the same region. Letters that all four share merge into one stretch, and the path splits only at a SNP, an insertion, and a deletion. Each sequence remains in the graph as its own path, so following that path returns the original letters.
 
@@ -55,9 +55,9 @@ Because humans are diploid (we have two copies of each chromosome one from each 
 
 ## What the Pangenome Revealed
 
-![Figure 4-4. Types of Variation Revealed by Pangenome](../assets/figures/figure4-4_pangenome_variation_types.jpg)
+![Figure 4-4. Types of Variation Revealed by Pangenome](../assets/figures/figure4-4_pangenome_variation_types_v2.png)
 
-**Figure 4-4. Types of Variation Revealed by Pangenome**. The pangenome captures multiple forms of genetic variation that were difficult to detect with a single reference: (1) single-nucleotide variants (SNPs) individual DNA letter changes; (2) structural variants larger insertions, deletions, and inversions; (3) gene copy number variation different individuals carrying different numbers of gene copies; and (4) population-specific sequences DNA segments present in some populations but absent in others. Together, these variations account for the 119 million base pairs of DNA missing from single reference genomes.
+**Figure 4-4. Types of Variation Revealed by Pangenome**. *The HPRC draft pangenome (94 haplotypes) improves detection across four major classes of human genetic variation: (a) single-nucleotide variants (SNPs; 34% fewer small-variant errors); (b) structural variants including insertions, deletions, and inversions (~90 Mb of new structural-variant sequence and a 104% improvement in SV detection); (c) gene copy number variation (1,115 variable gene duplications such as AMY1, shown with 2, 3, and 4 copies); and (d) population-specific sequences (shared blocks B1-B2 alongside group-specific blocks B3-B5). Structural variants (~90 Mb) and population-specific sequences together account for the ~119 Mb of sequence beyond GRCh38.*
 
 ### 1. We Were Missing A Lot of DNA
 
@@ -156,9 +156,9 @@ The animation below shows the idea behind phasing. Long reads from the two copie
 
 **With pangenome**: The same deletion is found in 30% of the African haplotypes in the pangenome. It's reclassified as "benign variant, common in African populations." The patient is spared unnecessary worry and invasive testing.
 
-![Figure 4-6. From Reference Bias to Equitable Genomics](../assets/figures/figure4-6_reference_bias_reduction.jpg)
+![Figure 4-6. From Reference Bias to Equitable Genomics](../assets/figures/figure4-6_reference_bias_reduction_v2.png)
 
-**Figure 4-6. From Reference Bias to Equitable Genomics**. Reference bias occurs when a patient's genetic variant is compared only to a single reference genome (left), leading to uncertain or incorrect clinical interpretation variants common in certain populations may be wrongly flagged as pathogenic simply because they differ from the reference. With a pangenome (right), the same variant can be compared across multiple diverse references, revealing that it appears in many haplotypes from the patient's ancestry group. This population-aware interpretation reduces false positives and ensures more equitable genetic diagnosis across all populations.
+**Figure 4-6. From Reference Bias to Equitable Genomics**. *Clinical interpretation of a 50-kb deletion carried by an African-ancestry patient. (a) Compared only against a single linear reference (GRCh38), the absent segment is flagged as "likely pathogenic" due to reference bias. (b) Compared against the 94-haplotype HPRC pangenome (51% African, 34% American, 13% Asian, 2% European ancestry), the same deletion is observed in 30% of African haplotypes and reclassified as a benign population variant.*
 
 ### 2. Drug Development
 

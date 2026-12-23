@@ -6,15 +6,15 @@ Early sequencing technologies read short fragments of DNA (around 100-200 base p
 
 The missing regions weren't random leftovers. They included some of the most functionally important parts of our chromosomes: **centromeres** (the central structures that help separate chromosomes during cell division), **telomeres** (the protective caps at chromosome ends), and **ribosomal DNA arrays** (genes that make the machinery for protein production). These gaps limited our understanding of chromosome stability, cell division, and even how genetic diseases develop.
 
-![Figure 2-1: Why Short-Read Sequencing Failed in Repetitive Regions](../assets/figures/figure2-1.png)
+![Figure 2-1: Why Short-Read Sequencing Failed in Repetitive Regions](../assets/figures/figure2-1_v2.png)
 
-**Figure 2-1: Why Short-Read Sequencing Failed in Repetitive Regions**. *Short DNA reads (100-200 bp) cannot resolve highly repetitive genomic regions because they cannot distinguish between nearly identical repeat units. Long reads (20 kb to >100 kb) can span multiple repeats in a single read, enabling unambiguous placement and assembly of these challenging regions.*
+**Figure 2-1: Why Short-Read Sequencing Failed in Repetitive Regions**. *(a) Short DNA reads (100-200 bp) cannot resolve highly repetitive genomic regions because interior repeat reads cannot be assigned unambiguously among nearly identical repeat units, leaving an unassembled gap between flanking contigs. (b) Long reads (~20 kb) and ultra-long reads (>100 kb) span multiple repeats and anchor in unique flanking sequences, enabling assembly of a single resolved contig.*
 
 In 2022, the **Telomere-to-Telomere (T2T) Consortium** changed this. They produced the first truly complete human genome sequence, called **T2T-CHM13**, covering all 3.055 billion base pairs from one end (telomere) to the other end (telomere) of every chromosome -- hence the name. This achievement added about 200 million base pairs of new sequence and revealed 1,956 previously unknown gene predictions, 99 of which are predicted to be protein coding ([Nurk et al. 2022, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC9186530/)).
 
-![Figure 2-2: The Telomere-to-Telomere Assembly Concept](../assets/figures/figure2-2.png)
+![Figure 2-2: The Telomere-to-Telomere Assembly Concept](../assets/figures/figure2-2_v2.png)
 
-**Figure 2-2: The Telomere-to-Telomere Assembly Concept**. *The name "telomere-to-telomere" refers to complete, continuous DNA sequences spanning from one chromosome end (telomere) through the centromere to the other telomere, with no gaps in repetitive regions. Previous reference genomes contained numerous gaps, particularly in centromeres and other repetitive regions, while T2T assemblies provide uninterrupted sequences.*
+**Figure 2-2: The Telomere-to-Telomere Assembly Concept**. *(a) Coordinate comparison between GRCh38 (~8% unsequenced, with gaps at telomeres and centromeres) and T2T-CHM13, which spans continuously from telomere through centromere to telomere with zero gaps. (b) Milestone timeline from the first complete human X chromosome (T2T-X, 2020; 29 gaps closed) through T2T-CHM13 (2022; 22 autosomes + X, 3.055 Gb, ~200 Mb added, 1,956 gene predictions including 99 protein-coding) and T2T-Y from HG002 (2023; 62.46 Mb, >30 Mb added in Yq12) to the combined 24-chromosome T2T-CHM13v2.0 reference.*
 
 ---
 
@@ -62,9 +62,9 @@ The T2T project used DNA from a unique cell line called CHM13, which came from a
 
 In a typical diploid genome, the two sets of chromosomes inherited from each parent make assembly more complex because similar but not identical sequences must be distinguished. CHM13's duplicated genome simplified this problem: matching sequences were known to be identical. However, CHM13 lacked a Y chromosome, which remained the final missing piece.
 
-![Figure 2-3: The CHM13 Advantage for Genome Assembly](../assets/figures/figure2-3.png)
+![Figure 2-3: The CHM13 Advantage for Genome Assembly](../assets/figures/figure2-3_v2.png)
 
-**Figure 2-3: The CHM13 Advantage for Genome Assembly**. *In typical diploid genomes, assembly must distinguish between two similar but not identical chromosome copies (haplotypes) from each parent, creating complexity in repetitive regions. CHM13, derived from a complete hydatidiform mole, contains two identical copies of each chromosome, effectively creating a haploid-like assembly problem that greatly simplifies the resolution of complex repetitive sequences.*
+**Figure 2-3: The CHM13 Advantage for Genome Assembly**. *(a) In a typical diploid genome, reads from similar but non-identical maternal and paternal chromosome copies create ambiguity in repetitive regions and fork the assembly path. (b) CHM13 (46,XX), derived from a complete hydatidiform mole, carries two nearly identical duplicated paternal chromosome copies, reducing the assembly to an effectively haploid linear path.*
 
 ---
 
@@ -187,9 +187,9 @@ The complete X chromosome became the foundation for finishing the rest of the hu
 
 Building on the success of the X chromosome, the T2T Consortium completed the remaining chromosomes to produce the full T2T-CHM13 genome. This assembly includes several types of regions that were missing or incomplete in the previous reference genome (GRCh38):
 
-![Figure 2-9: Genomic Regions Revealed by T2T Assemblies](../assets/figures/figure2-9.png)
+![Figure 2-9: Genomic Regions Revealed by T2T Assemblies](../assets/figures/figure2-9_v2.png)
 
-**Figure 2-9: Genomic Regions Revealed by T2T Assemblies**. *The T2T-CHM13 genome revealed four major types of previously missing or incomplete regions: (1) Complete centromeric satellite arrays essential for chromosome segregation, (2) Segmental duplications driving structural variation and evolution, (3) Full ribosomal DNA arrays on acrocentric chromosome short arms required for ribosome biogenesis, and (4) The previously unsequenced Y chromosome heterochromatic region (Yq12) containing over 30 Mb of satellite DNA.*
+**Figure 2-9: Genomic Regions Revealed by T2T Assemblies**. *T2T-CHM13 and T2T-Y resolved four major classes of previously missing or incomplete genomic regions: (a) complete centromeric 171-bp alpha-satellite arrays supporting kinetochore attachment and spindle segregation (366 kb on Chr Y to 3.1 Mb on Chr X); (b) segmental duplications (6.61% of the genome, 201.93 Mb, vs 5.00% in GRCh38; 90-99% sequence identity) driving structural variation (e.g., AMY1, FSHD) via offset pairing; (c) complete short p-arms of the five acrocentric chromosomes (Chr 13, 14, 15, 21, 22; 66.1 Mb total, 98.7% sequence identity between p-arms) carrying tandem 45-kb rDNA arrays (~400 copies in CHM13) that encode rRNA for nucleolar ribosomes; and (d) the Y chromosome heterochromatic region Yq12 (>30 Mb gap in GRCh38-Y), resolved in T2T-Y (HG002, 62.46 Mb) as 86 alternating blocks of DYZ1 (HSat3) and DYZ2 (HSat1B) satellites.*
 
 ![Figure 2-10: T2T-CHM13 Assembly Ideogram](../assets/figures/Nurk2022-biorxiv-Figure1.jpg)
 

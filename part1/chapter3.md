@@ -10,9 +10,9 @@ The earlier human reference genome, GRCh38, was constructed from **bacterial art
 
 The T2T Consortium needed a different approach. They needed DNA where both chromosome copies were identical - eliminating the confusion caused by heterozygous variants. That's where CHM13 comes in.
 
-![Figure 3-1: Why Heterozygosity Breaks Genome Assembly](../assets/figures/figure3-1.png)
+![Figure 3-1: Why Heterozygosity Breaks Genome Assembly](../assets/figures/figure3-1_v2.png)
 
-**Figure 3-1: Why Heterozygosity Breaks Genome Assembly**. *In normal diploid genomes, heterozygosity creates ambiguity during assembly of repetitive regions. Sequencing reads from similar but not identical chromosome copies cannot be confidently assigned, leading to assembly errors or gaps. This fundamental problem prevented complete assembly of centromeres, satellite arrays, and other highly repetitive genomic regions until the use of nearly homozygous genomes like CHM13.*
+**Figure 3-1: Why Heterozygosity Breaks Genome Assembly**. *(a) Maternal and paternal homologous chromosome copies spanning an identical repeat region flanked by two schematic heterozygous variant sites (Site 1 and Site 2, Allele 1 / Allele 2). (b) Sequencing reads from inside the repeat lack unique variant anchors and cannot be assigned unambiguously to either parental copy, causing an assembly gap (contributing to ~151 Mb of gaps in GRCh38). (c) Across an identical repeat connecting two heterozygous sites, the assembly graph forks into four candidate paths (two true parental paths and two false chimeric paths).*
 
 ---
 
@@ -22,9 +22,9 @@ The CHM13 cell line comes from a rare biological phenomenon called a **complete 
 
 ### Normal Fertilization vs CHM Formation
 
-![Figure 3-2: Normal Fertilization vs Complete Hydatidiform Mole](../assets/figures/figure3-2.png)
+![Figure 3-2: Normal Fertilization vs Complete Hydatidiform Mole](../assets/figures/figure3-2_v2.png)
 
-**Figure 3-2: Normal Fertilization vs Complete Hydatidiform Mole**. *Normal fertilization combines 23 maternal chromosomes from the egg with 23 paternal chromosomes from the sperm, creating a diploid heterozygous genome. In complete hydatidiform mole formation, an empty egg (lacking maternal DNA) is fertilized by a sperm whose DNA then duplicates through endoreduplication, resulting in a diploid but homozygous genome with two identical paternal chromosome sets.*
+**Figure 3-2: Normal Fertilization vs Complete Hydatidiform Mole**. *(a) Normal fertilization unites 23 maternal chromosomes from the egg with 23 paternal chromosomes from the sperm, forming a diploid heterozygous zygote (2n = 46, ~4-5 million heterozygous variants). (b) In complete hydatidiform mole formation, a sperm carrying 23 paternal chromosomes (23,X) fertilizes an empty egg lacking maternal DNA; endoreduplication then duplicates the paternal set (23 to 46), producing the diploid but homozygous CHM13 (46,XX) cell line (<0.01% heterozygosity). Three representative chromosomes of the 23 haploid chromosomes are shown per set.*
 
 ### Normal Fertilization
 
@@ -56,9 +56,9 @@ CHM13 has a **46,XX karyotype**, with all chromosomes derived from a single fath
 
 This creates what geneticists call a **functionally haploid** genome. Let's clarify this potentially confusing term:
 
-![Figure 3-3: Functionally Haploid Explained](../assets/figures/figure3-3.png)
+![Figure 3-3: Functionally Haploid Explained](../assets/figures/figure3-3_v2.png)
 
-**Figure 3-3: Functionally Haploid Explained**. *The term "functionally haploid" describes CHM13's unique genetic state. True haploid cells (gametes) contain only 23 chromosomes. Normal diploid cells have 46 chromosomes with heterozygous differences between maternal and paternal copies. CHM13 has 46 chromosomes (diploid number) but both copies are nearly identical (homozygous), behaving like a haploid genome for assembly purposes and drastically reducing assembly complexity.*
+**Figure 3-3: Functionally Haploid Explained**. *Comparison of chromosome complement, heterozygosity, and assembly complexity across (a) true haploid gametes (23 chromosomes, 0 heterozygous variants, 1 haplotype), (b) normal diploid human cells (46 chromosomes with differing maternal and paternal copies, ~4-5 million variants or ~0.1%, 2 diverging haplotypes), and (c) functionally haploid CHM13 (46,XX; 46 chromosomes consisting of two nearly identical duplicated paternal copies with only a few thousand heterozygous variants or <0.01%, a >99.99% reduction, collapsing to 1 effective haplotype for assembly).*
 
 | Term | Number of Chromosomes | Are They Identical? | Heterozygous Variants | Example |
 |------|----------------------|---------------------|----------------------|---------|
@@ -123,9 +123,9 @@ Normal human cells can only divide a limited number of times - typically **40 to
 
 Every time a cell divides and copies its DNA, the telomeres get slightly shorter. This happens because of the **end-replication problem**: the DNA copying machinery (DNA polymerase) can't fully replicate the very ends of linear chromosomes. Each cell division results in the loss of approximately **50-200 base pairs** from the telomeres.
 
-![Figure 3-5: Telomere Shortening Over Cell Divisions](../assets/figures/figure3-4.png)
+![Figure 3-5: Telomere Shortening Over Cell Divisions and hTERT Maintenance](../assets/figures/figure3-5_v2.png)
 
-**Figure 3-5: Telomere Shortening Over Cell Divisions**. *With each cell division, telomeres progressively shorten due to the end-replication problem. Starting with long protective caps, telomeres gradually lose 50-200 base pairs per division. After approximately 40-60 divisions (the Hayflick limit), telomeres become critically short, triggering cellular senescence and preventing further division. This progressive shortening serves as a molecular clock limiting the replicative lifespan of normal somatic cells.*
+**Figure 3-5: Telomere Shortening Over Cell Divisions and hTERT Maintenance**. *(a) Schematic trajectory of relative telomere length across cell divisions: normal somatic cells lose ~50-200 bp per division through the end-replication problem and reach a critical length triggering growth arrest and senescence within the Hayflick limit (40-60 divisions), whereas CHM13hTERT cells expressing telomerase maintain stable telomere length across unlimited divisions. (b) Chromosome-end comparison showing progressive shortening of the [TTAGGG]n telomere cap from early passages through the Hayflick limit in normal somatic cells (left) versus continuous telomere extension in CHM13hTERT (right), where the TERT catalytic protein and TERC RNA template dock on the 3' single-stranded overhang (with the recessed complementary strand shown in black) to add new TTAGGG repeats.*
 
 Eventually, after many divisions, telomeres become so short that the cell recognizes them as damaged DNA and stops dividing - a state called **senescence** (cellular aging). If cells try to divide past this point, they can undergo programmed cell death (apoptosis).
 
