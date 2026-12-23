@@ -132,6 +132,14 @@ Key difference:
 
 Think of it as a volume knob. The DNA sequence doesn't change, but the gene's output increases. You're essentially amplifying the signal from the normal allele.
 
+The knob, however, turns both alleles at once. A guide RNA recognizes the promoter sequence, and a nonsense or frameshift variant further down the gene leaves that sequence unchanged. The animation below follows both alleles in one neuron. Transcription rises on both, but transcripts with a premature stop are mostly broken down before they can yield a full-length channel, so all of the added NaV1.2 comes from the working allele. This is also why the variant must be a true loss-of-function: if the mutant allele made a harmful protein, CRISPRa would make more of that too ([Tamura et al. 2025, Nature](https://www.nature.com/articles/s41586-025-09522-w)).
+
+<iframe src="../assets/animations/crispra-both-alleles.html" title="CRISPRa turns up both SCN2A alleles, but only the working allele adds NaV1.2 channels" loading="lazy" style="display:block;width:100%;height:530px;margin:1.5em 0 1em;border:0">
+
+![CRISPRa turns up both SCN2A alleles, but only the working allele adds NaV1.2 channels](../assets/animations/crispra-both-alleles.png)
+
+</iframe>
+
 **CRISPRi** (CRISPR interference) does the opposite. It uses dCas9 fused to repressor proteins (like KRAB) to block transcription. The dCas9 complex sits on the promoter like a roadblock, preventing RNA polymerase from accessing the gene. Expression goes down.
 
 Both CRISPRa and CRISPRi are **epigenetic tools**. They don't rewrite the genetic code—they just tune how much it's read.
@@ -218,6 +226,14 @@ The AAV was delivered systemically (via tail vein or retro-orbital injection) to
 The study also tested CRISPRa in human iPSC-derived neurons carrying *SCN2A* haploinsufficiency. After transduction with the CRISPRa system, *SCN2A* expression increased, sodium currents improved, and the neurons regained normal excitability.
 
 This is important because it shows the approach isn't mouse-specific—it works in human cells too.
+
+Why would a 1.5-fold increase be enough? The animation below injects the same current into three model neurons that differ only in the number of sodium channels. With half the channels, too little Na⁺ enters to start a second spike. With three-quarters, which is what a 1.5-fold increase from half gives, spikes repeat again. The traces are simulated, but the study recorded the same pattern in human stem cell-derived neurons.
+
+<iframe src="../assets/animations/scn2a-dose-and-firing.html" title="The same current injected into neurons with all, half, and three-quarters of their sodium channels" loading="lazy" style="display:block;width:100%;height:546px;margin:1.5em 0 1em;border:0">
+
+![The same current injected into neurons with all, half, and three-quarters of their sodium channels](../assets/animations/scn2a-dose-and-firing.png)
+
+</iframe>
 
 ---
 

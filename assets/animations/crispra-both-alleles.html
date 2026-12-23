@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRISPRa turns up both SCN2A alleles, but only one makes channels</title>
+</head>
+<body>
+<noscript><img src="crispra-both-alleles.png" alt="CRISPRa raises transcription of both SCN2A alleles, but only the working allele adds NaV1.2 channels to the membrane" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 27장. CRISPRa는 두 대립유전자를 모두 켜지만 통로는 정상 대립유전자에서만 나온다.
+ *
+ * 신경세포 하나에 SCN2A가 두 벌 있다. 한 벌에는 조기 종결 코돈이 있다. 두 벌 모두 전사되지만 변이 쪽
+ * mRNA는 리보솜이 중간에서 멈춘 뒤 분해된다. 그래서 막의 NaV1.2는 정상의 절반이다. 가이드 RNA는
+ * 프로모터 서열을 읽으므로 dCas9 활성 인자는 두 벌에 똑같이 붙고(Tamura et al. 2025, "this current
+ * approach upregulates both alleles"), 전사가 1.5배가 된다. 통로는 정상 쪽에서만 늘어난다.
+ *
+ * 엑손의 길이는 SCN2A의 MANE Select 전사체(NM_001040142.2) 번역 부분에서 가져왔고 인트론은 줄였다.
+ * 전사 시작 간격과 mRNA, 통로의 수명은 그림을 위한 값이다. 정상 상태의 수는 거기서 계산된다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const MRNA = [214, 106, 84]
+  const POL = [92, 126, 178]
+  const ACT = [150, 112, 168]
+  const GREY = [136, 152, 154]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // 번역되는 엑손 26개의 길이(염기)
+  const EXONS = [267, 119, 90, 129, 92, 273, 64, 142, 207, 288, 345, 133, 239, 174, 357, 480, 121, 155, 174, 123, 282, 54, 138, 105, 271, 1196]
+  const CODING = EXONS.reduce((a, b) => a + b)
+  const STOP = (959 * 3) / CODING // 자폐 가족에서 보고된 p.Cys959*의 자리
+  // 유전자 길이를 1로 볼 때의 엑손 자리
+  const SPANS = (() => {
+    let x = 0
+    return EXONS.map((n) => {
+      const w = (0.52 * n) / CODING
+      const span = [x, x + w]
+      x += w + 0.48 / (EXONS.length - 1)
+      return span
+    })
+  })()
+  /** mRNA에서의 자리(0~1)를 유전자에서의 자리로 옮긴다 */
+  const onGene = (u) => {
+    let left = u * CODING
+    for (let i = 0; i < EXONS.length; i++) {
+      if (left <= EXONS[i]) return SPANS[i][0] + ((SPANS[i][1] - SPANS[i][0]) * left) / EXONS[i]
+      left -= EXONS[i]
+    }
+    return 1
+  }
+
+  // 시각(초)
+  const BIND = [9.4, 11.8]
+  const BOOST = 12.2 // 이때부터 전사가 1.5배로 자주 시작된다
+  const END = 31.78
+  const STEP = [1.8, 1.2] // 전사가 시작되는 간격. 앞은 치료 전, 뒤는 치료 뒤
+  const TRANSCRIBE = 3.2
+  const EXPORT = 0.9
+  const READ = 1.7 // 리보솜이 mRNA를 끝까지 읽는 시간
+  const LIFE = 3.6 // 정상 mRNA의 수명
+  const INSERT = 0.8
+  const STAY = 7.2 // 통로의 수명
+  const NORMAL = 8 // 두 벌이 모두 정상일 때의 통로 수
+
+  /** 두 대립유전자의 전사체와 통로. 오래전부터 돌려 정상 상태에서 시작한다. */
+  const { runs, channels } = (() => {
+    const runs = []
+    for (const allele of [0, 1]) {
+      let t = -30 + 1.63 * allele
+      while (t < END) {
+        const born = t + TRANSCRIBE
+        const readAt = born + EXPORT
+        runs.push({ allele, start: t, born, readAt, gone: allele ? readAt + READ * STOP + 0.35 : born + LIFE })
+        t += t < BOOST - 1e-6 ? STEP[0] : STEP[1]
+      }
+    }
+    const seat = (list, from, to, slots) => {
+      list.forEach((m, i) => {
+        const taken = list.slice(0, i).filter((o) => o[to] > m[from] + 1e-6).map((o) => o.slot)
+        m.slot = [...Array(slots).keys()].find((s) => !taken.includes(s)) ?? 0
+      })
+    }
+    seat(runs.filter((m) => !m.allele), 'born', 'gone', 3)
+    seat(runs.filter((m) => m.allele).map((m) => Object.assign(m, { out: m.gone + 0.7 })), 'born', 'out', 3)
+    const channels = runs.filter((m) => !m.allele).map((m) => ({ made: m.readAt + READ, from: m.slot, at: m.readAt + READ + INSERT, gone: m.readAt + READ + INSERT + STAY }))
+    seat(channels, 'at', 'gone', NORMAL)
+    return { runs, channels }
+  })()
+  const liveChannels = (t) => channels.filter((c) => c.at <= t && c.gone > t).length
+  const liveRna = (t, allele) => runs.filter((m) => m.allele === allele && m.born <= t && m.gone > t).length
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    P = narrow
+      ? { W: 350, H: 552, nucleus: [8, 8, 334, 232], dna: [16, 334], promoter: 26, tss: 74, gene: [80, 322], y: [92, 198], lane: [18, 212], rows: [292, 340, 388], len: 116, pore: [[78, 240], [272, 240]], wall: 470, slot: (i) => [36 + i * 39.8, 470] }
+      : { W: 722, H: 432, nucleus: [12, 14, 366, 404], dna: [22, 368], promoter: 34, tss: 84, gene: [90, 354], y: [132, 324], lane: [412, 412], rows: [-54, 0, 54], len: 128, pore: [[378, 132], [378, 324]], wall: 668, slot: (i) => [668, 398 - i * 45.6] }
+    P.narrow = narrow
+    P.font = view.font
+    /** 세포질에서 mRNA가 놓이는 자리의 왼쪽 끝 */
+    P.rna = (allele, slot) => [P.lane[allele], (narrow ? 0 : P.y[allele]) + P.rows[slot]]
+  }
+
+  /* ---- 그리는 도구 ---- */
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, italic } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function oval(pen, x, y, rx, ry, color, tilt = 0) {
+    pen.fillStyle = color
+    pen.beginPath()
+    pen.ellipse(x, y, rx, ry, tilt, 0, 6.2832)
+    pen.fill()
+  }
+  /** 조기 종결 코돈 */
+  function stopSign(pen, x, y, r, alpha = 1) {
+    pen.fillStyle = rgba(INK, alpha)
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) pen[i ? 'lineTo' : 'moveTo'](x + r * Math.cos((i + 0.5) * 0.7854), y + r * Math.sin((i + 0.5) * 0.7854))
+    pen.fill()
+    pen.fillStyle = `rgba(255,255,255,${alpha})`
+    pen.fillRect(x - r * 0.55, y - r * 0.17, r * 1.1, r * 0.34)
+  }
+  const wave = (u) => 3.2 * Math.sin(u * 22)
+
+  /** mRNA 한 가닥. a부터 b까지(0~1)만 그린다. dir은 5′ 끝에서 3′ 끝으로 가는 방향 */
+  function rna(pen, x, y, len, a, b, color, width = 2.6) {
+    if (b <= a) return
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    const n = Math.max(2, Math.ceil((b - a) * 40))
+    for (let i = 0; i <= n; i++) {
+      const u = mix(a, b, i / n)
+      pen[i ? 'lineTo' : 'moveTo'](x + u * len, y + wave(u))
+    }
+    pen.stroke()
+  }
+
+  /** 막에 박힌 NaV1.2. 지질막이 가로로 놓인 좌표에서 그린다 */
+  function channel(pen, alpha, size = 1) {
+    pen.save()
+    pen.scale(size, size)
+    for (const s of [-1, 1]) {
+      pen.fillStyle = rgba(TEAL, alpha)
+      pen.beginPath()
+      pen.roundRect(s > 0 ? 2.6 : -12.6, -17, 10, 34, 4.5)
+      pen.fill()
+      pen.fillStyle = `rgba(255,255,255,${0.28 * alpha})`
+      pen.beginPath()
+      pen.roundRect(s > 0 ? 5 : -10.2, -13, 2.4, 26, 1.2)
+      pen.fill()
+    }
+    pen.restore()
+  }
+
+  /* ---- 핵 ---- */
+  function nucleus(pen, view) {
+    const [x, y, w, h] = P.nucleus
+    pen.fillStyle = '#d6e3e3'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 26)
+    pen.fill()
+    pen.strokeStyle = rgba(TEAL, 0.45)
+    pen.lineWidth = 2.4
+    pen.stroke()
+    // mRNA가 나가는 핵공
+    for (const [px, py] of P.pore) {
+      pen.fillStyle = '#e9eeee'
+      if (P.narrow) pen.fillRect(px - 11, py - 4, 22, 8)
+      else pen.fillRect(px - 4, py - 11, 8, 22)
+      for (const s of [-1, 1]) P.narrow ? oval(pen, px + s * 12, py, 3, 5, rgba(TEAL, 0.75)) : oval(pen, px, py + s * 12, 5, 3, rgba(TEAL, 0.75))
+    }
+    text(pen, x + 14, y + 20, view.L('핵', 'Nucleus'), 0.85, { size: 12 })
+    if (P.narrow) text(pen, 175, 262, view.L('세포질', 'Cytoplasm'), 0.85, { size: 12, align: 'center' })
+    else text(pen, 476, 34, view.L('세포질', 'Cytoplasm'), 0.85, { size: 12, align: 'center' })
+  }
+
+  function gene(pen, allele, time, view) {
+    const { dna, promoter, tss, gene: [g0, g1] } = P
+    const y = P.y[allele]
+    const at = (u) => mix(g0, g1, u)
+    const lit = phase(time, BIND[1] - 0.5, BIND[1]) * (1 - phase(time, 15.4, 16.2))
+    if (lit > 0) {
+      pen.fillStyle = rgba(MARK, 0.95 * lit)
+      pen.beginPath()
+      pen.roundRect(promoter - 4, y - 9, tss - promoter + 4, 18, 4)
+      pen.fill()
+    }
+    // DNA 이중나선
+    for (const s of [1, -1]) {
+      pen.strokeStyle = rgba([124, 144, 146], s > 0 ? 1 : 0.6)
+      pen.lineWidth = 1.7
+      pen.beginPath()
+      for (let x = dna[0]; x <= dna[1]; x += 1) pen[x === dna[0] ? 'moveTo' : 'lineTo'](x, y + s * 4 * Math.sin((x - dna[0]) / 3.6))
+      pen.stroke()
+    }
+    for (const [a, b] of SPANS) {
+      pen.fillStyle = rgba(TEAL, 1)
+      pen.fillRect(at(a), y - 6.5, Math.max(1.4, at(b) - at(a)), 13)
+    }
+    // 전사가 시작되는 자리
+    pen.strokeStyle = rgba(INK, 0.9)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.moveTo(tss, y + 7)
+    pen.lineTo(tss, y + 15)
+    pen.lineTo(tss + 11, y + 15)
+    pen.moveTo(tss + 7.5, y + 11.5)
+    pen.lineTo(tss + 11.5, y + 15)
+    pen.lineTo(tss + 7.5, y + 18.5)
+    pen.stroke()
+    text(pen, promoter - 4, y + 23, view.L('프로모터', 'Promoter'), 1, { size: 11 })
+    text(pen, (g0 + g1) / 2 + 14, y + 23, allele ? view.L('변이 SCN2A', 'SCN2A with a premature stop') : view.L('정상 SCN2A', 'Working SCN2A'), 1, { size: 12, weight: 600, align: 'center' })
+    if (allele) {
+      const x = at(onGene(STOP))
+      stopSign(pen, x, y, 7.5)
+      if (view.lang === 'ko') text(pen, x + 62, y + 23, '(조기 종결 코돈)', 1, { size: 11 })
+    }
+  }
+
+  /** 유전자를 따라가며 mRNA를 만드는 RNA 중합효소 */
+  function polymerase(pen, m, time) {
+    const u = (time - m.start) / TRANSCRIBE
+    if (u < -0.1 || u >= 1) return
+    const { gene: [g0, g1] } = P
+    const y = P.y[m.allele]
+    const run = clamp(u)
+    const show = u < 0 ? 1 + u * 10 : 1
+    const x = mix(g0 - 4, g1, run)
+    // 자라는 mRNA는 5′ 끝부터 위로 빠져나온다.
+    const grown = run
+    const tall = (P.narrow ? 40 : 52) * grown
+    pen.strokeStyle = rgba(MRNA, show)
+    pen.lineWidth = 2.4
+    pen.lineCap = 'round'
+    pen.beginPath()
+    const spot = (v) => [x - 0.5 * tall * v + 2.6 * Math.sin(v * grown * 12), y - 12 - tall * v]
+    for (let i = 0; i <= 16; i++) pen[i ? 'lineTo' : 'moveTo'](...spot(i / 16))
+    pen.stroke()
+    if (m.allele && onGene(STOP) < run) {
+      const passed = SPANS.reduce((s, [a, b], i) => s + EXONS[i] * clamp((run - a) / (b - a)), 0) / CODING
+      const [sx, sy] = spot(clamp(1 - STOP / passed))
+      stopSign(pen, sx, sy, 4.6, show)
+    }
+    oval(pen, x, y - 2, 11.5, 9.5, rgba(POL, 0.94 * show))
+    oval(pen, x - 3, y - 5, 4, 2.6, `rgba(255,255,255,${0.35 * show})`)
+  }
+
+  /** 가이드 RNA와 활성 인자를 단 dCas9 */
+  function dcas9(pen, x, y, alpha, bound) {
+    // 가이드 RNA. 끝부분은 프로모터 DNA에 붙고 나머지는 고리로 남는다.
+    oval(pen, x - 5, y - 6, 17, 13, rgba([96, 112, 114], alpha), -0.12)
+    oval(pen, x + 8, y - 9, 10, 9.5, rgba([96, 112, 114], alpha))
+    pen.strokeStyle = rgba(MARK, alpha)
+    pen.lineWidth = 2.4
+    pen.lineCap = 'round'
+    pen.beginPath()
+    pen.moveTo(x - 17, y + mix(-2, 1, bound))
+    pen.lineTo(x + 3, y + mix(-2, 1, bound))
+    pen.quadraticCurveTo(x + 9, y - 2, x + 4, y - 9)
+    pen.quadraticCurveTo(x - 1, y - 17, x - 6, y - 10)
+    pen.stroke()
+    oval(pen, x + 17, y - 21, 9, 8, rgba(ACT, alpha))
+    oval(pen, x + 14.5, y - 23.5, 3, 2, `rgba(255,255,255,${0.4 * alpha})`)
+  }
+  function activators(pen, time, view) {
+    const { promoter, tss, narrow } = P
+    const come = phase(time, BIND[0] - 0.9, BIND[0] - 0.2)
+    if (come <= 0) return
+    const seat = (promoter + tss) / 2 - 5
+    const mid = narrow ? [44, 148] : [150, 226]
+    for (const allele of [0, 1]) {
+      const go = phase(time, BIND[0] + 0.2, BIND[1] - 0.4)
+      const x = mix(mid[0] + (allele ? 60 : 0), seat, go) + 5 * (1 - go) * Math.sin(2 * time + allele)
+      const y = mix(mid[1] + (allele ? 6 : 0), P.y[allele] - 3, go) + 4 * (1 - go) * Math.cos(1.7 * time + allele)
+      dcas9(pen, x, y, come, go)
+    }
+    const early = come * (1 - phase(time, BIND[0] + 0.1, BIND[0] + 0.6))
+    const late = phase(time, BIND[1], BIND[1] + 0.6)
+    const name = view.L('dCas9와 활성 인자', 'dCas9 + activator')
+    if (narrow) text(pen, mid[0] + 100, mid[1] - 6, name, early, { size: 12, weight: 600 })
+    else text(pen, mid[0] + 94, mid[1] - 2, name, early, { size: 12, weight: 600 })
+    for (const allele of [0, 1]) text(pen, promoter - 6, P.y[allele] - 38, narrow ? 'dCas9' : name, late, { size: 11, weight: 600 })
+  }
+
+  /* ---- 세포질 ---- */
+  function ribosome(pen, x, y, alpha) {
+    oval(pen, x, y + 6, 9.5, 5.5, rgba([176, 188, 190], alpha))
+    oval(pen, x, y - 5, 11.5, 8.5, rgba(GREY, alpha))
+  }
+  function chain(pen, x, y, grown, alpha, color) {
+    pen.strokeStyle = rgba(color, alpha)
+    pen.lineWidth = 3
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    const n = Math.ceil(34 * grown)
+    for (let i = 0; i <= n; i++) {
+      const s = Math.min(i, 34 * grown)
+      pen[i ? 'lineTo' : 'moveTo'](x + 6.5 * Math.sin(s * 0.62), y - 12 - s * 0.42)
+    }
+    pen.stroke()
+  }
+  function transcript(pen, m, time) {
+    if (time < m.born || time > m.gone + 0.8) return
+    const [tx, ty] = P.rna(m.allele, m.slot)
+    // 중합효소에서 떨어진 mRNA가 핵공을 지나 세포질에서 펴진다.
+    const go = phase(time, m.born, m.born + EXPORT)
+    const len = P.len * mix(0.4, 1, go)
+    const [px, py] = P.pore[m.allele]
+    const [x0, y0] = [P.gene[1] - 24, P.y[m.allele] - 36]
+    const cx = P.narrow ? px - 0.35 * P.len : px - 0.5 * len
+    const x = (1 - go) ** 2 * x0 + 2 * go * (1 - go) * cx + go * go * tx
+    const y = (1 - go) ** 2 * y0 + 2 * go * (1 - go) * py + go * go * ty
+    const read = clamp((time - m.readAt) / READ)
+    if (!m.allele) {
+      const fade = 1 - phase(time, m.gone - 0.2, m.gone)
+      if (fade <= 0) return
+      rna(pen, x, y, len, 0, 1, rgba(MRNA, fade))
+      if (time > m.readAt - 0.2 && time < m.readAt + READ + 0.1) {
+        const on = phase(time, m.readAt - 0.2, m.readAt) * (1 - phase(time, m.readAt + READ - 0.02, m.readAt + READ + 0.1))
+        const rx = x + read * len
+        chain(pen, rx, y + wave(read), read, on, TEAL)
+        ribosome(pen, rx, y + wave(read), on)
+      }
+      return
+    }
+    // 변이 쪽: 리보솜이 종결 코돈에서 떨어지고 mRNA가 토막 난다.
+    const halt = m.readAt + READ * STOP
+    const cut = phase(time, m.gone, m.gone + 0.8)
+    const pieces = cut > 0 ? 6 : 1
+    for (let k = 0; k < pieces; k++) {
+      const a = k / pieces + (pieces > 1 ? 0.03 : 0)
+      const b = (k + 1) / pieces - (pieces > 1 ? 0.03 + 0.05 * cut : 0)
+      const side = k % 2 ? 1 : -1
+      rna(pen, x + (k - 2.5) * 3 * cut, y + side * 7 * cut, len, a, b, rgba(MRNA.map((v, i) => mix(v, GREY[i], cut)), 1 - cut * cut))
+    }
+    if (cut < 0.5) stopSign(pen, x + STOP * len, y + wave(STOP), 6, 1 - 2 * cut)
+    if (time > m.readAt - 0.2 && time < halt + 0.8) {
+      const u2 = Math.min(read, STOP)
+      const off = phase(time, halt + 0.1, halt + 0.7)
+      const on = phase(time, m.readAt - 0.2, m.readAt) * (1 - off)
+      const rx = x + u2 * len
+      chain(pen, rx - 10 * off, y + wave(u2) - 5 * off, u2, on, off > 0 ? GREY : TEAL)
+      ribosome(pen, rx, y + wave(u2) + 12 * off, on)
+    }
+  }
+
+  /* ---- 세포막 ---- */
+  function membrane(pen, time, view) {
+    const { narrow, W, H, wall } = P
+    const count = liveChannels(time)
+    // 지질 이중층
+    const long = narrow ? W : H
+    for (let s = 4; s < long; s += 7.2)
+      for (const d of [-1, 1]) {
+        const [x, y] = narrow ? [s, wall + d * 10] : [wall + d * 10, s]
+        pen.strokeStyle = rgba([150, 168, 170], 0.8)
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.moveTo(x, y)
+        pen.lineTo(narrow ? x : x - d * 8, narrow ? y - d * 8 : y)
+        pen.stroke()
+        oval(pen, x, y, 2.9, 2.9, rgba([150, 168, 170], 1))
+      }
+    for (let i = 0; i < NORMAL; i++) {
+      const [x, y] = P.slot(i)
+      pen.save()
+      pen.translate(x, y)
+      if (!narrow) pen.rotate(Math.PI / 2)
+      pen.fillStyle = '#e9eeee'
+      pen.beginPath()
+      pen.roundRect(-15.5, -20, 31, 40, 7)
+      pen.fill()
+      pen.strokeStyle = rgba(INK, 0.42)
+      pen.lineWidth = 1.2
+      pen.setLineDash([3, 3])
+      pen.stroke()
+      pen.setLineDash([])
+      pen.restore()
+    }
+    for (const c of channels) {
+      if (time < c.made || time > c.gone) continue
+      const [x, y] = P.slot(c.slot)
+      const go = phase(time, c.made, c.at)
+      const start = P.rna(0, c.from)
+      const x0 = start[0] + P.len
+      const y0 = start[1] - 20
+      pen.save()
+      pen.translate(mix(x0, x, go), mix(y0, y, go))
+      if (!narrow) pen.rotate((Math.PI / 2) * go)
+      channel(pen, 1 - phase(time, c.gone - 0.35, c.gone), mix(0.55, 1, go))
+      pen.restore()
+    }
+    const tag = view.L(`정상 8개 가운데 ${count}개`, `${count} of the normal 8`)
+    if (narrow) {
+      text(pen, 175, 516, view.L('세포막의 NaV1.2 통로', 'NaV1.2 channels in the membrane'), 1, { size: 12, align: 'center' })
+      text(pen, 175, 539, tag, 1, { size: 15, weight: 600, align: 'center', color: TEAL })
+    } else {
+      text(pen, 640, 218, view.L('세포막의', 'NaV1.2 in'), 1, { size: 12, align: 'right' })
+      text(pen, 640, 234, view.L('NaV1.2 통로', 'the membrane'), 1, { size: 12, align: 'right' })
+      text(pen, 640, 255, tag, 1, { size: 14, weight: 600, align: 'right', color: TEAL })
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H } = P
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    nucleus(pen, view)
+    for (const allele of [0, 1]) gene(pen, allele, time, view)
+    membrane(pen, time, view)
+    for (const m of runs) polymerase(pen, m, time)
+    activators(pen, time, view)
+    for (const m of runs) transcript(pen, m, time)
+  }
+
+  window.checkScene = () => ({ CODING, STOP, before: [liveChannels(1), liveChannels(9), liveRna(5, 0)], after: [liveChannels(28), liveChannels(END), liveRna(END, 0)], bad: channels.filter((c) => c.slot > 5).length })
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 552] : [722, 432]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < 4.6) return L('SCN2A는 두 벌이고 두 벌 모두 전사된다. 정상 대립유전자의 mRNA는 끝까지 번역되어 NaV1.2 통로가 된다.', 'A neuron has two copies of SCN2A, and both are transcribed. mRNA from the working allele is translated to the end and becomes NaV1.2 channels.')
+      if (time < BIND[0] - 0.7) return L('다른 대립유전자의 mRNA에는 조기 종결 코돈이 있다. 리보솜이 거기서 떨어지고 mRNA는 분해된다. 그래서 통로는 정상의 절반이다.', 'mRNA from the other allele carries a premature stop. The ribosome falls off there and the mRNA is broken down, so the membrane has half the normal channels.')
+      if (time < 15.4) return L('가이드 RNA는 프로모터 서열을 읽는다. 이 서열은 두 대립유전자에서 같으므로 활성 인자를 단 dCas9은 양쪽에 모두 붙는다.', 'The guide RNA reads the promoter sequence. That sequence is the same on both alleles, so dCas9 with its activator binds both.')
+      if (time < 21.4) return L('중합효소가 두 유전자에서 1.5배 자주 출발한다. DNA 서열은 바뀌지 않으므로 종결 코돈도 그대로 남는다.', 'RNA polymerase now starts 1.5 times as often on both genes. The DNA sequence has not changed, so the premature stop is still there.')
+      if (time < 27) return L('변이 쪽에서 늘어난 mRNA는 여전히 분해된다. 늘어난 통로는 모두 정상 대립유전자에서 나온 것이다.', 'The extra mRNA from the mutant allele is still broken down. Every added channel comes from the working allele.')
+      return L('양쪽을 모두 높이는 방법이므로, 변이 대립유전자가 기능하는 단백질을 만들지 않을 때에만 알맞다.', 'Because both alleles are turned up, the approach suits only variants whose allele makes no functional protein.')
+    },
+    alt: ({ L }) =>
+      L(
+        '신경세포의 핵에 정상 SCN2A와 조기 종결 코돈이 있는 SCN2A가 있다. 변이 쪽 mRNA는 분해되어 세포막의 NaV1.2 통로가 정상 8개 가운데 4개뿐이다. 활성 인자를 단 dCas9이 두 프로모터에 모두 붙어 전사가 1.5배로 늘고, 정상 대립유전자에서만 통로가 더 나와 6개가 된다.',
+        'A neuron’s nucleus holds a working SCN2A allele and one with a premature stop. mRNA from the mutant allele is destroyed, so the membrane has 4 of the normal 8 NaV1.2 channels. dCas9 with an activator binds both promoters and raises transcription 1.5-fold; only the working allele adds channels, bringing the count to 6.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
