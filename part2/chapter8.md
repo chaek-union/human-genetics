@@ -173,6 +173,14 @@ Protein: Met-His-Ala-Leu-Lys
 | **Frameshift** | ATG\|CAT\|GCA → ATG\|CA_\|GCA | Scrambles downstream | Almost always harmful | Duchenne muscular dystrophy |
 | **In-frame indel** | ATG\|CAT\|GCA\|TTG → ATG\|CAT\|TTG | Removes/adds amino acid(s) | Variable | EGFR in lung cancer |
 
+<iframe src="../assets/animations/one-codon-three-outcomes.html" title="Ribosomes read four copies of HBB that differ by one base in the same codon" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![Ribosomes read four copies of HBB that differ by one base in the same codon](../assets/animations/one-codon-three-outcomes.png)
+
+</iframe>
+
+*The animation follows one codon of HBB, the gene for β-globin. Four ribosomes read four copies of the mRNA, and three copies differ from the reference by a single base in the same GAG codon. GAA still brings in glutamate (synonymous). GUG brings in valine instead (missense), which is the change that causes sickle cell disease. UAG is a stop codon, so the chain is released before the protein is finished (nonsense). In a cell, an mRNA with such an early stop codon is often destroyed by nonsense-mediated decay as well.*
+
 ### Key Insights
 
 **1. Synonymous (Silent):** 
@@ -216,6 +224,14 @@ In-frame     ATG|CAT|___|TTG|AAA  (3 bases deleted)
              Met-His-Leu-Lys ← One amino acid missing, frame preserved
 ```
 
+<iframe src="../assets/animations/shifting-frame.html" title="Deleting one, two and three bases from the same sequence and reading it again" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![Deleting one, two and three bases from the same sequence and reading it again](../assets/animations/shifting-frame.png)
+
+</iframe>
+
+*The animation removes bases one at a time from the sequence above. The white boxes are the reading frame, which starts at ATG and does not move, and the bars mark the original codons. After one or two bases are lost, every later base sits in a different box, so the codons and amino acids change. After the third, the sequence has moved by exactly one codon and the original codons fit the boxes again. Only alanine is missing. The deleted base here is the G of GCA, while the 1-base example above deletes the T of CAT. Both shift the frame and create the same TGA stop codon.*
+
 ---
 
 ## Non-Coding Variants: More Complex, Less Understood
@@ -232,6 +248,14 @@ In-frame     ATG|CAT|___|TTG|AAA  (3 bases deleted)
 - Usually causes loss of function
 
 **Example:** BRCA2 splice site mutations → non-functional protein → hereditary breast cancer
+
+<iframe src="../assets/animations/broken-splice-site.html" title="Splicing before and after the donor site of intron 2 changes from GT to AT" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![Splicing before and after the donor site of intron 2 changes from GT to AT](../assets/animations/broken-splice-site.png)
+
+</iframe>
+
+*The animation splices a schematic gene with three exons. In normal splicing, the start of each intron (GU in RNA, GT in DNA) joins an A near the end of the intron, the exons are joined, and the looped intron is released. When the GT of intron 2 becomes AT, that donor site no longer works. Exon 2 may be skipped, intron 2 may be retained, or a cryptic GU inside the intron may be used. A real variant can produce one of these mRNAs or a mixture of them.*
 
 **Near-splice variants:**
 - Within ~10-20 bp of splice sites

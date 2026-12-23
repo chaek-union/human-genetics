@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why losing one or two bases shifts the reading frame and losing three does not</title>
+</head>
+<body>
+<noscript><img src="shifting-frame.png" alt="The sequence ATG CAT GCA TTG AAA read after deleting one, two and three bases" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 8장 Visual: Frameshift vs In-Frame. 염기를 하나, 둘, 셋 뺄 때 읽는 틀이 어긋났다가 돌아오는 과정.
+ *
+ * 세 칸짜리 읽는 틀은 시작 코돈에서 정해져 움직이지 않는다. 틀 위에 놓인 서열에서 염기가 하나 빠지면 뒤의
+ * 염기가 모두 왼쪽으로 한 칸 당겨져 다른 틀에 들어간다. 글자 위의 가는 막대는 원래 한 코돈이던 세 염기를
+ * 묶는다. 하나나 둘이 빠지면 막대가 틀과 어긋나고, 셋이 빠지면 다시 맞는다.
+ *
+ * 서열은 본문의 예시(ATG CAT GCA TTG AAA)이고, 코돈과 아미노산은 표준 유전 암호로 아래에서 계산한다.
+ */
+(() => {
+  const { mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const AA = {}
+  ;['TTT TTC Phe', 'TTA TTG CTT CTC CTA CTG Leu', 'ATT ATC ATA Ile', 'ATG Met', 'GTT GTC GTA GTG Val', 'TCT TCC TCA TCG AGT AGC Ser', 'CCT CCC CCA CCG Pro', 'ACT ACC ACA ACG Thr', 'GCT GCC GCA GCG Ala', 'TAT TAC Tyr', 'TAA TAG TGA Stop', 'CAT CAC His', 'CAA CAG Gln', 'AAT AAC Asn', 'AAA AAG Lys', 'GAT GAC Asp', 'GAA GAG Glu', 'TGT TGC Cys', 'TGG Trp', 'CGT CGC CGA CGG AGA AGG Arg', 'GGT GGC GGA GGG Gly'].forEach((l) => {
+    const w = l.split(' ')
+    const name = w.pop()
+    for (const c of w) AA[c] = name
+  })
+
+  const REF = 'ATGCATGCATTGAAA'
+  const CUT = 6 // 여기서부터 차례로 빠진다(0부터)
+  const WINDOWS = REF.length / 3
+  const END = 30
+  // 줄마다: 앞줄의 사본이 내려오는 때, 염기가 빠지는 때, 당겨지는 때, 읽는 때와 코돈 하나를 읽는 시간
+  const ROWS = [
+    { name: ['기준 서열', 'Reference'], read: 1.6, step: 0.75 },
+    { name: ['1개 결실', '1 base deleted'], copy: 6, lift: 7.2, slide: 8.2, read: 9.4, step: 0.85, end: ['틀이 바뀐다', 'frameshift'] },
+    { name: ['2개 결실', '2 bases deleted'], copy: 13.6, lift: 14.6, slide: 15.4, read: 16.4, step: 0.7, end: ['틀이 바뀐다', 'frameshift'] },
+    { name: ['3개 결실', '3 bases deleted'], copy: 20.6, lift: 21.6, slide: 22.4, read: 23.8, step: 0.7, end: ['틀이 유지된다', 'in-frame'] },
+  ]
+  ROWS.forEach((r, n) => {
+    r.seq = REF.slice(0, CUT) + REF.slice(CUT + n)
+    r.aa = []
+    for (let i = 0; i + 3 <= r.seq.length; i += 3) {
+      r.aa.push(AA[r.seq.slice(i, i + 3)])
+      if (r.aa.at(-1) === 'Stop') break
+    }
+    r.done = r.read + r.step * r.aa.length
+    // 기준 서열의 아미노산이 그 염기 그대로 읽힌 것인지 본다
+    r.same = r.aa.map((_, j) => (j < CUT / 3 ? true : n % 3 === 0))
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 500, x0: 10, cw: 22, h: 28, top: 32, gap: 120, size: 16 }
+      : { narrow, W: 722, H: 470, x0: 172, cw: 35, h: 34, top: 24, gap: 113, size: 20 }
+  }
+  const colX = (i) => P.x0 + i * P.cw
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  function sign(pen, x, y, a) {
+    pen.save()
+    pen.globalAlpha = a
+    pen.fillStyle = rgba(RED)
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) {
+      const t = Math.PI / 8 + (i * Math.PI) / 4
+      pen.lineTo(x + 20 * Math.cos(t), y + 14 * Math.sin(t))
+    }
+    pen.closePath()
+    pen.fill()
+    text(pen, 'Stop', x, y + 0.5, { size: 12, weight: 700, color: [255, 255, 255], align: 'center' })
+    pen.restore()
+  }
+
+  function row(pen, r, n, time, L) {
+    const a = n ? phase(time, r.copy, r.copy + 0.2) : phase(time, 0, 0.5)
+    if (a <= 0) return
+    // 아직 내려오지 않은 줄의 몫만큼 아래로 내려 보이는 줄을 가운데에 둔다
+    const lead = ROWS.slice(1).reduce((v, o) => v + 0.5 * (1 - phase(time, o.copy, o.copy + 0.8)), 0)
+    const y = P.top + P.gap * ((n ? mix(n - 1, n, phase(time, r.copy, r.copy + 0.8)) : 0) + lead) + 10
+    const slid = n ? phase(time, r.slide, r.slide + 0.8) : 0
+    const stop = r.aa.at(-1) === 'Stop' ? phase(time, r.done, r.done + 0.6) : 0
+    const now = time >= r.read && time < r.done ? Math.floor((time - r.read) / r.step) : -1
+    pen.save()
+    pen.globalAlpha = a
+
+    // 움직이지 않는 읽는 틀
+    for (let j = 0; j < WINDOWS; j++) {
+      const full = 3 * j + 3 <= REF.length - (n ? n - 1 + slid : 0) + 0.01
+      pen.save()
+      pen.shadowColor = 'rgba(28,52,56,0.18)'
+      pen.shadowBlur = 6
+      pen.shadowOffsetY = 2
+      pen.fillStyle = full ? '#fff' : 'rgba(255,255,255,0.55)'
+      pen.beginPath()
+      pen.roundRect(colX(3 * j) + 2, y, 3 * P.cw - 4, P.h, 4)
+      pen.fill()
+      pen.restore()
+      const hot = j === now ? 1 : 0
+      if (hot) {
+        pen.fillStyle = rgba(MARK, 0.8)
+        pen.beginPath()
+        pen.roundRect(colX(3 * j) + 2, y, 3 * P.cw - 4, P.h, 4)
+        pen.fill()
+      }
+    }
+
+    // 염기
+    const at = (i) => (i < CUT + n ? i : i - (n ? n - 1 + slid : 0)) // 원래 i번째 염기가 지금 놓인 칸
+    for (let i = 0; i < REF.length; i++) {
+      if (i >= CUT && i < CUT + n) {
+        if (i < CUT + n - 1) continue // 앞줄에서 이미 빠졌다
+        const out = phase(time, r.lift + 0.25, r.lift + 1)
+        const x = colX(CUT) + P.cw / 2
+        const oy = y + P.h / 2 - 34 * out
+        if (out < 1) {
+          pen.fillStyle = rgba(RED, 0.9 * (1 - out) * phase(time, r.lift - 0.2, r.lift + 0.1))
+          pen.beginPath()
+          pen.roundRect(x - P.cw / 2 + 2, oy - P.h / 2 + 3, P.cw - 4, P.h - 6, 4)
+          pen.fill()
+          const lit = phase(time, r.lift - 0.2, r.lift + 0.1)
+          text(pen, REF[i], x, oy + 1, { size: P.size, weight: 700, color: BASE[REF[i]].map((v) => mix(v, 255, lit)), align: 'center', font: MONO, a: 1 - out })
+        }
+        continue
+      }
+      const x = colX(at(i)) + P.cw / 2
+      const past = r.aa.at(-1) === 'Stop' && at(i) >= 3 * r.aa.length - 0.5
+      text(pen, REF[i], x, y + P.h / 2 + 1, { size: P.size, weight: 700, color: Math.floor((at(i) + 0.01) / 3) === now ? BASE[REF[i]].map((v, c) => mix(v, INK[c], 0.5)) : BASE[REF[i]], align: 'center', font: MONO, a: past ? 1 - 0.65 * stop : 1 })
+    }
+    // 염기가 빠진 자리
+    if (n) {
+      pen.fillStyle = rgba(RED, slid)
+      pen.fillRect(colX(CUT) - 1.5, y - 3, 3, P.h + 6)
+    }
+    // 원래 한 코돈이던 세 염기를 묶는 막대
+    const by = y - 8
+    pen.lineWidth = 3
+    pen.lineCap = 'round'
+    for (let j = 0; j < WINDOWS; j++) {
+      const own = [0, 1, 2].map((k) => 3 * j + k).filter((i) => i < CUT || i >= CUT + n || (i === CUT + n - 1 && time < r.lift + 0.5))
+      if (!own.length) continue
+      const from = colX(at(own[0])) + 6
+      const to = colX(at(own.at(-1)) + 1) - 6
+      const off = 3 * j >= CUT && Math.abs((at(3 * j + 2) + 1) % 3) > 0.02 && Math.abs(((at(3 * j + 2) + 1) % 3) - 3) > 0.02
+      pen.strokeStyle = off ? rgba(RED, 0.75) : rgba(TEAL, 0.6)
+      pen.beginPath()
+      pen.moveTo(from, by)
+      pen.lineTo(to, by)
+      pen.stroke()
+    }
+
+    // 아미노산
+    const py = y + P.h + 20
+    r.aa.forEach((name, j) => {
+      const t = r.read + r.step * j
+      const u = phase(time, t + 0.15, t + 0.45)
+      if (u <= 0) return
+      const x = colX(3 * j + 1.5)
+      if (j && name !== 'Stop') {
+        pen.strokeStyle = rgba(INK, 0.55 * u)
+        pen.lineWidth = 2.5
+        pen.beginPath()
+        pen.moveTo(colX(3 * j - 1.5) + 20, py)
+        pen.lineTo(x - 20, py)
+        pen.stroke()
+      }
+      if (name === 'Stop') return sign(pen, x, py, u)
+      const w = 42
+      const back = n === 3 && j >= 2 ? flash(time, t + 0.2, 1.6) : 0
+      if (back > 0) {
+        pen.fillStyle = rgba(MARK, back)
+        pen.beginPath()
+        pen.roundRect(x - w / 2 - 4, py - 15, w + 8, 30, 15)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(r.same[j] ? TEAL : RED, u)
+      pen.beginPath()
+      pen.roundRect(x - w / 2, py - 11, w, 22, 11)
+      pen.fill()
+      text(pen, name, x, py + 0.5, { size: 13, weight: 600, color: [255, 255, 255], align: 'center', a: u })
+    })
+
+    // 이름표
+    const seen = n ? phase(time, r.lift + 0.6, r.lift + 1) : 1
+    const end = n ? phase(time, r.done, r.done + 0.4) : 0
+    const lost = `−${REF.slice(CUT, CUT + n)}`
+    if (P.narrow) {
+      text(pen, L(...r.name), P.x0 + 2, y - 23, { size: 13, weight: 700, a: seen })
+      pen.font = `700 13px ${P.font}`
+      if (n) text(pen, lost, P.x0 + 10 + pen.measureText(L(...r.name)).width, y - 23, { size: 13, weight: 700, color: RED, a: seen, font: MONO })
+      if (n) text(pen, L(...r.end), P.W - 12, y - 23, { size: 12, weight: 600, align: 'right', color: n === 3 ? TEAL : RED, a: end })
+    } else {
+      text(pen, L(...r.name), 20, y + P.h / 2 - (n ? 8 : 0), { size: 15, weight: 700, a: seen })
+      if (n) text(pen, lost, 20, y + P.h / 2 + 13, { size: 14, weight: 700, color: RED, a: seen, font: MONO })
+      if (n) text(pen, L(...r.end), 20, y + P.h / 2 + 34, { size: 13, weight: 600, color: n === 3 ? TEAL : RED, a: end })
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    for (let n = ROWS.length - 1; n >= 0; n--) row(pen, ROWS[n], n, time, view.L)
+  }
+
+  function caption(time, { L }) {
+    const [, one, two, three] = ROWS
+    if (time < one.copy) return L('흰 칸이 읽는 틀이다. 첫 ATG에서 시작해 세 염기씩 끊어 읽는다. 글자 위의 막대는 원래 코돈을 묶는다.', 'White boxes are the reading frame, set by the first ATG and three bases wide. The bars above the letters tie together the original codons.')
+    if (time < one.read) return L('사본에서 염기 하나가 빠진다. 뒤의 염기가 모두 한 칸씩 당겨지지만 읽는 틀은 움직이지 않는다.', 'One base is lost from a copy. Every base after it moves up one place, but the frame does not move.')
+    if (time < two.copy) return L('막대가 틀과 어긋난다. 틀마다 다른 세 염기가 들어와 아미노산이 달라지고, 없던 정지 코돈 TGA도 생긴다.', 'The bars no longer match the boxes. Each box now holds different bases, so the amino acids change and a stop codon, TGA, appears.')
+    if (time < three.copy) return L('하나를 더 빼면 두 칸이 당겨진다. 틀은 여전히 어긋나 있고 이번에는 또 다른 아미노산이 나온다.', 'Lose a second base and the rest moves up two places. The frame is still off, and yet other amino acids come out.')
+    if (time < three.read) return L('셋째 염기까지 빼면 꼭 코돈 하나만큼 당겨진다. 막대와 틀이 다시 맞는다.', 'Lose a third base and the rest has moved by exactly one codon. The bars line up with the boxes again.')
+    return L('Ala 하나만 빠지고 뒤의 Leu와 Lys는 그대로다. 그래서 빠지거나 들어간 염기 수가 3의 배수인지를 먼저 본다.', 'Only Ala is missing, and Leu and Lys return. This is why we first ask whether an indel is a multiple of three.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('ATG CAT GCA TTG AAA에서 염기를 하나 빼면 Met-His-His-정지, 둘을 빼면 Met-His-Ile-Glu, 셋을 빼면 Met-His-Leu-Lys로 읽힌다. 셋을 뺄 때만 읽는 틀이 유지된다.', 'Reading ATG CAT GCA TTG AAA after deletions: one base gives Met-His-His-Stop, two bases give Met-His-Ile-Glu, three bases give Met-His-Leu-Lys. Only the three-base deletion keeps the reading frame.'),
+  })
+})()
+</script>
+</body>
+</html>

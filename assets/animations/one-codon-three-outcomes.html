@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one changed base becomes a synonymous, missense or nonsense variant</title>
+</head>
+<body>
+<noscript><img src="one-codon-three-outcomes.png" alt="Ribosomes read four copies of the start of HBB: the reference, a synonymous, a missense and a nonsense variant of the same GAG codon" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 8장 Coding Variants. 치환 하나가 동의, 미스센스, 넌센스로 갈리는 과정.
+ *
+ * HBB 유전자 앞부분의 사본 넷이 있다. 셋은 같은 GAG 코돈에서 염기 하나씩만 다르다. 전사된 mRNA 넷을
+ * 리보솜이 코돈 하나씩 읽고, tRNA가 나르는 아미노산을 사슬에 붙인다. 바뀐 코돈에서 사본마다 다른 일이
+ * 일어난다. GAA에는 같은 Glu가, GUG에는 Val이 붙고, UAG에는 tRNA 대신 방출 인자가 들어와 사슬이 풀려난다.
+ *
+ * 실제 값
+ *   서열: Ensembl ENST00000335295(HBB) CDS의 첫 30염기. 아미노산은 표준 유전 암호로 아래에서 계산한다.
+ *   GAG>GTG는 겸상적혈구병 변이(HBB p.Glu7Val)다.
+ * 단순화
+ *   tRNA의 안티코돈 글자는 적지 않는다. 사슬은 견주기 쉽게 코돈 바로 위에 편다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const TRNA = [150, 112, 168]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84], U: [214, 106, 84] }
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const AA = {}
+  ;['TTT TTC Phe', 'TTA TTG CTT CTC CTA CTG Leu', 'ATT ATC ATA Ile', 'ATG Met', 'GTT GTC GTA GTG Val', 'TCT TCC TCA TCG AGT AGC Ser', 'CCT CCC CCA CCG Pro', 'ACT ACC ACA ACG Thr', 'GCT GCC GCA GCG Ala', 'TAT TAC Tyr', 'TAA TAG TGA Stop', 'CAT CAC His', 'CAA CAG Gln', 'AAT AAC Asn', 'AAA AAG Lys', 'GAT GAC Asp', 'GAA GAG Glu', 'TGT TGC Cys', 'TGG Trp', 'CGT CGC CGA CGG AGA AGG Arg', 'GGT GGC GGA GGG Gly'].forEach((l) => {
+    const w = l.split(' ')
+    const name = w.pop()
+    for (const c of w) AA[c] = name
+  })
+
+  const REF = 'ATGGTGCATCTGACTCCTGAGGAGAAGTCT'
+  const N = REF.length / 3
+  const HIT = 6 // 바뀌는 코돈(0부터)
+  const ROWS = [
+    { name: ['기준 서열', 'Reference'] },
+    { name: ['동의', 'Synonymous'], i: 20, b: 'A', copy: 2.4, end: ['단백질이 같다', 'same protein'] },
+    { name: ['미스센스', 'Missense'], i: 19, b: 'T', copy: 3.9, end: ['아미노산 하나가 다르다', 'one amino acid differs'] },
+    { name: ['넌센스', 'Nonsense'], i: 18, b: 'T', copy: 5.4, end: ['사슬이 짧게 끝난다', 'chain cut short'] },
+  ]
+  // 시각(초)
+  const RNA = [7.4, 8.4] // T가 U로 바뀌는 때
+  const START = 8.9
+  const ARRIVE = [12.6, 14.6, 16.8, 19.6] // 줄마다 바뀐 코돈을 읽는 때
+  const AFTER = 22.6
+  const LEAVE = 25
+  const END = 29.5
+
+  ROWS.forEach((r, n) => {
+    r.seq = r.b ? REF.slice(0, r.i) + r.b + REF.slice(r.i + 1) : REF
+    r.aa = Array.from({ length: N }, (_, j) => AA[r.seq.slice(3 * j, 3 * j + 3)])
+    r.stop = r.aa.indexOf('Stop')
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 500, first: 3, x0: 12, cw: 15.5, top: 6, gap: 123, strip: 80, h: 23, size: 13, label: 12 }
+      : { narrow, W: 722, H: 470, first: 0, x0: 172, cw: 17, top: 14, gap: 113, strip: 66, h: 24, size: 14, label: 20 }
+    const step = (ARRIVE[0] - 0.5 - START) / (HIT - P.first)
+    ROWS.forEach((r, n) => {
+      // 코돈 j의 tRNA가 떠나 오는 때
+      r.at = r.aa.map((_, j) => (j < HIT ? START + (j - P.first) * step : j === HIT ? ARRIVE[n] : AFTER + 0.7 * (j - HIT - 1)))
+      r.reach = r.aa.map((_, j) => (j === HIT ? ARRIVE[0] - 0.4 : r.at[j])) // 리보솜이 코돈 j에 닿는 때
+    })
+  }
+  const colX = (i) => P.x0 + (i - 3 * P.first) * P.cw
+  const mid = (j) => colX(3 * j) + 1.5 * P.cw
+  const dur = (j) => (j === HIT ? 0.9 : 0.42)
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  function strand(pen, r, y, time, a) {
+    pen.save()
+    pen.globalAlpha = a
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 7
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.fillRect(colX(3 * P.first), y, P.cw * 3 * (N - P.first), P.h)
+    pen.restore()
+    const flipped = r.b && time >= r.copy + 0.9
+    const reading = time >= r.reach[HIT] && time < r.at[HIT] + 1.6
+    const dim = r.stop >= 0 ? phase(time, r.at[HIT] + 1.2, r.at[HIT] + 2) : 0
+    for (let j = P.first; j < N; j++) {
+      if (j === HIT && (time < RNA[0] || reading)) {
+        pen.fillStyle = rgba(MARK, 0.75)
+        pen.fillRect(colX(3 * j), y, 3 * P.cw, P.h)
+      }
+      if (j > P.first) {
+        pen.fillStyle = rgba(INK, 0.28)
+        pen.fillRect(colX(3 * j) - 0.5, y, 1, P.h)
+      }
+      for (let i = 3 * j; i < 3 * j + 3; i++) {
+        let b = flipped ? r.seq[i] : REF[i]
+        const copied = time > mix(RNA[0], RNA[1], (i - 3 * P.first) / (REF.length - 3 * P.first))
+        if (b === 'T' && copied) b = 'U'
+        text(pen, b, colX(i) + P.cw / 2, y + P.h / 2 + 0.5, { size: P.size, weight: 700, color: j === HIT && (time < RNA[0] || reading) ? BASE[b].map((v, c) => mix(v, INK[c], 0.5)) : BASE[b], align: 'center', font: MONO, a: j > HIT ? 1 - 0.65 * dim : 1 })
+      }
+    }
+    if (flipped) {
+      const pop = flash(time, r.copy + 0.9, 1)
+      pen.strokeStyle = rgba(RED)
+      pen.lineWidth = 2 + 2 * pop
+      pen.strokeRect(colX(r.i) + 0.5, y + 1, P.cw - 1, P.h - 2)
+    }
+    const run = clamp((time - RNA[0]) / (RNA[1] - RNA[0]))
+    if (run > 0 && run < 1) {
+      pen.fillStyle = rgba(MARK, 0.55)
+      pen.fillRect(mix(colX(3 * P.first), colX(REF.length) - P.cw, run), y - 3, P.cw, P.h + 6)
+    }
+    pen.restore()
+  }
+
+  /** 리보솜. 큰 소단위가 위를, 작은 소단위가 아래를 감싼다. split은 두 소단위가 떨어지는 정도다. */
+  function ribosome(pen, x, y, a, split) {
+    if (a <= 0) return
+    const w = 6 * P.cw + 18
+    const up = y - 14 * split
+    const down = y + P.h + 10 * split
+    pen.save()
+    pen.globalAlpha = a
+    pen.fillStyle = 'rgb(200,217,216)'
+    pen.strokeStyle = rgba(TEAL, 0.4)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.moveTo(x - w / 2, up + 4)
+    pen.bezierCurveTo(x - w / 2 - 8, up - 44, x - w * 0.36, up - 60, x - 8, up - 58)
+    pen.bezierCurveTo(x + w * 0.38, up - 62, x + w / 2 + 8, up - 40, x + w / 2, up + 4)
+    pen.closePath()
+    pen.fill()
+    pen.stroke()
+    pen.fillStyle = 'rgb(178,201,200)'
+    pen.beginPath()
+    pen.moveTo(x - w / 2 + 4, down - 4)
+    pen.bezierCurveTo(x - w / 2 + 2, down + 17, x - w / 4, down + 14, x, down + 13)
+    pen.bezierCurveTo(x + w / 4, down + 14, x + w / 2 - 2, down + 17, x + w / 2 - 4, down - 4)
+    pen.closePath()
+    pen.fill()
+    pen.stroke()
+    pen.restore()
+  }
+
+  /** tRNA. 아래 세 갈래가 코돈에 닿고 위 끝에 아미노산을 단다. */
+  function trna(pen, x, y, a) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.fillStyle = rgba(TRNA)
+    pen.beginPath()
+    pen.roundRect(x - 2.5, y - 26, 5, 17, 2) // 아미노산이 달리는 줄기
+    pen.roundRect(x - 13, y - 19, 26, 6.5, 3.2) // 옆으로 뻗은 두 팔
+    pen.roundRect(x - 10.5, y - 9.5, 21, 5, 2.2) // 안티코돈 고리
+    for (const d of [-7.8, 0, 7.8]) pen.roundRect(x + d - 1.4, y - 7, 2.8, 6, 1)
+    pen.fill()
+    pen.restore()
+  }
+
+  /** 방출 인자. 아미노산을 나르지 않는 단백질이다. */
+  function factor(pen, x, y, a, label) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.fillStyle = rgba([88, 100, 108])
+    pen.beginPath()
+    pen.moveTo(x - 9, y - 2)
+    pen.lineTo(x + 9, y - 2)
+    pen.bezierCurveTo(x + 10, y - 14, x + 22, y - 20, x + 20, y - 34)
+    pen.bezierCurveTo(x + 14, y - 48, x - 16, y - 48, x - 20, y - 34)
+    pen.bezierCurveTo(x - 22, y - 20, x - 10, y - 14, x - 9, y - 2)
+    pen.fill()
+    text(pen, label, x, y - 30, { size: 11, weight: 700, color: [255, 255, 255], align: 'center' })
+    pen.restore()
+  }
+
+  /** 정지 표지. 아미노산이 아니라 사슬의 끝을 뜻한다. */
+  function sign(pen, x, y, a) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.fillStyle = rgba(RED)
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) {
+      const t = Math.PI / 8 + (i * Math.PI) / 4
+      pen.lineTo(x + 19 * Math.cos(t), y + 17 * Math.sin(t))
+    }
+    pen.closePath()
+    pen.fill()
+    text(pen, 'Stop', x, y + 0.5, { size: 12, weight: 700, color: [255, 255, 255], align: 'center' })
+    pen.restore()
+  }
+
+  function pill(pen, x, y, name, color, a, hot = 0) {
+    if (a <= 0) return
+    const w = P.narrow ? 34 : 36
+    pen.save()
+    pen.globalAlpha = a
+    if (hot > 0) {
+      pen.fillStyle = rgba(MARK, hot)
+      pen.beginPath()
+      pen.roundRect(x - w / 2 - 4, y - 14, w + 8, 28, 14)
+      pen.fill()
+    }
+    pen.fillStyle = rgba(color)
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y - 10, w, 20, 10)
+    pen.fill()
+    text(pen, name, x, y + 0.5, { size: 12, weight: 600, color: [255, 255, 255], align: 'center' })
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+
+    // 아직 내려오지 않은 줄의 몫만큼 아래로 내려 보이는 줄을 가운데에 둔다
+    const lead = ROWS.slice(1).reduce((v, r) => v + 0.5 * (1 - phase(time, r.copy, r.copy + 0.7)), 0)
+    for (let n = ROWS.length - 1; n >= 0; n--) {
+      const r = ROWS[n]
+      const come = n ? phase(time, r.copy, r.copy + 0.7) : 1
+      const a = n ? phase(time, r.copy, r.copy + 0.2) : phase(time, 0, 0.5)
+      if (a <= 0) continue
+      const top = P.top + P.gap * (n * come + lead)
+      const y = top + P.strip
+      const beadY = y - 35
+      const cut = r.stop >= 0
+
+      // 리보솜의 자리: 지금 코돈과 바로 앞 코돈을 덮는다
+      let at = P.first
+      for (let j = P.first + 1; j < N; j++) if (!cut || j <= HIT) at = mix(at, j, phase(time, r.reach[j] - 0.18, r.reach[j] + 0.12))
+      const off = cut ? [r.at[HIT] + 1.5, r.at[HIT] + 2.4] : [LEAVE, LEAVE + 0.8]
+      const on = phase(time, START - 0.7, START - 0.2) * (1 - phase(time, ...off))
+      const rx = mid(at) - 1.5 * P.cw
+      pen.save()
+      if (P.narrow) {
+        pen.beginPath()
+        pen.rect(0, 0, P.W, P.H)
+        pen.clip()
+      }
+      ribosome(pen, rx, y, on, phase(time, ...off) + 0.6 * (1 - phase(time, START - 0.7, START - 0.2)))
+      strand(pen, r, y, time, a)
+
+      // 사슬
+      const last = cut ? HIT - 1 : N - 1
+      pen.strokeStyle = rgba(INK, 0.55)
+      pen.lineWidth = 2.5
+      for (let j = P.first + 1; j <= last; j++) {
+        const u = phase(time, r.at[j] + dur(j) - 0.05, r.at[j] + dur(j) + 0.1)
+        if (u <= 0) continue
+        pen.globalAlpha = u
+        pen.beginPath()
+        pen.moveTo(mid(j - 1), beadY)
+        pen.lineTo(mid(j), beadY)
+        pen.stroke()
+        pen.globalAlpha = 1
+      }
+      for (let j = P.first; j < N; j++) {
+        const t0 = r.at[j]
+        if (time < t0 || (cut && j > HIT)) continue
+        const u = phase(time, t0, t0 + dur(j))
+        const fx = mid(j) + 46 * (1 - u)
+        const fy = -30 * (1 - u)
+        const go = j + 1 < N && !(cut && j === HIT - 1) ? r.at[j + 1] : j === N - 1 ? LEAVE : ARRIVE[n] + 1
+        if (r.aa[j] === 'Stop') {
+          const out = phase(time, t0 + 1.4, t0 + 1.8)
+          factor(pen, fx, y + fy, clamp(u * 3) * (1 - out), 'RF')
+          const s = phase(time, t0 + 1.8, t0 + 2.2)
+          sign(pen, mid(j), beadY, s)
+          continue
+        }
+        const away = phase(time, go - 0.1, go + 0.3)
+        trna(pen, fx - 26 * away, y + fy - 18 * away, clamp(u * 3) * (1 - away))
+        const same = r.aa[j] === ROWS[0].aa[j]
+        pill(pen, fx, beadY + fy, r.aa[j], same ? TEAL : RED, clamp(u * 3), j === HIT ? flash(time, t0 + dur(j) - 0.1, 2) : 0)
+      }
+      if (!n) {
+        const tag = on * (1 - phase(time, ARRIVE[0] - 0.9, ARRIVE[0] - 0.5))
+        const tx = rx + 3 * P.cw + 18
+        text(pen, L('리보솜', 'ribosome'), tx, y - 42, { size: 12, weight: 600, color: TEAL, a: tag })
+        text(pen, 'tRNA', tx, y - 25, { size: 12, weight: 600, color: TRNA, a: tag })
+      }
+      pen.restore()
+
+      // 이름표
+      const seen = n ? phase(time, r.copy + 0.9, r.copy + 1.3) : a
+      const rna = time > (RNA[0] + RNA[1]) / 2
+      const word = (s) => (rna ? s.replace(/T/g, 'U') : s)
+      const was = 'GAG'
+      const change = n ? `${was} → ${word(r.seq.slice(3 * HIT, 3 * HIT + 3))}` : was
+      const done = phase(time, LEAVE + 0.6 + 0.4 * (n - 1), LEAVE + 1.1 + 0.4 * (n - 1))
+      if (P.narrow) {
+        const ly = top + 8
+        text(pen, L(...r.name), P.label, ly, { size: 13, weight: 700, a: seen })
+        pen.font = `700 13px ${P.font}`
+        const w = pen.measureText(L(...r.name)).width
+        text(pen, change, P.label + w + 8, ly, { size: 12, weight: 600, a: seen, font: MONO })
+        if (!n) text(pen, `HBB ${rna ? 'mRNA' : 'DNA'}`, P.W - 12, ly, { size: 12, a: seen, align: 'right' })
+        else text(pen, L(...r.end), P.W - 12, ly, { size: 12, weight: 600, a: done, align: 'right', color: n === 1 ? TEAL : RED })
+      } else {
+        text(pen, L(...r.name), P.label, y - 22, { size: 15, weight: 700, a: seen })
+        text(pen, change, P.label, y - 1, { size: 13, weight: 600, a: seen, font: MONO })
+        if (!n) text(pen, `HBB ${rna ? 'mRNA' : 'DNA'}`, P.label, y + 19, { size: 12, a: seen })
+        else text(pen, L(...r.end), P.label, y + 19, { size: 12, weight: 600, a: done, color: n === 1 ? TEAL : RED })
+      }
+    }
+  }
+
+  function caption(time, { L }) {
+    if (time < ROWS[1].copy) return L('β-글로빈을 만드는 HBB 유전자의 일부다. 염기 세 개가 코돈 하나이고, 코돈 하나가 아미노산 하나를 정한다.', 'Part of HBB, the gene for β-globin. Every three bases form a codon, and each codon specifies one amino acid.')
+    if (time < RNA[0]) return L('사본 셋을 만들고 같은 GAG 코돈에서 염기를 하나씩만 바꾼다. 바꾸는 자리는 셋째, 둘째, 첫째 염기다.', 'Make three copies and change one base in the same GAG codon: the third base, the second base, then the first.')
+    if (time < ARRIVE[0]) return L('전사된 mRNA에서는 T 대신 U를 쓴다. 리보솜이 코돈을 차례로 읽고, tRNA가 코돈에 맞는 아미노산을 날라 온다.', 'In the transcribed mRNA, U replaces T. Ribosomes read codon by codon, and tRNAs bring the matching amino acids.')
+    if (time < ARRIVE[1]) return L('기준 서열의 GAG에는 글루탐산(Glu)이 붙는다.', 'In the reference, GAG brings in glutamate (Glu).')
+    if (time < ARRIVE[2]) return L('GAA도 글루탐산을 뜻한다. 염기는 바뀌었지만 단백질은 같다. 동의 변이다.', 'GAA also means glutamate. The base changed but the protein did not. This is a synonymous variant.')
+    if (time < ARRIVE[3]) return L('GUG는 발린(Val)을 뜻한다. 아미노산 하나가 바뀌는 미스센스 변이이고, 겸상적혈구병을 일으키는 바로 그 변화다.', 'GUG means valine (Val). One amino acid is replaced, so this is a missense variant. It is the change that causes sickle cell disease.')
+    if (time < AFTER) return L('UAG는 정지 코돈이다. tRNA 대신 방출 인자(RF)가 들어와 사슬이 도중에 풀려난다. 넌센스 변이다.', 'UAG is a stop codon. A release factor (RF) enters instead of a tRNA and frees the unfinished chain. This is a nonsense variant.')
+    return L('한 코돈에서 염기 하나씩만 바뀌었는데 결과는 셋으로 갈린다. 바뀐 코돈이 무엇을 뜻하는지가 결과를 정한다.', 'Each copy differs by one base in the same codon, yet the results differ. What the new codon means decides the outcome.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('HBB의 같은 GAG 코돈에서 염기 하나씩 다른 mRNA를 리보솜이 읽는다. GAA는 같은 Glu, GUG는 Val, UAG는 정지 코돈이 되어 사슬이 짧게 끝난다.', 'Ribosomes read copies of HBB that differ by one base in the same GAG codon. GAA still gives Glu, GUG gives Val, and UAG is a stop codon that ends the chain early.'),
+  })
+})()
+</script>
+</body>
+</html>

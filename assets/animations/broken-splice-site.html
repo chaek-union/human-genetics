@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What happens to an mRNA when a splice site changes from GT to AT</title>
+</head>
+<body>
+<noscript><img src="broken-splice-site.png" alt="Normal splicing and three results of a broken splice donor: exon skipped, intron retained, cryptic site used" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 8장 Splice Site Variants. 공여 자리의 GT가 AT로 바뀐 뒤 엑손 연결이 달라지는 과정.
+ *
+ * 위쪽 무대에서 pre-mRNA 한 가닥이 스플라이싱된다. 인트론 첫머리(GU)가 인트론 끝 가까이의 A에 붙어 고리가
+ * 되고, 앞 엑손의 끝이 다음 엑손과 이어지면 고리가 떨어져 나간다. 인트론 2의 GU가 AU로 바뀌면 그 자리가
+ * 쓰이지 않는다. 그 결과로 생길 수 있는 세 가지를 차례로 보이고, 완성된 mRNA를 아래 줄에 모은다.
+ *
+ * 엑손 셋과 인트론 둘을 지닌 모식 유전자다. 길이의 비율과 숨은 GU의 자리는 예시다. 고리의 둘레는 빠져나가는
+ * RNA의 길이와 늘 같게 계산한다.
+ */
+(() => {
+  const { mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const LINE = [128, 146, 148]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], U: [214, 106, 84] }
+  const EXON = [[58, 142, 128], [92, 126, 178], [150, 112, 168]]
+  const KEPT = [214, 106, 84]
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  // 유전자의 자리(임의 단위). 엑손 1, 인트론 1, 엑손 2, 인트론 2, 엑손 3
+  const E = [[0, 66], [238, 304], [492, 560]]
+  const LONG = 560
+  const CRYPTIC = 360 // 인트론 2 안의 숨은 GU
+  const DON1 = E[0][1]
+  const DON2 = E[1][1]
+  const ACC1 = E[1][0]
+  const ACC2 = E[2][0]
+
+  const MUT = 9.6
+  // 저마다 pre-mRNA에서 시작해 mRNA로 끝난다. cuts는 빠지는 구간이다.
+  const ACTS = [
+    { from: 0, bind: 1.8, loop: 3.2, cuts: [[DON1, ACC1], [DON2, ACC2]], name: ['정상', 'Normal'] },
+    { from: 8.4, bind: 12.2, loop: 13.2, cuts: [[DON1, ACC2]], bad: true, name: ['엑손 2가 빠짐', 'Exon 2 skipped'] },
+    { from: 18, bind: 18.7, loop: 19.7, cuts: [[DON1, ACC1]], bad: true, name: ['인트론 2가 남음', 'Intron 2 retained'] },
+    { from: 24.4, bind: 25.3, loop: 26.3, cuts: [[DON1, ACC1], [CRYPTIC, ACC2]], bad: true, cryptic: true, name: ['숨은 자리를 씀', 'Cryptic site used'] },
+  ]
+  for (const a of ACTS) {
+    a.join = a.loop + 1.7 // 엑손이 이어지는 때
+    a.drop = a.join + 1.4 // 아래 줄로 내려가는 때
+    a.end = a.drop + 0.9
+  }
+  const LAST = ACTS[3].end
+  const END = LAST + 2.4
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 500, k: 326 / LONG, tail: 56, gap: 36, cx: 175, y: 190, th: 26, tag: 13, rows: [306, 355, 404, 453], rx: 12, rk: 0.46, rh: 18 }
+      : { narrow, W: 722, H: 470, k: 640 / LONG, tail: 46, gap: 48, cx: 361, y: 196, th: 34, tag: 17, rows: [296, 340, 384, 428], rx: 200, rk: 0.86, rh: 24 }
+    P.inset = P.tag * 0.78 + 2.5 // 엑손 끝에서 글자표 가운데까지
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  /** 현의 길이가 c이고 호의 길이가 len인 원의 중심각 */
+  function angle(c, len) {
+    let lo = 0
+    let hi = 2 * Math.PI
+    for (let i = 0; i < 40; i++) {
+      const t = (lo + hi) / 2
+      if ((2 * Math.sin(t / 2)) / t > c / len) lo = t
+      else hi = t
+    }
+    return lo
+  }
+
+  /** 두 글자의 스플라이스 자리 */
+  function site(pen, x, y, word, { a = 1, hot = 0, bad = -1, flip = 0 } = {}) {
+    if (a <= 0) return
+    const w = P.tag * 0.78
+    pen.save()
+    pen.globalAlpha *= a
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x - w - 2, y - P.tag * 0.68, 2 * w + 4, P.tag * 1.36, 3)
+    pen.fill()
+    if (hot > 0) {
+      pen.fillStyle = rgba(MARK, hot)
+      pen.fill()
+    }
+    for (let i = 0; i < 2; i++) text(pen, word[i], x + (i - 0.5) * w, y + 0.5, { size: P.tag, weight: 700, color: BASE[word[i]].map((v, j) => mix(v, INK[j], 0.5 * hot)), align: 'center', font: MONO })
+    if (bad >= 0) {
+      pen.strokeStyle = rgba(RED)
+      pen.lineWidth = 2 + 2 * flip
+      pen.strokeRect(x - w + 0.5, y - P.tag * 0.6, w - 1, P.tag * 1.2)
+    }
+    pen.restore()
+  }
+
+  /** 구간 [from, to]의 RNA를 place(자리) -> [x, y] 위에 그린다. 엑손은 굵고 인트론은 가늘다. */
+  function rna(pen, from, to, place, { round = false } = {}) {
+    const stroke = (a, b, width, color) => {
+      a = Math.max(a, from)
+      b = Math.min(b, to)
+      if (b <= a) return
+      const steps = round ? Math.max(2, Math.ceil((b - a) / 2)) : 1
+      pen.beginPath()
+      for (let i = 0; i <= steps; i++) pen.lineTo(...place(mix(a, b, i / steps)))
+      pen.lineWidth = width
+      pen.strokeStyle = color
+      pen.stroke()
+    }
+    pen.lineCap = 'butt'
+    pen.lineJoin = 'round'
+    stroke(DON1, ACC1, 5, rgba(LINE))
+    stroke(DON2, ACC2, 5, rgba(LINE))
+    E.forEach(([a, b], i) => stroke(a, b, P.th, rgba(EXON[i])))
+  }
+
+  /** 첫 mRNA가 내려가기 전에는 가닥을 화면 가운데에 둔다 */
+  const stageY = (time) => mix(P.y + (P.narrow ? 60 : 50), P.y, phase(time, ACTS[0].drop - 0.1, ACTS[0].end))
+
+  /** 무대 위의 한 가닥 */
+  function stage(pen, act, time, L) {
+    const a = phase(time, act.from, act.from + 0.6) * (1 - phase(time, act.drop, act.drop + 0.25))
+    if (a <= 0) return
+    const k = P.k
+    const close = phase(time, act.loop, act.loop + 1.6) // 인트론 첫머리가 A로 다가간다
+    const fuse = phase(time, act.join, act.join + 0.7) // 엑손끼리 이어진다
+    const away = phase(time, act.join + 0.3, act.join + 1.3) // 고리가 떨어져 나간다
+    const cuts = act.cuts
+    // 구간마다 지금 차지하는 너비
+    // tail은 고리가 붙는 A에서 인트론 끝까지, gap은 잘린 앞 엑손이 떨어져 있는 거리다
+    const width = ([d, c]) => mix((c - d) * k, P.tail * k + P.gap, close) * (1 - fuse)
+    const total = LONG * k - cuts.reduce((v, c) => v + (c[1] - c[0]) * k - width(c), 0)
+    let x = P.cx - total / 2
+    let at = 0
+    const parts = []
+    for (const c of cuts) {
+      parts.push({ from: at, to: c[0], x })
+      x += (c[0] - at) * k
+      parts.push({ cut: c, x, w: width(c) })
+      x += width(c)
+      at = c[1]
+    }
+    parts.push({ from: at, to: LONG, x })
+
+    const y = stageY(time)
+    const where = {} // 스플라이스 자리의 위치
+    const marks = [DON1, ACC1, DON2, ACC2, CRYPTIC]
+    pen.save()
+    pen.globalAlpha = a
+    for (const p of parts) {
+      if (!p.cut) continue
+      const [d, c] = p.cut
+      const b = c - P.tail // 고리가 붙는 A
+      const len = (b - d) * k
+      const x0 = p.x + P.gap * close * (1 - fuse)
+      const chord = Math.max(0.01, (b - d) * k * (1 - close))
+      const t = close > 0 ? angle(chord, len) : 0
+      const lift = -46 * away
+      const fade = 1 - phase(time, act.join + 0.7, act.join + 1.3)
+      const place = (s) => {
+        if (s >= b) return [x0 + chord + (s - b) * k, y + lift]
+        if (t < 0.02) return [x0 + (s - d) * k, y + lift]
+        const R = len / t
+        const g = -t / 2 + (t * (s - d)) / (b - d)
+        return [x0 + chord / 2 + R * Math.sin(g), y + lift - R * Math.cos(g) + R * Math.cos(t / 2)]
+      }
+      pen.globalAlpha = a * fade
+      rna(pen, d, c, place, { round: true })
+      if (d === DON1 && c === ACC2) {
+        const [mx, my] = place((ACC1 + DON2) / 2)
+        text(pen, L('엑손 2', 'Exon 2'), mx, my, { size: P.narrow ? 11 : 13, weight: 700, color: [255, 255, 255], align: 'center' })
+      }
+      // 인트론 첫머리의 GU. 고리가 닫히면 A의 바로 왼쪽에 붙는다
+      const free = place(d + P.inset / k)
+      const docked = [x0 - P.tag * 1.38, y + lift]
+      const first = free.map((v, i) => mix(v, docked[i], phase(close, 0.35, 1)))
+      for (const m of marks) if (m >= d && m <= c) where[m] = { p: m === d ? first : place(m === c ? c - P.inset / k : m === ACC1 ? m - P.inset / k : m + P.inset / k), a: fade }
+      // 고리가 붙는 A
+      const [ax, ay] = place(b)
+      const dot = phase(time, act.bind, act.bind + 0.4)
+      if (dot > 0) {
+        pen.globalAlpha = a * fade * dot
+        pen.fillStyle = '#fff'
+        pen.beginPath()
+        pen.arc(ax, ay, P.tag * 0.6, 0, 7)
+        pen.fill()
+        text(pen, 'A', ax, ay + 0.5, { size: P.tag - 2, weight: 700, color: BASE.A, align: 'center', font: MONO })
+      }
+    }
+    pen.globalAlpha = a
+    for (const p of parts) {
+      if (p.cut) continue
+      rna(pen, p.from, p.to, (s) => [p.x + (s - p.from) * k, y])
+      E.forEach(([e0, e1], i) => {
+        if (e0 >= p.from && e1 <= p.to) text(pen, L(`엑손 ${i + 1}`, `Exon ${i + 1}`), p.x + ((e0 + e1) / 2 - p.from) * k, y + 0.5, { size: P.narrow ? 11 : 13, weight: 700, color: [255, 255, 255], align: 'center' })
+      })
+      for (const m of marks) if (!where[m] && m >= p.from && m <= p.to) {
+        const s = m === ACC1 || m === ACC2 ? m - P.inset / k : m + P.inset / k
+        where[m] = { p: [p.x + (s - p.from) * k, y], a: 1 }
+      }
+    }
+    // 스플라이스 자리의 글자
+    const bound = phase(time, act.bind, act.bind + 0.4)
+    const flipped = act.bad && (act !== ACTS[1] || time >= MUT)
+    for (const m of marks) {
+      if (!where[m]) continue
+      const used = cuts.some((c) => c.includes(m))
+      const donor = m === DON1 || m === DON2 || m === CRYPTIC
+      const broken = m === DON2 && flipped
+      if (m === CRYPTIC && !act.cryptic) continue
+      const show = m === CRYPTIC ? phase(time, act.from + 0.2, act.from + 0.8) : 1
+      pen.globalAlpha = a
+      site(pen, ...where[m].p, broken ? 'AU' : donor ? 'GU' : 'AG', {
+        a: where[m].a * show,
+        hot: used ? bound : 0,
+        bad: broken ? 0 : -1,
+        flip: act === ACTS[1] ? flash(time, MUT, 1.2) : 0,
+      })
+    }
+    // 변이 이름표
+    if (flipped && where[DON2]) {
+      const tag = (act === ACTS[1] ? phase(time, MUT, MUT + 0.4) : phase(time, act.from + 0.2, act.from + 0.7)) * (1 - phase(time, act.loop - 0.1, act.loop + 0.4))
+      const [vx, vy] = where[DON2].p
+      text(pen, L('DNA의 GT → AT', 'GT → AT in the DNA'), vx, vy + P.th * 0.5 + 16, { size: P.narrow ? 12 : 13, weight: 700, color: RED, align: 'center', a: tag })
+    }
+    if (act.cryptic && where[CRYPTIC]) {
+      const tag = phase(time, act.from + 0.4, act.from + 0.9) * (1 - phase(time, act.loop - 0.1, act.loop + 0.4))
+      const [vx, vy] = where[CRYPTIC].p
+      text(pen, L('숨은 GU', 'cryptic GU'), vx + (P.narrow ? 8 : 0), vy - P.th * 0.5 - 14, { size: P.narrow ? 12 : 13, weight: 700, align: 'center', a: tag })
+    }
+    pen.restore()
+  }
+
+  /** 완성된 mRNA의 조각들. [처음, 끝, 색] */
+  function pieces(act) {
+    const out = []
+    let at = 0
+    const put = (a, b) => {
+      let s = a
+      for (const [i, [e0, e1]] of E.entries()) {
+        if (e1 <= a || e0 >= b) continue
+        if (e0 > s) out.push([s, e0, KEPT])
+        out.push([Math.max(a, e0), Math.min(b, e1), EXON[i], i])
+        s = Math.min(b, e1)
+      }
+      if (s < b) out.push([s, b, KEPT])
+    }
+    for (const c of act.cuts) {
+      put(at, c[0])
+      at = c[1]
+    }
+    put(at, LONG)
+    return out
+  }
+
+  function result(pen, act, n, time, L) {
+    const u = phase(time, act.drop, act.end)
+    if (time < act.drop) return
+    const list = pieces(act)
+    const total = list.reduce((v, [a, b]) => v + b - a, 0)
+    const k = mix(P.k, P.rk, u)
+    const h = mix(P.th, P.rh, u)
+    let x = mix(P.cx - (total * P.k) / 2, P.rx, u)
+    const y = mix(stageY(act.drop), P.rows[n] + (P.narrow ? 12 : 0), u)
+    for (const [a, b, color, i] of list) {
+      const w = (b - a) * k
+      const kept = color === KEPT
+      const thick = kept ? mix(5, h, u) : h
+      pen.fillStyle = kept ? rgba(LINE.map((v, j) => mix(v, KEPT[j], u))) : rgba(color)
+      pen.fillRect(x, y - thick / 2, w + 0.3, thick)
+      const word = kept ? (n === 2 ? L('인트론 2', 'Intron 2') : '') : `${L('엑손', 'Exon')} ${i + 1}`
+      const small = P.narrow && !kept ? String(i + 1) : word
+      text(pen, P.narrow && u > 0.5 ? small : word, x + w / 2, y + 0.5, { size: P.narrow ? 11 : 12, weight: 700, color: [255, 255, 255], align: 'center', a: kept ? phase(u, 0.6, 1) : 1 })
+      x += w
+    }
+    if (n === 3) text(pen, L('인트론 2의 일부', 'part of intron 2'), x + 8, y + 0.5, { size: 12, weight: 600, color: KEPT.map((v) => v * 0.88), a: phase(time, act.end, act.end + 0.4) })
+    const a = phase(time, act.drop + 0.4, act.end)
+    if (P.narrow) text(pen, L(...act.name), P.rx, P.rows[n] - 7, { size: 12, weight: 700, a })
+    else text(pen, L(...act.name), 20, y + 0.5, { size: 15, weight: 700, a })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const head = P.narrow ? 12 : 20
+    text(pen, time < MUT ? 'pre-mRNA' : L('변이가 있는 pre-mRNA', 'pre-mRNA with the variant'), head, 22, { size: P.narrow ? 13 : 15, weight: 700, a: phase(time, 0, 0.5), color: time < MUT ? INK : RED })
+    pen.fillStyle = rgba(INK, 0.16 * phase(time, ACTS[0].drop, ACTS[0].end))
+    pen.fillRect(head, P.rows[0] - (P.narrow ? 24 : 30), P.W - 2 * head, 1)
+    if (P.narrow === false) text(pen, 'mRNA', P.W - head, P.rows[0] - 18, { size: 12, weight: 600, align: 'right', a: 0.8 * phase(time, ACTS[0].drop, ACTS[0].end) })
+    for (const act of ACTS) stage(pen, act, time, L)
+    // 끝에는 변이가 있는 가닥을 무대에 다시 세운다
+    if (time > LAST) stage(pen, { ...ACTS[3], from: LAST, bind: 1e9, loop: 1e9, join: 1e9, drop: 1e9 }, time, L)
+    ACTS.forEach((act, n) => result(pen, act, n, time, L))
+  }
+
+  function caption(time, { L }) {
+    const [ok, skip, keep, cryptic] = ACTS
+    if (time < ok.loop) return L('방금 전사된 RNA다. 인트론은 공여 자리 GU로 시작해 수용 자리 AG로 끝난다(DNA에서는 GT와 AG).', 'A freshly transcribed RNA. Each intron starts at a donor site, GU, and ends at an acceptor site, AG (GT and AG in the DNA).')
+    if (time < skip.from) return L('인트론의 첫머리가 잘려 끝 가까이의 A에 붙고 고리가 된다. 양쪽 엑손이 이어지면 고리는 떨어져 나간다.', 'The start of each intron is cut and joins an A near its end, forming a loop. The exons are then joined and the loop is released.')
+    if (time < skip.bind) return L('DNA에서 염기 하나가 바뀌어 인트론 2가 GU 대신 AU로 시작한다. 이 자리는 더 이상 공여 자리로 쓰이지 않는다.', 'One base changes in the DNA, and intron 2 now starts with AU instead of GU. This site no longer works as a donor.')
+    if (time < keep.from) return L('엑손 1 뒤의 공여 자리가 엑손 3 앞의 수용 자리와 이어지기도 한다. 그러면 엑손 2가 인트론과 함께 빠져나간다.', 'Splicing may go from the donor after exon 1 straight to the acceptor before exon 3. Exon 2 then leaves with the introns.')
+    if (time < cryptic.from) return L('인트론 1만 빠지고 인트론 2가 그대로 남기도 한다.', 'Or only intron 1 is removed, and intron 2 stays in the mRNA.')
+    if (time < cryptic.end) return L('평소에는 쓰이지 않던 인트론 속의 다른 GU에서 잘리기도 한다. 그 앞쪽 인트론 조각은 mRNA에 남는다.', 'Or splicing uses a cryptic site, another GU inside the intron that is normally ignored. The intron sequence before it stays in the mRNA.')
+    return L('염기 하나가 바뀌었을 뿐인데 mRNA에서 엑손 하나가 사라지거나 인트론이 끼어든다. 대개 단백질은 기능을 잃는다.', 'One changed base removes a whole exon from the mRNA or adds intron sequence to it. The protein usually loses its function.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('인트론 2의 첫머리 GT가 AT로 바뀌면 정상 mRNA 대신 엑손 2가 빠지거나, 인트론 2가 남거나, 숨은 스플라이스 자리가 쓰여 인트론 일부가 남은 mRNA가 생긴다.', 'When the GT at the start of intron 2 becomes AT, the mRNA may lose exon 2, keep intron 2, or keep part of intron 2 because a cryptic splice site is used.'),
+  })
+})()
+</script>
+</body>
+</html>
