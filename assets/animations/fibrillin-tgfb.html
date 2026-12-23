@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one mutated FBN1 copy releases TGF-β</title>
+</head>
+<body>
+<noscript><img src="fibrillin-tgfb.png" alt="Fibrillin-1 microfibrils hold TGF-beta with two normal copies and release it with one mutated copy" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 14장 "Why FBN1 Mutations Cause Tall Stature".
+ *
+ * 두 사본에서 나온 fibrillin-1 분자는 같은 미세섬유에 섞여 들어간다. 정상 사본만 있으면 섬유가 이어지고,
+ * 잠복 복합체(LTBP, LAP, TGF-β)가 섬유에 매여 있다. 변이 분자가 섞이면 섬유가 끊어지고, 복합체가 떨어져
+ * TGF-β가 풀려나 수용체를 켠다. Smad가 핵으로 들어가고 긴뼈가 정상보다 더 자란다. 구성 요소와 순서는
+ * 본문의 Coelho 그림을 따른다. 섬유 가닥의 수와 뼈의 길이는 설명을 위한 값이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const VIOLET = [150, 112, 168]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const BONE = [243, 230, 206]
+  const BONE_EDGE = [176, 150, 112]
+  const TAU = Math.PI * 2
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const tint = (c, t) => c.map((v) => Math.round(mix(255, v, t)))
+
+  const END = 30
+  const T = { build: 0.6, built: 6.4, dock: 6.4, docked: 9, second: 10.6, crack: 13, free: 15, bind: 18, smad: 20, grow: 22, compare: 26.4 }
+
+  const W0 = 350
+  const H0 = 290
+  const VIEW = { x: 8, y: 34, w: 262, h: 250 }
+  const MEM = 184
+  const ROWS = [88, 138]
+  const N = 9 // 섬유 한 줄에 이어지는 분자의 수
+  const STEP = 29
+
+  /* 분자마다 어느 사본에서 왔는지. 변이 사본이 있으면 절반이 변이 분자다. */
+  const MUTANT = [
+    [0, 1, 0, 1, 1, 0, 0, 1, 0],
+    [0, 1, 0, 1, 0, 1, 1, 0, 1],
+  ]
+  const CUT = [[1, 4, 7], [1, 3, 6]] // 끊어지는 분자(모두 변이 분자다)
+  const SEAT = [[0, 2], [0, 5], [1, 1], [1, 7], [1, 4]] // 복합체가 앉는 [줄, 마디]
+  const LOOSE = [0, 1, 2, 3] // 변이가 있을 때 떨어지는 복합체
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { W: 350, H: 2 * H0 + 8, at: [[0, 0], [0, H0 + 4]] }
+      : { W: 722, H: H0 + 6, at: [[6, 2], [366, 2]] }
+  }
+
+  function text(pen, s, x, y, { size = 12, bold = false, color = INK, align = 'left', a = 1, halo = null } = {}) {
+    if (a <= 0) return
+    pen.font = `${bold ? 600 : 400} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    if (halo) {
+      pen.strokeStyle = halo
+      pen.lineWidth = 3.5
+      pen.lineJoin = 'round'
+      pen.strokeText(s, x, y)
+    }
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function round(pen, x, y, w, h, r) {
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)))
+  }
+  function oval(pen, x, y, rx, ry, fill, edge) {
+    pen.beginPath()
+    pen.ellipse(x, y, rx, ry, 0, 0, TAU)
+    pen.fillStyle = fill
+    pen.fill()
+    if (edge) {
+      pen.strokeStyle = edge
+      pen.lineWidth = 1.2
+      pen.stroke()
+    }
+  }
+
+  function membrane(pen) {
+    const { x, w } = VIEW
+    pen.fillStyle = 'rgba(236,208,168,0.55)'
+    pen.fillRect(x, MEM - 8, w, 16)
+    for (let i = 0; i < 33; i++) {
+      const cx = x + 3 + i * 8
+      for (const side of [-1, 1]) {
+        pen.strokeStyle = 'rgba(206,166,112,0.8)'
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.moveTo(cx - 1.4, MEM + side * 7)
+        pen.lineTo(cx - 1.4, MEM + side * 1.5)
+        pen.moveTo(cx + 1.4, MEM + side * 7)
+        pen.lineTo(cx + 1.4, MEM + side * 1.5)
+        pen.stroke()
+        pen.beginPath()
+        pen.arc(cx, MEM + side * 8, 3.3, 0, TAU)
+        pen.fillStyle = 'rgb(232,196,142)'
+        pen.fill()
+      }
+    }
+  }
+
+  const wave = (row, x) => 3.5 * Math.sin(x * 0.035 + row * 1.9)
+  /** 마디 i의 자리. 끊어진 뒤에는 조각마다 조금씩 벌어지고 기운다. */
+  function node(row, i, broken) {
+    const x = VIEW.x + 1 + i * STEP
+    let y = ROWS[row] + wave(row, x)
+    let dx = 0
+    if (broken > 0) {
+      const piece = CUT[row].filter((c) => i > c).length
+      const middle = [CUT[row][piece - 1] ?? -1, CUT[row][piece] ?? N].reduce((a, b) => a + b, 1) / 2
+      const lean = [0.2, -0.24, 0.17, -0.2][(piece + row) % 4] * broken
+      y += (i - middle) * STEP * lean + [3, -4, 5, -3][(piece + row) % 4] * broken
+      dx = [-3, 2, -2, 3][piece] * broken
+    }
+    return [x + dx, y]
+  }
+
+  /** fibrillin-1 분자 하나. 변이 분자는 꺾여 있다. */
+  function molecule(pen, a, b, bad, alpha) {
+    if (alpha <= 0) return
+    const color = bad ? CORAL : TEAL
+    pen.save()
+    pen.globalAlpha *= alpha
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]]
+    const at = (t, off) => [a[0] + dx * t - dy * off, a[1] + dy * t + dx * off]
+    pen.strokeStyle = rgba(color)
+    pen.lineWidth = 1.7
+    pen.lineJoin = 'round'
+    const strands = bad
+      ? [[0.1, 0.62, 0.55, -0.42], [0.35, -0.7, 0.95, 0.5], [0.75, 0.75, 0.3, -0.25]]
+      : [[0.3, 0.3, 0.7, 0.3], [0.3, 0, 0.7, 0], [0.3, -0.3, 0.7, -0.3]]
+    for (const [t1, o1, t2, o2] of strands) {
+      pen.beginPath()
+      pen.moveTo(...at(0, 0))
+      pen.bezierCurveTo(...at(t1, o1), ...at(t2, o2), ...at(1, 0))
+      pen.stroke()
+    }
+    oval(pen, b[0], b[1], 4.4, 4.4, rgba(tint(color, 0.85)), '#fff')
+    pen.restore()
+  }
+
+  function fibrils(pen, time, mutant) {
+    ROWS.forEach((_, row) => {
+      for (let i = 0; i < N; i++) {
+        const bad = mutant && MUTANT[row][i]
+        // 분자가 아래의 세포에서 나와 제자리에 이어진다
+        const start = T.build + (row * 0.9 + i * 0.42) * ((T.built - T.build - 0.9) / (0.9 + 8 * 0.42))
+        const come = phase(time, start, start + 0.9)
+        if (come <= 0) continue
+        const broken = mutant ? phase(time, T.crack + row * 0.4, T.crack + row * 0.4 + 1.6) : 0
+        const cut = mutant && CUT[row].includes(i)
+        const a = node(row, i, broken)
+        const b = node(row, i + 1, broken)
+        if (cut) {
+          // 끊어진 변이 분자는 왼쪽 조각에 매달린 채 남는다
+          b[0] = mix(b[0], a[0] + STEP * 0.62, broken)
+          b[1] = mix(b[1], a[1] + (row + i) % 2 * 18 - 9, broken)
+        }
+        const lift = (1 - come) * (MEM - ROWS[row] - 14)
+        const slide = (1 - come) * (VIEW.x + VIEW.w / 2 - a[0]) * 0.35
+        const move = ([x, y]) => [x + slide, y + lift]
+        molecule(pen, move(a), move(b), bad, Math.min(1, come * 4))
+      }
+    })
+  }
+
+  /* ---- 잠복 복합체와 TGF-β ---- */
+  function tgfb(pen, x, y, free) {
+    if (free > 0) {
+      pen.save()
+      pen.shadowColor = rgba(MARK, free)
+      pen.shadowBlur = 12 * P.k
+      oval(pen, x, y, 17, 10.5, rgba(MARK, free))
+      pen.restore()
+    }
+    const body = tint(VIOLET, 0.42).map((v, i) => Math.round(mix(v, MARK[i], free)))
+    oval(pen, x, y, 17, 9.5, rgba(body), rgba(VIOLET))
+    text(pen, 'TGF-β', x, y + 0.5, { size: 11, bold: true, align: 'center' })
+  }
+  /** LTBP 막대와 LAP 두 조각. open이 1이면 LAP이 벌어져 TGF-β를 놓는다. */
+  function carrier(pen, x, y, open) {
+    pen.strokeStyle = rgba(INK, 0.75)
+    pen.lineWidth = 4
+    pen.lineCap = 'round'
+    pen.beginPath()
+    pen.moveTo(x, y)
+    pen.lineTo(x, y - 9)
+    pen.stroke()
+    pen.lineCap = 'butt'
+    for (const side of [-1, 1]) {
+      pen.save()
+      pen.translate(x + side * (2 + 7 * open), y - 11)
+      pen.rotate(side * 0.75 * open)
+      pen.beginPath()
+      pen.moveTo(0, 0)
+      pen.bezierCurveTo(side * 13, 4, side * 25, -4, side * 21, -15)
+      pen.bezierCurveTo(side * 18, -5, side * 8, -4, 0, -5)
+      pen.closePath()
+      pen.fillStyle = rgba(GREEN)
+      pen.fill()
+      pen.restore()
+    }
+  }
+
+  const RECEPTOR = [VIEW.x + 78, VIEW.x + 186]
+  /* 풀려난 TGF-β 넷 가운데 둘이 수용체에 붙고 둘은 세포 밖에 남는다. */
+  const GOAL = [[RECEPTOR[0], MEM - 25], [RECEPTOR[1], MEM - 25], [VIEW.x + 24, MEM - 27], [VIEW.x + 233, MEM - 27]]
+
+  function complexes(pen, time, mutant, view) {
+    SEAT.forEach(([row, at], k) => {
+      const come = phase(time, T.dock + k * 0.3, T.dock + k * 0.3 + 1.2)
+      if (come <= 0) return
+      const loose = mutant && LOOSE.includes(k)
+      const [x0, y1] = node(row, at, mutant && !loose ? phase(time, T.crack + row * 0.4, T.crack + row * 0.4 + 1.6) : 0)
+      const y0 = y1 - 4
+      const off = loose ? phase(time, T.free - 0.8 + k * 0.15, T.free + 0.7 + k * 0.15) : 0
+      const x = x0 + (1 - come) * 12 + 5 * off * (k % 2 ? 1 : -1)
+      const y = y0 - (1 - come) * 26 - 3 * off + 1.2 * Math.sin(time * 1.6 + k) * (loose ? off : 0)
+      const open = loose ? phase(time, T.free + 0.5 + k * 0.15, T.free + 1.1 + k * 0.15) : 0
+      const gone = loose ? phase(time, T.free + 1.6, T.free + 3.4) : 0
+      pen.save()
+      pen.globalAlpha *= Math.min(1, come * 2) * (1 - 0.72 * gone)
+      carrier(pen, x, y, open)
+      pen.restore()
+      if (!loose) {
+        pen.save()
+        pen.globalAlpha *= Math.min(1, come * 2)
+        tgfb(pen, x, y - 23, 0)
+        pen.restore()
+      }
+    })
+    if (mutant) for (const k of LOOSE) {
+      const [row, at] = SEAT[k]
+      const come = phase(time, T.dock + k * 0.3, T.dock + k * 0.3 + 1.2)
+      if (come <= 0) continue
+      const x0 = VIEW.x + 1 + at * STEP
+      const y0 = ROWS[row] + wave(row, x0) - 27
+      const go = phase(time, T.free + 1.0 + k * 0.15, T.bind + k * 0.1)
+      const [gx, gy] = GOAL[k]
+      const off = phase(time, T.free - 0.8 + k * 0.15, T.free + 0.7 + k * 0.15) * (1 - go)
+      const drift = k > 1 ? go : 0
+      pen.save()
+      pen.globalAlpha *= Math.min(1, come * 2)
+      tgfb(
+        pen,
+        mix(x0 + (1 - come) * 12 + 5 * off * (k % 2 ? 1 : -1), gx, go) + 8 * Math.sin(go * Math.PI) * (k % 2 ? 1 : -1) + 2 * drift * Math.sin(time * 0.9 + k),
+        mix(y0 - (1 - come) * 26 - 3 * off, gy, go) + 2 * drift * Math.sin(time * 1.2 + k),
+        phase(time, T.free + 0.6, T.free + 1.4)
+      )
+      pen.restore()
+    }
+  }
+
+  /* ---- 세포막의 수용체, Smad, 핵 ---- */
+  function receptors(pen, time, mutant) {
+    RECEPTOR.forEach((c, i) => {
+      const on = mutant ? phase(time, T.bind + 0.2 + i * 0.2, T.bind + 1 + i * 0.2) : 0
+      for (const side of [-1, 1]) {
+        const x = c + side * (mix(17, 11, on) + 0.8 * Math.sin(time + i * 2 + side) * (1 - on))
+        pen.strokeStyle = rgba(BLUE)
+        pen.lineWidth = 6
+        pen.lineCap = 'round'
+        pen.lineJoin = 'round'
+        pen.beginPath()
+        pen.moveTo(x + side * 11, MEM - 27)
+        pen.lineTo(x, MEM - 12)
+        pen.lineTo(x, MEM + 18)
+        pen.stroke()
+        pen.lineCap = 'butt'
+        if (on > 0) {
+          pen.save()
+          pen.shadowColor = rgba(MARK, on)
+          pen.shadowBlur = 11 * P.k
+          round(pen, x - 7.5, MEM + 13.5, 15, 19, 4)
+          pen.fillStyle = rgba(MARK, on)
+          pen.fill()
+          pen.restore()
+        }
+        round(pen, x - 6, MEM + 15, 12, 16, 3.5)
+        pen.fillStyle = rgba(BLUE)
+        pen.fill()
+      }
+    })
+  }
+
+  function smads(pen, time, mutant) {
+    const nx = VIEW.x + VIEW.w / 2
+    RECEPTOR.forEach((c, i) => {
+      const lit = mutant ? phase(time, T.smad - 0.7 + i * 0.3, T.smad + i * 0.3) : 0
+      const go = mutant ? phase(time, T.smad + 0.2 + i * 0.3, T.smad + 2.2 + i * 0.3) : 0
+      const x = mix(c, nx + (i ? 40 : -40), go) + 1.5 * Math.sin(time * 1.2 + i * 2) * (1 - go)
+      const y = mix(MEM + 45, VIEW.y + VIEW.h - 30, go)
+      round(pen, x - 23, y - 9, 46, 18, 9)
+      pen.fillStyle = rgba(tint(GREEN, 0.3).map((v, k) => Math.round(mix(v, MARK[k], 0.85 * lit))))
+      pen.fill()
+      pen.strokeStyle = rgba(GREEN)
+      pen.lineWidth = 1.2
+      pen.stroke()
+      text(pen, 'Smad', x, y + 0.5, { size: 11, bold: true, align: 'center' })
+      if (lit > 0) {
+        pen.save()
+        pen.globalAlpha *= lit
+        oval(pen, x + 24, y - 7, 6.2, 6.2, rgba(MARK), rgba([190, 142, 24]))
+        text(pen, 'P', x + 24, y - 6.5, { size: 11, bold: true, align: 'center' })
+        pen.restore()
+      }
+    })
+  }
+
+  function tissue(pen, time, mutant, view) {
+    const { x, y, w, h } = VIEW
+    const { L } = view
+    pen.save()
+    pen.shadowColor = 'rgba(38,56,58,0.16)'
+    pen.shadowBlur = 8 * P.k
+    pen.shadowOffsetY = 2 * P.k
+    round(pen, x, y, w, h, 8)
+    pen.fillStyle = '#fff'
+    pen.fill()
+    pen.restore()
+    pen.save()
+    round(pen, x, y, w, h, 8)
+    pen.clip()
+    pen.fillStyle = 'rgb(226,239,238)'
+    pen.fillRect(x, MEM, w, h)
+    oval(pen, x + w / 2, y + h + 8, 112, 53, 'rgb(203,222,224)', rgba(TEAL, 0.55))
+    membrane(pen)
+    fibrils(pen, time, mutant)
+    receptors(pen, time, mutant)
+    complexes(pen, time, mutant, view)
+    smads(pen, time, mutant)
+    text(pen, L('핵', 'Nucleus'), x + w / 2, y + h - 10, { size: 11.5, align: 'center' })
+    pen.restore()
+  }
+
+  /* ---- 긴뼈 ---- */
+  const AXIS = 311
+  const FLOOR = 281
+  function longBone(pen, time, mutant, { L }) {
+    const normal = 28 * clamp(time / END)
+    const extra = mutant ? 42 * phase(time, T.grow - 1, END - 0.4) : 0
+    const top = FLOOR - 148 - normal - extra
+    P.tops[+mutant] = top
+    const s = 19 // 뼈몸통 폭의 절반
+    const k = 28 // 뼈끝 폭의 절반
+    pen.beginPath()
+    pen.moveTo(AXIS - s, top + 44)
+    pen.bezierCurveTo(AXIS - s, top + 30, AXIS - k, top + 28, AXIS - k, top + 14)
+    pen.bezierCurveTo(AXIS - k, top - 3, AXIS - 5, top - 3, AXIS, top + 5)
+    pen.bezierCurveTo(AXIS + 5, top - 3, AXIS + k, top - 3, AXIS + k, top + 14)
+    pen.bezierCurveTo(AXIS + k, top + 28, AXIS + s, top + 30, AXIS + s, top + 44)
+    pen.lineTo(AXIS + s, FLOOR - 44)
+    pen.bezierCurveTo(AXIS + s, FLOOR - 30, AXIS + k, FLOOR - 28, AXIS + k, FLOOR - 14)
+    pen.bezierCurveTo(AXIS + k, FLOOR + 3, AXIS + 5, FLOOR + 3, AXIS, FLOOR - 5)
+    pen.bezierCurveTo(AXIS - 5, FLOOR + 3, AXIS - k, FLOOR + 3, AXIS - k, FLOOR - 14)
+    pen.bezierCurveTo(AXIS - k, FLOOR - 28, AXIS - s, FLOOR - 30, AXIS - s, FLOOR - 44)
+    pen.closePath()
+    pen.fillStyle = rgba(BONE)
+    pen.fill()
+    pen.strokeStyle = rgba(BONE_EDGE)
+    pen.lineWidth = 1.6
+    pen.stroke()
+    pen.save()
+    pen.translate(AXIS, (top + FLOOR) / 2)
+    pen.rotate(-Math.PI / 2)
+    text(pen, L('긴뼈', 'Long bone'), 0, 0.5, { size: 12, bold: true, align: 'center' })
+    pen.restore()
+  }
+
+  function header(pen, mutant, { L }) {
+    ;[TEAL, mutant ? CORAL : TEAL].forEach((c, i) => {
+      round(pen, 9 + i * 25, 12, 21, 9, 4.5)
+      pen.fillStyle = rgba(c)
+      pen.fill()
+    })
+    text(pen, mutant ? L('정상 FBN1 하나와 변이 FBN1 하나', 'One normal, one mutated FBN1 copy') : L('정상 FBN1 사본 둘', 'Two normal FBN1 copies'), 64, 17, { size: 13.5, bold: true })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 2 * H0 + 8] : [722, H0 + 6]),
+    setup(view) {
+      setup(view)
+      P.font = view.font
+    },
+    paint(pen, time, view) {
+      P.k = pen.getTransform().a
+      P.tops = []
+      pen.globalAlpha = 1
+      pen.fillStyle = '#e9eeee'
+      pen.fillRect(0, 0, P.W, P.H)
+      for (const mutant of [false, true]) {
+        const [x, y] = P.at[+mutant]
+        pen.save()
+        pen.translate(x, y)
+        header(pen, mutant, view)
+        longBone(pen, time, mutant, view)
+        tissue(pen, time, mutant, view)
+        if (mutant) {
+          const a = phase(time, T.compare, T.compare + 0.8)
+          if (a > 0) {
+            pen.strokeStyle = rgba(TEAL, a)
+            pen.lineWidth = 1.5
+            pen.setLineDash([4, 3])
+            pen.beginPath()
+            pen.moveTo(AXIS - 34, P.tops[0])
+            pen.lineTo(AXIS + 34, P.tops[0])
+            pen.stroke()
+            pen.setLineDash([])
+            text(pen, view.L('정상', 'Normal'), AXIS, P.tops[0] + 10, { size: 11, color: TEAL, align: 'center', a, halo: rgba(BONE, a) })
+          }
+        }
+        pen.restore()
+      }
+    },
+    caption(time, { L }) {
+      if (time < T.built) return L('세포가 내보낸 fibrillin-1 분자가 끝과 끝으로 이어져 미세섬유가 된다. 변이 사본에서 나온 분자(붉은색)도 같은 섬유에 섞여 들어간다.', 'Fibrillin-1 molecules released by the cell join end to end and form microfibrils. Molecules from the mutated copy (red) enter the same fibers.')
+      if (time < T.crack) return L('TGF-β는 LAP(초록색)에 싸이고 LTBP(검은 막대)로 미세섬유에 묶여 있다. 이렇게 묶인 동안에는 수용체에 붙지 못한다.', 'TGF-β is wrapped in LAP (green) and tied to the microfibril by LTBP (dark rod). While it is held here, it cannot bind its receptor.')
+      if (time < T.free) return L('변이 분자가 섞인 섬유는 약해서 끊어진다. 정상 분자가 절반 있어도 이어진 섬유를 만들지 못한다.', 'Fibers that contain mutated molecules are weak and break. Half of the molecules are normal, but they cannot keep the fibers whole.')
+      if (time < T.bind) return L('묶어 둘 섬유가 없어진 자리에서 TGF-β가 풀려난다.', 'Where the fibers no longer hold it, TGF-β is released.')
+      if (time < T.grow) return L('풀려난 TGF-β가 수용체에 붙으면 Smad가 인산화되어 핵으로 들어가고, 유전자 발현이 달라진다.', 'Free TGF-β binds its receptors. Smad is phosphorylated, enters the nucleus and changes gene expression.')
+      if (time < T.compare) return L('TGF-β 신호가 지나치면 긴뼈가 정상보다 더 길게 자란다.', 'With too much TGF-β signaling, the long bones grow beyond the normal length.')
+      return L('정상 사본이 하나 있어도 섬유가 끊어지고 TGF-β가 풀려나므로 우성이다. 섬유의 수와 뼈의 길이는 설명을 위한 값이다.', 'The fibers break and release TGF-β even with one normal copy, so the allele is dominant. The number of fibers and the bone lengths are illustrative.')
+    },
+    alt: ({ L }) =>
+      L(
+        '정상 FBN1 사본이 둘이면 미세섬유가 이어져 TGF-β를 묶어 둔다. 변이 사본이 하나 있으면 변이 분자가 섞인 섬유가 끊어지고 TGF-β가 풀려나 수용체에 붙으며, Smad가 핵으로 들어가고 긴뼈가 더 길게 자란다.',
+        'With two normal FBN1 copies, whole microfibrils hold TGF-β. With one mutated copy, fibers that contain mutated molecules break, TGF-β is released and binds its receptors, Smad enters the nucleus, and the long bone grows longer.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

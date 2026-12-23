@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why one G380R copy of FGFR3 is enough to slow bone growth</title>
+</head>
+<body>
+<noscript><img src="fgfr3-always-on.png" alt="FGFR3 receptors on a chondrocyte and the growth plate, with two normal copies and with one G380R copy" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 14장 "Why This Mutation Causes Problems"와 "Why It's Dominant".
+ *
+ * 같은 시간 동안 두 사람의 성장판을 나란히 본다. 정상 수용체는 FGF가 붙어 있는 동안만 짝을 이루고
+ * 신호를 보낸다. G380R 수용체는 FGF가 없어도 짝을 이룬다. 정상 사본에서 나온 수용체가 꺼져도 신호가
+ * 남아 있으므로 연골세포의 분열이 느리고 뼈가 짧다. 뼈의 길이는 신호가 꺼진 시간을 적분해 구한다.
+ * 분열 속도와 길이는 모의값이고, 신호가 켜지면 두 사람 모두 같은 비율(SLOW)로 느려진다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const VIOLET = [150, 112, 168]
+  const BLUE = [92, 126, 178]
+  const BONE = [243, 230, 206]
+  const BONE_EDGE = [176, 150, 112]
+  const TAU = Math.PI * 2
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const tint = (c, t) => c.map((v) => Math.round(mix(255, v, t)))
+
+  const END = 31
+  const PULSE = [[3.4, 7.4], [15.2, 17.6], [22.4, 24.8]] // FGF가 붙는 때와 떨어지는 때
+  const PART = [11.2, 13.2] // G380R 수용체 짝이 잠시 떨어졌다가 FGF 없이 다시 만나는 때
+  const SECOND = 9.4 // 오른쪽 사람으로 눈을 옮기는 때
+  const COMPARE = 26.4
+  const SLOW = 0.4 // 신호가 켜졌을 때의 분열 속도 비율
+
+  const bound = (t) => Math.max(...PULSE.map(([a, b]) => phase(t, a, a + 0.6) * (1 - phase(t, b, b + 0.6))))
+  const paired = (t) => Math.max(...PULSE.map(([a, b]) => phase(t, a + 0.1, a + 0.9) * (1 - phase(t, b + 0.3, b + 1.1))))
+  const fire = (t) => Math.max(...PULSE.map(([a, b]) => phase(t, a + 0.9, a + 1.4) * (1 - phase(t, b + 0.5, b + 1.1))))
+  const mutPaired = (t) => 1 - phase(t, PART[0], PART[0] + 0.8) * (1 - phase(t, PART[1] - 0.9, PART[1]))
+  const mutFire = (t) => 1 - phase(t, PART[0], PART[0] + 0.5) * (1 - phase(t, PART[1], PART[1] + 0.5))
+  /** 핵으로 간 신호 단백질의 비율. 켜지고 꺼진 뒤 조금 늦게 따라간다. */
+  const inNucleus = (t, mutant) => {
+    const normal = Math.max(...PULSE.map(([a, b]) => phase(t, a + 1.5, a + 2.7) * (1 - phase(t, b + 1.1, b + 2.2))))
+    if (!mutant) return normal
+    return Math.max(normal, 1 - phase(t, PART[0] + 0.5, PART[0] + 1.5) * (1 - phase(t, PART[1] + 0.5, PART[1] + 1.7)))
+  }
+
+  /* 자란 길이: 분열 속도를 시간에 따라 더한다. */
+  const STEP = 0.05
+  const GROWN = [false, true].map((mutant) => {
+    const sum = [0]
+    for (let t = STEP; t <= END + STEP; t += STEP) sum.push(sum.at(-1) + STEP * mix(1, SLOW, inNucleus(t, mutant)))
+    return sum
+  })
+  const grown = (t, mutant) => {
+    const i = Math.min(t / STEP, GROWN[0].length - 1.001)
+    return (P.grow / GROWN[0].at(-1)) * mix(GROWN[+mutant][Math.floor(i)], GROWN[+mutant][Math.floor(i) + 1], i % 1)
+  }
+
+  /* 세포 기둥. s는 분열로 생긴 뒤 아래로 몇 칸 내려왔는지이다. 납작한 세포가 내려오며 커지고, 끝에서 뼈로 바뀐다. */
+  const FLAT = 5.4
+  const TALL = 12
+  const LAST = 11
+  const thick = (s) => mix(FLAT, TALL, phase(s, 5.5, 9))
+  const DEPTH = [0]
+  for (let i = 1; i <= 140; i++) DEPTH.push(DEPTH[i - 1] + 0.1 * thick(i * 0.1 - 0.05))
+  const depth = (s) => (s <= 0 ? 0 : mix(DEPTH[Math.floor(s * 10)], DEPTH[Math.floor(s * 10) + 1], (s * 10) % 1))
+  const PLATE = depth(LAST)
+
+  let P
+  const W0 = 350
+    function setup({ narrow }) {
+    P = narrow
+      ? { W: 350, H: 588, h: 290, at: [[0, 0], [0, 294]], grow: 62, stub: 32 }
+      : { W: 722, H: 344, h: 338, at: [[6, 2], [366, 2]], grow: 86, stub: 52 } // grow는 정상인 쪽에서 뼈가 자라는 길이
+    ZOOM.h = P.h - 40
+    P.narrow = narrow
+  }
+
+  function text(pen, s, x, y, { size = 12, bold = false, color = INK, align = 'left', a = 1, halo = null } = {}) {
+    if (a <= 0) return
+    pen.font = `${bold ? 600 : 400} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    if (halo) {
+      pen.strokeStyle = halo
+      pen.lineWidth = 3.5
+      pen.lineJoin = 'round'
+      pen.strokeText(s, x, y)
+    }
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function round(pen, x, y, w, h, r) {
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)))
+  }
+  function oval(pen, x, y, rx, ry, fill, edge) {
+    pen.beginPath()
+    pen.ellipse(x, y, rx, ry, 0, 0, TAU)
+    pen.fillStyle = fill
+    pen.fill()
+    if (edge) {
+      pen.strokeStyle = edge
+      pen.lineWidth = 1.2
+      pen.stroke()
+    }
+  }
+
+  /* ---- 연골세포 한 개의 막 ---- */
+  const ZOOM = { x: 8, y: 34, w: 214, h: 298 }
+  const MEM = 146 // 막 가운데의 높이
+
+  function membrane(pen) {
+    const { x, w } = ZOOM
+    pen.fillStyle = 'rgba(236,208,168,0.55)'
+    pen.fillRect(x, MEM - 11, w, 22)
+    for (let i = 0; i < 27; i++) {
+      const cx = x + 3 + i * 8
+      for (const side of [-1, 1]) {
+        pen.strokeStyle = 'rgba(206,166,112,0.8)'
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.moveTo(cx - 1.4, MEM + side * 9)
+        pen.lineTo(cx - 1.4, MEM + side * 2)
+        pen.moveTo(cx + 1.4, MEM + side * 9)
+        pen.lineTo(cx + 1.4, MEM + side * 2)
+        pen.stroke()
+        pen.beginPath()
+        pen.arc(cx, MEM + side * 11, 3.4, 0, TAU)
+        pen.fillStyle = 'rgb(232,196,142)'
+        pen.fill()
+      }
+    }
+  }
+
+  /** 수용체 한 분자. side가 -1이면 고리가 왼쪽으로, 1이면 오른쪽으로 볼록하다. */
+  function receptor(pen, x, side, color, on, mutant) {
+    pen.strokeStyle = rgba(color)
+    pen.lineWidth = 4.6
+    pen.lineCap = 'butt'
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    pen.moveTo(x, MEM - 80)
+    for (const y of [MEM - 65, MEM - 45, MEM - 25]) {
+      pen.lineTo(x, y - 8)
+      pen.bezierCurveTo(x + side * 14, y - 9, x + side * 14, y + 9, x, y + 8)
+    }
+    pen.lineTo(x, MEM + 70)
+    pen.stroke()
+    round(pen, x - 5.5, MEM - 14, 11, 28, 4)
+    pen.fillStyle = rgba(tint(color, 0.8))
+    pen.fill()
+    pen.strokeStyle = '#fff'
+    pen.lineWidth = 1
+    pen.stroke()
+    if (mutant) {
+      // 380번 자리의 아르지닌
+      pen.beginPath()
+      pen.arc(x, MEM - 5, 4.2, 0, TAU)
+      pen.fillStyle = rgba(INK)
+      pen.fill()
+      pen.strokeStyle = '#fff'
+      pen.stroke()
+    }
+    for (const y of [MEM + 26, MEM + 47]) {
+      if (on > 0) {
+        pen.save()
+        pen.shadowColor = rgba(MARK, on)
+        pen.shadowBlur = 12 * P.k
+        round(pen, x - 8, y - 1, 16, 19, 4)
+        pen.fillStyle = rgba(MARK, on)
+        pen.fill()
+        pen.restore()
+      }
+      round(pen, x - 6.5, y, 13, 17, 3.5)
+      pen.fillStyle = rgba(color)
+      pen.fill()
+      if (on > 0) {
+        pen.globalAlpha *= on
+        oval(pen, x + side * 13, y + 8.5, 6.2, 6.2, rgba(MARK), rgba([190, 142, 24]))
+        text(pen, 'P', x + side * 13, y + 9, { size: 11, bold: true, align: 'center' })
+        pen.globalAlpha /= on
+      }
+    }
+  }
+
+  function fgf(pen, x, y, a = 1) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha *= a
+    oval(pen, x, y, 15, 10, rgba(tint(VIOLET, 0.42)), rgba(VIOLET))
+    text(pen, 'FGF', x, y + 0.5, { size: 11, bold: true, align: 'center' })
+    pen.restore()
+  }
+
+  function chondrocyte(pen, time, mutant, { L }) {
+    const { x, y, w, h } = ZOOM
+    pen.save()
+    pen.shadowColor = 'rgba(38,56,58,0.16)'
+    pen.shadowBlur = 8 * P.k
+    pen.shadowOffsetY = 2 * P.k
+    round(pen, x, y, w, h, 8)
+    pen.fillStyle = '#fff'
+    pen.fill()
+    pen.restore()
+    pen.save()
+    round(pen, x, y, w, h, 8)
+    pen.clip()
+    pen.fillStyle = 'rgb(226,239,238)' // 세포 안
+    pen.fillRect(x, MEM, w, h)
+    oval(pen, x + w / 2, y + h + 8, 98, P.narrow ? 47 : 58, 'rgb(203,222,224)', rgba(TEAL, 0.55))
+    membrane(pen)
+
+    const sway = (i) => 1.6 * Math.sin(time * 1.1 + i * 2.1)
+    const pairs = [
+      { c: x + 54, m: false, close: paired(time), on: fire(time), hold: bound(time) },
+      { c: x + 158, m: mutant, close: mutant ? mutPaired(time) : paired(time), on: mutant ? mutFire(time) : fire(time), hold: bound(time) },
+    ]
+    pairs.forEach((p, i) => {
+      const gap = mix(25, 11, p.close)
+      const color = p.m ? CORAL : TEAL
+      receptor(pen, p.c - gap + sway(i) * (1 - p.close), -1, color, p.on, p.m)
+      receptor(pen, p.c + gap + sway(i + 5) * (1 - p.close), 1, color, p.on, p.m)
+      if (p.m) return
+      // FGF는 위에서 내려와 고리 II와 III 사이에 앉고, 떨어지면 위로 물러난다.
+      const far = [p.c + (i ? 26 : -22) + 5 * Math.sin(time * 0.7 + i), y + 15 + 3 * Math.sin(time * 0.9 + i * 2)]
+      const come = Math.max(...PULSE.map(([a, b]) => phase(time, a - 1.4, a) * (1 - phase(time, b, b + 1.4))))
+      fgf(pen, mix(far[0], p.c, come), mix(far[1], MEM - 35, come))
+    })
+
+    const go = inNucleus(time, mutant)
+    const lit = Math.max(pairs[0].on, pairs[1].on)
+    ;[['MAPK', -1], ['STAT1', 1]].forEach(([name, side], i) => {
+      const cx = x + w / 2 + side * mix(27, 30, go) + 1.5 * Math.sin(time * 1.3 + i * 2) * (1 - go)
+      const cy = mix(MEM + 84, y + h - 31, go)
+      const live = Math.max(lit, go)
+      round(pen, cx - 24, cy - 9, 48, 18, 9)
+      pen.fillStyle = rgba(tint(BLUE, 0.3).map((v, k) => Math.round(mix(v, MARK[k], 0.85 * live))))
+      pen.fill()
+      pen.strokeStyle = rgba(BLUE)
+      pen.lineWidth = 1.2
+      pen.stroke()
+      text(pen, name, cx, cy + 0.5, { size: 11, bold: true, align: 'center' })
+    })
+    text(pen, L('핵', 'Nucleus'), x + w / 2, y + h - 11, { size: 11.5, align: 'center' })
+
+    // 이름표
+    if (mutant) {
+      const tx = x + w / 2 + 1
+      text(pen, 'G380R', tx, MEM - 5, { size: 11.5, bold: true, color: [176, 70, 50], align: 'center', halo: 'rgba(255,255,255,0.95)' })
+    }
+    text(pen, 'FGFR3', x + w / 2, y + 17, { size: 12, bold: true, align: 'center' })
+    pen.restore()
+  }
+
+  /* ---- 긴뼈 끝의 성장판 ---- */
+  const AXIS = 283
+  const HALF = 40
+
+  function longBone(pen, time, mutant, { L }) {
+    const up = grown(time, mutant)
+    const FLOOR = P.h - 6
+    const lower = FLOOR - P.stub - up // 성장판의 아래 끝
+    const upper = lower - PLATE
+    P.tops[+mutant] = upper - 40
+
+    // 뼈몸통
+    pen.save()
+    round(pen, ZOOM.x + ZOOM.w + 2, 30, 120, FLOOR - 30, 0)
+    pen.clip()
+    pen.beginPath()
+    pen.moveTo(AXIS - HALF, lower)
+    pen.bezierCurveTo(AXIS - HALF, lower + 26, AXIS - 29, lower + 32, AXIS - 28, lower + 62)
+    pen.lineTo(AXIS - 28, FLOOR + 6)
+    pen.lineTo(AXIS + 28, FLOOR + 6)
+    pen.lineTo(AXIS + 28, lower + 62)
+    pen.bezierCurveTo(AXIS + 29, lower + 32, AXIS + HALF, lower + 26, AXIS + HALF, lower)
+    pen.closePath()
+    pen.fillStyle = rgba(BONE)
+    pen.fill()
+    pen.strokeStyle = rgba(BONE_EDGE)
+    pen.lineWidth = 1.6
+    pen.stroke()
+    pen.clip()
+    // 해면뼈의 무늬. 뼈에 붙어 있으므로 바닥을 기준으로 그린다
+    const r = seeded(5)
+    pen.fillStyle = rgba(BONE_EDGE, 0.32)
+    for (let i = 0; i < 90; i++) {
+      const px = AXIS - HALF + 2 * HALF * r()
+      const py = FLOOR - 200 * r()
+      const rx = 2 + 2.4 * r()
+      if (py < lower + 5) continue
+      pen.beginPath()
+      pen.ellipse(px, py, rx, rx * 1.7, 0.4 * (r() - 0.5), 0, TAU)
+      pen.fill()
+    }
+    pen.restore()
+
+    // 뼈끝
+    pen.beginPath()
+    pen.moveTo(AXIS - HALF, upper - 8)
+    pen.bezierCurveTo(AXIS - HALF - 4, upper - 36, AXIS - 24, upper - 44, AXIS, upper - 36)
+    pen.bezierCurveTo(AXIS + 24, upper - 44, AXIS + HALF + 4, upper - 36, AXIS + HALF, upper - 8)
+    pen.closePath()
+    pen.fillStyle = rgba(BONE)
+    pen.fill()
+    pen.strokeStyle = rgba(BONE_EDGE)
+    pen.lineWidth = 1.6
+    pen.stroke()
+
+    // 연골 바탕
+    round(pen, AXIS - HALF, upper - 8, 2 * HALF, PLATE + 8, 3)
+    pen.fillStyle = 'rgb(209,227,231)'
+    pen.fill()
+    pen.strokeStyle = rgba(BLUE, 0.55)
+    pen.lineWidth = 1.2
+    pen.stroke()
+
+    // 세포 기둥
+    const born = up / TALL
+    for (let c = 0; c < 5; c++) {
+      const cx = AXIS + (c - 2) * 15.6
+      const g = born + [0.1, 0.62, 0.34, 0.86, 0.5][c]
+      const f = g % 1
+      for (let i = 0; i <= LAST; i++) {
+        const s = f + i // 막 갈라져 나온 세포는 0에서 1 사이
+        const a = 1 - phase(s, LAST - 0.7, LAST)
+        if (a <= 0) continue
+        const bottom = upper + depth(s)
+        const top = upper + depth(s - 1)
+        const hh = bottom - top - 1.3
+        if (hh < 0.8) continue
+        const ww = mix(13, 13.6, phase(s, 6, 9))
+        round(pen, cx - ww / 2, top + 0.6, ww, hh, mix(2.6, 5, phase(s, 6, 9)))
+        const fresh = 1 - phase(s, 0.7, 1.5)
+        pen.fillStyle = rgba([150, 192, 190].map((v, k) => Math.round(mix(mix(v, 226, 0.55 * phase(s, 6, 9)), MARK[k], fresh))), a)
+        pen.fill()
+        pen.strokeStyle = rgba(TEAL, 0.75 * a)
+        pen.lineWidth = 0.9
+        pen.stroke()
+        if (hh > 3) oval(pen, cx, top + 0.6 + hh / 2, mix(2.4, 2.8, phase(s, 6, 9)), Math.min(2.8, hh * 0.3), rgba(TEAL, a))
+      }
+    }
+
+    // 확대한 세포의 자리
+    const ty = upper + 17
+    const tx = AXIS - 2 * 15.6
+    pen.strokeStyle = rgba(INK, 0.55)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.moveTo(ZOOM.x + ZOOM.w, ZOOM.y + 6)
+    pen.lineTo(tx - 8.5, ty - 5)
+    pen.moveTo(ZOOM.x + ZOOM.w, ZOOM.y + ZOOM.h - 6)
+    pen.lineTo(tx - 8.5, ty + 5)
+    pen.stroke()
+    round(pen, tx - 8.5, ty - 5, 17, 10, 4)
+    pen.lineWidth = 1.6
+    pen.strokeStyle = rgba(INK)
+    pen.stroke()
+
+    // 성장판의 범위
+    const right = AXIS + HALF + 5
+    pen.strokeStyle = rgba(BLUE)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.moveTo(right, upper - 6)
+    pen.lineTo(right + 3, upper - 6)
+    pen.lineTo(right + 3, lower - 1)
+    pen.lineTo(right, lower - 1)
+    pen.stroke()
+    pen.save()
+    pen.translate(right + 11, (upper + lower) / 2 - 3)
+    pen.rotate(Math.PI / 2)
+    text(pen, L('성장판', 'Growth plate'), 0, 0, { size: 11.5, bold: true, align: 'center' })
+    pen.restore()
+    text(pen, L('뼈', 'Bone'), AXIS, FLOOR - 14, { size: 11.5, bold: true, align: 'center', halo: rgba(BONE) })
+  }
+
+  function header(pen, mutant, { L }) {
+    ;[TEAL, mutant ? CORAL : TEAL].forEach((c, i) => {
+      round(pen, 9 + i * 25, 12, 21, 9, 4.5)
+      pen.fillStyle = rgba(c)
+      pen.fill()
+    })
+    text(pen, mutant ? L('정상 사본 하나와 G380R 사본 하나', 'One normal copy, one G380R copy') : L('정상 사본 둘', 'Two normal copies'), 64, 17, { size: 13.5, bold: true })
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 588] : [722, 344]),
+    setup(view) {
+      setup(view)
+      P.font = view.font
+    },
+    paint(pen, time, view) {
+      P.k = pen.getTransform().a
+      P.tops = []
+      pen.globalAlpha = 1
+      pen.fillStyle = '#e9eeee'
+      pen.fillRect(0, 0, P.W, P.H)
+      for (const mutant of [false, true]) {
+        const [x, y] = P.at[+mutant]
+        pen.save()
+        pen.translate(x, y)
+        header(pen, mutant, view)
+        longBone(pen, time, mutant, view)
+        chondrocyte(pen, time, mutant, view)
+        if (mutant) {
+          // 정상인 쪽 뼈의 끝을 점선으로 견준다
+          const a = phase(time, COMPARE, COMPARE + 0.8)
+          if (a > 0) {
+            const ny = P.tops[0]
+            pen.strokeStyle = rgba(TEAL, a)
+            pen.lineWidth = 1.5
+            pen.setLineDash([4, 3])
+            pen.beginPath()
+            pen.moveTo(AXIS - 48, ny)
+            pen.lineTo(AXIS + 48, ny)
+            pen.stroke()
+            pen.setLineDash([])
+            text(pen, view.L('정상 길이', 'Normal length'), AXIS, ny - 9, { size: 11, color: TEAL, align: 'center', a })
+          }
+          const veil = 0.78 * (1 - phase(time, SECOND - 0.6, SECOND + 0.6))
+          if (veil > 0) {
+            pen.fillStyle = `rgba(233,238,238,${veil})`
+            pen.fillRect(-3, 28, W0 + 6, P.h)
+          }
+        }
+        pen.restore()
+      }
+    },
+    caption(time, { L }) {
+      if (time < 2.6) return L('연골세포의 막에 FGFR3 수용체가 있다. 성장판에서는 연골세포가 분열해 기둥을 이루고, 아래쪽 세포가 뼈로 바뀌면서 뼈가 길어진다.', 'FGFR3 receptors sit in the membrane of a chondrocyte. In the growth plate, chondrocytes divide and form columns, and the bone gets longer as the lowest cells are replaced by bone.')
+      if (time < 7.4) return L('FGF가 붙으면 두 수용체가 짝을 이루고 서로를 활성화한다. MAPK와 STAT1로 신호가 전해져 분열이 느려진다.', 'When FGF binds, two receptors pair and activate each other. The signal passes through MAPK and STAT1, and cell division slows down.')
+      if (time < SECOND) return L('FGF가 떨어지면 수용체가 갈라지고 신호가 꺼진다. 분열이 다시 빨라진다.', 'When FGF leaves, the receptors separate and the signal stops. Division speeds up again.')
+      if (time < PART[1] + 1.4) return L('G380R 사본에서 나온 수용체(붉은색)는 FGF가 없어도 짝을 이루고 신호를 보낸다.', 'Receptors made from the G380R copy (red) pair and send the signal even without FGF.')
+      if (time < 20.4) return L('정상 사본에서 나온 수용체는 여전히 FGF를 따라 켜지고 꺼진다. 그러나 그 수용체가 꺼져도 G380R 수용체의 신호는 남는다.', 'Receptors from the normal copy still switch on and off with FGF. But when they are off, the signal from the G380R receptors remains.')
+      if (time < COMPARE) return L('정상 사본은 이 신호를 끌 수 없다. 그래서 G380R 사본이 있는 성장판에서는 연골세포가 계속 느리게 분열한다.', 'The normal copy cannot turn this signal off. So chondrocytes in the growth plate with G380R keep dividing slowly.')
+      return L('같은 시간이 지난 뒤 뼈가 더 짧다. 변이 사본 하나로 충분하므로 우성이다. 속도와 길이는 설명을 위한 값이다.', 'After the same time, the bone is shorter. One mutated copy is enough, so the allele is dominant. The speeds and lengths are illustrative.')
+    },
+    alt: ({ L }) =>
+      L(
+        '정상 사본이 둘인 연골세포에서는 FGF가 붙어 있는 동안만 FGFR3 수용체가 짝을 이루어 분열을 늦춘다. G380R 사본이 하나 있으면 그 수용체가 FGF 없이도 짝을 이루어 신호가 꺼지지 않고, 같은 시간 뒤에 뼈가 더 짧다.',
+        'In a chondrocyte with two normal copies, FGFR3 receptors pair and slow cell division only while FGF is bound. With one G380R copy, its receptors pair without FGF, the signal never stops, and the bone is shorter after the same time.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

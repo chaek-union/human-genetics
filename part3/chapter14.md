@@ -53,6 +53,14 @@ Think of it like a car alarm that goes off even when nobody's trying to break in
 
 Here's the key: achondroplasia is a **dominant disorder**. You only need one mutated copy of FGFR3 to have the condition. Even though you also have one perfectly normal copy inherited from your other parent, that normal copy can't compensate. The mutant receptor is so overactive that it dominates the situation—hence "dominant allele."
 
+<iframe src="../assets/animations/fgfr3-always-on.html" title="Receptors made from one G380R copy keep signaling without FGF, and the bone grows less" loading="lazy" style="display:block;width:100%;height:440px;margin:1.5em 0 1em;border:0">
+
+![Receptors made from one G380R copy keep signaling without FGF, and the bone grows less](../assets/animations/fgfr3-always-on.png)
+
+</iframe>
+
+The animation compares the same stretch of time in two people. In the first, both FGFR3 copies are normal: receptors pair and send the signal only while FGF is bound, and chondrocytes divide quickly again when FGF leaves. In the second, half of the receptors come from the G380R copy. These pair without FGF, so MAPK and STAT1 signaling continues even when the normal receptors are off. The normal copy works as it should, but it has no way to stop this signal. The growth plate therefore adds fewer cells, and the bone ends up shorter. The speeds and lengths are illustrative.
+
 ## Dominant Alleles and Marfan Syndrome
 
 Let's look at the flip side: a dominant disorder that makes people taller instead of shorter. Marfan syndrome is an autosomal dominant disorder affecting connective tissue—the material that holds your body together. People with Marfan syndrome are usually much taller than average: adult males often exceed 190 cm (about 6 feet 3 inches), while females typically reach 175–180 cm (5 feet 9 inches to 5 feet 11 inches) or more.
@@ -80,6 +88,14 @@ FBN1 mutations are **dominant alleles**—one bad copy is enough to cause Marfan
 It turns out fibrillin-1 has a second job beyond structural support: it regulates a signaling molecule called **TGF-β** (transforming growth factor beta). Normally, fibrillin-1 microfibrils capture and sequester TGF-β, keeping it in check. When fibrillin-1 is defective, TGF-β escapes this regulation and becomes overactive.
 
 Excessive TGF-β signaling promotes abnormal growth in connective tissues, including bones. It drives long bone elongation beyond normal limits, resulting in the tall stature and elongated limbs characteristic of Marfan syndrome. So even though you have one normal FBN1 copy, the defective copy disrupts the scaffolding and unleashes too much TGF-β—enough to override the normal copy's function. That's why it's dominant.
+
+<iframe src="../assets/animations/fibrillin-tgfb.html" title="Microfibrils that contain mutated fibrillin-1 break and release TGF-β, and the long bone grows more" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
+
+![Microfibrils that contain mutated fibrillin-1 break and release TGF-β, and the long bone grows more](../assets/animations/fibrillin-tgfb.png)
+
+</iframe>
+
+The animation shows why one normal FBN1 copy does not protect the tissue. Fibrillin-1 molecules from both copies are built into the same microfibrils. When all of the molecules are normal, the fibers stay whole and hold TGF-β, wrapped in LAP and tied down by LTBP, away from its receptors. When mutated molecules are mixed in, the fibers break and TGF-β is released. It binds its receptors, phosphorylated Smad enters the nucleus, and the long bone grows beyond the normal length. The number of fibers and the bone lengths are illustrative.
 
 ![Coelho2020-CellSignal-Fig4](../assets/figures/Coelho2020-CellSignal-Fig4.jpg)
 
