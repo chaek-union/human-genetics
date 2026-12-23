@@ -131,6 +131,14 @@ The key insight: **variant** and **genotype** are different concepts. A **varian
 
 One variant, many genotypes. The variant is population-level. The genotypes are individual-level.
 
+The animation below builds this row from aligned reads. The variant caller counts the bases at one position in Alice's reads and calls 0/1. Bob's and Carol's reads at the same position give 1/1 and 0/0, and each person adds a column to the same row. AC, AN, and AF are then counted from the three genotypes. The reads are simulated.
+
+<iframe src="../assets/animations/reads-to-vcf.html" title="How aligned reads become one VCF row and three genotypes" loading="lazy" style="display:block;width:100%;height:495px;margin:1.5em 0 1em;border:0">
+
+![How aligned reads become one VCF row and three genotypes](../assets/animations/reads-to-vcf.png)
+
+</iframe>
+
 ---
 
 ## Joint Genotyping: Complete Data
@@ -144,6 +152,14 @@ Think of it like taking attendance. If you call out names individually and only 
 Joint genotyping ensures that every site in the VCF has a genotype entry for every sample. If Alice is 0/1, Bob is 1/1, and Carol is 0/0, all three genotypes appear in the file. That way, when you calculate AC and AN, you're using complete data.
 
 Without joint genotyping, Carol's 0/0 genotype might not be recorded, leading to incorrect allele frequency calculations. With joint genotyping, Carol's 0/0 is explicit, so you correctly calculate AF=0.5 (3 out of 6 alleles).
+
+The animation below adds two more sites to the same three people. Calling each person separately leaves blanks in the merged table, and a blank does not say why it is empty. Joint genotyping returns to the reads for each blank. If the reads there match the reference, the genotype is 0/0. If there are no reads, it is ./. and does not count toward AN. The reads are simulated.
+
+<iframe src="../assets/animations/joint-genotyping.html" title="How joint genotyping tells 0/0 from missing data" loading="lazy" style="display:block;width:100%;height:493px;margin:1.5em 0 1em;border:0">
+
+![How joint genotyping tells 0/0 from missing data](../assets/animations/joint-genotyping.png)
+
+</iframe>
 
 Joint genotyping is standard practice for population-scale sequencing projects like gnomAD, UK Biobank, and All of Us.
 
@@ -181,6 +197,14 @@ The explosive growth of genetic variation data has created unprecedented challen
 ### The Scaling Challenge
 
 VCF faces a fundamental scaling problem: when new samples are added to a multi-sample VCF, you need to add rows for newly-observed variants, but you also need to update all existing rows to indicate that old samples did not contain the new variants. These updates expand the data held by all other samples, making file size grow superlinearly—faster than just linearly with sample count.
+
+The animation below adds simulated people one at a time to a dense and a sparse file. Each new person brings a column and a few rows for variants not seen before. In every new row, the dense file must also write 0/0 for everyone who was already there, so it grows in two directions at once. The sparse file writes only the genotypes that differ from the reference.
+
+<iframe src="../assets/animations/dense-sparse.html" title="How dense and sparse VCF files grow as people are added" loading="lazy" style="display:block;width:100%;height:491px;margin:1.5em 0 1em;border:0">
+
+![How dense and sparse VCF files grow as people are added](../assets/animations/dense-sparse.png)
+
+</iframe>
 
 For example, exporting data from gnomAD (the Genome Aggregation Database) to VCF is in the petabyte range. Doubling the size of gnomAD would make export and interchange in VCF format completely infeasible. This isn't just an inconvenience—it makes workflows slower and sharing files more time-consuming and resource-expensive.
 

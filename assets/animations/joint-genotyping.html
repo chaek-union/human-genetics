@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How joint genotyping tells 0/0 from missing data</title>
+</head>
+<body>
+<noscript><img src="joint-genotyping.png" alt="Reads of three people above a VCF table. Blank genotypes are resolved to 0/0 where reads support the reference and to ./. where there are no reads" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 24장. 표본별 호출의 빈칸과 joint genotyping.
+ *
+ * 표본마다 따로 호출하면 그 사람에게 변이가 있는 자리만 적힌다. 세 파일을 합치면 빈칸이 생기고,
+ * 빈칸을 빼고 계산한 AF는 부풀려진다. joint genotyping은 빈칸마다 그 사람의 리드로 돌아가 센다.
+ * 참조 염기의 리드가 있으면 0/0, 리드가 없으면 ./.이다. 첫 자리는 본문의 Alice, Bob, Carol 예와 같다.
+ * 리드는 난수로 만든 모의 데이터이고 유전형, AC, AN, AF는 그려진 리드에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const MONO = "ui-monospace, Menlo, Consolas, 'PyeojinGothic', 'Apple SD Gothic Neo', monospace"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const deep = (c) => c.map((v) => v * 0.78)
+
+  const SPAN = 460 // 그리는 구간(염기)
+  const LEN = 150 // 리드 길이
+  const ERROR = 0.002
+  const SITES = [
+    { at: 90, pos: 1234567, ref: 'A', alt: 'T' },
+    { at: 230, pos: 1234707, ref: 'G', alt: 'A' },
+    { at: 370, pos: 1234847, ref: 'C', alt: 'T' },
+  ]
+  // 두 염색체 사본이 지닌 대립유전자(0은 REF, 1은 ALT). Bob의 둘째 자리는 리드가 닿지 않는다.
+  // seed는 아래 조건에 맞는 표본을 미리 찾아 둔 난수 씨앗이다.
+  const PEOPLE = [
+    { name: 'Alice', copies: [[0, 0, 0], [1, 0, 0]], want: '0/1 0/0 0/0', seed: 85858 },
+    { name: 'Bob', copies: [[1, 0, 1], [1, 0, 0]], gap: 1, want: '1/1 ./. 0/1', seed: 11 },
+    { name: 'Carol', copies: [[0, 1, 0], [0, 0, 0]], want: '0/0 0/1 0/0', seed: 28619 },
+  ]
+  const MAXROW = 11
+
+  // 시각(초)
+  const FALL = 0.7
+  const DROP = [0.2, 3]
+  const CALL = 3.8 // 사람마다 자기 변이를 적는 때
+  const MERGE = 9
+  const BLANK = 10.8
+  const ASK = 14.6 // 빈칸마다 리드로 돌아가는 때
+  const STAY = [2.7, 1.6, 3.6, 1.5, 1.5] // 빈칸마다 머무는 시간
+  const CLOSE = 26
+  const END = 32
+
+  function call(ref, alt) {
+    if (!(ref + alt)) return './.'
+    const like = [ERROR, 0.5, 1 - ERROR].map((p) => ref * Math.log10(1 - p) + alt * Math.log10(p))
+    return ['0/0', '0/1', '1/1'][like.indexOf(Math.max(...like))]
+  }
+  function sample(person, order) {
+    for (let seed = person.seed; ; seed++) {
+      const random = seeded(seed * 11 + order * 100019)
+      const reads = []
+      for (let i = 0; i < 38; i++) {
+        const start = Math.floor(random() * (SPAN + LEN)) - LEN
+        const copy = random() < 0.5 ? 0 : 1
+        const hit = SITES.map((s) => start <= s.at && s.at < start + LEN)
+        if (person.gap !== undefined && hit[person.gap]) continue
+        // 자리 표시가 리드 끝에 걸치지 않게 한다.
+        if (SITES.some((s) => Math.abs(start - s.at) < 16 || Math.abs(start + LEN - s.at) < 16)) continue
+        reads.push({ start, end: start + LEN, copy, hit })
+      }
+      const n = SITES.map((_, k) => [0, 1].map((v) => reads.filter((r) => r.hit[k] && person.copies[r.copy][k] === v).length))
+      const gt = n.map(([a, b]) => call(a, b))
+      if (gt.join(' ') !== person.want) continue
+      const depth = n.map(([a, b]) => a + b)
+      if (depth.some((d, k) => k !== person.gap && (d < 8 || d > 10)) || n.some(([a, b], k) => gt[k] === '0/1' && Math.min(a, b) < 3)) continue
+      const rows = []
+      for (const r of reads) {
+        let row = 0
+        while (rows[row] && rows[row].some((q) => r.start < q.end + 8 && q.start < r.end + 8)) row++
+        ;(rows[row] ||= []).push(r)
+        r.row = row
+      }
+      if (rows.length > MAXROW) continue
+      reads.forEach((r, i) => (r.t = mix(DROP[0], DROP[1] - FALL, i / (reads.length - 1))))
+      return { ...person, reads, n, gt, depth }
+    }
+  }
+  const DATA = PEOPLE.map(sample)
+
+  /** 적힌 유전형만으로 AC, AN, AF를 센다. ./.는 세지 않는다. */
+  function info(list) {
+    const alleles = list.filter((g) => g && g !== './.').flatMap((g) => g.split('/').map(Number))
+    const ac = alleles.filter((v) => v === 1).length
+    return { ac, an: alleles.length, af: String(Number((ac / alleles.length).toPrecision(2))) }
+  }
+  // 따로 호출한 파일에는 변이가 있는 자리만 적힌다.
+  const OWN = DATA.map((p) => p.gt.map((g) => g.includes('1')))
+  const ALONE = SITES.map((_, k) => info(DATA.map((p, s) => (OWN[s][k] ? p.gt[k] : null))))
+  const JOINT = SITES.map((_, k) => info(DATA.map((p) => p.gt[k])))
+  // 빈칸을 한 줄씩 되짚는다. 첫 자리의 Carol, 다음 줄의 Alice와 Bob, 셋째 줄의 순서다.
+  const QUEUE = SITES.flatMap((_, k) => DATA.map((_, s) => ({ s, k })).filter(({ s, k }) => !OWN[s][k]))
+  QUEUE.forEach((q, i) => {
+    q.t = i ? QUEUE[i - 1].t + STAY[i - 1] : ASK
+    q.d = STAY[i]
+  })
+  const asked = (s, k) => QUEUE.find((q) => q.s === s && q.k === k)
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    const px = narrow ? [8, 122, 236] : [222, 389, 556]
+    const pw = narrow ? 106 : 152
+    const rowH = 12
+    const top = 28
+    const floor = top + MAXROW * rowH + 4
+    const sheet = floor + 34
+    const line = narrow ? 60 : 50
+    P = { narrow, px, pw, unit: pw / SPAN, rowH, top, floor, sheet, line, head: 24, font: view.font, W: narrow ? 350 : 722, H: narrow ? 422 : 396 }
+  }
+  const X = (s, at) => P.px[s] + at * P.unit
+  const Y = (row) => P.floor - 8 - P.rowH * row
+  const cellX = (s) => P.px[s] + P.pw / 2
+  const cellY = (k) => P.sheet + P.head + P.line * k + (P.narrow ? 38 : 23)
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, mono = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${mono ? MONO : P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function tile(pen, cx, cy, base, alpha = 1, w = 11.5, h = 11, size = 11) {
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 1.6)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+  function card(pen, x, y, w, h, alpha) {
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = 12
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 3)
+    pen.fill()
+    pen.restore()
+  }
+
+  /** 지금 보는 사람과 자리의 밝기 */
+  function light(time, s, k) {
+    const q = asked(s, k)
+    if (q) return phase(time, q.t, q.t + 0.3) * (1 - phase(time, q.t + q.d - 0.25, q.t + q.d))
+    return OWN[s][k] ? phase(time, CALL + 0.7 * k, CALL + 0.7 * k + 0.3) * (1 - phase(time, CALL + 0.7 * k + 1.5, CALL + 0.7 * k + 1.9)) : 0
+  }
+
+  function panel(pen, time, s) {
+    const { px, pw, top, floor, rowH, unit } = P
+    const p = DATA[s]
+    text(pen, px[s], 18, p.name, 1, { size: 13.5, weight: 600 })
+    pen.save()
+    pen.beginPath()
+    pen.rect(px[s] - 1, top - 4, pw + 2, floor - top + 30)
+    pen.clip()
+    SITES.forEach((site, k) => {
+      const v = light(time, s, k)
+      if (v <= 0) return
+      pen.fillStyle = rgba(MARK, 0.85 * v)
+      pen.fillRect(X(s, site.at) - 8, top - 2, 16, floor - top + 20)
+    })
+    for (const r of p.reads) {
+      if (time < r.t) continue
+      const e = clamp((time - r.t) / FALL)
+      const y = mix(top - 10, Y(r.row), 1 - (1 - e) ** 2)
+      const a = clamp(e * 4)
+      pen.fillStyle = `rgba(255,255,255,${0.9 * a})`
+      pen.strokeStyle = rgba(INK, 0.34 * a)
+      pen.lineWidth = 0.8
+      pen.beginPath()
+      pen.roundRect(X(s, r.start), y - rowH / 2 + 1, LEN * unit, rowH - 2, 3)
+      pen.fill()
+      pen.stroke()
+      SITES.forEach((site, k) => r.hit[k] && tile(pen, X(s, site.at), y, p.copies[r.copy][k] ? site.alt : site.ref, a))
+    }
+    // 참조 유전체
+    pen.fillStyle = rgba(INK, 1)
+    pen.fillRect(px[s], floor + 3, pw, 6)
+    for (const site of SITES) tile(pen, X(s, site.at), floor + 6, site.ref, 1, 14, 15, 12)
+    pen.restore()
+  }
+
+  /** 유전형 글자. 0은 REF 염기의 색, 1은 ALT 염기의 색 */
+  function genotype(pen, cx, y, g, k, alpha, size) {
+    if (alpha <= 0) return
+    pen.font = `700 ${size}px ${MONO}`
+    const w = pen.measureText('0').width
+    ;[...g].forEach((c, i) => text(pen, cx + w * (i - 1.5), y, c, alpha, { size, weight: 700, mono: true, color: c === '0' ? deep(BASE[SITES[k].ref]) : c === '1' ? deep(BASE[SITES[k].alt]) : INK }))
+  }
+
+  function paint(pen, time, { L }) {
+    const { narrow, W, sheet, line, head, px, pw, floor } = P
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, P.H)
+    for (let s = 0; s < 3; s++) panel(pen, time, s)
+    if (!narrow) {
+      text(pen, 14, floor + 10, L('참조 유전체', 'Reference genome'), 1, { size: 12, weight: 600 })
+      text(pen, 14, 100, L('정렬된 리드', 'Aligned reads'), 1, { size: 12, weight: 600 })
+    }
+
+    const merge = phase(time, MERGE, MERGE + 1.1)
+    const size = narrow ? 11 : 12
+    pen.font = `400 ${size}px ${MONO}`
+    const c = pen.measureText('0').width
+
+    // 합친 VCF
+    const mx = narrow ? 5 : 12
+    if (merge > 0) {
+      const w0 = P.px[2] + pw + (narrow ? 0 : 4) - mx + 4
+      const h = head + line * 3 + (narrow ? 4 : 2)
+      card(pen, mx, sheet, narrow ? W - 10 : w0, h, merge)
+      const hx = narrow ? [14] : [22, 22 + 8.2 * c, 22 + 12 * c]
+      if (narrow) text(pen, 14, sheet + 16, 'POS', 0.62 * merge, { size, mono: true })
+      else ['POS', 'REF', 'ALT'].forEach((n, i) => text(pen, hx[i], sheet + 16, n, 0.62 * merge, { size, mono: true }))
+      PEOPLE.forEach((p, s) => text(pen, cellX(s), sheet + 16, p.name, 0.62 * merge, { size, mono: true, align: 'center' }))
+      SITES.forEach((site, k) => {
+        const y = sheet + head + line * k
+        pen.fillStyle = rgba(INK, 0.14 * merge)
+        pen.fillRect(mx, y, narrow ? W - 10 : w0, 1)
+        const y1 = y + (narrow ? 16 : 19)
+        text(pen, 14 + (narrow ? 0 : 8), y1, String(site.pos), merge, { size, mono: true })
+        const rx = narrow ? [14 + 8.7 * c, 14 + 10.9 * c] : [hx[1] + 1.4 * c, hx[2] + 1.4 * c]
+        tile(pen, rx[0], y1 - 4, site.ref, merge, 13, 14, 12)
+        tile(pen, rx[1], y1 - 4, site.alt, merge, 13, 14, 12)
+
+        // INFO: 처음에는 적힌 유전형만으로, 되짚은 뒤에는 모두로 센다.
+        const qs = QUEUE.filter((q) => q.k === k)
+        const last = Math.max(...qs.map((q) => q.t)) + 1.5
+        const known = DATA.map((p, s) => (OWN[s][k] || time > asked(s, k).t + 1.1 ? p.gt[k] : null))
+        const v = info(known)
+        const ia = phase(time, BLANK + 0.4 + 0.3 * k, BLANK + 0.9 + 0.3 * k)
+        const ix = narrow ? 14 + 12.8 * c : 22
+        const iy = narrow ? y1 : y1 + 19
+        const f = Math.max(...qs.map((q) => flash(time, q.t + 1.1, 1)), 0)
+        const str = `AC=${v.ac};AN=${v.an};AF=${v.af}`
+        if (f > 0.02) {
+          pen.fillStyle = rgba(MARK, 0.7 * f)
+          pen.fillRect(ix - 2, iy - 11, str.length * c + 4, 15)
+        }
+        text(pen, ix, iy, str, ia, { size, mono: true, weight: 600 })
+        // 고쳐진 AF 옆에 앞의 값을 남긴다.
+        const old = ALONE[k].af
+        const oa = old === JOINT[k].af ? 0 : phase(time, last, last + 0.5)
+        if (oa > 0) {
+          const ox = ix + (str.length + 0.8) * c
+          text(pen, ox, iy, old, 0.6 * oa, { size, mono: true })
+          pen.fillStyle = rgba(INK, 0.6 * oa)
+          pen.fillRect(ox - 1, iy - 4.4, old.length * c + 2, 1.2)
+        }
+      })
+    }
+
+    // 사람마다 따로 쓴 VCF가 합친 표의 칸으로 옮겨 간다.
+    const ow = narrow ? 106 : 152
+    DATA.forEach((p, s) => {
+      const on = phase(time, 0.1, 0.8)
+      const y0 = sheet + (narrow ? 26 : 22)
+      if (on > 0 && merge < 1) {
+        card(pen, px[s], y0, ow, 62, on * (1 - merge))
+        text(pen, px[s], y0 - 7, `${p.name}.vcf`, on * (1 - merge), { size: 11.5, mono: true, weight: 600 })
+      }
+      let n = 0
+      SITES.forEach((site, k) => {
+        if (!OWN[s][k]) return
+        const a = phase(time, CALL + 0.7 * k + 0.5, CALL + 0.7 * k + 0.9)
+        const y = y0 + 23 + 22 * n++
+        text(pen, px[s] + 9, y, String(site.pos), a * (1 - merge), { size, mono: true })
+        genotype(pen, mix(px[s] + ow - 22, cellX(s), merge), mix(y, cellY(k), merge), p.gt[k], k, a, mix(size + 1, 16, merge))
+      })
+    })
+
+    // 빈칸과 그 답
+    QUEUE.forEach(({ s, k, t, d: stay }) => {
+      const [x, y] = [cellX(s), cellY(k)]
+      const blank = phase(time, BLANK, BLANK + 0.5) * (1 - phase(time, t + 0.6, t + 0.9))
+      const lit = phase(time, t, t + 0.3) * (1 - phase(time, t + stay - 0.25, t + stay))
+      const w = narrow ? 66 : 76
+      if (lit > 0) {
+        pen.fillStyle = rgba(MARK, 0.85 * lit)
+        pen.beginPath()
+        pen.roundRect(x - w / 2, y - 18, w, 38, 3)
+        pen.fill()
+      }
+      if (blank > 0) {
+        pen.strokeStyle = rgba(INK, 0.55 * blank)
+        pen.lineWidth = 1.2
+        pen.setLineDash([4, 3])
+        pen.beginPath()
+        pen.roundRect(x - 23, y - 15, 46, 22, 3)
+        pen.stroke()
+        pen.setLineDash([])
+        text(pen, x, y + 1.5, '?', blank, { size: 14, weight: 700, align: 'center' })
+      }
+      const e = phase(time, t + 0.8, t + 1.2)
+      genotype(pen, x, y, DATA[s].gt[k], k, e, 16)
+      const d = DATA[s].depth[k]
+      text(pen, x, y + 15, d ? L(`리드 ${d}개`, `${d} reads`) : L('리드 없음', 'no reads'), e, { size: 11.5, align: 'center', weight: d ? 400 : 700 })
+    })
+  }
+
+  const [one, two] = [ALONE[0], JOINT[0]]
+  const [carol, bob] = [DATA[2], DATA[1]]
+  const empty = QUEUE.find((q) => q.s === 1)
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 422] : [722, 396]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < CALL - 0.5) return L('세 사람의 리드가 같은 구간에 붙었다. 이 구간에는 사람마다 염기가 다를 수 있는 자리가 셋 있다.', 'Reads of three people align to the same stretch, which contains three sites where people can differ.')
+      if (time < MERGE - 0.3) return L('한 사람씩 따로 호출하면 그 사람에게 변이가 있는 자리만 파일에 적힌다.', 'When each person is called separately, only the sites where that person carries a variant are written to the file.')
+      if (time < ASK - 0.4) return L(`세 파일을 합치면 빈칸이 생긴다. 첫 자리에서 Carol이 빠져 AF가 ${one.ac}/${one.an}=${one.af}로 부풀려진다.`, `Merging the files leaves blanks. At the first site Carol is not counted, so AF is inflated to ${one.ac}/${one.an}=${one.af}.`)
+      if (time < empty.t - 0.1) return L(`Joint genotyping은 세 사람의 리드를 함께 본다. 첫 자리에서 Carol의 리드 ${carol.depth[0]}개는 모두 A이다. 0/0으로 적으면 AF는 ${two.ac}/${two.an}=${two.af}이다.`, `Joint genotyping looks at everyone's reads together. All ${carol.depth[0]} of Carol's reads at the first site carry A. With 0/0 recorded for Carol, AF is ${two.ac}/${two.an}=${two.af}.`)
+      if (time < empty.t + empty.d) return L('Bob의 둘째 자리에는 리드가 하나도 없다. 유전형을 알 수 없으므로 ./.로 적고 AN에서 뺀다.', 'Bob has no reads at the second site. The genotype is unknown, so it is written as ./. and left out of AN.')
+      if (time < CLOSE) return L('셋째 자리에서도 Alice와 Carol의 빈칸을 리드로 확인해 채운다.', "At the third site too, Alice's and Carol's blanks are filled by checking their reads.")
+      return L('빈칸은 두 가지 뜻이었다. 0/0은 읽어 보니 참조와 같다는 뜻이고, ./.는 읽지 못했다는 뜻이다. 모의 데이터.', 'The blanks hid two different things: 0/0 means the site was read and matches the reference; ./. means it could not be read. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        `세 사람의 정렬된 리드 아래에 VCF 표가 있다. 따로 호출한 파일을 합쳤을 때 비어 있던 칸이, 참조 염기의 리드가 있으면 0/0, 리드가 없으면 ./.로 채워진다. 첫 자리의 AF는 ${one.af}에서 ${two.af}로 고쳐진다.`,
+        `A VCF table below the aligned reads of three people. Cells left blank after merging separate calls are filled with 0/0 where reads support the reference and ./. where there are no reads. AF at the first site is corrected from ${one.af} to ${two.af}.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>

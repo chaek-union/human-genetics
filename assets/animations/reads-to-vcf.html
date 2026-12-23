@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How aligned reads become one VCF row and three genotypes</title>
+</head>
+<body>
+<noscript><img src="reads-to-vcf.png" alt="Aligned reads of Alice, Bob and Carol above one VCF row with genotypes 0/1, 1/1 and 0/0 and AC=3;AN=6;AF=0.5" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 24장. 정렬된 리드가 VCF의 한 줄과 세 사람의 유전형이 되는 과정.
+ *
+ * 세 사람의 리드가 같은 구간의 참조 서열에 붙는다. 한 열씩 훑다가 참조와 다른 염기가 거듭 나오는
+ * 자리에서 염기를 센다. 그 수(AD)에서 유전형을 정하고 VCF에 적는다. 줄은 자리 하나, 열은 사람 하나다.
+ * 자리와 INFO 값은 본문의 Alice, Bob, Carol 예와 같다. 리드는 난수로 만든 모의 데이터이고,
+ * DP, AD, GT, QUAL, AC, AN, AF는 모두 그려진 리드에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase, flash, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const MONO = "ui-monospace, Menlo, Consolas, 'PyeojinGothic', 'Apple SD Gothic Neo', monospace"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const deep = (c) => c.map((v) => v * 0.78)
+
+  const REFSEQ = 'CTGGCTCGACGTTGCAG'
+  const SITE = 8 // 구간에서 변이가 있는 칸
+  const REF = REFSEQ[SITE]
+  const ALT = 'T'
+  const LEN = 150 // 리드 길이(염기)
+  const ERROR = 0.002 // 염기 하나를 잘못 읽을 확률
+  // want는 REF와 ALT 리드의 수, seed는 조건에 맞는 표본을 미리 찾아 둔 난수 씨앗이다.
+  const PEOPLE = [
+    { name: 'Alice', copies: [REF, ALT], want: [8, 6], seed: 858 },
+    { name: 'Bob', copies: [ALT, ALT], want: [0, 12], seed: 1 },
+    { name: 'Carol', copies: [REF, REF], want: [13, 0], seed: 3 },
+  ]
+
+  // 시각(초)
+  const FALL = 0.8
+  const DROP = [[0.3, 3], [14.4, 16.4], [14.6, 16.6]]
+  const SCAN = [3.6, 6.6]
+  const COUNT = [7, 17, 17]
+  const CALL = [8.9, 18.8, 18.8]
+  const AWAY = [9.5, 10.4] // 화면이 Alice에게서 멀어지는 때
+  const WRITE = 10.9
+  const SEND = [13, 19.6, 20]
+  const INFO = [21.4, 23.2, 25.2] // AC, AN, AF
+  const CLOSE = 26.4
+  const END = 31
+
+  /** 유전형 0/0, 0/1, 1/1의 이항 가능도에서 가장 그럴듯한 유전형을 고른다. */
+  function likelihood(ref, alt) {
+    return [ERROR, 0.5, 1 - ERROR].map((p) => ref * Math.log10(1 - p) + alt * Math.log10(p))
+  }
+  function sample(person, order) {
+    for (let seed = person.seed; ; seed++) {
+      const random = seeded(seed * 7 + order * 100003)
+      const reads = []
+      const n = [0, 0]
+      while (n[0] + n[1] < person.want[0] + person.want[1]) {
+        const start = Math.floor(random() * (LEN + REFSEQ.length)) - LEN + 1
+        const base = person.copies[random() < 0.5 ? 0 : 1]
+        const letters = [...REFSEQ].map((r, k) => {
+          if (k < start || k >= start + LEN) return ''
+          const right = k === SITE ? base : r
+          return random() < ERROR ? 'ACGT'.replace(right, '')[Math.floor(random() * 3)] : right
+        })
+        if (letters[SITE]) letters[SITE] === ALT ? n[1]++ : n[0]++
+        reads.push({ start, end: start + LEN, letters })
+      }
+      if (n[0] !== person.want[0]) continue
+      const errors = reads.flatMap((r) => r.letters.map((b, k) => [b, k])).filter(([b, k]) => b && (k === SITE ? b !== REF && b !== ALT : b !== REFSEQ[k]))
+      // Alice에게는 훑어 가는 길에 오류 하나가 있고, 다른 두 사람에게는 없다.
+      if (order === 0 ? errors.length !== 1 || errors[0][1] < 5 || errors[0][1] > 6 : errors.length) continue
+      const rows = []
+      for (const r of reads) {
+        let row = 0
+        while (rows[row] && rows[row].some((q) => r.start < q.end + 1 && q.start < r.end + 1)) row++
+        ;(rows[row] ||= []).push(r)
+        r.row = row
+      }
+      if (rows.length > 14) continue
+      const nth = [0, 0]
+      reads.forEach((r, i) => {
+        r.t = mix(DROP[order][0], DROP[order][1] - FALL, i / (reads.length - 1))
+        r.kind = r.letters[SITE] ? (r.letters[SITE] === ALT ? 1 : 0) : -1
+        if (r.kind >= 0) r.nth = nth[r.kind]++
+      })
+      const like = likelihood(...n)
+      const g = like.indexOf(Math.max(...like))
+      return { ...person, reads, ad: n, dp: n[0] + n[1], like, gt: [[0, 0], [0, 1], [1, 1]][g] }
+    }
+  }
+
+  const DATA = PEOPLE.map(sample)
+  // 셋 모두 참조 동형접합일 확률에서 QUAL을 얻고, 본문의 예처럼 99를 상한으로 둔다.
+  const none = DATA.reduce((sum, p) => sum + p.like[0] - Math.log10(p.like.reduce((s, l) => s + 10 ** l, 0)), 0)
+  const QUAL = String(Math.min(99, Math.round(-10 * none)))
+  const ALLELES = DATA.flatMap((p, s) => p.gt.map((v, k) => ({ v, s, k })))
+  const AC = ALLELES.filter((a) => a.v === 1).length
+  const AN = ALLELES.length
+  const AF = String(Number((AC / AN).toPrecision(3)))
+
+  let P
+  function setup(view) {
+    const { narrow } = view
+    const cols = narrow ? 9 : 17
+    const cw = narrow ? 11.6 : 13
+    const first = narrow ? 4 : 0
+    const px = narrow ? [9, 123, 237] : [14, 250.5, 487]
+    const pw = cols * cw
+    const rowH = 13
+    const top = 28
+    const ref = top + 14 * rowH + 6
+    P = { narrow, cols, cw, first, px, pw, rowH, top, ref, font: view.font, W: narrow ? 350 : 722, H: narrow ? 478 : 398, paper: ref + (narrow ? 106 : 88), block: narrow ? 4.7 : 8.4 }
+  }
+
+  const X = (s, k) => P.px[s] + (k - P.first + 0.5) * P.cw
+  const Y = (row) => P.ref - 9 - P.rowH * row
+  const tallyY = (kind) => P.ref + 32 + 17 * kind
+
+  function text(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, mono = false } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${mono ? MONO : P.font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+  function tile(pen, cx, cy, base, alpha = 1, w = 12, h = 12, size = 11) {
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(BASE[base], 1)
+    pen.beginPath()
+    pen.roundRect(cx - w / 2, cy - h / 2, w, h, 1.6)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.font = `700 ${size}px ${P.font}`
+    pen.textAlign = 'center'
+    pen.fillText(base, cx, cy + size * 0.36)
+    pen.globalAlpha = 1
+  }
+  /** 유전형. 0은 참조 염기의 색, 1은 대체 염기의 색으로 쓴다. */
+  function genotype(pen, x, y, gt, alpha, size) {
+    if (alpha <= 0) return
+    pen.font = `700 ${size}px ${MONO}`
+    const w = pen.measureText('0').width
+    ;[gt[0], '/', gt[1]].forEach((c, i) => text(pen, x + w * i, y, String(c), alpha, { size, weight: 700, mono: true, color: c === '/' ? INK : deep(BASE[c ? ALT : REF]) }))
+  }
+
+  function panel(pen, time, s) {
+    const { px, pw, cw, first, cols, rowH, top, ref, narrow, block } = P
+    const p = DATA[s]
+    const on = s ? phase(time, DROP[1][0] - 0.8, DROP[1][0]) : 1
+    if (on <= 0) return
+    const x0 = px[s]
+    text(pen, x0, 18, p.name, on, { size: 13.5, weight: 600 })
+    pen.save()
+    pen.beginPath()
+    pen.rect(x0 - 1, top - 4, pw + 2, P.H)
+    pen.clip()
+
+    // 지금 보는 열
+    let col = SITE
+    let glow = s ? phase(time, COUNT[s] - 0.6, COUNT[s]) : phase(time, SCAN[0] - 0.4, SCAN[0])
+    if (s === 0 && time < SCAN[1]) {
+      const at = first + (SITE - first) * clamp((time - SCAN[0]) / (SCAN[1] - SCAN[0] - 0.2))
+      const step = Math.floor(at)
+      col = Math.min(SITE, step + phase(at - step, 0.55, 1))
+    }
+    if (glow > 0) {
+      pen.fillStyle = rgba(MARK, 0.75 * glow)
+      pen.fillRect(X(s, col) - cw / 2 - 1, top - 2, cw + 2, ref - top + 20)
+    }
+
+    for (const r of p.reads) {
+      if (time < r.t) continue
+      const e = clamp((time - r.t) / FALL)
+      const y = mix(top - 8, Y(r.row), 1 - (1 - e) ** 2)
+      const a = clamp(e * 4)
+      const xa = X(s, r.start) - cw / 2
+      const xb = X(s, r.end) - cw / 2
+      pen.fillStyle = `rgba(255,255,255,${(glow ? 0.8 : 0.96) * a})`
+      pen.strokeStyle = rgba(INK, 0.3 * a)
+      pen.lineWidth = 0.8
+      pen.beginPath()
+      pen.roundRect(xa + 0.5, y - rowH / 2 + 0.8, xb - xa - 1, rowH - 1.6, 3)
+      pen.fill()
+      pen.stroke()
+      for (let k = first; k < first + cols; k++) {
+        const b = r.letters[k]
+        if (!b) continue
+        if (b !== REFSEQ[k]) tile(pen, X(s, k), y, b, a, cw - 0.6, rowH - 1.6)
+        else text(pen, X(s, k), y + 3.9, b, (k === SITE && glow ? 0.95 : 0.42) * a, { size: 11, align: 'center', weight: k === SITE && glow ? 700 : 400, color: k === SITE && glow ? deep(BASE[b]) : INK })
+      }
+    }
+    // 참조 서열
+    for (let k = first; k < first + cols; k++) tile(pen, X(s, k), ref + 8, REFSEQ[k], on, cw - 0.6, 15, 11.5)
+    pen.restore()
+
+    // 이 자리의 염기를 센다.
+    const n = [0, 0]
+    const begin = COUNT[s]
+    ;[REF, ALT].forEach((b, kind) => tile(pen, x0 + 6, tallyY(kind), b, phase(time, begin - 0.2, begin + 0.2), 12, 13))
+    for (const r of p.reads) {
+      if (r.kind < 0) continue
+      const t0 = begin + 0.09 * r.row
+      const e = phase(time, t0, t0 + 0.6)
+      if (e <= 0) continue
+      if (e >= 1) n[r.kind]++
+      const tx = x0 + 16 + block * (r.nth + 0.5)
+      pen.fillStyle = rgba(BASE[r.letters[SITE]], 0.95)
+      pen.beginPath()
+      pen.roundRect(mix(X(s, SITE), tx, e) - (block - 1) / 2, mix(Y(r.row), tallyY(r.kind), e) - 5.5, block - 1, 11, 1.2)
+      pen.fill()
+    }
+    const said = phase(time, begin + 0.5, begin + 0.9)
+    n.forEach((v, kind) => text(pen, x0 + 20 + block * v, tallyY(kind) + 4.3, String(v), said, { size: 12.5, weight: 700, color: deep(BASE[kind ? ALT : REF]) }))
+    const call = phase(time, CALL[s], CALL[s] + 0.5)
+    if (narrow) {
+      text(pen, x0, ref + 68, `DP=${p.dp}`, call, { size: 11, mono: true })
+      text(pen, x0, ref + 82, `AD=${p.ad}`, call, { size: 11, mono: true })
+    } else text(pen, x0, ref + 69, `DP=${p.dp}  AD=${p.ad}`, call, { size: 11.5, mono: true })
+    const [gx, gy, gs] = where(s)
+    genotype(pen, gx, gy, p.gt, call, gs)
+  }
+  const where = (s) => (P.narrow ? [P.px[s] + 62, P.ref + 78, 20] : [P.px[s] + 158, P.ref + 51, 27])
+
+  /** VCF 문서의 칸. 넓은 배치는 본문의 예처럼 한 줄이고, 좁은 배치는 같은 줄을 세 토막으로 접는다. */
+  function fields(pen) {
+    const size = P.narrow ? 11 : 12
+    pen.font = `400 ${size}px ${MONO}`
+    const c = pen.measureText('0').width
+    const cells = [['#CHROM', 6], ['POS', 7], ['ID', 7], ['REF', 3], ['ALT', 3], ['QUAL', 4], ['FILTER', 6], ['INFO', 16], ['FORMAT', 6], ['Alice', 5], ['Bob', 3], ['Carol', 5]]
+    const lines = P.narrow ? [cells.slice(0, 6), cells.slice(6, 9), cells.slice(9)] : [cells]
+    const at = {}
+    lines.forEach((line, l) => {
+      const chars = line.reduce((s, x) => s + x[1], 0)
+      const room = P.W - (P.narrow ? 40 : 52)
+      const gap = Math.min(P.narrow ? 16 : 99, (room - chars * c) / (line.length - 1))
+      let x = P.narrow ? 20 : 26
+      for (const [name, w] of line) {
+        const s = PEOPLE.findIndex((p) => p.name === name)
+        at[name] = { x: P.narrow && s >= 0 ? P.px[s] + 12 : x, y: P.paper + 26 + l * 42, w: w * c }
+        x += w * c + gap
+      }
+    })
+    return { at, c, size }
+  }
+
+  function paper(pen, time, L) {
+    const { narrow, W, H } = P
+    const on = phase(time, WRITE - 0.6, WRITE)
+    if (on <= 0) return
+    const { at, c, size } = fields(pen)
+    const y0 = P.paper + 14 * (1 - on)
+    pen.save()
+    pen.globalAlpha = on
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = 12
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(narrow ? 8 : 12, y0, W - (narrow ? 16 : 24), H - P.paper - 14, 3)
+    pen.fill()
+    pen.restore()
+    const line = (name) => at[name].y + 19
+    const joined = [on, phase(time, SEND[1] - 0.6, SEND[1]), phase(time, SEND[1] - 0.6, SEND[1])]
+    for (const name in at) {
+      const s = PEOPLE.findIndex((p) => p.name === name)
+      text(pen, at[name].x, at[name].y, name, 0.62 * (s >= 0 ? joined[s] : on), { size, mono: true })
+    }
+
+    // 자리에 관한 칸
+    const put = (name, value, t) => {
+      const a = phase(time, t, t + 0.35)
+      const f = flash(time, t, 1.6)
+      if (f > 0.02) {
+        pen.fillStyle = rgba(MARK, 0.7 * f)
+        pen.fillRect(at[name].x - 3, line(name) - 11.5, value.length * c + 6, 16)
+      }
+      text(pen, at[name].x, line(name), value, a, { size, mono: true })
+    }
+    put('#CHROM', 'chr1', WRITE)
+    put('POS', '1234567', WRITE + 0.2)
+    put('ID', 'rs12345', WRITE + 0.4)
+    const move = (name, base, from, t) => {
+      const e = phase(time, t, t + 0.8)
+      if (e > 0) tile(pen, mix(from[0], at[name].x + 6, e), mix(from[1], line(name) - 4, e), base, 1, 13, 15, 12)
+    }
+    move('REF', REF, [X(0, SITE), P.ref + 8], WRITE + 0.5)
+    move('ALT', ALT, [P.px[0] + 6, tallyY(1)], WRITE + 0.8)
+    put('QUAL', QUAL, WRITE + 1.5)
+    put('FILTER', 'PASS', WRITE + 1.7)
+    put('FORMAT', 'GT', WRITE + 1.9)
+
+    // 유전형이 사람의 칸으로 간다.
+    const cell = (s) => [at[PEOPLE[s].name].x, line(PEOPLE[s].name)]
+    DATA.forEach((p, s) => {
+      const e = phase(time, SEND[s], SEND[s] + 0.9)
+      if (e <= 0) return
+      const [gx, gy, gs] = where(s)
+      genotype(pen, mix(gx, cell(s)[0], e), mix(gy, cell(s)[1], e), p.gt, 1, mix(gs, size + 0.5, e))
+    })
+
+    // 대립유전자를 하나씩 세어 INFO를 채운다.
+    const info = at.INFO
+    const tally = (list, t0, slot) => {
+      let n = 0
+      list.forEach((a, j) => {
+        const e = phase(time, t0 + 0.2 * j, t0 + 0.2 * j + 0.75)
+        if (e >= 1) n++
+        if (e <= 0 || e >= 1) return
+        const [x, y] = [cell(a.s)[0] + 2 * a.k * c, cell(a.s)[1]]
+        pen.fillStyle = rgba(MARK, 0.85 * (1 - e))
+        pen.fillRect(x - 1.5, y - 11.5, c + 3, 16)
+        text(pen, mix(x, info.x + slot * c, e), mix(y, line('INFO'), e) - (narrow ? 0 : 34 * Math.sin(Math.PI * e)), String(a.v), 1, { size: size + 2, weight: 700, mono: true, color: deep(BASE[a.v ? ALT : REF]) })
+      })
+      return n
+    }
+    if (time >= INFO[0]) {
+      const ac = tally(ALLELES.filter((a) => a.v === 1), INFO[0], 3)
+      const an = tally(ALLELES, INFO[1], 8)
+      let str = `AC=${ac}`
+      if (time >= INFO[1]) str += `;AN=${an}`
+      if (time >= INFO[2]) str += `;AF=${AF}`
+      const f = flash(time, INFO[2], 1.6)
+      if (f > 0.02) {
+        pen.fillStyle = rgba(MARK, 0.7 * f)
+        pen.fillRect(info.x + 10 * c - 2, line('INFO') - 11.5, 6 * c + 4, 16)
+      }
+      text(pen, info.x, line('INFO'), str, 1, { size, mono: true, weight: 600 })
+    } else text(pen, info.x, line('INFO'), '.', phase(time, WRITE + 1.9, WRITE + 2.2), { size, mono: true })
+
+    // 줄은 자리 하나, 열은 사람 하나
+    const end = phase(time, CLOSE, CLOSE + 0.7)
+    if (end > 0) {
+      const brace = (xa, xb, y, label, color) => {
+        pen.strokeStyle = rgba(color, end)
+        pen.lineWidth = 1.8
+        pen.beginPath()
+        pen.moveTo(xa, y)
+        pen.lineTo(xb, y)
+        pen.stroke()
+        text(pen, (xa + xb) / 2, y + 16, label, end, { size: 12.5, weight: 600, align: 'center', color })
+      }
+      if (!narrow) {
+        brace(at['#CHROM'].x, info.x + info.w, line('INFO') + 10, L('변이 하나: 자리마다 한 줄', 'One variant: one row per site'), TEAL)
+        brace(at.Alice.x, at.Carol.x + at.Carol.w, line('INFO') + 10, L('유전형 셋: 사람마다 한 열', 'Three genotypes'), INK)
+      }
+    }
+  }
+
+  function paint(pen, time, { L }) {
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    // 처음에는 Alice의 리드를 크게 보여 준다.
+    const near = 1 - phase(time, ...AWAY)
+    const zoom = mix(1, P.narrow ? 1.42 : 1.36, near)
+    pen.save()
+    pen.translate(near * (P.W / 2 - (P.px[0] + P.pw / 2) * zoom), 0)
+    pen.scale(zoom, zoom)
+    for (let s = 0; s < 3; s++) panel(pen, time, s)
+    pen.restore()
+    paper(pen, time, L)
+  }
+
+  const [a, b, d] = DATA
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 478] : [722, 398]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < SCAN[0]) return L('Alice의 리드가 참조 서열의 제자리에 붙는다. 흰 막대 하나가 리드 하나이고, 참조와 다른 염기만 색으로 칠했다.', "Alice's reads align to the reference sequence. Each white bar is one read, and only bases that differ from the reference are colored.")
+      if (time < COUNT[0]) return L('변이 호출 프로그램은 한 자리씩 훑는다. 한 리드에만 있는 다른 염기는 시퀀싱 오류로 보고 지나간다.', 'A variant caller scans one position at a time. A mismatch seen in a single read is passed over as a sequencing error.')
+      if (time < AWAY[0]) return L(`이 자리에서는 리드 ${a.dp}개 중 ${a.ad[0]}개가 ${REF}이고 ${a.ad[1]}개가 ${ALT}이다. 두 염기를 하나씩 지닌 이형접합 0/1이다.`, `Here ${a.ad[0]} of ${a.dp} reads carry ${REF} and ${a.ad[1]} carry ${ALT}. Alice has one copy of each: heterozygous, 0/1.`)
+      if (time < DROP[1][0] - 0.6) return L('이 자리가 VCF의 한 줄이 된다. 0은 REF의 염기, 1은 ALT의 염기를 가리킨다.', 'This site becomes one row of the VCF file. In the genotype, 0 points to the REF allele and 1 to the ALT allele.')
+      if (time < INFO[0] - 0.4) return L(`같은 자리에서 Bob의 리드는 ${b.dp}개 모두 ${ALT}여서 1/1이고, Carol의 리드는 ${d.dp}개 모두 ${REF}여서 0/0이다. 줄은 그대로이고 열만 늘어난다.`, `At the same site, all ${b.dp} of Bob's reads carry ${ALT} (1/1) and all ${d.dp} of Carol's carry ${REF} (0/0). The row stays; only columns are added.`)
+      if (time < CLOSE - 0.2) return L(`INFO는 세 사람의 유전형에서 센다. 1이 ${AC}개여서 AC=${AC}, 대립유전자가 모두 ${AN}개여서 AN=${AN}, AF=${AC}/${AN}=${AF}이다.`, `INFO is counted from the genotypes: ${AC} alternate alleles (AC=${AC}) among ${AN} alleles in total (AN=${AN}), so AF=${AC}/${AN}=${AF}.`)
+      return L('변이는 집단에서 달라지는 자리 하나이고 유전형은 사람마다 하나씩이다. 모의 데이터.', 'A variant is a site that differs in the population. A genotype belongs to one person. Simulated data.')
+    },
+    alt: ({ L }) =>
+      L(
+        `Alice, Bob, Carol의 리드가 같은 구간에 쌓여 있다. 한 자리에서 Alice는 A ${a.ad[0]}개와 T ${a.ad[1]}개, Bob은 T ${b.ad[1]}개, Carol은 A ${d.ad[0]}개이다. 아래 VCF의 한 줄에 유전형 0/1, 1/1, 0/0과 AC=${AC};AN=${AN};AF=${AF}이 적힌다.`,
+        `Reads of Alice, Bob and Carol piled over the same stretch. At one site Alice has ${a.ad[0]} A and ${a.ad[1]} T, Bob ${b.ad[1]} T, Carol ${d.ad[0]} A. Below, one VCF row records the genotypes 0/1, 1/1 and 0/0 with AC=${AC};AN=${AN};AF=${AF}.`
+      ),
+  })
+})()
+</script>
+</body>
+</html>
