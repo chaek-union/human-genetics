@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How cohesin and CTCF bring an enhancer to its promoter</title>
+</head>
+<body>
+<noscript><img src="loop-extrusion.png" alt="Cohesin stops at two CTCF proteins that face each other and holds an enhancer next to a promoter; when one CTCF is turned around, cohesin runs past it" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 28장. 코헤신이 염색질 고리를 밀어내다 마주 보는 CTCF에서 멈추는 과정.
+ *
+ * 코헤신은 염색질의 한 자리에 올라타 양쪽의 DNA를 고리 안으로 끌어들인다. CTCF의 N 말단(화살표의 뾰족한 쪽)을
+ * 만난 쪽은 멈추고, 반대쪽은 계속 끌어들인다. 두 CTCF가 마주 보면 양쪽이 모두 멈추어 인핸서와 프로모터가 고리의
+ * 밑동에 나란히 놓인다. CTCF 하나를 뒤집으면 코헤신이 그 자리를 지나가 둘이 멀어진다(Rao 2014, de Wit 2015, Guo 2015).
+ * 유전체 위의 위치 p는 화면 단위로 적는다. 고리 안의 길이는 늘 코헤신의 두 다리 사이 거리와 같다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CTCF = [150, 112, 168]
+  const RING = [214, 150, 20]
+  const ENH = [58, 142, 128]
+  const GENE = [92, 126, 178]
+  const RNA = [214, 106, 84]
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const dark = (c, k = 0.78) => c.map((v) => v * k)
+
+  const LOAD = 3.6 // 코헤신이 올라탄다
+  const RUN = 5.4 // 끌어들이기 시작한다
+  const SPEED = 1 / 7.2 // 초당 끌어들이는 길이(오른쪽 CTCF까지의 거리에 대한 비율)
+  const SPLIT = 18.6 // 화면을 둘로 나눈다
+  const RUN2 = 22.4
+  const END = 35
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    // left, right: 코헤신이 올라탄 자리에서 CTCF까지의 거리
+    const big = { left: 200, right: 292, g: 21, low: 44, rc: 15, up: 56, gene: 92, cx: 314, base: 300, bead: 4.2, arrow: 36 }
+    const small = narrow
+      ? { left: 112, right: 164, g: 18, low: 38, rc: 12, up: 48, gene: 50, cx: 160, base: 220, bead: 3.6, arrow: 30 }
+      : { left: 118, right: 190, g: 19, low: 40, rc: 13, up: 50, gene: 60, cx: 142, base: 302, bead: 3.7, arrow: 32 }
+    P = { narrow, W: narrow ? 350 : 722, H: narrow ? 508 : 372, big: narrow ? { ...small, base: 330 } : big, small, font: view.font }
+  }
+
+  function text(pen, x, y, str, alpha, { size = 12.5, weight = 600, align = 'center', color = INK } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.lineWidth = 4
+    pen.lineJoin = 'round'
+    pen.strokeStyle = `rgba(233,238,238,${0.9 * alpha})`
+    pen.strokeText(str, x, y)
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+
+  /* ── 고리의 모양 ── */
+  /** 코헤신(원점) 위쪽 고리. 두 가닥이 나란히 올라가 물방울 모양으로 부푼다 */
+  function drop(c, H) {
+    const w = 0.6 * H
+    const pts = [[-c.g, 0]]
+    for (let i = 0; i <= 90; i++) {
+      const t = i / 90
+      pts.push([-c.g * Math.cos(Math.PI * t) - w * Math.sin(2 * Math.PI * t) * Math.sin(Math.PI * t) ** 1.3, -c.up - (H * (1 - Math.cos(2 * Math.PI * t))) / 2])
+    }
+    pts.push([c.g, 0])
+    return pts
+  }
+  function measure(pts) {
+    const s = [0]
+    for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+    return s
+  }
+  function along(pts, s, d) {
+    let lo = 0
+    let hi = s.length - 1
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1
+      if (s[m] <= d) lo = m
+      else hi = m
+    }
+    const u = (d - s[lo]) / (s[hi] - s[lo] || 1)
+    const [p, q] = [pts[lo], pts[hi]]
+    return { x: mix(p[0], q[0], u), y: mix(p[1], q[1], u), a: Math.atan2(q[1] - p[1], q[0] - p[0]) }
+  }
+  /** 두 다리가 a와 b에 있을 때 유전체 위치 p의 화면 위치 */
+  function shape(c, a, b, sway) {
+    const S = b - a
+    const least = drop(c, c.g * 1.2)
+    const total = measure(least).at(-1)
+    const q = clamp(S / total)
+    let pts = least
+    if (q >= 1) {
+      let [lo, hi] = [c.g * 1.2, S]
+      for (let i = 0; i < 22; i++) {
+        const m = (lo + hi) / 2
+        if (measure(drop(c, m)).at(-1) < S) lo = m
+        else hi = m
+      }
+      pts = drop(c, lo)
+    }
+    const s = measure(pts)
+    const outer = [[0, 0], [0, c.low]]
+    for (let i = 1; i <= 8; i++) outer.push([-c.rc * (1 - Math.cos((i * Math.PI) / 16)), c.low + c.rc * Math.sin((i * Math.PI) / 16)])
+    const o = measure(outer)
+    const bend = o.at(-1)
+    const oy = c.base - q * (c.low + c.rc)
+    const at = (p) => {
+      if (p > a && p < b) {
+        const r = along(pts, s, ((p - a) / S) * s.at(-1))
+        const y = r.y * q
+        return { x: c.cx + r.x * q + sway * (y / 180) ** 2 * 9, y: oy + y, a: r.a }
+      }
+      const side = p <= a ? -1 : 1
+      const d = side < 0 ? a - p : p - b
+      if (d < bend * q) {
+        const r = along(outer, o, d / q)
+        const x = side < 0 ? r.x : -r.x
+        return { x: c.cx + side * c.g * q + x * q, y: oy + r.y * q, a: side < 0 ? r.a - Math.PI : Math.PI - r.a }
+      }
+      return { x: c.cx + side * (c.g * q + c.rc * q + d - bend * q), y: c.base, a: 0 }
+    }
+    return { at, q, ox: c.cx, oy }
+  }
+
+  /* ── 분자 ── */
+  function strand(pen, at, from, to, color, width, alpha) {
+    pen.beginPath()
+    for (let p = from; p <= to; p += 2) {
+      const r = at(p)
+      pen[p === from ? 'moveTo' : 'lineTo'](r.x, r.y)
+    }
+    pen.strokeStyle = rgba(color, alpha)
+    pen.lineWidth = width
+    pen.lineCap = 'butt'
+    pen.lineJoin = 'round'
+    pen.stroke()
+  }
+  function ball(pen, x, y, rx, ry, color, alpha, tilt = 0) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.translate(x, y)
+    pen.rotate(tilt)
+    const r = Math.max(rx, ry)
+    const g = pen.createRadialGradient(-rx * 0.35, -ry * 0.4, r * 0.1, 0, 0, r * 1.05)
+    g.addColorStop(0, rgba(color.map((v) => mix(v, 255, 0.5)), alpha))
+    g.addColorStop(1, rgba(color, alpha))
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.ellipse(0, 0, rx, ry, 0, 0, 7)
+    pen.fill()
+    pen.strokeStyle = rgba(dark(color), 0.7 * alpha)
+    pen.lineWidth = 1
+    pen.stroke()
+    pen.restore()
+  }
+  /** CTCF. 뾰족한 쪽이 N 말단이다. dir이 1이면 오른쪽, -1이면 왼쪽을 향한다 */
+  function ctcf(pen, r, len, dir, glow, alpha) {
+    const h = len * 0.3
+    pen.save()
+    pen.translate(r.x, r.y)
+    pen.rotate(r.a)
+    pen.scale(dir, 1)
+    if (glow > 0) {
+      pen.fillStyle = rgba(MARK, 0.9 * glow * alpha)
+      pen.beginPath()
+      pen.arc(len * 0.3, 0, len * 0.72, 0, 7)
+      pen.fill()
+    }
+    pen.beginPath()
+    pen.moveTo(-len / 2 + 4, -h)
+    pen.lineTo(len * 0.12, -h)
+    pen.lineTo(len / 2, 0)
+    pen.lineTo(len * 0.12, h)
+    pen.lineTo(-len / 2 + 4, h)
+    pen.quadraticCurveTo(-len / 2 - 1, 0, -len / 2 + 4, -h)
+    pen.closePath()
+    const g = pen.createLinearGradient(0, -h, 0, h)
+    g.addColorStop(0, rgba(CTCF.map((v) => mix(v, 255, 0.35)), alpha))
+    g.addColorStop(1, rgba(CTCF, alpha))
+    pen.fillStyle = g
+    pen.fill()
+    pen.strokeStyle = rgba(dark(CTCF, 0.7), alpha)
+    pen.lineWidth = 1.2
+    pen.lineJoin = 'round'
+    pen.stroke()
+    pen.restore()
+  }
+  /** 코헤신 고리의 뒤쪽 반과 앞쪽 반 */
+  function ring(pen, x, y, rx, front, alpha) {
+    if (alpha <= 0) return
+    const ry = rx * 0.27
+    for (const [w, c] of [[8.5, dark(RING, 0.72)], [6, front ? RING : dark(RING, 0.85)], [1.8, front ? [246, 204, 112] : RING]]) {
+      pen.beginPath()
+      pen.ellipse(x, y - (w < 2 ? 1.2 : 0), rx, ry, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI)
+      pen.strokeStyle = rgba(c, alpha)
+      pen.lineWidth = w
+      pen.lineCap = 'butt'
+      pen.stroke()
+    }
+  }
+
+  /** 염색질 한 구간. flip이면 오른쪽 CTCF가 바깥쪽을 향한다 */
+  function panel(pen, time, view, c, { flip, t0, alpha, clip }) {
+    const { L } = view
+    const { narrow } = P
+    const { left, right, arrow } = c
+    const reach = 9 + arrow / 2 // 멈춘 다리에서 CTCF 중심까지의 거리
+    const v = right * SPEED
+    const go = Math.max(0, time - t0)
+    const a = -Math.min(v * go, left - reach)
+    const free = v * go
+    const b = flip ? Math.min(free, right - reach) + Math.max(0, free - (right - reach)) * (narrow ? 0.36 : 0.7) : Math.min(free, right - reach)
+    const stopL = t0 + (left - reach) / v
+    const stopR = t0 + (right - reach) / v
+    const s = shape(c, a, b, Math.sin(0.9 * time))
+    const at = s.at
+    const enh = [-left + reach + 13, -left + reach + 43]
+    const tss = right - reach - 17
+    const geneEnd = tss - c.gene
+    const met = flip ? 0 : phase(time, stopR + 0.2, stopR + 1)
+
+    pen.save()
+    pen.beginPath()
+    pen.rect(...clip)
+    pen.clip()
+    const land = phase(time, t0 - 1.8, t0 - 0.6)
+    const ringY = mix(s.oy - 66, s.oy, land)
+    const ringA = alpha * phase(time, t0 - 1.8, t0 - 1.2)
+    const rx = (c.g + 14)
+    ring(pen, s.ox, ringY, rx, false, ringA)
+
+    // 염색질: 뉴클레오솜이 이어진 실. 인핸서와 프로모터, CTCF 자리는 비어 있다.
+    const from = Math.floor(a - 480)
+    const to = Math.ceil(b + 480)
+    const step = c.bead * 2.7
+    strand(pen, at, from, to, TEAL, 2.2, alpha)
+    for (let i = Math.ceil(from / step); i * step < to; i++) {
+      const p = i * step
+      if (p > enh[0] - 5 && p < enh[1] + 5) continue
+      if (p > geneEnd - 5 && p < tss + 9) continue
+      if (Math.abs(p + left) < arrow / 2 + 3 || Math.abs(p - right) < arrow / 2 + 3) continue
+      const r = at(p)
+      if (r.x < clip[0] - 8 || r.x > clip[0] + clip[2] + 8) continue
+      ball(pen, r.x, r.y, c.bead, c.bead, [164, 178, 186], alpha)
+    }
+    strand(pen, at, geneEnd, tss, GENE, 8, alpha)
+    strand(pen, at, enh[0], enh[1], ENH, 9, alpha)
+
+    // 전사: 프로모터에서 출발한 Pol II가 유전자를 읽으며 RNA를 늘인다.
+    const start = stopR + 1.5
+    if (!flip && time > start) {
+      const period = 3.6
+      for (let n = 0; n < 40; n++) {
+        const u = (time - start - n * 1.2) / period
+        if (u < 0 || u > 1) continue
+        const r = at(mix(tss - 2, geneEnd + 4, u))
+        const show = alpha * phase(u, 0, 0.08) * (1 - phase(u, 0.93, 1))
+        // RNA는 고리 바깥쪽으로 늘어진다
+        const nx = -Math.sin(r.a)
+        const ny = Math.cos(r.a)
+        const side = -1
+        const len = (narrow ? 34 : 48) * u
+        pen.beginPath()
+        for (let d = 0; d <= len; d += 1.5) {
+          const w = 2.6 * Math.sin(d * 0.5 + 2 * time) * clamp(d / 8)
+          const [px, py] = [r.x + side * nx * (7 + d) + ny * w, r.y + side * ny * (7 + d) + nx * w]
+          pen[d ? 'lineTo' : 'moveTo'](px, py)
+        }
+        pen.strokeStyle = rgba(RNA, show)
+        pen.lineWidth = 2.4
+        pen.lineCap = 'round'
+        pen.stroke()
+        ball(pen, r.x, r.y, narrow ? 7 : 8.5, narrow ? 6 : 7, GENE, show, r.a)
+      }
+    }
+    // 전사 시작 자리의 꺾인 화살표
+    {
+      const r = at(tss)
+      pen.save()
+      pen.translate(r.x, r.y)
+      pen.rotate(r.a)
+      pen.strokeStyle = rgba(dark(GENE, 0.7), alpha)
+      pen.fillStyle = rgba(dark(GENE, 0.7), alpha)
+      pen.lineWidth = 2
+      pen.lineJoin = 'miter'
+      pen.beginPath()
+      pen.moveTo(0, 4)
+      pen.lineTo(0, -15)
+      pen.lineTo(-13, -15)
+      pen.stroke()
+      pen.beginPath()
+      pen.moveTo(-19, -15)
+      pen.lineTo(-12, -19)
+      pen.lineTo(-12, -11)
+      pen.fill()
+      pen.restore()
+    }
+    // 인핸서에 붙은 전사인자와, 프로모터를 만난 뒤의 매개 복합체
+    for (const [d, k, w] of [[8, 1, 6.5], [21, 1, 7.5]]) {
+      const r = at(enh[0] + d)
+      ball(pen, r.x + Math.sin(r.a) * -6 * k * -1, r.y - Math.cos(r.a) * 6 * k, w, w * 0.85, dark(ENH, 0.85), alpha, r.a)
+    }
+    if (met > 0) {
+      const e = at((enh[0] + enh[1]) / 2)
+      const p = at(tss)
+      ball(pen, mix(e.x, p.x, 0.54), mix(e.y, p.y, 0.5) - 2, c.g * 0.58, 13, [196, 206, 150], alpha * met)
+    }
+
+    const glow = (t, on) => (on ? flash(time, t, 1.6) : 0)
+    ctcf(pen, at(-left), arrow, 1, glow(stopL, true), alpha)
+    ctcf(pen, at(right), arrow, flip ? 1 : -1, glow(stopR, !flip), alpha)
+    ring(pen, s.ox, ringY, rx, true, ringA)
+
+    // 이름표
+    const size = narrow ? 12 : 12.5
+    /** 이름표를 실에서 직각으로 띄운다. out이면 고리의 바깥쪽(가로일 때는 위), 아니면 안쪽(아래)이다 */
+    const tag = (r, str, color, out, away, shown = 1) => {
+      pen.font = `600 ${size}px ${P.font}`
+      const w = pen.measureText(str).width
+      const [nx, ny] = out ? [Math.sin(r.a), -Math.cos(r.a)] : [-Math.sin(r.a), Math.cos(r.a)]
+      const d = away + Math.abs(nx) * (w / 2) + Math.abs(ny) * 6
+      text(pen, r.x + nx * d - w / 2, r.y + ny * d + 4.5, str, shown, { size, align: 'left', color: dark(color, 0.72) })
+    }
+    // CTCF의 이름은 실이 가로일 때 아래에, 세로로 서면 고리 바깥쪽에 둔다
+    for (const [p, side] of [[-left, -1], [right, 1]]) {
+      const r = at(p)
+      const up = Math.abs(Math.sin(r.a))
+      pen.font = `600 ${size}px ${P.font}`
+      const w = pen.measureText('CTCF').width
+      text(pen, r.x + side * up * (arrow * 0.3 + 6 + w / 2) - w / 2, r.y + 4.5 + (1 - up) * (arrow * 0.3 + 13), 'CTCF', alpha, { size, align: 'left', color: dark(CTCF, 0.72) })
+    }
+    tag(at((enh[0] + enh[1]) / 2), L('인핸서', 'Enhancer'), ENH, true, 19, alpha)
+    {
+      const up = phase(Math.abs(Math.sin(at(tss - 6).a)), 0.2, 1)
+      tag(at(mix(mix(tss, geneEnd, 0.6), tss - 4, up)), L('유전자', 'Gene'), GENE, true, mix(12, 26, up), alpha)
+    }
+    {
+      const r = at(geneEnd) // RNA의 이름은 유전자 끝의 오른쪽에 둔다
+      text(pen, r.x + (narrow ? 12 : 16), r.y + 5, 'RNA', alpha * (flip ? 0 : phase(time, start + 2.6, start + 3.4)), { size, align: 'left', color: dark(RNA, 0.72) })
+    }
+    if (met > 0) {
+      const p = at((enh[0] + enh[1]) / 2)
+      const [mx, my] = [s.ox, p.y - (narrow ? 38 : 50) * (c.g / P.small.g)]
+      pen.strokeStyle = rgba(INK, 0.45 * alpha * met)
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.moveTo(s.ox, p.y - 15)
+      pen.lineTo(mx, my + 5)
+      pen.stroke()
+      text(pen, mx, my, 'Mediator', alpha * met, { size: narrow ? 11.5 : 12, color: [96, 110, 60] })
+    }
+    const lift = phase(time, t0 + 0.2, t0 + 1.2) // 실에서 떨어진 뒤에 옆으로 옮긴다
+    text(pen, s.ox + mix(-24, rx + 8, lift), ringY + mix(-19, 4, lift), L('코헤신', 'Cohesin'), ringA * (1 - phase(time, stopL - 0.6, stopL) + (flip ? phase(time, stopR + 3, stopR + 3.8) : met)), { size, align: 'left', color: dark(RING, 0.66) })
+    pen.restore()
+    return { at, tss, geneEnd, stopR, stopL }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, big, small } = P
+    const { L } = view
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    const z = phase(time, SPLIT, SPLIT + 1.6)
+    const c = {}
+    for (const k in big) c[k] = mix(big[k], small[k], z)
+    c.base -= 64 * (1 - phase(time, RUN + 0.4, RUN + 4)) // 고리가 커질 자리를 아래로 내려가며 만든다
+    const two = phase(time, SPLIT + 1.1, SPLIT + 1.9)
+    const half = narrow ? H / 2 : W / 2
+    const clip1 = narrow ? [0, 0, W, mix(H, half, z)] : [0, 0, mix(W, half - 6, z), H]
+    panel(pen, time, view, c, { flip: false, t0: RUN, alpha: 1, clip: clip1 })
+    if (two > 0) {
+      pen.fillStyle = rgba(INK, 0.18 * two)
+      if (narrow) pen.fillRect(0, half, W, 1)
+      else pen.fillRect(half, 16, 1, H - 32)
+      const c2 = narrow ? { ...small, base: small.base + half } : { ...small, cx: small.cx + half }
+      const clip2 = narrow ? [0, half + 1, W, half] : [half + 6, 0, half - 6, H]
+      panel(pen, time, view, c2, { flip: true, t0: RUN2, alpha: two, clip: clip2 })
+      const title = { size: narrow ? 13 : 14, weight: 700, align: 'left' }
+      const x = 14
+      text(pen, x, 26, L('마주 보는 CTCF', 'CTCFs face each other'), two, title)
+      if (narrow) text(pen, x, half + 26, L('오른쪽 CTCF를 뒤집음', 'Right CTCF turned around'), two, title)
+      else text(pen, half + x, 26, L('오른쪽 CTCF를 뒤집음', 'Right CTCF turned around'), two, title)
+      const note = { size: narrow ? 12.5 : 13, weight: 600, align: 'left' }
+      const late = phase(time, RUN2 + 9.6, RUN2 + 10.4)
+      text(pen, x, 45, L('유전자 켜짐', 'Gene on'), two, { ...note, color: dark(RNA, 0.85) })
+      text(pen, (narrow ? 0 : half) + x, (narrow ? half : 0) + 45, L('유전자 꺼짐', 'Gene off'), late, { ...note, color: [96, 112, 114] })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 508] : [722, 372]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < LOAD) return L('인핸서와 유전자가 염색질 실 위에서 멀리 떨어져 있다. 양쪽 바깥에 CTCF가 하나씩 붙어 있고, 뾰족한 쪽(N 말단)이 서로 마주 본다.', 'An enhancer and a gene lie far apart on the chromatin fiber. A CTCF protein sits outside each of them, and the pointed ends (the N-termini) face each other.')
+      if (time < 9.9) return L('고리 모양의 코헤신이 실에 올라타 양쪽의 염색질을 끌어들인다. 고리가 점점 커진다.', 'The ring-shaped cohesin complex lands on the fiber and reels in chromatin from both sides. The loop grows.')
+      if (time < 11.9) return L('왼쪽이 CTCF의 N 말단에 닿아 멈춘다. 오른쪽은 계속 끌려 들어온다.', 'The left side runs into the N-terminus of CTCF and stops. The right side keeps moving.')
+      if (time < SPLIT) return L('오른쪽도 CTCF에서 멈춘다. 이제 인핸서와 프로모터가 고리의 밑동에 나란히 놓이고 유전자가 전사된다.', 'The right side stops at its CTCF too. The enhancer and the promoter now sit side by side at the base of the loop, and the gene is transcribed.')
+      if (time < RUN2 + 6.1) return L('오른쪽 CTCF의 방향만 뒤집고 다시 시작한다. DNA의 나머지는 같다.', 'Start again with only the right CTCF turned around. The rest of the DNA is the same.')
+      return L('코헤신이 뒤집힌 CTCF를 지나간다. 유전자가 고리 안쪽으로 끌려 들어가 인핸서 곁에 머물지 못한다. 거리와 크기는 실제 비율이 아니다.', 'Cohesin runs past the CTCF that faces away. The gene is carried up into the loop and is not held next to the enhancer. Not to scale.')
+    },
+    alt: ({ L }) =>
+      L(
+        '코헤신 고리가 염색질을 양쪽에서 끌어들이다가 마주 보는 두 CTCF에서 멈추어 인핸서와 프로모터가 고리의 밑동에 나란히 놓이고 유전자가 켜진다. 오른쪽 CTCF를 뒤집으면 코헤신이 지나가 유전자가 고리 안쪽으로 끌려가고 꺼진 채로 남는다.',
+        'Cohesin reels in chromatin from both sides and stops at two CTCF proteins that face each other. The enhancer and promoter are held side by side at the base of the loop and the gene is on. When the right CTCF is turned around, cohesin runs past it, the gene is carried up into the loop, and it stays off.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

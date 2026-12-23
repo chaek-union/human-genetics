@@ -115,6 +115,14 @@ Transcription proceeds into gene body
 
 Interestingly, RNA polymerase often pauses shortly after it starts transcribing—about 20-60 base pairs downstream of the TSS. This **promoter-proximal pausing** is a regulatory checkpoint. Paused polymerase is like a runner in the starting blocks, ready to go but waiting for a signal. Factors like P-TEFb can release the pause and allow the polymerase to proceed into the gene body. This pause-release mechanism allows rapid gene activation in response to signals—important for genes like *FOS* and *JUN* that need to be turned on quickly during stress or immune responses.
 
+The animation below follows RNA polymerase II through these steps. The general transcription factors gather one by one at the TATA box, TFIIH opens the DNA, and the polymerase moves only a short way before it pauses, still holding a short RNA. P-TEFb then adds phosphate groups to its tail, and it moves into the gene. The next polymerase soon waits at the same place.
+
+<iframe src="../assets/animations/promoter-pausing.html" title="How RNA polymerase II starts, pauses, and is released" loading="lazy" style="display:block;width:100%;height:463px;margin:1.5em 0 1em;border:0">
+
+![How RNA polymerase II starts, pauses, and is released](../assets/animations/promoter-pausing.png)
+
+</iframe>
+
 ---
 
 ## Enhancers: long-range control
@@ -239,6 +247,14 @@ The main architectural proteins involved are:
 
 Together, CTCF and cohesin create loop structures that bring enhancers and promoters into contact. These loops occur within larger genomic neighborhoods called **Topologically Associating Domains (TADs)**—regions of the genome (typically 100 kb to a few megabases) where DNA interactions are frequent. Enhancers and promoters within the same TAD can contact each other, but interactions across TAD boundaries are rare.
 
+The animation below shows why the direction of CTCF matters. Cohesin reels in chromatin from both sides until each side runs into the N-terminus of a CTCF protein. When the two CTCF proteins face each other, both sides stop, and the enhancer and promoter are held side by side. When one CTCF is turned around, cohesin runs past it and the gene is carried away from the enhancer.
+
+<iframe src="../assets/animations/loop-extrusion.html" title="How cohesin and CTCF bring an enhancer to its promoter" loading="lazy" style="display:block;width:100%;height:469px;margin:1.5em 0 1em;border:0">
+
+![How cohesin and CTCF bring an enhancer to its promoter](../assets/animations/loop-extrusion.png)
+
+</iframe>
+
 This structure prevents enhancers from accidentally activating the wrong genes. For instance, if an enhancer controlling a developmental gene is in TAD A, and an oncogene is in TAD B, the enhancer won't activate the oncogene—they're in separate neighborhoods.
 
 But sometimes things go wrong. **Enhancer hijacking** occurs when a chromosomal rearrangement (like a translocation or deletion) brings an enhancer into a new TAD:
@@ -289,6 +305,14 @@ Both genes share the same distal enhancer, but CTCF-mediated looping determines 
 - *H19* is expressed, *IGF2* is silenced
 
 This demonstrates a crucial principle: **the same DNA sequence can produce opposite outcomes depending on 3D chromatin structure**. The enhancer's activity doesn't change—what changes is which promoter it can physically contact.
+
+The animation below compares the two parental chromosomes. The zoomed sequence is one of the CTCF binding sites in the human DMR. Its letters are the same on both copies, but methyl groups on the paternal copy keep CTCF away, so the enhancer can fold over to *IGF2*. On the maternal copy CTCF binds, and the enhancer reaches *H19* instead.
+
+<iframe src="../assets/animations/igf2-h19-imprinting.html" title="How one enhancer turns on IGF2 or H19" loading="lazy" style="display:block;width:100%;height:624px;margin:1.5em 0 1em;border:0">
+
+![How one enhancer turns on IGF2 or H19](../assets/animations/igf2-h19-imprinting.png)
+
+</iframe>
 
 Chromatin loops are dynamic. They form and dissolve in response to developmental cues or environmental signals. For example, when neurons are activated, enhancer-promoter loops rapidly form to turn on immediate early genes like *FOS*. This allows fast transcriptional responses without having to rebuild the entire regulatory architecture.
 

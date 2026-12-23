@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How one enhancer turns on IGF2 or H19</title>
+</head>
+<body>
+<noscript><img src="igf2-h19-imprinting.png" alt="On the paternal chromosome the DMR is methylated, CTCF is absent and the enhancer reaches IGF2; on the maternal chromosome CTCF binds the DMR and the enhancer reaches H19" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 28장. IGF2와 H19 자리에서 같은 인핸서가 부계와 모계 염색체에서 다른 유전자를 켜는 과정.
+ *
+ * 부계의 DMR은 메틸화되어 CTCF가 붙지 못하고, 인핸서가 IGF2 프로모터에 닿는다. 모계의 DMR은 메틸화되지 않아 CTCF가
+ * 붙고, 인핸서는 IGF2에 닿지 못해 H19 프로모터에 닿는다(Bell and Felsenfeld 2000, Hark 2000).
+ * 순서와 방향은 hg38의 11번 염색체와 같다: 두 유전자 모두 왼쪽에서 오른쪽으로 읽고, 인핸서는 H19의 뒤에 있다.
+ * 확대한 서열 CCGCGCGGCGGCAG는 사람 DMR에 되풀이되는 CTCF 자리의 실제 서열(chr11:1,999,965 부근, 마이너스 가닥)이며
+ * CTCF의 N 말단은 H19과 인핸서 쪽을 향한다. 부계의 인핸서와 IGF2의 접촉은 코헤신에 의존하지 않는다고 보고되어
+ * (Nativio 2009) 코헤신을 그리지 않는다.
+ * 염색질의 휨은 접힌 모양의 접선 각도에 q를 곱해 적분하므로 길이가 변하지 않는다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CTCF = [150, 112, 168]
+  const ENH = [58, 142, 128]
+  const GENE = [92, 126, 178]
+  const RNA = [214, 106, 84]
+  const OFF = [150, 164, 168]
+  const BASE = { A: [58, 142, 128], C: [92, 126, 178], G: [214, 150, 20], T: [214, 106, 84] }
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const dark = (c, k = 0.78) => c.map((v) => v * k)
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+  const SITE = 'CCGCGCGGCGGCAG'
+  const CPG = [...SITE].map((b, i) => (b === 'C' && SITE[i + 1] === 'G' ? i : -1)).filter((i) => i >= 0)
+
+  const ZOOM = 4.2
+  const COME = 8.6
+  const BIND = 10.8
+  const CLOSE = 14.4
+  const FOLD = 15.6
+  const TOUCH = 20.4
+  const END = 34
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const row = narrow ? 262 : 262
+    // 유전체 위의 자리(화면 단위). IGF2, DMR, H19, 인핸서의 순서만 실제와 같고 거리는 줄였다.
+    const m = narrow
+      ? { igf2: 34, igf2End: 88, dmr: [126, 158], h19: 192, h19End: 232, enh: [292, 318], g: 18, up: 34, bead: 3.5 }
+      : { igf2: 100, igf2End: 204, dmr: [308, 366], h19: 424, h19End: 488, enh: [592, 626], g: 21, up: 42, bead: 4.1 }
+    const mid = (m.enh[0] + m.enh[1]) / 2
+    P = { narrow, W, row, H: 2 * row, m, mid, base: narrow ? 212 : 214, font: view.font }
+    P.end = m.enh[1] + 3
+    P.folds = { igf2: fold(m.igf2 - 4, P.end, m), h19: fold(m.h19 - 4, P.end, m) }
+  }
+
+  /* ── 염색질의 접힘 ── */
+  const STEP = 2
+  const FROM = -700
+  const TO = 1500
+  /** a와 b가 밑동에서 만나는 고리의 접선 각도를 STEP마다 적는다 */
+  function fold(a, b, m) {
+    const S = b - a
+    const build = (H) => {
+      const w = 0.86 * H
+      const pts = [[-m.g, 0]]
+      for (let i = 0; i <= 120; i++) {
+        const t = i / 120
+        pts.push([-m.g * Math.cos(Math.PI * t) - w * Math.sin(2 * Math.PI * t) * Math.sin(Math.PI * t) ** 1.3, -m.up / 2 - (H * (1 - Math.cos(2 * Math.PI * t))) / 2])
+      }
+      pts.push([m.g, 0])
+      const s = [0]
+      for (let i = 1; i < pts.length; i++) s.push(s[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+      return { pts, s }
+    }
+    let [lo, hi] = [5, S]
+    for (let i = 0; i < 24; i++) {
+      const h = (lo + hi) / 2
+      if (build(h).s.at(-1) < S) lo = h
+      else hi = h
+    }
+    const { pts, s } = build(lo)
+    const arc = 24 // 바깥 실이 수평에서 수직으로 도는 길이
+    const out = []
+    let k = 1
+    for (let p = FROM; p < TO; p += STEP) {
+      if (p <= a - arc || p >= b + arc) out.push(0)
+      else if (p < a) out.push((-Math.PI / 2) * ((p - a + arc) / arc))
+      else if (p > b) out.push((Math.PI / 2) * (1 - (p - b) / arc))
+      else {
+        while (k < s.length - 1 && s[k] < p - a) k++
+        out.push(Math.atan2(pts[k][1] - pts[k - 1][1], pts[k][0] - pts[k - 1][0]))
+      }
+    }
+    return out
+  }
+  /** 각도에 접힌 정도를 곱해 적분한 실. 가운데 자리 c가 화면의 x에 오게 놓는다 */
+  function thread(q1, q2, x, c0, c1, y0) {
+    const { igf2, h19 } = P.folds
+    const n = igf2.length
+    const xs = new Float32Array(n)
+    const ys = new Float32Array(n)
+    const as = new Float32Array(n)
+    for (let i = 1; i < n; i++) {
+      const a = q1 * igf2[i] + q2 * h19[i]
+      as[i] = a
+      xs[i] = xs[i - 1] + STEP * Math.cos(a)
+      ys[i] = ys[i - 1] + STEP * Math.sin(a)
+    }
+    const index = (p) => (p - FROM) / STEP
+    const read = (v, p) => {
+      const i = Math.floor(index(p))
+      return mix(v[i], v[i + 1], index(p) - i)
+    }
+    const dx = x - (read(xs, c0) + read(xs, c1)) / 2
+    return (p) => ({ x: read(xs, p) + dx, y: read(ys, p) + y0, a: read(as, p) })
+  }
+
+  /* ── 그리는 도구 ── */
+  function text(pen, x, y, str, alpha, { size = 12.5, weight = 600, align = 'center', color = INK, halo = true, italic = false } = {}) {
+    if (alpha <= 0) return
+    pen.font = `${italic ? 'italic ' : ''}${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${0.9 * alpha})`
+      pen.strokeText(str, x, y)
+    }
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+  }
+  function ball(pen, x, y, rx, ry, color, alpha, tilt = 0) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.translate(x, y)
+    pen.rotate(tilt)
+    const g = pen.createRadialGradient(-rx * 0.35, -ry * 0.4, Math.max(rx, ry) * 0.1, 0, 0, Math.max(rx, ry) * 1.05)
+    g.addColorStop(0, rgba(blend(color, [255, 255, 255], 0.5), alpha))
+    g.addColorStop(1, rgba(color, alpha))
+    pen.fillStyle = g
+    pen.beginPath()
+    pen.ellipse(0, 0, rx, ry, 0, 0, 7)
+    pen.fill()
+    pen.strokeStyle = rgba(dark(color), 0.7 * alpha)
+    pen.lineWidth = 1
+    pen.stroke()
+    pen.restore()
+  }
+  function strand(pen, at, from, to, color, width) {
+    pen.beginPath()
+    for (let p = from; p <= to; p += 2) {
+      const r = at(p)
+      pen[p === from ? 'moveTo' : 'lineTo'](r.x, r.y)
+    }
+    pen.strokeStyle = rgba(color, 1)
+    pen.lineWidth = width
+    pen.lineCap = 'butt'
+    pen.lineJoin = 'round'
+    pen.stroke()
+  }
+  /** CTCF. 뾰족한 쪽이 N 말단이다 */
+  function ctcf(pen, x, y, a, len, h, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.translate(x, y)
+    pen.rotate(a)
+    pen.beginPath()
+    pen.moveTo(-len / 2 + 4, -h)
+    pen.lineTo(len / 2 - h * 1.25, -h)
+    pen.lineTo(len / 2, 0)
+    pen.lineTo(len / 2 - h * 1.25, h)
+    pen.lineTo(-len / 2 + 4, h)
+    pen.quadraticCurveTo(-len / 2 - 1, 0, -len / 2 + 4, -h)
+    pen.closePath()
+    const g = pen.createLinearGradient(0, -h, 0, h)
+    g.addColorStop(0, rgba(blend(CTCF, [255, 255, 255], 0.35), alpha))
+    g.addColorStop(1, rgba(CTCF, alpha))
+    pen.fillStyle = g
+    pen.fill()
+    pen.strokeStyle = rgba(dark(CTCF, 0.7), alpha)
+    pen.lineWidth = 1.2
+    pen.lineJoin = 'round'
+    pen.stroke()
+    pen.restore()
+  }
+  /** 전사 시작 자리의 꺾인 화살표. 실의 위쪽에 놓인다 */
+  function start(pen, r, color, alpha) {
+    pen.save()
+    pen.translate(r.x, r.y)
+    pen.rotate(r.a)
+    pen.strokeStyle = pen.fillStyle = rgba(color, alpha)
+    pen.lineWidth = 2
+    pen.lineJoin = 'miter'
+    pen.beginPath()
+    pen.moveTo(0, 4)
+    pen.lineTo(0, -15)
+    pen.lineTo(12, -15)
+    pen.stroke()
+    pen.beginPath()
+    pen.moveTo(18, -15)
+    pen.lineTo(11, -19)
+    pen.lineTo(11, -11)
+    pen.fill()
+    pen.restore()
+  }
+  /** 이 염색체를 물려준 정자와 난자 */
+  function gamete(pen, x, y, egg, time) {
+    pen.save()
+    pen.translate(x, y)
+    if (egg) {
+      ball(pen, 0, 0, 10, 10, [226, 196, 168], 1)
+      ball(pen, 1.5, 1, 3.8, 3.8, [176, 138, 120], 1)
+    } else {
+      pen.beginPath()
+      for (let d = 0; d <= 19; d++) pen[d ? 'lineTo' : 'moveTo'](-2 - d, Math.sin(d * 0.42 + 5 * time) * 2.6 * (d / 19))
+      pen.strokeStyle = rgba([112, 132, 140], 1)
+      pen.lineWidth = 1.7
+      pen.stroke()
+      ball(pen, 3, 0, 6.4, 4.4, [132, 152, 160], 1)
+    }
+    pen.restore()
+  }
+
+  /** DMR 안의 CTCF 자리 하나를 확대한 서열 */
+  function zoom(pen, time, view, y0, r, mother) {
+    const { L } = view
+    const { narrow, W } = P
+    const open = phase(time, ZOOM, ZOOM + 0.9) * (1 - phase(time, CLOSE, CLOSE + 0.8))
+    if (open <= 0) return
+    const cell = narrow ? 14 : 17
+    const w = SITE.length * cell + 46
+    const h = narrow ? 66 : 72
+    const cx = clamp(r.x / W) * W + (narrow ? 14 : 0)
+    const cy = y0 + (narrow ? 94 : 88)
+    const [k, x, y] = [open, mix(r.x, cx, open), mix(r.y, cy, open)]
+    // 확대한 자리를 가리키는 두 선
+    pen.strokeStyle = rgba(INK, 0.35 * open)
+    pen.lineWidth = 1
+    for (const s of [-1, 1]) {
+      pen.beginPath()
+      pen.moveTo(r.x + s * 6, r.y - 5)
+      pen.lineTo(x + (s * w * k) / 2, y + (h * k) / 2)
+      pen.stroke()
+    }
+    pen.save()
+    pen.translate(x, y)
+    pen.scale(k, k)
+    pen.shadowColor = 'rgba(28,52,56,0.18)'
+    pen.shadowBlur = 8
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(-w / 2, -h / 2, w, h, 6)
+    pen.fill()
+    pen.shadowColor = 'transparent'
+    const X = (i) => (i - (SITE.length - 1) / 2) * cell
+    const line = 14
+    // CTCF: 모계에서는 서열에 앉고, 부계에서는 메틸기에 걸려 떠난다
+    const come = phase(time, COME, BIND)
+    const leave = mother ? 0 : phase(time, BIND + 0.7, BIND + 2.4)
+    const shown = phase(time, COME, COME + 0.6) * (1 - phase(time, BIND + 1.6, BIND + 2.4) * (mother ? 0 : 1))
+    const px = mix(narrow ? 40 : 90, 9, come) + 70 * leave + (mother ? 0 : 3 * Math.sin(22 * time) * flash(time, BIND, 0.7))
+    const py = mix(-72, mother ? line - 5 : -34, come) - 40 * leave
+    const body = () => {
+      ctcf(pen, px, py, 0.12 * Math.sin(1.7 * time) * (1 - come * (mother ? 1 : 0)), SITE.length * cell + 30, narrow ? 15 : 17, shown * 0.94)
+    }
+    if (mother) body()
+    pen.textAlign = 'center'
+    ;[...SITE].forEach((b, i) => {
+      const seat = mother ? come : 0
+      pen.font = `600 ${narrow ? 14 : 16}px ${P.font}`
+      pen.fillStyle = rgba(blend(BASE[b], [255, 255, 255], phase(seat, 0.8, 1)), 1)
+      pen.fillText(b, X(i), line)
+    })
+    if (!mother) {
+      CPG.forEach((i) => {
+        const m = 1
+        pen.strokeStyle = rgba(RNA, m)
+        pen.lineWidth = 1.8
+        pen.beginPath()
+        pen.moveTo(X(i), line - (narrow ? 13 : 14))
+        pen.lineTo(X(i), line - 22)
+        pen.stroke()
+        text(pen, X(i) + 1, line - 25 - 5 * (1 - m), 'CH₃', m, { size: narrow ? 11 : 12, weight: 700, color: dark(RNA, 0.9), halo: false })
+      })
+      body()
+      const name = shown * phase(time, COME + 0.3, COME + 0.9)
+      text(pen, px, py + 4.5, 'CTCF', name, { size: 13, weight: 700, color: [255, 255, 255], halo: false })
+    } else {
+      text(pen, px, py + 4.5 - (narrow ? 26 : 28) * phase(come, 0.75, 1) , 'CTCF', shown, { size: 13, weight: 700, color: blend([255, 255, 255], dark(CTCF, 0.7), phase(come, 0.75, 1)), halo: false })
+      text(pen, 0, -14, L('메틸기 없음', 'no methyl groups'), (1 - phase(time, COME, COME + 0.5)), { size: 12, color: [96, 112, 114], halo: false })
+    }
+    pen.restore()
+  }
+
+  function chromosome(pen, time, view, mother) {
+    const { L } = view
+    const { narrow, W, row, m, mid, base } = P
+    const y0 = mother ? row : 0
+    // 접힘: 두 염색체 모두 인핸서가 IGF2 쪽으로 휘기 시작하지만, 모계에서는 되돌아가 H19에 닿는다
+    const wave = 0.02 * Math.sin(1.1 * time + (mother ? 2 : 0))
+    let q1, q2
+    if (mother) {
+      q1 = 0.5 * phase(time, FOLD, FOLD + 1.9) * (1 - phase(time, FOLD + 2.2, FOLD + 3.7))
+      q2 = phase(time, FOLD + 2.5, TOUCH)
+    } else {
+      q1 = phase(time, FOLD, TOUCH - 0.4)
+      q2 = 0
+    }
+    const settle = mother ? q2 : q1
+    const target = mother ? 'h19' : 'igf2'
+    const [c0, c1] = [m[target] - 4, P.end]
+    const flat = (c0 + c1) / 2
+    const goal = mother ? (narrow ? 226 : 470) : W / 2 - (narrow ? 0 : 0)
+    const at = thread(q1 + (mother ? 0 : wave * q1), q2 + wave * q2, mix(flat, goal, settle), c0, c1, y0 + base)
+    const bound = phase(time, BIND, BIND + 0.4) // CTCF가 앉은 뒤
+
+    pen.save()
+    pen.beginPath()
+    pen.rect(0, y0, W, row)
+    pen.clip()
+
+    // 확대할 자리
+    const lit = phase(time, ZOOM - 1, ZOOM) * (1 - phase(time, CLOSE, CLOSE + 0.6))
+    const d = at((m.dmr[0] + m.dmr[1]) / 2)
+    if (lit > 0) {
+      pen.fillStyle = rgba(MARK, 0.8 * lit)
+      pen.beginPath()
+      pen.roundRect(d.x - (m.dmr[1] - m.dmr[0]) / 2 - 5, d.y - 12, m.dmr[1] - m.dmr[0] + 10, 24, 5)
+      pen.fill()
+    }
+
+    strand(pen, at, -500, 1300, TEAL, 2.2)
+    const gap = (p, a, b) => p > a - 6 && p < b + 6
+    const step = m.bead * 2.7
+    for (let i = Math.ceil(-500 / step); i * step < 1300; i++) {
+      const p = i * step
+      if (gap(p, m.igf2, m.igf2End) || gap(p, m.h19, m.h19End) || gap(p, ...m.dmr) || gap(p, ...m.enh)) continue
+      const r = at(p)
+      if (r.x > -8 && r.x < W + 8) ball(pen, r.x, r.y, m.bead, m.bead, [164, 178, 186], 1)
+    }
+    const on = phase(time, TOUCH + 0.2, TOUCH + 1)
+    const tone = (key) => blend(GENE, OFF, key === target ? 0 : on)
+    strand(pen, at, m.igf2, m.igf2End, tone('igf2'), 8)
+    strand(pen, at, m.h19, m.h19End, tone('h19'), 8)
+    strand(pen, at, m.dmr[0], m.dmr[1], [226, 216, 232], 8)
+    strand(pen, at, m.enh[0], m.enh[1], ENH, 9)
+
+    // DMR의 CpG: 채운 원은 메틸화, 빈 원은 메틸화되지 않은 자리
+    const marks = narrow ? 3 : 5
+    const marked = mother ? 0 : 1 // 메틸화는 처음부터 있다
+    for (let i = 0; i < marks; i++) {
+      const r = at(mix(m.dmr[0], m.dmr[1], (i + 0.5) / marks))
+      const [nx, ny] = [Math.sin(r.a), -Math.cos(r.a)]
+      const seen = 1 - (mother ? bound * (time > CLOSE ? 1 : 0) : 0)
+      pen.globalAlpha = seen
+      pen.strokeStyle = rgba(dark(RNA, 0.85), 1)
+      pen.lineWidth = 1.5
+      pen.beginPath()
+      pen.moveTo(r.x + 3 * nx, r.y + 3 * ny)
+      pen.lineTo(r.x + 10 * nx, r.y + 10 * ny)
+      pen.stroke()
+      pen.beginPath()
+      pen.arc(r.x + 13.5 * nx, r.y + 13.5 * ny, 3.9, 0, 7)
+      pen.fillStyle = rgba(blend([255, 255, 255], RNA, marked), 1)
+      pen.fill()
+      pen.stroke()
+      pen.globalAlpha = 1
+    }
+    if (mother) ctcf(pen, d.x, d.y, d.a, m.dmr[1] - m.dmr[0] + (narrow ? 4 : 0), narrow ? 11 : 13, phase(time, CLOSE - 0.1, CLOSE + 0.6))
+
+    // 전사
+    const [g0, g1] = mother ? [m.h19, m.h19End] : [m.igf2, m.igf2End]
+    const go = TOUCH + 1
+    for (let n = 0; n < 40 && time > go; n++) {
+      const period = mother ? 3 : 3.8
+      const u = (time - go - n * 1.25) / period
+      if (u < 0 || u > 1) continue
+      const r = at(mix(g0 + 2, g1 - 3, u))
+      const show = phase(u, 0, 0.08) * (1 - phase(u, 0.93, 1))
+      const [nx, ny] = [Math.sin(r.a), -Math.cos(r.a)]
+      const len = (narrow ? 30 : 46) * u
+      pen.beginPath()
+      for (let e = 0; e <= len; e += 1.5) {
+        const w = 2.6 * Math.sin(e * 0.5 + 2 * time) * clamp(e / 8)
+        pen[e ? 'lineTo' : 'moveTo'](r.x + nx * (7 + e) - ny * w, r.y + ny * (7 + e) + nx * w)
+      }
+      pen.strokeStyle = rgba(RNA, show)
+      pen.lineWidth = 2.4
+      pen.lineCap = 'round'
+      pen.stroke()
+      ball(pen, r.x, r.y, narrow ? 7 : 8.5, narrow ? 6 : 7, GENE, show, r.a)
+    }
+    start(pen, at(m.igf2), dark(tone('igf2'), 0.7), 1)
+    start(pen, at(m.h19), dark(tone('h19'), 0.7), 1)
+
+    // 인핸서의 전사인자, 접촉한 뒤의 매개 복합체
+    for (const [f, w] of [[0.28, 6.5], [0.74, 7.5]]) {
+      const r = at(mix(m.enh[0], m.enh[1], f))
+      ball(pen, r.x + 6 * Math.sin(r.a), r.y - 6 * Math.cos(r.a), w, w * 0.85, dark(ENH, 0.85), 1, r.a)
+    }
+    const met = phase(time, TOUCH - 0.4, TOUCH + 0.4)
+    if (met > 0) {
+      const [e, p] = [at(mid), at(m[target] + 14)]
+      ball(pen, mix(p.x, e.x, 0.48), mix(p.y, e.y, 0.5), m.g * 0.56, 12, [196, 206, 150], met)
+    }
+
+    // 이름표
+    const size = narrow ? 12 : 12.5
+    /** 이름표를 실에서 직각으로 띄운다. out이면 고리의 바깥쪽(가로일 때는 위), 아니면 안쪽(아래)이다 */
+    const tag = (r, str, color, out, away, shown = 1, italic = false) => {
+      pen.font = `${italic ? 'italic ' : ''}600 ${size}px ${P.font}`
+      const w = pen.measureText(str).width
+      const [nx, ny] = out ? [Math.sin(r.a), -Math.cos(r.a)] : [-Math.sin(r.a), Math.cos(r.a)]
+      const d = away + Math.abs(nx) * (w / 2) + Math.abs(ny) * 6
+      text(pen, r.x + nx * d - w / 2, r.y + ny * d + 4.5, str, shown, { size, align: 'left', color: dark(color, 0.72), italic })
+    }
+    tag(at(mix(m.igf2, m.igf2End, 0.55)), 'IGF2', tone('igf2'), false, 11, 1, true)
+    // 좁은 화면에서는 고리 안이 좁아 접힌 뒤 H19과 DMR의 이름을 바깥으로 옮긴다
+    const leave = narrow ? phase(settle, 0.55, 0.75) : 0
+    const enter = narrow ? phase(settle, 0.75, 0.95) : 0
+    tag(at(mix(m.h19, m.h19End, mother ? mix(0.5, 0.75, settle) : 0.5)), 'H19', tone('h19'), false, 11, 1 - leave, true)
+    tag(at(mother ? m.h19End + 9 : m.h19End - 4), 'H19', tone('h19'), true, mother ? 9 : 12, enter, true)
+    tag(d, 'DMR', INK, false, mother ? 15 : 11, mother ? 1 : 1 - leave)
+    if (!mother) tag(d, 'DMR', INK, true, 22, enter)
+    if (mother) tag(d, 'CTCF', CTCF, true, 17, phase(time, CLOSE + 0.2, CLOSE + 0.9))
+    tag(at(mid), L('인핸서', 'Enhancer'), ENH, true, 19)
+    tag(at(mix(g0, g1, 0.86)), 'RNA', RNA, true, narrow ? 36 : 54, phase(time, go + 2.4, go + 3.2))
+    if (met > 0) {
+      const e = at(mid)
+      const x = mix(at(m[target] + 14).x, e.x, 0.48)
+      const y = y0 + base + 27
+      pen.strokeStyle = rgba(INK, 0.45 * met)
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.moveTo(x, e.y + 14)
+      pen.lineTo(x, y - 12)
+      pen.stroke()
+      text(pen, x, y, 'Mediator', met, { size: narrow ? 11.5 : 12, color: [96, 110, 60] })
+    }
+
+    zoom(pen, time, view, y0, d, mother)
+
+    gamete(pen, narrow ? 26 : 34, y0 + 22, mother, time)
+    text(pen, narrow ? 44 : 54, y0 + 27, mother ? L('모계 염색체', 'Maternal chromosome') : L('부계 염색체', 'Paternal chromosome'), 1, { size: narrow ? 13 : 14, weight: 700, align: 'left' })
+    const say = mother ? L('H19 켜짐, IGF2 꺼짐', 'H19 on, IGF2 off') : L('IGF2 켜짐, H19 꺼짐', 'IGF2 on, H19 off')
+    text(pen, narrow ? 44 : 54, y0 + 46, say, on, { size: narrow ? 12.5 : 13, align: 'left', color: dark(RNA, 0.85) })
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, row } = P
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+    chromosome(pen, time, view, false)
+    chromosome(pen, time, view, true)
+    pen.fillStyle = rgba(INK, 0.18)
+    pen.fillRect(0, row, W, 1)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 524] : [722, 524]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < ZOOM) return L('아버지와 어머니에게서 받은 두 염색체에 같은 순서로 IGF2, DMR, H19, 인핸서가 있다. 두 유전자가 인핸서 하나를 함께 쓴다.', 'The chromosomes from father and mother carry the same order: IGF2, the DMR, H19, and the enhancer. The two genes share that one enhancer.')
+      if (time < COME) return L('DMR 안의 CTCF 자리 하나를 확대했다. 서열은 같지만 부계에서는 CG의 C에 메틸기가 붙어 있다.', 'Zoom in on one CTCF site in the DMR. The sequence is the same, but on the paternal copy the C of each CG carries a methyl group.')
+      if (time < FOLD - 0.4) return L('CTCF는 메틸화된 DNA에 붙지 못하고 떠난다. 메틸기가 없는 모계의 DMR에는 CTCF가 붙는다.', 'CTCF cannot bind the methylated DNA and drifts away. On the maternal copy, with no methyl groups, it binds.')
+      if (time < TOUCH + 0.6) return L('염색질이 휘면서 인핸서가 프로모터를 만난다. 부계에서는 IGF2까지 닿고, 모계에서는 CTCF가 IGF2와의 접촉을 막아 H19에 닿는다.', 'The chromatin bends and the enhancer meets a promoter. On the paternal copy it reaches IGF2. On the maternal copy CTCF blocks contact with IGF2, so it reaches H19.')
+      return L('같은 DNA 서열과 같은 인핸서가 부계에서는 IGF2를, 모계에서는 H19을 켠다. 거리와 크기는 실제 비율이 아니다.', 'The same DNA sequence and the same enhancer turn on IGF2 on the paternal chromosome and H19 on the maternal one. Not to scale.')
+    },
+    alt: ({ L }) =>
+      L(
+        '부계 염색체에서는 DMR이 메틸화되어 CTCF가 붙지 못하고 인핸서가 휘어 IGF2 프로모터에 닿아 IGF2가 켜진다. 모계 염색체에서는 메틸화되지 않은 DMR에 CTCF가 붙어 인핸서가 IGF2에 닿지 못하고 H19 프로모터에 닿아 H19이 켜진다.',
+        'On the paternal chromosome the DMR is methylated, CTCF cannot bind, and the enhancer folds over to the IGF2 promoter, so IGF2 is on. On the maternal chromosome CTCF binds the unmethylated DMR, the enhancer cannot reach IGF2 and contacts the H19 promoter, so H19 is on.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
