@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a burden test adds up rare variants across a gene</title>
+</head>
+<body>
+<noscript><img src="burden-test.png" alt="Loss-of-function variants in CHD8 and in a second gene, counted in 10,000 autism cases and 10,000 controls" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 25장 Burden tests. 한 명씩 흩어진 희귀 변이를 유전자 단위로 모으는 부담 검정.
+ *
+ * 정지 표지 하나가 LoF 변이 하나이고, 지닌 사람도 한 명이다. 환자 10,000명과 대조군 10,000명의 엑솜을 읽어
+ * 나온 변이를 환자 것은 유전자 위에, 대조군 것은 아래에 놓는다. 자리마다 따로 검정하면 모두 1명 대 0명이라
+ * p = 1이다. 유전자 단위로 모으면 30명 대 2명이 되어 문턱 2.5×10⁻⁶을 넘는다. Gene B는 9명 대 8명이라 그대로다.
+ *
+ * 본문 값: 사람 수, CHD8의 30명 대 2명, 문턱 2.5×10⁻⁶.
+ * 실제 값: CHD8의 엑손 경계(ENST00000646647, 코딩 서열 7,746 bp).
+ * 계산: p는 아래 fisher()의 양측 Fisher 정확 검정으로 그린 표지의 수에서 구한다.
+ * 모의: 변이의 자리와 나오는 순서, Gene B의 모양과 수.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RED = [196, 72, 52]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const N = 10000
+  const LIMIT = 2.5e-6
+  const PER = 100 // 그림 하나가 대신하는 사람 수
+
+  /* 양측 Fisher 정확 검정 */
+  const logs = [0]
+  for (let i = 1; i <= 2 * N; i++) logs[i] = logs[i - 1] + Math.log(i)
+  const choose = (n, k) => logs[n] - logs[k] - logs[n - k]
+  function fisher(a, b) {
+    const k = a + b
+    const p = (x) => Math.exp(choose(N, x) + choose(N, k - x) - choose(2 * N, k))
+    let sum = 0
+    for (let x = 0; x <= k; x++) if (p(x) <= p(a) * (1 + 1e-7)) sum += p(x)
+    return Math.min(1, sum)
+  }
+
+  const FIRST = 1.2 // 첫 환자의 변이를 크게 보여 주는 때
+  const READ = [5, 12]
+  const SCAN = [13.2, 18.2]
+  const JOIN = [19.4, 21.4]
+  const OTHER = 25.4 // Gene B의 표지를 모으는 때
+  const END = 32
+
+  const GENES = [
+    { name: 'CHD8', cds: 7746, joins: [843, 1215, 1601, 1716, 1899, 1968, 2024, 2142, 2226, 2364, 2486, 2730, 2907, 3051, 3307, 3518, 3714, 3882, 4062, 4173, 4370, 4570, 4727, 4817, 4921, 5051, 5127, 5182, 5390, 5599, 6319, 6468, 6771, 6885, 7065, 7182, 7746], cases: 30, controls: 2, join: JOIN[0], seed: 11 },
+    { name: 'Gene B', cds: 5200, joins: [420, 690, 905, 1340, 1620, 1890, 2400, 2610, 3050, 3390, 3720, 4300, 4550, 5200], cases: 9, controls: 8, join: OTHER, seed: 5 },
+  ]
+  for (const g of GENES) {
+    const random = seeded(g.seed)
+    const taken = []
+    const total = g.cases + g.controls
+    g.marks = []
+    while (taken.length < total) {
+      const p = Math.round(mix(60, g.cds - 60, random()))
+      if (taken.every((q) => Math.abs(q - p) > 70)) taken.push(p) // 자리가 모두 다르다
+    }
+    const inControl = new Set()
+    while (inControl.size < g.controls) inControl.add(Math.floor(random() * total))
+    taken.forEach((p, i) => g.marks.push({ p, sick: !inControl.has(i), who: random() }))
+    g.marks.sort((a, b) => a.p - b.p)
+    let up = 0
+    let down = 0
+    g.marks.forEach((m, i) => {
+      m.order = m.sick ? up++ : down++
+      m.scan = mix(SCAN[0], SCAN[1] - 0.4, (i + 0.5) / total)
+      m.t = mix(READ[0], READ[1] - 0.8, m.who)
+    })
+    g.p = fisher(g.cases, g.controls)
+  }
+  const lead = GENES[0].marks.filter((m) => m.sick)[11]
+  lead.who = 0
+  lead.t = FIRST
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 590, x0: 16, bp: 318 / 7746, r: 3.9, gap: 8.6, rows: [222, 352], cols: 20, dx: 7.6, crowd: [16, 182], cy: 36, ax: { x: 40, w: 270, y: 446, h: 100, rows: [474, 522] } }
+      : { narrow, W: 722, H: 456, x0: 20, bp: 440 / 7746, r: 4.7, gap: 12.2, rows: [214, 358], cols: 34, dx: 9.6, crowd: [20, 376], cy: 40, ax: { x: 522, w: 172, y: 146, h: 254, rows: [214, 358] } }
+    P.h = 15
+    for (const g of GENES) {
+      for (const sick of [true, false]) {
+        const last = []
+        for (const m of g.marks.filter((q) => q.sick === sick)) {
+          const x = P.x0 + m.p * P.bp
+          let k = 0
+          while (last[k] !== undefined && x - last[k] < P.r * 2 + 1) k++
+          last[k] = x
+          m.up = k
+        }
+      }
+    }
+  }
+  const pX = (p) => P.ax.x + (Math.min(8, -Math.log10(p)) / 8) * P.ax.w
+  const seat = (sick, who) => {
+    const i = Math.min(N / PER - 1, Math.floor((who * N) / PER))
+    return [P.crowd[sick ? 0 : 1] + 4 + (i % P.cols) * P.dx, P.cy + Math.floor(i / P.cols) * 20]
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+  const power = (p) => {
+    const e = Math.floor(Math.log10(p))
+    return `${(p / 10 ** e).toFixed(1)}×10${String(e).replace(/./g, (c) => (c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]))}`
+  }
+
+  function stop(pen, x, y, r, a) {
+    if (a <= 0) return
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) {
+      const t = Math.PI / 8 + (i * Math.PI) / 4
+      pen.lineTo(x + r * 1.06 * Math.cos(t), y + r * 1.06 * Math.sin(t))
+    }
+    pen.closePath()
+    pen.fillStyle = rgba(RED, a)
+    pen.fill()
+    pen.fillStyle = `rgba(255,255,255,${a})`
+    pen.fillRect(x - r * 0.55, y - r * 0.16, r * 1.1, r * 0.32)
+  }
+
+  function person(pen, x, y, color, a, k = 1) {
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, y, 2.5 * k, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    pen.roundRect(x - 3.2 * k, y + 3.4 * k, 6.4 * k, 10.5 * k, 2.6 * k)
+    pen.fill()
+  }
+
+  function crowd(pen, time, L) {
+    const read = clamp((time - READ[0]) / (READ[1] - READ[0]))
+    const names = [L('자폐 환자', 'Autism cases'), L('대조군', 'Controls')]
+    names.forEach((name, side) => {
+      const x = P.crowd[side]
+      const w = text(pen, name, x, 18, { size: 13, weight: 600 })
+      const n = Math.max(side === 0 && time > 0.4 ? 1 : 0, Math.round(read * N))
+      text(pen, n.toLocaleString('en-US'), x + w + 6, 18, { size: 13, weight: 700, color: TEAL })
+      for (let i = 0; i < N / PER; i++) {
+        const k = (read * N) / PER - i
+        const now = read > 0 && read < 1 && k > 0 && k < 3
+        const [px, py] = seat(side === 0, (i + 0.5) / (N / PER))
+        person(pen, px, py, now ? [226, 166, 30] : k > 0 ? TEAL : INK, k > 0 ? 0.85 : 0.22)
+      }
+    })
+    if (!P.narrow) text(pen, L('그림 하나가 100명', 'one figure = 100 people'), P.W - 20, 18, { size: 11, a: 0.8, align: 'right' })
+    else text(pen, L('그림 하나가 100명', 'one figure = 100 people'), P.x0, 146, { size: 11, a: 0.8 })
+  }
+
+  function gene(pen, g, n, time, L) {
+    const y = P.rows[n]
+    const a = n ? phase(time, READ[0] - 0.6, READ[0]) : phase(time, 0, 0.5)
+    if (a <= 0) return
+    const w = g.cds * P.bp
+    const joined = phase(time, g.join + 1.2, g.join + 1.8)
+    const at = P.x0
+    const nameY = y - (P.narrow ? 44 : 52)
+    const nw = text(pen, g.name, at, nameY, { size: 14, weight: 600, a, style: n ? '' : 'italic' })
+    text(pen, L('단백질 암호 서열', 'coding sequence'), at + nw + 8, nameY + 0.5, { size: 11, a: 0.75 * a })
+
+    // 지금 검정하는 자리
+    const now = n === 0 && time > SCAN[0] && time < SCAN[1] ? g.marks.filter((m) => m.scan <= time).pop() : null
+    if (now) {
+      const x = P.x0 + now.p * P.bp
+      pen.fillStyle = rgba(MARK, 0.85)
+      pen.fillRect(x - P.r - 2, y - 38, P.r * 2 + 4, 64)
+      const s = now.sick ? L('1명 대 0명, p = 1', '1 vs 0, p = 1') : L('0명 대 1명, p = 1', '0 vs 1, p = 1')
+      const mid = clamp((x - P.x0 - 50) / (P.bp * g.cds - 100)) * (P.bp * g.cds - 100) + P.x0 + 50
+      text(pen, s, mid, y + (P.narrow ? 38 : 40), { size: 13, weight: 700, align: 'center' })
+    }
+
+    pen.save()
+    pen.globalAlpha = a
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = 6
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.fillRect(P.x0, y - P.h / 2, w, P.h)
+    pen.restore()
+    const ends = [0, ...g.joins]
+    for (let i = 1; i < ends.length; i++) {
+      pen.fillStyle = rgba(TEAL, a * (i % 2 ? 0.92 : 0.72))
+      pen.fillRect(P.x0 + ends[i - 1] * P.bp, y - P.h / 2, (ends[i] - ends[i - 1]) * P.bp, P.h)
+    }
+
+    const big = phase(time, FIRST - 0.4, FIRST) * (1 - phase(time, READ[0] - 1, READ[0] - 0.4))
+    if (n === 0 && big > 0) {
+      const x = P.x0 + lead.p * P.bp
+      pen.fillStyle = `rgba(222,228,228,${0.88 * phase(time, FIRST + 0.9, FIRST + 1.4) * big})`
+      pen.fillRect(x, y - P.h / 2, P.x0 + w - x, P.h)
+    }
+
+    for (const m of g.marks) {
+      const u = phase(time, m.t, m.t + 0.8)
+      if (time < m.t) continue
+      const x = P.x0 + m.p * P.bp
+      const side = m.sick ? -1 : 1
+      const [sx, sy] = seat(m.sick, m.who)
+      const base = y + side * (P.h / 2 + P.r + 3)
+      const hy = base + side * m.up * (P.r * 2 + 1)
+      const extra = m === lead ? big : 0
+      const v = phase(time, g.join + 0.3 * (m.order / g.cases), g.join + 1.1 + 0.3 * (m.order / g.cases))
+      const tx = mix(x, P.x0 + P.r + m.order * P.gap, v)
+      const ty = mix(hy, base, v) - 5 * extra
+      if (u > 0.95) {
+        pen.fillStyle = 'rgba(255,255,255,0.95)'
+        pen.fillRect(x - 0.7, y - P.h / 2, 1.4, P.h)
+      }
+      stop(pen, mix(sx, tx, u), mix(sy, ty, u), P.r + 4.5 * extra, clamp(u * 5))
+    }
+    for (const [count, side, name] of [[g.cases, -1, L('환자', 'cases')], [g.controls, 1, L('대조군', 'controls')]]) {
+      const x = P.x0 + count * P.gap + 5
+      const cy = y + side * (P.h / 2 + P.r + 3)
+      const cw = text(pen, String(count), x, cy, { size: 15, weight: 700, color: RED, a: joined })
+      if (joined > 0) text(pen, name, x + cw + 5, cy, { size: 12, a: joined })
+    }
+  }
+
+  function scores(pen, time, L) {
+    const a = phase(time, SCAN[0] - 0.9, SCAN[0] - 0.2)
+    if (a <= 0) return
+    const { x, w, y, h, rows } = P.ax
+    pen.fillStyle = `rgba(255,255,255,${0.75 * a})`
+    pen.fillRect(x - 14, y, w + 26, h)
+    pen.fillStyle = rgba(TEAL, 0.14 * a)
+    const cut = pX(LIMIT)
+    pen.fillRect(cut, y, x + w + 12 - cut, h)
+    pen.fillStyle = rgba(TEAL, a)
+    pen.fillRect(cut - 0.75, y, 1.5, h)
+    text(pen, L('유의 문턱 2.5×10⁻⁶', 'significant below 2.5×10⁻⁶'), x + w + 12, y - 11, { size: 11, weight: 600, color: TEAL, a, align: 'right' })
+    for (const [v, s] of [[1, '1'], [1e-4, '10⁻⁴'], [1e-8, '10⁻⁸']]) text(pen, s, pX(v), y + h + 11, { size: 11, a, align: 'center' })
+    text(pen, L('p값 (오른쪽일수록 작다)', 'p-value (smaller to the right)'), x + w / 2, y + h + 27, { size: 11, weight: 600, a, align: 'center' })
+
+    // 자리마다의 p값
+    const alone = GENES[0].marks.filter((m) => time > m.scan)
+    const fade = mix(1, 0.4, phase(time, JOIN[0], JOIN[0] + 0.6))
+    const tall = P.narrow ? 6 : 16
+    alone.forEach((m) => {
+      const i = GENES[0].marks.indexOf(m)
+      const u = phase(time, m.scan, m.scan + 0.4)
+      pen.strokeStyle = rgba(RED, fade * u)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.arc(x - 6 + (i % (tall / 2 > 4 ? 2 : 6)) * 6, rows[0] + (Math.floor(i / (tall / 2 > 4 ? 2 : 6)) - (tall / 2 > 4 ? 7.5 : 2.5)) * 6.4, 2.3, 0, 7)
+      pen.stroke()
+    })
+    text(pen, L('변이 하나씩 검정', 'each variant alone'), P.narrow ? x + 36 : x + 12, rows[0] + (P.narrow ? 15 : 40), { size: 11, a: phase(time, SCAN[0] + 1, SCAN[0] + 1.5) })
+
+    GENES.forEach((g, n) => {
+      const from = g.join + 1.9
+      const on = phase(time, from, from + 0.3)
+      if (on <= 0) return
+      const gx = mix(pX(1), pX(g.p), phase(time, from + 0.3, from + 1.6))
+      const gy = rows[n]
+      pen.fillStyle = rgba(TEAL, on)
+      pen.fillRect(pX(1), gy - 1.25, gx - pX(1), 2.5)
+      const glow = n === 0 ? phase(time, from + 1.4, from + 1.8) * (1 - phase(time, from + 3, from + 3.8)) : 0
+      if (glow > 0) {
+        pen.fillStyle = rgba(MARK, glow)
+        pen.beginPath()
+        pen.arc(gx, gy, 11, 0, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(INK, on)
+      pen.beginPath()
+      pen.arc(gx, gy, 5.5, 0, 7)
+      pen.fill()
+      const done = phase(time, from + 1.5, from + 1.9)
+      const s = g.p > 0.995 ? 'p = 1' : `p = ${power(g.p)}`
+      if (n === 0) text(pen, s, pX(LIMIT) - 7, gy - (P.narrow ? 14 : 16), { size: 13, weight: 700, a: done, align: 'right' })
+      else text(pen, s, gx + 12, gy, { size: 13, weight: 700, a: done })
+    })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    crowd(pen, time, L)
+    scores(pen, time, L)
+    GENES.forEach((g, n) => gene(pen, g, n, time, L))
+    text(pen, L('모의 데이터', 'Simulated data'), P.narrow ? P.W - 16 : P.x0, P.narrow ? 146 : P.H - 16, { size: 11, a: 0.8, align: P.narrow ? 'right' : 'left' })
+  }
+
+  function caption(time, { L }) {
+    if (time < READ[0] - 0.3) return L('자폐가 있는 한 사람에게서 CHD8 단백질을 도중에 끊는 LoF 변이(정지 표지)를 찾았다. 이 변이를 지닌 사람은 이 한 명뿐이다.', 'One person with autism carries a loss-of-function (LoF) variant, shown as a stop sign, that cuts the CHD8 protein short. Nobody else in the study has it.')
+    if (time < READ[1] + 0.6) return L('환자와 대조군을 10,000명씩 읽는다. 환자의 변이는 유전자 위에, 대조군의 변이는 아래에 놓는다. 자리가 저마다 다르다.', 'Sequence 10,000 cases and 10,000 controls. Variants from cases land above the gene, those from controls below. Every one sits at a different position.')
+    if (time < JOIN[0] - 0.3) return L('변이를 하나씩 검정하면 늘 한 명 대 0명이다. 어느 변이도 p값이 1에서 움직이지 않는다.', 'Test the variants one at a time and each comparison is one person against none. No p-value moves away from 1.')
+    if (time < OTHER - 0.3) return L('자리를 무시하고 같은 유전자의 변이를 지닌 사람을 모두 센다. 30명 대 2명이 되어 유전체 전체의 유의 문턱을 넘는다.', 'Now ignore the position and count everyone with an LoF variant in the same gene. That makes 30 against 2, which passes the genome-wide threshold.')
+    return L('다른 유전자 Gene B에도 LoF 변이가 있지만 9명 대 8명이다. 부담 검정은 변이가 있는지가 아니라 환자에게 더 몰려 있는지를 본다.', 'Gene B has LoF variants too, but in 9 cases and 8 controls. A burden test does not ask whether variants exist. It asks whether cases carry more of them.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 590] : [722, 456]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('환자 10,000명과 대조군 10,000명에서 찾은 LoF 변이. CHD8에서는 자리가 모두 다른 변이를 환자 30명과 대조군 2명이 지녀 유전자 단위의 p값이 2.4×10⁻⁷이다. Gene B는 9명 대 8명이라 p값이 1이다. 모의 데이터.', 'Loss-of-function variants found in 10,000 cases and 10,000 controls. In CHD8, 30 cases and 2 controls carry variants at different positions, and the gene-level p-value is 2.4×10⁻⁷. In Gene B, 9 cases and 8 controls carry one, and the p-value is 1. Simulated data.'),
+  })
+})()
+</script>
+</body>
+</html>

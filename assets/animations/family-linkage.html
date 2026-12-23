@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a family narrows down the region that holds a disease gene</title>
+</head>
+<body>
+<noscript><img src="family-linkage.png" alt="A three-generation family and the stretch of one chromosome shared by all seven affected members" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 25장 The evolution of gene hunting. 연관 분석이 병과 함께 전해진 염색체 구간을 찾는 과정.
+ *
+ * 우성 질환이 있는 가족의 염색체 한 쌍을 따라간다. 빨간색은 병이 있는 할아버지의 염색체 가운데 병과 함께 전해지는
+ * 쪽이다. 감수분열마다 두 염색체가 바꿔 붙어 자손은 빨간색의 일부만 받는다. 병이 있는 일곱 명의 염색체를 나란히
+ * 놓으면 모두가 빨간색인 구간만 남고, 병이 없는 친척은 그 구간을 받지 않았다.
+ *
+ * 가족과 교차 자리는 예시다. 겹치는 구간은 그린 염색체 조각에서 계산한다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const HUE = { D: [214, 106, 84], N: [92, 126, 178], o: [190, 202, 202] } // 할아버지의 두 염색체, 그 밖의 사람
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  /* 조각 [어느 염색체, 시작, 끝]. 가족에게서 받은 쪽만 적는다. cross는 부모의 두 염색체가 바뀌는 자리다. */
+  const PEOPLE = [
+    { id: 'I1', gen: 0, sick: true, male: true },
+    { id: 'I2', gen: 0, sick: false, male: false },
+    { id: 'S1', gen: 1, sick: false, male: true },
+    { id: 'II1', gen: 1, sick: true, male: false, from: 'I1', first: 1, cross: 0.3 },
+    { id: 'II2', gen: 1, sick: false, male: true, from: 'I1', first: 0, cross: 0.42 },
+    { id: 'II3', gen: 1, sick: true, male: true, from: 'I1', first: 0, cross: 0.88 },
+    { id: 'II4', gen: 1, sick: true, male: true, from: 'I1', first: 1, cross: 0.13 },
+    { id: 'S2', gen: 1, sick: false, male: false },
+    { id: 'III1', gen: 2, sick: true, male: true, from: 'II1', first: 1, cross: 0.38 },
+    { id: 'III2', gen: 2, sick: false, male: false, from: 'II1', first: 1, cross: 0.8 },
+    { id: 'III3', gen: 2, sick: true, male: false, from: 'II4', first: 0, cross: 0.74 },
+    { id: 'III4', gen: 2, sick: true, male: true, from: 'II4', first: 1, cross: 0.5 },
+    { id: 'III5', gen: 2, sick: false, male: false, from: 'II4', first: 0, cross: 0.47 },
+  ]
+  const by = Object.fromEntries(PEOPLE.map((p) => [p.id, p]))
+  const part = (hap, a, b) => hap.map(([k, s, e]) => [k, Math.max(s, a), Math.min(e, b)]).filter(([, s, e]) => e > s)
+  const BORN = [0.2, 4, 7.6]
+  PEOPLE.forEach((p) => {
+    if (!p.from) {
+      p.haps = p.id === 'I1' ? [[['D', 0, 1]], [['N', 0, 1]]] : [[['o', 0, 1]], [['o', 0, 1]]]
+      p.t = p.gen === 0 ? 0.2 : 7
+      return
+    }
+    const h = by[p.from].haps
+    p.haps = [[...part(h[p.first], 0, p.cross), ...part(h[1 - p.first], p.cross, 1)], [['o', 0, 1]]]
+    p.t = BORN[p.gen] + 0.55 * PEOPLE.filter((q) => q.from && q.gen === p.gen).indexOf(p)
+  })
+  const span = (p) => p.haps[0].filter(([k]) => k === 'D').map(([, s, e]) => [s, e])[0] || [0, 0]
+  const SICK = PEOPLE.filter((p) => p.sick)
+  const WELL = PEOPLE.filter((p) => !p.sick && p.from)
+  const LINE = 12.6
+  SICK.forEach((p, i) => (p.line = LINE + i * 1.25))
+  const CHECK = LINE + SICK.length * 1.25 + 0.6
+  WELL.forEach((p, i) => (p.line = CHECK + i * 0.5))
+  // 병이 있는 사람이 하나씩 더해질 때 모두가 함께 지닌 구간
+  const SHARED = []
+  SICK.reduce(([s, e], p) => {
+    const [a, b] = span(p)
+    SHARED.push([Math.max(s, a), Math.min(e, b)])
+    return SHARED[SHARED.length - 1]
+  }, [0, 1])
+  const LAST = SHARED[SHARED.length - 1]
+  if (WELL.some((p) => { const [a, b] = span(p); return Math.min(b, LAST[1]) > Math.max(a, LAST[0]) })) throw Error('병이 없는 사람이 구간을 지닌다')
+  const END = 29
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 620, gens: [44, 152, 260], bar: 52, bw: 7, r: 8, sib: 16, xs: { I1: 144, I2: 204, S1: 26, II1: 84, II2: 146, II3: 200, II4: 262, S2: 324, III1: 30, III2: 82, III3: 236, III4: 282, III5: 328 }, line: { x: 24, dx: 29, gap: 18, y: 396, h: 190, bw: 13 } }
+      : { narrow, W: 722, H: 456, gens: [46, 184, 322], bar: 74, bw: 9, r: 10, sib: 22, xs: { I1: 188, I2: 262, S1: 34, II1: 106, II2: 178, II3: 244, II4: 318, S2: 392, III1: 40, III2: 100, III3: 290, III4: 350, III5: 410 }, line: { x: 478, dx: 23, gap: 17, y: 80, h: 320, bw: 12 } }
+    PEOPLE.forEach((p) => {
+      p.x = P.xs[p.id]
+      p.y = P.gens[p.gen]
+    })
+    SICK.forEach((p, i) => (p.lx = P.line.x + i * P.line.dx))
+    WELL.forEach((p, i) => (p.lx = P.line.x + (SICK.length + i) * P.line.dx + P.line.gap))
+  }
+  const top = (p) => p.y + P.r + 8
+  const barX = (p, i) => p.x + (i ? 1 : -1) * (P.bw / 2 + 1.5)
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+  function symbol(pen, p, x, y, r, a) {
+    if (a <= 0) return
+    pen.beginPath()
+    if (p.male) pen.rect(x - r, y - r, 2 * r, 2 * r)
+    else pen.arc(x, y, r * 1.08, 0, 7)
+    pen.fillStyle = p.sick ? rgba(INK, a) : `rgba(255,255,255,${a})`
+    pen.fill()
+    pen.strokeStyle = rgba(INK, a)
+    pen.lineWidth = 1.6
+    pen.stroke()
+  }
+  /** 염색체 하나. 조각마다 색이 다르고 양 끝은 둥글다. */
+  function chromosome(pen, hap, x, y, w, h, a) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y, w, h, w / 2)
+    pen.clip()
+    for (const [k, s, e] of hap) {
+      pen.fillStyle = rgba(HUE[k])
+      pen.fillRect(x - w / 2, y + s * h, w, (e - s) * h + 0.4)
+    }
+    pen.restore()
+  }
+
+  function lines(pen, time) {
+    pen.strokeStyle = rgba(INK, 0.55)
+    pen.lineWidth = 1.3
+    const draw = (a, pts) => {
+      if (a <= 0) return
+      pen.globalAlpha = a
+      pen.beginPath()
+      pts.forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y)))
+      pen.stroke()
+      pen.globalAlpha = 1
+    }
+    for (const [l, r, t] of [['I1', 'I2', 0.2], ['S1', 'II1', 7], ['II4', 'S2', 7]]) {
+      const [A, B] = [by[l], by[r]]
+      draw(phase(time, t, t + 0.5), [[A.x + P.r, A.y], [B.x - P.r, B.y]])
+      const mid = (A.x + B.x) / 2
+      const kids = PEOPLE.filter((p) => p.from === l || p.from === r)
+      const sy = kids[0].y - P.r - P.sib + 6
+      const a = phase(time, kids[0].t - 0.6, kids[0].t - 0.1)
+      draw(a, [[mid, A.y], [mid, sy]])
+      const xs = [mid, ...kids.map((k) => k.x)]
+      draw(a, [[Math.min(...xs), sy], [Math.max(...xs), sy]])
+      kids.forEach((k) => draw(phase(time, k.t - 0.2, k.t + 0.2), [[k.x, sy], [k.x, k.y - P.r]]))
+    }
+  }
+
+  function family(pen, time) {
+    lines(pen, time)
+    PEOPLE.forEach((p) => {
+      const a = phase(time, p.t, p.t + 0.4)
+      symbol(pen, p, p.x, p.y, P.r, a)
+      if (!p.from) {
+        p.haps.forEach((h, i) => chromosome(pen, h, barX(p, i), top(p), P.bw, P.bar, a))
+        return
+      }
+      // 부모의 두 염색체에서 조각이 하나씩 와서 이어진다
+      const q = by[p.from]
+      const u = phase(time, p.t + 0.1, p.t + 1.3)
+      if (time > p.t) {
+        const cut = p.cross * P.bar
+        ;[[p.first, 0, cut], [1 - p.first, cut, P.bar]].forEach(([i, from, to], n) => {
+          const x = mix(barX(q, i), barX(p, 0), u)
+          const y = mix(top(q), top(p), u) + (n ? 4 : -4) * Math.sin(Math.PI * u)
+          pen.save()
+          pen.beginPath()
+          pen.rect(x - P.bw, y + from, P.bw * 2, to - from)
+          pen.clip()
+          chromosome(pen, u >= 1 ? p.haps[0] : q.haps[i], x, y, P.bw, P.bar, 1)
+          pen.restore()
+        })
+      }
+      chromosome(pen, p.haps[1], barX(p, 1), top(p), P.bw, P.bar, a)
+    })
+  }
+
+  function lineup(pen, time, L) {
+    const a = phase(time, LINE - 0.7, LINE - 0.1)
+    if (a <= 0) return
+    const G = P.line
+    const left = SICK[0].lx - G.bw / 2 - 7
+    const right = SICK[SICK.length - 1].lx + G.bw / 2 + 7
+    const far = WELL[WELL.length - 1].lx + G.bw / 2 + 7
+    text(pen, L('병이 있는 사람', 'Affected'), (left + right) / 2, G.y - 42, { size: 13, weight: 600, a, align: 'center' })
+    const wellOn = phase(time, CHECK - 0.4, CHECK)
+    text(pen, L('없는 사람', 'Unaffected'), (WELL[0].lx + WELL[2].lx) / 2, G.y - 42, { size: 13, weight: 600, a: wellOn, align: 'center' })
+
+    // 함께 지닌 구간
+    let s = 0
+    let e = 1
+    SICK.forEach((p, i) => {
+      const u = phase(time, p.line + 0.75, p.line + 1.15)
+      const before = i ? SHARED[i - 1] : [0, 1]
+      if (u > 0) {
+        s = mix(before[0], SHARED[i][0], u)
+        e = mix(before[1], SHARED[i][1], u)
+      }
+    })
+    const on = phase(time, SICK[0].line + 0.8, SICK[0].line + 1.2)
+    const edge = mix(right, far, phase(time, CHECK + 1.9, CHECK + 2.6))
+    pen.fillStyle = rgba(MARK, 0.75 * on)
+    pen.fillRect(left, G.y + s * G.h, edge - left, (e - s) * G.h)
+
+    for (const p of [...SICK, ...WELL]) {
+      if (time < p.line) continue
+      const u = phase(time, p.line, p.line + 0.8)
+      const x = mix(barX(p, 0), p.lx, u)
+      const y = mix(top(p), G.y, u)
+      chromosome(pen, p.haps[0], x, y, mix(P.bw, G.bw, u), mix(P.bar, G.h, u), 1)
+      symbol(pen, p, p.lx, G.y - 19, 6, phase(u, 0.6, 1))
+    }
+    pen.strokeStyle = rgba(INK, on)
+    pen.lineWidth = 1.6
+    for (const v of [s, e]) {
+      pen.beginPath()
+      pen.moveTo(left, G.y + v * G.h)
+      pen.lineTo(edge, G.y + v * G.h)
+      pen.stroke()
+    }
+    const pct = Math.round((e - s) * 100)
+    text(pen, L(`병이 있는 모두가 지닌 구간 ${pct}%`, `Shared by all affected: ${pct}%`), P.narrow ? P.line.x - 8 : P.line.x - 13, G.y + G.h + 18, { size: 13, weight: 700, a: on })
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    family(pen, time)
+    lineup(pen, time, L)
+    const kx = P.narrow ? 16 : 20
+    symbol(pen, { sick: true, male: true }, kx + 5, 18, 5, 1)
+    symbol(pen, { sick: true, male: false }, kx + 19, 18, 5, 1)
+    text(pen, L('병이 있음', 'affected'), kx + 30, 18.5, { size: 11 })
+    text(pen, L('예시 가족', 'Example family'), P.narrow ? P.W - 16 : 430, 18.5, { size: 11, a: 0.8, align: 'right' })
+  }
+
+  function caption(time, { L }) {
+    if (time < BORN[1] - 0.5) return L('할아버지에게 우성 질환이 있다. 같은 번호의 염색체 두 개를 빨간색과 파란색으로 칠했다. 어느 유전자가 원인인지는 아직 모른다.', 'The grandfather has a dominant disease. His two copies of one chromosome are painted red and blue. Nobody knows yet which gene is at fault.')
+    if (time < LINE - 0.5) return L('자녀에게 갈 때마다 두 염색체가 한 자리에서 바뀌어 이어진다. 그래서 자손은 저마다 빨간색의 다른 부분을 받는다.', 'Each time a chromosome is passed on, the two copies swap at some point. Every descendant therefore inherits a different part of the red copy.')
+    if (time < CHECK - 0.3) return L('병이 있는 사람의 염색체를 하나씩 나란히 놓는다. 사람이 늘 때마다 모두가 빨간색인 구간(노란 띠)이 좁아진다.', 'Line up the chromosomes of the affected relatives. With each new person, the stretch that is red in all of them (yellow band) gets shorter.')
+    if (time < 25.2) return L('병이 없는 친척도 빨간색 조각을 지녔지만 이 구간은 받지 않았다. 병과 늘 함께 전해진 곳은 여기뿐이다.', 'Unaffected relatives carry red pieces too, but never this stretch. It is the only place that always travels with the disease.')
+    return L('원인 유전자는 이 구간에 있을 가능성이 크다. 한 가족의 재조합 횟수에는 끝이 있어서 연관 분석은 유전자 하나가 아니라 구간을 알려 준다.', 'The disease gene probably lies in here. One family offers only so many crossovers, so linkage analysis points to a region, not to a single gene.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 620] : [722, 456]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L(`세 세대 가족의 염색체. 병이 있는 일곱 명이 할아버지의 염색체 가운데 ${Math.round((LAST[1] - LAST[0]) * 100)}% 구간을 함께 지녔고, 병이 없는 친척 세 명은 그 구간을 지니지 않았다. 예시 가족이다.`, `Chromosomes in a three-generation family. All seven affected members share one stretch, ${Math.round((LAST[1] - LAST[0]) * 100)}% of the grandfather's chromosome, and the three unaffected descendants lack it. Example family.`),
+  })
+})()
+</script>
+</body>
+</html>

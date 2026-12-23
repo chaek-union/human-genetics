@@ -14,6 +14,14 @@ In the early 20th century, geneticists like Thomas Hunt Morgan worked forward fr
 
 By the 1980s and 1990s, human geneticists were using **linkage analysis** to find disease genes in families. If a disease consistently travels with a chromosomal region across multiple generations, that region probably contains the causal gene. This approach identified hundreds of single-gene disorders, including cystic fibrosis (*CFTR*), Huntington's disease (*HTT*), and Duchenne muscular dystrophy (*DMD*).
 
+<iframe src="../assets/animations/family-linkage.html" title="How a family narrows down the region that holds a disease gene" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
+
+![How a family narrows down the region that holds a disease gene](../assets/animations/family-linkage.png)
+
+</iframe>
+
+The animation follows one chromosome pair through a family with a dominant disease. Recombination reshuffles the chromosome in each generation, so every affected relative inherits a different part of the copy that carries the disease variant. Only the stretch that all of them share, and that the unaffected relatives lack, remains a candidate. The family and its crossover positions are illustrative.
+
 But linkage analysis has limits. It works well for rare, high-penetrance Mendelian diseases that run in families. It struggles with common diseases like diabetes or schizophrenia, where hundreds of variants each contribute a tiny amount of risk and no single family can reveal the full picture.
 
 ```
@@ -209,6 +217,14 @@ Let's say you're studying autism. You sequence the exomes of 10,000 individuals 
 
 In most genes, you'll see about the same number of LoF carriers in cases and controls. But in a few genes—like *CHD8*, *SCN2A*, or *SYNGAP1*—you'll see a striking excess in autism cases ([Satterstrom et al. 2020, Cell](https://www.cell.com/cell/fulltext/S0092867419313984)). For example, 30 autism cases might carry a *CHD8* LoF mutation, while only 2 controls do. That imbalance is statistically significant and tells you *CHD8* is an autism risk gene.
 
+<iframe src="../assets/animations/burden-test.html" title="How a burden test adds up rare variants across a gene" loading="lazy" style="display:block;width:100%;height:554px;margin:1.5em 0 1em;border:0">
+
+![How a burden test adds up rare variants across a gene](../assets/animations/burden-test.png)
+
+</iframe>
+
+The animation uses the same numbers with simulated variant positions. Tested one at a time, each variant is one person against none, and its p-value is 1. Counted together as *CHD8* LoF carriers, 30 cases against 2 controls give p = 2.4×10⁻⁷ (Fisher's exact test), below the threshold of 2.5×10⁻⁶. Gene B also has LoF variants, but cases and controls carry them about equally, so its p-value stays at 1.
+
 Burden tests are especially powerful for:
 
 | Use Case | Description | Why It Works |
@@ -266,6 +282,14 @@ GWAS and burden tests aren't competing methods—they're complementary. They det
 **GWAS** finds common variants that individually have small effects but are shared across many people. These variants tend to sit in regulatory regions and fine-tune gene expression levels. Think of them as turning a volume knob: they don't break the system, but they shift it slightly up or down. Because each variant has a modest effect, you need large sample sizes (tens or hundreds of thousands of people) to detect them reliably.
 
 **Burden tests** find rare variants that individually have large effects but are seen in only a few families. These variants tend to disrupt protein-coding sequences and knock out or severely damage gene function. Think of them as flipping a light switch off: the effect is dramatic, but each variant is unique. Because the effects are big, you can detect them with smaller sample sizes—though you still need thousands of individuals to find enough mutation carriers.
+
+<iframe src="../assets/animations/common-and-rare.html" title="Why GWAS and burden tests find different variants in the same gene" loading="lazy" style="display:block;width:100%;height:648px;margin:1.5em 0 1em;border:0">
+
+![Why GWAS and burden tests find different variants in the same gene](../assets/animations/common-and-rare.png)
+
+</iframe>
+
+The animation places both kinds of variants in the same gene and tests them in the same simulated cohort. The common enhancer variant lowers mRNA slightly, and more than half of both cases and controls carry it. The rare LoF variants remove the mRNA from one copy of the gene, but only a few people carry one. As the cohort grows, the burden test passes its threshold first, and GWAS needs more people to detect the small difference in frequency.
 
 ### Example: Schizophrenia genetic architecture
 
