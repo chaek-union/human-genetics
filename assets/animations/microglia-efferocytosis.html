@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a microglial cell clears debris, and where Alzheimer's risk genes stall it</title>
+</head>
+<body>
+<noscript><img src="microglia-efferocytosis.png" alt="A microglial cell clearing debris, and three cells in which detection, digestion or cholesterol export is weak" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 19장 알츠하이머병. 미세아교세포가 죽은 세포 조각을 알아보고 삼키고 소화하고 콜레스테롤을 내보내는 과정(efferocytosis)과,
+ * 서로 다른 유전자가 서로 다른 단계를 약하게 해도 바깥에 쌓이는 결과는 같다는 것.
+ *
+ * 앞부분은 세포 하나를 크게 본다. 뒤에서 그 세포가 물러나 네 칸 가운데 하나가 되고, 나머지 세 칸에서는 한 단계씩 약하다.
+ * 단계와 유전자는 본문과 Andrews et al. 2023의 그림 3을 따른다: 알아보기 TREM2, 소화 GRN(리소좀), 콜레스테롤 배출 ABCA1과 APOE.
+ * 세포와 분자의 크기 비율, 쌓이는 속도는 예시다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CELL = [168, 208, 200]
+  const RIM = [58, 142, 128]
+  const DEBRIS = [164, 140, 122]
+  const PS = [214, 150, 20]
+  const LYSO = [214, 106, 84]
+  const PHAGO = [92, 126, 178]
+  const PLAQUE = [150, 112, 168]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+  const rad = (d) => (d * Math.PI) / 180
+
+  const ZOOM = [15.6, 17.4] // 한 세포에서 네 칸으로 물러나는 때
+  const PANEL = 17.6 // 네 칸에서 조각이 오기 시작하는 때
+  const END = 33
+
+  /* ---- 한 칸의 좌표. 가운데가 (0, 0)이고 중요한 것은 모두 |x|, |y| < 112 안에 있다 ---- */
+  const C = { x: -20, y: 2 }
+  const R = 47
+  const edge = (deg, time = 0) => R + 3 * Math.sin(2 * rad(deg) + 0.9) + 2 * Math.sin(3 * rad(deg) + 0.5 * time)
+  const on = (deg, extra = 0, time = 0) => [C.x + (edge(deg, time) + extra) * Math.cos(rad(deg)), C.y + (edge(deg, time) + extra) * Math.sin(rad(deg))]
+  const GATE = 112 // ABCA1의 자리(각도)
+  const SIZE = 14 // 조각의 반지름
+  // 조각마다 닿는 각도, 삼킨 뒤의 자리, 떨어져 나온 축삭의 높이
+  const PIECES = [
+    { deg: -6, y: -8, in: [6, -4], seed: 3 },
+    { deg: -66, y: -58, in: [-14, -26], seed: 8 },
+    { deg: 52, y: 58, in: [-6, 28], seed: 12 },
+    { deg: 23, y: 30, in: [8, 12], seed: 5 },
+    { deg: -36, y: -34, in: [4, -20], seed: 21 },
+  ]
+  const NUCLEUS = { x: -42, y: 0 }
+
+  // 가지: 각도, 길이, 휨
+  const ARMS = [
+    [-152, 74, 18], [176, 84, -14], [146, 66, 16], [-116, 70, -16], [84, 62, 14], [-92, 48, 10],
+  ]
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 500, full: { x: 0, y: 0, w: 350, h: 500, k: 1.55 }, cells: [[0, 0], [177, 0], [0, 252], [177, 252]].map(([x, y]) => ({ x, y, w: 173, h: 248, k: 0.78 })) }
+      : { narrow, W: 722, H: 470, full: { x: 0, y: 0, w: 722, h: 470, k: 2.06 }, cells: [[0, 0], [363, 0], [0, 237], [363, 237]].map(([x, y]) => ({ x, y, w: 359, h: 233, k: 0.96 })) }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '', halo = 0 } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    if (halo) {
+      pen.lineWidth = 4
+      pen.lineJoin = 'round'
+      pen.strokeStyle = `rgba(233,238,238,${0.92 * a})`
+      pen.strokeText(s, x, y)
+    }
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+
+  /* ---- 그림 조각 ---- */
+  function hexagon(pen, x, y, r, a) {
+    pen.beginPath()
+    for (let i = 0; i < 6; i++) pen.lineTo(x + r * Math.cos(rad(60 * i + 30)), y + r * Math.sin(rad(60 * i + 30)))
+    pen.closePath()
+    pen.fillStyle = rgba([250, 206, 92], a)
+    pen.fill()
+    pen.strokeStyle = rgba([176, 120, 10], a)
+    pen.lineWidth = 0.8
+    pen.stroke()
+  }
+  /** 콜레스테롤: 육각형 둘이 붙은 모양 */
+  function cholesterol(pen, x, y, a, k = 1) {
+    if (a <= 0) return
+    hexagon(pen, x - 2.1 * k, y + 0.8 * k, 2.5 * k, a)
+    hexagon(pen, x + 2.2 * k, y - 0.8 * k, 2.5 * k, a)
+  }
+
+  /** 죽은 세포 조각. ps는 겉에 드러난 포스파티딜세린, whole은 아직 소화되지 않은 정도 */
+  function debris(pen, x, y, r, seed, a, ps = 1, whole = 1) {
+    if (a <= 0) return
+    const random = seeded(seed)
+    const lump = Array.from({ length: 9 }, () => 0.86 + 0.24 * random())
+    if (whole > 0) {
+      pen.beginPath()
+      for (let i = 0; i <= 54; i++) {
+        const u = (i / 54) * 9
+        const j = Math.floor(u) % 9
+        const f = u - Math.floor(u)
+        const q = mix(lump[j], lump[(j + 1) % 9], f * f * (3 - 2 * f)) * r * mix(0.55, 1, whole)
+        const t = (i / 54) * Math.PI * 2
+        pen.lineTo(x + q * Math.cos(t), y + q * Math.sin(t))
+      }
+      pen.closePath()
+      pen.fillStyle = rgba(DEBRIS, a * whole)
+      pen.fill()
+      pen.strokeStyle = rgba([112, 90, 76], a * whole)
+      pen.lineWidth = 0.9
+      pen.stroke()
+      // 부서진 소기관
+      pen.fillStyle = rgba([112, 90, 76], 0.75 * a * whole)
+      for (let i = 0; i < 4; i++) {
+        const t = random() * 6.28
+        const d = r * 0.5 * random()
+        pen.beginPath()
+        pen.ellipse(x + d * Math.cos(t), y + d * Math.sin(t), 1.4 + 2 * random(), 1.2, random() * 3, 0, 7)
+        pen.fill()
+      }
+    }
+    if (whole < 1) {
+      // 잘게 부서진 조각
+      for (let i = 0; i < 12; i++) {
+        const t = random() * 6.28
+        const d = r * (0.2 + 0.65 * random())
+        const s = (1 - whole) * clamp(1.6 - (1 - whole) * 1.2)
+        pen.fillStyle = rgba(DEBRIS, a * s)
+        pen.beginPath()
+        pen.arc(x + d * Math.cos(t), y + d * Math.sin(t), 1.7, 0, 7)
+        pen.fill()
+      }
+    }
+    if (ps > 0)
+      for (let i = 0; i < 11; i++) {
+        const t = (i / 11) * Math.PI * 2 + 0.2
+        const q = r * 0.97
+        const [c, s] = [Math.cos(t), Math.sin(t)]
+        pen.strokeStyle = rgba(PS, a * ps)
+        pen.lineWidth = 0.9
+        pen.beginPath()
+        for (const e of [-0.09, 0.09]) {
+          pen.moveTo(x + (q + 1.5) * c, y + (q + 1.5) * s)
+          pen.lineTo(x + (q - 3.6) * Math.cos(t + e), y + (q - 3.6) * Math.sin(t + e))
+        }
+        pen.stroke()
+        pen.fillStyle = rgba(PS, a * ps)
+        pen.beginPath()
+        pen.arc(x + (q + 2) * c, y + (q + 2) * s, 1.7, 0, 7)
+        pen.fill()
+      }
+  }
+
+  function lysosome(pen, x, y, r, a, weak) {
+    if (a <= 0) return
+    const hue = weak ? [186, 176, 172] : LYSO
+    pen.beginPath()
+    pen.arc(x, y, r, 0, 7)
+    pen.fillStyle = rgba(blend(hue, [255, 255, 255], 0.62), a)
+    pen.fill()
+    pen.strokeStyle = rgba(hue, a)
+    pen.lineWidth = 1.3
+    pen.stroke()
+    pen.fillStyle = rgba(hue, a)
+    const n = weak ? 2 : 5
+    for (let i = 0; i < n; i++) {
+      pen.beginPath()
+      pen.arc(x + r * 0.5 * Math.cos(i * 2.4 + 0.5), y + r * 0.5 * Math.sin(i * 2.4 + 0.5), 1, 0, 7)
+      pen.fill()
+    }
+  }
+
+  /** TREM2: 막에 박힌 막대와 바깥쪽의 머리 */
+  function trem2(pen, x, y, t, a, weak) {
+    const [c, s] = [Math.cos(t), Math.sin(t)]
+    const at = (d, e) => [x + d * c - e * s, y + d * s + e * c]
+    pen.strokeStyle = rgba(weak ? [150, 160, 160] : [24, 84, 84], a * (weak ? 0.8 : 1))
+    pen.lineWidth = 1.7
+    pen.lineCap = 'round'
+    pen.beginPath()
+    pen.moveTo(...at(-3.5, 0))
+    pen.lineTo(...at(2.6, 0))
+    if (!weak) {
+      pen.lineTo(...at(6, -2.8))
+      pen.moveTo(...at(2.6, 0))
+      pen.lineTo(...at(6, 2.8))
+    }
+    pen.stroke()
+    pen.lineCap = 'butt'
+  }
+
+  /** 끝으로 갈수록 가는 가지 */
+  function branch(pen, x0, y0, deg, len, bend, w0, w1, grow) {
+    const t = rad(deg)
+    const [c, s] = [Math.cos(t), Math.sin(t)]
+    const pts = []
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12
+      const side = bend * Math.sin(Math.PI * 0.5 * u) * u
+      pts.push([x0 + len * u * c - side * s, y0 + len * u * s + side * c, mix(w0, w1, Math.sqrt(u)) + grow])
+    }
+    for (const e of [1, -1]) {
+      const list = e > 0 ? pts : [...pts].reverse()
+      for (const [x, y, w] of list) pen.lineTo(x - e * (w / 2) * s, y + e * (w / 2) * c)
+    }
+    const [x, y, w] = pts[12]
+    return [x, y, w]
+  }
+
+  function cellShape(pen, time, cups, grow, color, bloat) {
+    pen.fillStyle = color
+    ARMS.forEach(([deg, len, bend], i) => {
+      const sway = 2.2 * Math.sin(0.6 * time + 1.7 * i)
+      pen.beginPath()
+      const [x, y] = branch(pen, C.x + 30 * Math.cos(rad(deg)), C.y + 30 * Math.sin(rad(deg)), deg + sway, len, bend, 24, 4, grow)
+      pen.closePath()
+      pen.fill()
+      for (const e of [-1, 1]) {
+        pen.beginPath()
+        branch(pen, x, y, deg + sway + e * 34 + bend, 24 + 5 * ((i + (e > 0 ? 1 : 0)) % 3), e * 5, 5, 1.6, grow)
+        pen.closePath()
+        pen.fill()
+      }
+      pen.beginPath()
+      pen.arc(x, y, 2.6 + grow / 2, 0, 7)
+      pen.fill()
+    })
+    pen.beginPath()
+    for (let d = 0; d <= 360; d += 6) {
+      const q = edge(d, time) + bloat + grow / 2
+      pen.lineTo(C.x + q * Math.cos(rad(d)), C.y + q * Math.sin(rad(d)))
+    }
+    pen.closePath()
+    pen.fill()
+    // 조각을 감싸는 팔
+    for (const { x, y, deg, wrap } of cups) {
+      if (wrap <= 0) continue
+      const span = mix(24, 180, wrap)
+      pen.strokeStyle = color
+      pen.lineCap = 'round'
+      pen.lineWidth = mix(3, 7.5, Math.min(1, wrap * 2)) + grow
+      pen.beginPath()
+      pen.arc(x, y, SIZE + 5, rad(deg + 180 - span), rad(deg + 180 + span))
+      pen.stroke()
+      pen.lineCap = 'butt'
+      // 몸통과 이어지는 밑동
+      const n = Math.min(1, wrap * 2)
+      pen.lineWidth = 30 * n + grow
+      pen.beginPath()
+      pen.moveTo(x - (SIZE + 5) * Math.cos(rad(deg)), y - (SIZE + 5) * Math.sin(rad(deg)))
+      pen.lineTo(x - (SIZE + 16) * Math.cos(rad(deg)), y - (SIZE + 16) * Math.sin(rad(deg)))
+      pen.stroke()
+    }
+  }
+
+  /** 손상된 축삭. 구슬처럼 부풀고 끊어진다. */
+  function axon(pen, time, a) {
+    pen.strokeStyle = rgba([186, 166, 150], a)
+    const X = 96
+    const cuts = [-200, -166, -128, -84, -58, -34, -8, 14, 30, 44, 58, 84, 130, 168, 204]
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const [y0, y1] = [cuts[i] + 4, cuts[i + 1] - 4]
+      pen.lineWidth = 5
+      pen.lineCap = 'round'
+      pen.beginPath()
+      pen.moveTo(X + 3 * Math.sin(y0 / 21), y0)
+      pen.lineTo(X + 3 * Math.sin(y1 / 21), y1)
+      pen.stroke()
+    }
+    pen.lineCap = 'butt'
+    pen.fillStyle = rgba([186, 166, 150], a)
+    for (const [y, r] of [[-150, 6], [-104, 8], [-71, 6], [-46, 5], [3, 6], [22, 5], [71, 7], [104, 9], [150, 7]]) {
+      pen.beginPath()
+      pen.ellipse(X + 3 * Math.sin(y / 21), y, r, r * 1.2, 0, 0, 7)
+      pen.fill()
+    }
+  }
+
+  /** 아밀로이드 덩어리: 가운데에서 뻗은 섬유 */
+  function plaque(pen, x, y, r, a) {
+    if (r <= 0.5) return
+    const random = seeded(17)
+    pen.lineWidth = 1.5
+    for (let i = 0; i < 46; i++) {
+      const t = random() * 6.28
+      const q = r * (0.6 + 0.5 * random())
+      const b = 0.35 * (random() - 0.5)
+      pen.strokeStyle = rgba(blend(PLAQUE, [255, 255, 255], 0.35 * random()), a)
+      pen.beginPath()
+      pen.moveTo(x + 0.12 * r * Math.cos(t), y + 0.12 * r * Math.sin(t))
+      pen.quadraticCurveTo(x + 0.6 * q * Math.cos(t + b), y + 0.6 * q * Math.sin(t + b), x + q * Math.cos(t), y + q * Math.sin(t))
+      pen.stroke()
+    }
+    pen.fillStyle = rgba(PLAQUE.map((v) => v * 0.8), a)
+    pen.beginPath()
+    pen.arc(x, y, r * 0.3, 0, 7)
+    pen.fill()
+  }
+
+  /*
+   * 한 조각의 진행. u는 조각이 떨어져 나온 뒤의 시각이고 단계의 시각은 표 S에 있다.
+   * mode: ok, detect(알아보지 못함), digest(소화하지 못함), export(콜레스테롤을 내보내지 못함)
+   */
+  const SLOW = { go: [0, 1.9], wrap: [3.2, 5.2], in: [5.2, 6.6], fuse: [7.2, 8.6], melt: [8.4, 10.2], out: [10.4, 13.4] }
+  const FAST = { go: [0, 0.9], wrap: [1, 1.8], in: [1.8, 2.5], fuse: [2.5, 3.2], melt: [3.1, 3.9], out: [4, 5.6] }
+
+  function scene(pen, box, time, local, S, gap, count, mode, L, detail) {
+    pen.save()
+    pen.beginPath()
+    pen.rect(box.x, box.y, box.w, box.h)
+    pen.clip()
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(box.x, box.y, box.w, box.h)
+    pen.translate(box.x + box.w / 2, box.y + box.h / 2 + (box.dy || 0))
+    pen.scale(box.k, box.k)
+
+    axon(pen, time, 0.9)
+    // 처리할 수 있는 조각의 수. 막힌 단계 앞에서 일이 밀린다.
+    const able = { ok: 9, detect: 0, digest: 3, export: 3 }[mode]
+    const list = []
+    for (let i = 0; i < count; i++) {
+      const u = local - i * gap
+      if (u <= 0) continue
+      const q = PIECES[i]
+      const go = phase(u, ...S.go)
+      const takes = i < able
+      const wrap = takes ? phase(u, ...S.wrap) : 0
+      const swallow = takes ? phase(u, ...S.in) : 0
+      const [dx, dy] = on(q.deg, SIZE + 5 + (takes ? 0 : mode === 'detect' ? 5 : 4), time)
+      const start = [95, q.y]
+      const x = mix(mix(start[0], dx, go), q.in[0] - (mode === 'digest' ? 2 : 0), swallow)
+      const y = mix(mix(start[1], dy, go), q.in[1], swallow)
+      const fuse = takes ? phase(u, ...S.fuse) : 0
+      const melt = takes && mode !== 'digest' ? phase(u, ...S.melt) : 0
+      list.push({ i, u, q, x, y, deg: q.deg, go, wrap, swallow, fuse, melt, takes })
+    }
+    const melted = list.reduce((s, p) => s + p.melt, 0)
+    const bloat = mode === 'export' ? 1.6 * melted : mode === 'digest' ? 1.2 * list.reduce((s, p) => s + p.swallow, 0) : 0
+
+    // 바깥의 아밀로이드
+    const grown = clamp(local / 13)
+    plaque(pen, 66, -84, detail ? 7 : mode === 'ok' ? mix(7, 5, grown) : mix(7, 24, grown), 0.95)
+
+    const cups = list.filter((p) => p.wrap > 0 && p.swallow < 1)
+    cellShape(pen, time, cups, 2.4, rgba(RIM), bloat)
+    cellShape(pen, time, cups, 0, rgba(CELL), bloat)
+
+    // 핵
+    pen.beginPath()
+    pen.ellipse(NUCLEUS.x, NUCLEUS.y, 15, 18, 0.2, 0, 7)
+    pen.fillStyle = rgba([112, 162, 156])
+    pen.fill()
+    pen.strokeStyle = rgba(TEAL, 0.7)
+    pen.lineWidth = 1
+    pen.stroke()
+
+    // TREM2. 조각이 닿는 쪽 막에 늘어서 있다.
+    for (let d = -84; d <= 74; d += 12) {
+      if (cups.some((p) => p.wrap > 0.25 && Math.abs(p.deg - d) < 24)) continue
+      const [x, y] = on(d, bloat, time)
+      trem2(pen, x, y, rad(d), 1, mode === 'detect')
+    }
+    for (const p of cups) {
+      if (p.swallow > 0.5) continue
+      const span = mix(24, 172, p.wrap)
+      for (const e of [-0.8, -0.35, 0.35, 0.8]) {
+        const t = rad(p.deg + 180 + e * span)
+        trem2(pen, p.x + (SIZE + 5) * Math.cos(t), p.y + (SIZE + 5) * Math.sin(t), t + Math.PI, phase(p.wrap, 0.2, 0.4) * clamp(1 - p.swallow * 2), false)
+      }
+    }
+
+    // ABCA1: 막을 가로지르는 통로
+    const [gx, gy] = on(GATE, bloat, time)
+    pen.save()
+    pen.translate(gx, gy)
+    pen.rotate(rad(GATE - 90))
+    pen.fillStyle = rgba(mode === 'export' ? [168, 178, 180] : PHAGO)
+    for (const e of mode === 'export' ? [-3.4, 3.4] : [-6, 6]) {
+      pen.beginPath()
+      pen.roundRect(e - 3, -7, 6, 14, 3)
+      pen.fill()
+    }
+    pen.restore()
+
+    // 삼킨 조각과 포식소체
+    for (const p of list) {
+      if (p.wrap <= 0.96) continue
+      const r = SIZE + 4
+      const closing = phase(p.wrap, 0.96, 1)
+      const left = 1 - phase(p.u, S.out[0] - 0.2, S.out[0] + 0.8) * (mode === 'digest' ? 0 : 1)
+      const a = closing * left
+      if (a <= 0) continue
+      const weak = mode === 'digest'
+      pen.beginPath()
+      pen.arc(p.x, p.y, r, 0, 7)
+      pen.fillStyle = rgba(blend([222, 231, 243], weak ? [228, 224, 222] : [250, 214, 204], p.fuse), a)
+      pen.fill()
+      pen.strokeStyle = rgba(blend(PHAGO, weak ? [150, 144, 142] : LYSO, p.fuse), a)
+      pen.lineWidth = 1.5
+      pen.stroke()
+    }
+    // 조각
+    for (const p of list) {
+      const inside = p.swallow > 0
+      debris(pen, p.x, p.y, SIZE * mix(0.8, 1, p.go) * (inside ? 0.92 : 1), p.q.seed, 1 - phase(p.melt, 0.85, 1), 1 - p.fuse, 1 - p.melt)
+    }
+
+    // 리소좀. 조각마다 셋이 다가가 합쳐진다.
+    const homes = [[-34, -32], [-22, -40], [-46, 30], [-30, 34], [-20, 24], [-58, 20], [-60, -18], [-14, 8], [-28, 18]]
+    homes.forEach(([hx, hy], k) => {
+      // 소화가 끝나면 리소좀이 다시 생겨 다음 조각을 맡는다
+      const p = list.filter((q) => q.takes && q.i % 3 === Math.floor(k / 3)).pop()
+      const weak = mode === 'digest'
+      const wob = [1.3 * Math.sin(0.9 * time + k), 1.3 * Math.cos(0.8 * time + 2 * k)]
+      if (!p || p.fuse <= 0) return lysosome(pen, hx + wob[0], hy + wob[1], 5.4, 1, weak)
+      const t = rad(p.deg + 120 + 60 * (k % 3))
+      const to = [p.x + (SIZE + 4) * Math.cos(t), p.y + (SIZE + 4) * Math.sin(t)]
+      const near = phase(p.fuse, 0, 0.8)
+      lysosome(pen, mix(hx + wob[0], to[0], near), mix(hy + wob[1], to[1], near), 5.4, 1 - phase(p.fuse, 0.75, 1), weak)
+      if (!weak) lysosome(pen, hx + wob[0], hy + wob[1], 5.4, phase(p.u, S.out[1] - 1, S.out[1]), weak)
+    })
+
+    // 콜레스테롤: 소화된 조각에서 나와 ABCA1을 지나 APOE 입자에 실린다
+    const [ox, oy] = on(GATE, 27, time)
+    const load = list.reduce((s, p) => s + (mode === 'ok' ? phase(p.u, S.out[0] + 0.55 * (S.out[1] - S.out[0]), S.out[1]) : 0), 0)
+    pen.beginPath()
+    pen.arc(ox, oy, 8 + 1.2 * Math.min(3, load), 0, 7)
+    pen.fillStyle = rgba([252, 244, 224])
+    pen.fill()
+    pen.strokeStyle = rgba(RIM.map((v) => v * 0.8))
+    pen.lineWidth = 2.4
+    pen.stroke()
+    const drops = []
+    for (const p of list) {
+      if (p.melt <= 0.4) continue
+      const n = 5
+      for (let k = 0; k < n; k++) {
+        const span = S.out[1] - S.out[0]
+        const t0 = S.out[0] + (0.35 * span * k) / n
+        const show = phase(p.melt, 0.4 + 0.08 * k, 0.7 + 0.06 * k)
+        const from = [p.q.in[0] + 7 * Math.cos(k * 1.26), p.q.in[1] + 7 * Math.sin(k * 1.26)]
+        if (mode === 'export') {
+          // 나가지 못하고 지질 방울로 모인다
+          const home = [[-26, 30], [-4, 34], [-46, -26]][p.i % 3]
+          const go = phase(p.u, t0, t0 + 0.4 * span)
+          cholesterol(pen, mix(from[0], home[0], go), mix(from[1], home[1], go), show * (1 - phase(go, 0.8, 1)), 0.95)
+          if (k === n - 1) drops.push([...home, go])
+          continue
+        }
+        const a = phase(p.u, t0, t0 + 0.32 * span)
+        const b = phase(p.u, t0 + 0.32 * span, t0 + 0.6 * span)
+        const [ix, iy] = on(GATE, -12, time)
+        const seat = [ox + 4.6 * Math.cos(k * 1.26 + p.i), oy + 4.6 * Math.sin(k * 1.26 + p.i)]
+        const x = mix(mix(from[0], ix, a), seat[0], b)
+        const y = mix(mix(from[1], iy, a), seat[1], b)
+        cholesterol(pen, x, y, show * (detail || p.i === count - 1 ? 1 : 1 - phase(p.u, S.out[1], S.out[1] + 0.8)), 0.95)
+      }
+    }
+    for (const [x, y, go] of drops) {
+      const g = phase(go, 0.5, 1)
+      if (g <= 0) continue
+      for (const [ex, ey, r] of [[0, 0, 10], [12, -5, 6.5], [-10, 7, 6]]) {
+        pen.beginPath()
+        pen.arc(x + ex, y + ey, r * g, 0, 7)
+        pen.fillStyle = rgba([250, 206, 92])
+        pen.fill()
+        pen.strokeStyle = rgba([176, 120, 10], 0.9)
+        pen.lineWidth = 1
+        pen.stroke()
+      }
+    }
+    pen.restore()
+    return list
+  }
+
+  /** 큰 장면의 이름표. 끌어 쓰는 선이 가리키는 곳은 칸의 좌표다. */
+  function tag(pen, box, s, at, off, a, { style = '', color = INK, align = 'left' } = {}) {
+    if (a <= 0) return
+    const x = box.x + box.w / 2 + at[0] * box.k
+    const y = box.y + box.h / 2 + at[1] * box.k
+    const [tx, ty] = [x + off[0], y + off[1]]
+    pen.strokeStyle = rgba(INK, 0.6 * a)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.moveTo(x, y)
+    pen.lineTo(tx, ty)
+    pen.stroke()
+    const pad = Math.abs(off[0]) < 14 ? 0 : align === 'left' ? 4 : -4
+    text(pen, s, tx + pad, ty + (pad ? 0 : off[1] < 0 ? -8 : 9), { size: 13, weight: 600, a, align: pad ? align : 'center', color, style, halo: 1 })
+  }
+
+  const MODES = ['ok', 'detect', 'digest', 'export']
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    const out = phase(time, ...ZOOM)
+    pen.fillStyle = '#fff'
+    pen.fillRect(0, 0, P.W, P.H)
+
+    if (out < 1) {
+      const c = P.cells[0]
+      const f = P.full
+      const box = { x: 0, y: 0, w: mix(f.w, c.w, out), h: mix(f.h, c.h, out), k: Math.exp(mix(Math.log(f.k), Math.log(c.k), out)), dy: mix(0, P.narrow ? 12 : 8, out) }
+      if (out > 0) for (let i = 1; i < 4; i++) {
+        pen.save()
+        pen.globalAlpha = phase(out, 0.35, 1)
+        scene(pen, { ...P.cells[i], dy: P.narrow ? 12 : 8 }, time, 0, FAST, 2, 0, MODES[i], L)
+        pen.restore()
+      }
+      scene(pen, box, time, time - 0.6, SLOW, 20, 1, 'ok', L, true)
+      const a = 1 - phase(out, 0, 0.3)
+      const show = (t0, t1) => phase(time, t0, t0 + 0.5) * (1 - phase(time, t1, t1 + 0.5)) * a
+      const n = P.narrow
+      const u = 0.6
+      const [d0x, d0y] = on(-6, SIZE + 5, time)
+      tag(pen, box, L('미세아교세포', 'Microglia'), [-50, -30], n ? [-10, -128] : [-126, -112], show(0.4, 7), { align: n ? 'left' : 'right' })
+      tag(pen, box, L('손상된 신경세포', 'Damaged neuron'), [94, 71], n ? [-14, 74] : [40, 42], show(0.4, 4.4), { align: n ? 'right' : 'left' })
+      tag(pen, box, L('포스파티딜세린', 'Phosphatidylserine'), [d0x + 6, d0y - 14], n ? [-8, -58] : [8, -78], show(u + 2, u + 5.2), { color: [150, 98, 0] })
+      tag(pen, box, 'TREM2', on(24, 6, time), n ? [20, 66] : [52, 62], show(u + 2, u + 5.2), { color: TEAL })
+      tag(pen, box, L('포식소체', 'Phagosome'), [16, -17], n ? [22, -66] : [66, -74], show(u + 5.8, u + 9), { color: [58, 88, 140] })
+      tag(pen, box, L('리소좀', 'Lysosome'), [-20, 24], n ? [66, 84] : [92, 92], show(u + 6.4, u + 9.6), { color: [170, 66, 46] })
+      tag(pen, box, L('콜레스테롤', 'Cholesterol'), [8, 2], n ? [52, 78] : [72, 66], show(u + 8.9, u + 10.9), { color: [150, 98, 0] })
+      const [gx, gy] = on(GATE, 0, time)
+      tag(pen, box, 'ABCA1', [gx + 8, gy + 1], n ? [48, 40] : [90, 26], show(u + 10.2, u + 14.6), { color: [58, 88, 140] })
+      const [px, py] = on(GATE, 30, time)
+      tag(pen, box, 'APOE', [px - 7, py + 4], n ? [-26, 34] : [-70, 16], show(u + 10.2, u + 14.6), { color: TEAL, align: 'right' })
+    }
+    if (out >= 1) {
+      MODES.forEach((mode, i) => {
+        scene(pen, { ...P.cells[i], dy: P.narrow ? 12 : 8 }, time, time - PANEL, FAST, 1.9, 5, mode, L)
+      })
+    }
+    const head = phase(out, 0.6, 1)
+    if (head > 0) {
+      const titles = [
+        [L('모든 단계가 작동', 'Every step works'), ''],
+        [L('알아보기가 약함', 'Weak detection'), 'TREM2'],
+        [L('소화가 약함', 'Weak digestion'), 'GRN'],
+        [L('콜레스테롤 배출이 약함', 'Weak cholesterol export'), 'ABCA1'],
+      ]
+      P.cells.forEach((c, i) => {
+        const x = c.x + (P.narrow ? 8 : 12)
+        const y = c.y + 17
+        const [s, gene] = titles[i]
+        const w = text(pen, s, x, y, { size: P.narrow ? 13 : 14, weight: 700, a: head, halo: 1, color: i ? INK : TEAL })
+        if (gene) text(pen, gene, P.narrow ? x : x + w + 8, P.narrow ? y + 17 : y, { size: P.narrow ? 13 : 14, weight: 700, a: head, halo: 1, style: 'italic', color: [170, 66, 46] })
+      })
+      const am = phase(time, PANEL + 6, PANEL + 7)
+      const c = P.cells[1]
+      const [x, y] = [c.x + c.w / 2 + 66 * c.k, c.y + c.h / 2 + (P.narrow ? 12 : 8) - 84 * c.k]
+      if (P.narrow) text(pen, L('아밀로이드', 'Amyloid'), x + 2, y - 27, { size: 11.5, weight: 600, color: [104, 70, 124], a: am, align: 'center', halo: 1 })
+      else text(pen, L('아밀로이드', 'Amyloid'), x + 28, y + 2, { size: 12, weight: 600, color: [104, 70, 124], a: am, halo: 1 })
+    }
+  }
+
+  function caption(time, { L }) {
+    if (time < 3) return L('뇌의 면역세포인 미세아교세포다. 가까이에서 손상된 신경세포의 조각이 떨어져 나온다.', 'A microglial cell, the immune cell of the brain. A fragment breaks off a damaged neuron nearby.')
+    if (time < 7) return L('조각의 겉에는 “나를 먹어라”는 신호인 포스파티딜세린이 드러나 있다. 세포의 TREM2가 이것을 알아보고 팔을 뻗어 감싼다.', 'The fragment displays phosphatidylserine, an “eat-me” signal. TREM2 on the microglial cell recognizes it, and the cell wraps its arms around the fragment.')
+    if (time < 10.8) return L('삼킨 조각은 포식소체에 담긴다. 리소좀이 합쳐져 효소로 조각을 분해한다.', 'The swallowed fragment sits in a phagosome. Lysosomes fuse with it, and their enzymes break the fragment down.')
+    if (time < ZOOM[0] + 0.4) return L('남은 콜레스테롤은 ABCA1을 지나 밖으로 나가 APOE 입자에 실린다. 세포는 다음 조각을 치울 수 있다.', 'Leftover cholesterol leaves through ABCA1 and is loaded onto APOE particles. The cell is ready for the next fragment.')
+    if (time < 21.6) return L('이제 조각이 계속 온다. 세 세포에서는 서로 다른 유전자 때문에 서로 다른 단계가 약하다.', 'Now fragments keep coming. In three of the cells a different gene weakens a different step.')
+    if (time < 27.6) return L('조각을 알아보지 못하거나, 삼킨 조각이 소화되지 않거나, 콜레스테롤이 지질 방울로 쌓인다. 막힌 곳은 저마다 다르다.', 'One cell misses the fragments, one cannot digest what it swallowed, and one fills with droplets of trapped cholesterol. Each stalls in its own place.')
+    return L('그런데 바깥의 결과는 같다. 세 곳 모두 조각과 아밀로이드가 치워지지 않고 쌓인다. 다른 유전자가 한 과정에서 만나는 것이 수렴이다.', 'Yet the outcome outside is the same: debris and amyloid pile up. Different genes meeting in one process is what convergence means.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 500] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('미세아교세포가 TREM2로 신경세포 조각을 알아보고 삼킨 뒤 리소좀으로 소화하고 콜레스테롤을 ABCA1로 내보낸다. TREM2, GRN, ABCA1 가운데 하나가 약한 세 세포는 저마다 다른 단계에서 막히지만 모두 바깥에 조각과 아밀로이드가 쌓인다.', 'A microglial cell recognizes neuronal debris through TREM2, engulfs it, digests it with lysosomes and exports cholesterol through ABCA1. Three cells with weak TREM2, GRN or ABCA1 stall at different steps, but debris and amyloid pile up around all three.'),
+  })
+})()
+</script>
+</body>
+</html>

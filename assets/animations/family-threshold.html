@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How rare variants from two parents add up in their children</title>
+</head>
+<body>
+<noscript><img src="family-threshold.png" alt="Rare variants inherited from two parents add up in three children and are compared with male and female thresholds" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 19장 ASD. 부모에게 나뉘어 있던 희귀 변이가 자녀에게 모이고, 같은 짐이라도 성별에 따라 문턱을 넘기도 하고 넘지 않기도 하는 과정.
+ *
+ * 부모는 염색체 쌍마다 하나씩을 자녀에게 준다. 변이의 띠가 있는 염색체를 받으면 그 변이도 받는다. 받은 변이의
+ * 효과를 막대로 쌓아 문턱과 견준다. 염색체 세 쌍만 그렸고 교차는 뺐다.
+ *
+ * 예시 값: 효과의 크기(size), 두 문턱(LINE), 변이의 자리. 막대의 높이와 문턱을 넘는지는 이 값에서 계산한다.
+ * 여성의 문턱이 더 높다는 것은 본문의 여성 보호 효과다. 본문은 이를 성비의 여러 설명 가운데 하나로 다룬다.
+ */
+(() => {
+  const { clamp, mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DAD = [92, 126, 178]
+  const MOM = [150, 112, 168]
+  const NEW = [214, 106, 84]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const pale = (c, t) => c.map((v) => mix(v, 255, t))
+
+  const LINE = { m: 3.0, f: 4.2 }
+  // 변이: 염색체, 부모의 몇째 염색체, 자리(길이의 비율), 효과
+  const V = {
+    a: { from: 'dad', c: 0, h: 0, p: 0.3, size: 1.3 },
+    b: { from: 'dad', c: 2, h: 0, p: 0.66, size: 0.9 },
+    c: { from: 'mom', c: 1, h: 0, p: 0.68, size: 1.4 },
+    d: { from: 'mom', c: 0, h: 0, p: 0.74, size: 1.2 },
+    e: { from: 'mom', c: 2, h: 0, p: 0.3, size: 0.8 },
+    n: { from: 'new', c: 1, p: 0.34, size: 2.4 },
+  }
+  const SIZE = [1, 0.8, 0.55] // 염색체 세 쌍의 길이
+  const CEN = [0.42, 0.36, 0.45]
+  // 자녀가 염색체마다 아버지와 어머니의 몇째 것을 받는가
+  const KIDS = [
+    { sex: 'm', dad: [0, 0, 1], mom: [0, 0, 1], t: 9 },
+    { sex: 'f', dad: [0, 1, 1], mom: [0, 0, 1], t: 15.4 },
+    { sex: 'f', dad: [0, 0, 1], mom: [1, 0, 1], t: 21.4, fresh: 'n' },
+  ]
+  const load = (list) => list.reduce((s, k) => s + V[k].size, 0)
+  for (const kid of KIDS) {
+    kid.has = Object.keys(V).filter((k) => (V[k].from === 'new' ? kid.fresh === k : kid[V[k].from][V[k].c] === V[k].h))
+    kid.stack = kid.t + 2.5
+    kid.over = load(kid.has) > LINE[kid.sex]
+  }
+  const PARENTS = [
+    { who: 'dad', sex: 'm', hue: DAD, has: ['a', 'b'], stack: 3.4 },
+    { who: 'mom', sex: 'f', hue: MOM, has: ['c', 'd', 'e'], stack: 5 },
+  ]
+  const END = 31.5
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 512, unit: 17, bar: 24, long: 72, gap: 17.5, wide: 6.5,
+          parents: [{ x: 2, y: 14 }, { x: 170, y: 14 }], kids: [{ x: 4, y: 236 }, { x: 118, y: 236 }, { x: 231, y: 236 }],
+          // 한 사람 안의 자리
+          big: { man: [18, 128], chrom: [39, 44], bar: [107, 128] }, small: { man: [16, 126], chrom: [18, 160], bar: [46, 126] } }
+      : { narrow, W: 722, H: 452, unit: 23, bar: 34, long: 104, gap: 26, wide: 9,
+          parents: [{ x: 96, y: 12 }, { x: 404, y: 12 }], kids: [{ x: 6, y: 242 }, { x: 247, y: 242 }, { x: 488, y: 242 }],
+          big: { man: [26, 164], chrom: [62, 48], bar: [160, 164] }, small: { man: [22, 164], chrom: [54, 48], bar: [150, 164] } }
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left' } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+  }
+
+  /** 사람. y는 발끝이다. */
+  function figure(pen, x, y, h, sex, color, a) {
+    if (a <= 0) return
+    const u = h / 100
+    pen.fillStyle = rgba(color, a)
+    pen.beginPath()
+    pen.arc(x, y - 88 * u, 11.5 * u, 0, 7)
+    pen.fill()
+    pen.beginPath()
+    if (sex === 'f') {
+      pen.moveTo(x - 10 * u, y - 73 * u)
+      pen.quadraticCurveTo(x, y - 77 * u, x + 10 * u, y - 73 * u)
+      pen.lineTo(x + 23 * u, y - 42 * u)
+      pen.lineTo(x + 17 * u, y - 39.5 * u)
+      pen.lineTo(x + 9 * u, y - 59 * u)
+      pen.lineTo(x + 18 * u, y - 26 * u)
+      pen.lineTo(x + 8.5 * u, y - 26 * u)
+      pen.lineTo(x + 8.5 * u, y)
+      pen.lineTo(x + 1.3 * u, y)
+      pen.lineTo(x + 1.3 * u, y - 26 * u)
+      pen.lineTo(x - 1.3 * u, y - 26 * u)
+      pen.lineTo(x - 1.3 * u, y)
+      pen.lineTo(x - 8.5 * u, y)
+      pen.lineTo(x - 8.5 * u, y - 26 * u)
+      pen.lineTo(x - 18 * u, y - 26 * u)
+      pen.lineTo(x - 9 * u, y - 59 * u)
+      pen.lineTo(x - 17 * u, y - 39.5 * u)
+      pen.lineTo(x - 23 * u, y - 42 * u)
+    } else {
+      pen.roundRect(x - 18 * u, y - 74 * u, 36 * u, 14 * u, 6 * u)
+      pen.roundRect(x - 18 * u, y - 72 * u, 6.6 * u, 36 * u, 3 * u)
+      pen.roundRect(x + 11.4 * u, y - 72 * u, 6.6 * u, 36 * u, 3 * u)
+      pen.rect(x - 10 * u, y - 70 * u, 20 * u, 34 * u)
+      pen.rect(x - 10 * u, y - 37 * u, 8.7 * u, 37 * u)
+      pen.rect(x + 1.3 * u, y - 37 * u, 8.7 * u, 37 * u)
+    }
+    pen.closePath()
+    pen.fill()
+  }
+
+  /** 염색체 하나와 그 위의 변이 띠 */
+  function chromosome(pen, x, y, c, color, marks, a, k = 1) {
+    if (a <= 0) return
+    const w = P.wide * k
+    const h = P.long * SIZE[c] * k
+    const m = h * CEN[c]
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y, w, m - 0.8, w / 2)
+    pen.roundRect(x - w / 2, y + m + 0.8, w, h - m - 0.8, w / 2)
+    pen.fillStyle = rgba(color, a)
+    pen.fill()
+    pen.strokeStyle = rgba(INK, 0.35 * a)
+    pen.lineWidth = 0.8
+    pen.stroke()
+    for (const { hue, p, glow = 0, show = 1 } of marks) {
+      if (glow > 0) {
+        pen.fillStyle = rgba(MARK, 0.9 * glow * a)
+        pen.beginPath()
+        pen.arc(x, y + h * p, w * 1.15, 0, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(hue, a * show)
+      pen.fillRect(x - w / 2 - 1, y + h * p - 3, w + 2, 6)
+    }
+  }
+  const shade = (hue, h) => pale(hue, h ? 0.83 : 0.6)
+  /** 한 사람의 염색체 자리: c번째 쌍의 왼쪽(0) 또는 오른쪽(1) */
+  const slot = (base, chrom, c, side) => [base.x + chrom[0] + c * P.gap + side * (P.wide + 2.5), base.y + chrom[1]]
+
+  /** 막대: 변이의 효과를 아래에서부터 쌓는다 */
+  function gauge(pen, base, spec, person, time, L, a) {
+    if (a <= 0) return
+    const [bx, by] = [base.x + spec.bar[0], base.y + spec.bar[1]]
+    const { unit, bar } = P
+    const top = 5.4 * unit
+    pen.fillStyle = `rgba(255,255,255,${0.72 * a})`
+    pen.fillRect(bx - bar / 2, by - top, bar, top)
+    pen.fillStyle = rgba(INK, 0.6 * a)
+    pen.fillRect(bx - bar / 2 - 3, by, bar + 6, 1.4)
+    let at = 0
+    person.has.forEach((k, i) => {
+      const v = V[k]
+      const t = person.stack + 0.75 * i
+      const u = phase(time, t, t + 0.7)
+      const low = at
+      at += v.size
+      if (u <= 0) return
+      const hue = v.from === 'new' ? NEW : v.from === 'dad' ? DAD : MOM
+      // 띠가 염색체에서 나와 막대의 자리로 옮겨 가며 효과만큼 두꺼워진다
+      const side = person.who ? v.h : v.from === 'mom' ? 1 : 0
+      const [cx, cy] = slot(base, spec.chrom, v.c, side)
+      const sy = cy + P.long * SIZE[v.c] * v.p
+      const w = mix(P.wide + 2, bar, u)
+      const h = mix(6, v.size * unit, u)
+      const x = mix(cx, bx, u)
+      const y = mix(sy, by - (low + v.size / 2) * unit, u)
+      const glow = 1 - phase(time, t + 0.7, t + 1.3)
+      if (glow > 0) {
+        pen.fillStyle = rgba(MARK, 0.9 * glow * a)
+        pen.fillRect(x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6)
+      }
+      pen.fillStyle = rgba(hue, a)
+      pen.fillRect(x - w / 2, y - h / 2, w, h)
+      pen.fillStyle = `rgba(255,255,255,${0.7 * a})`
+      pen.fillRect(x - w / 2, y - h / 2, w, 1)
+    })
+    // 문턱
+    const y = by - LINE[person.sex] * unit
+    const crossed = person.over ? flash(time, person.stack + 0.75 * (person.has.length - 1) + 0.5, 1.6) : 0
+    if (crossed > 0) {
+      pen.strokeStyle = rgba(MARK, crossed * a)
+      pen.lineWidth = 8
+      pen.beginPath()
+      pen.moveTo(bx - bar / 2 - 6, y)
+      pen.lineTo(bx + bar / 2 + 6, y)
+      pen.stroke()
+    }
+    pen.strokeStyle = rgba(INK, a)
+    pen.lineWidth = 1.8
+    pen.setLineDash([4, 2.5])
+    pen.beginPath()
+    pen.moveTo(bx - bar / 2 - 6, y)
+    pen.lineTo(bx + bar / 2 + 6, y)
+    pen.stroke()
+    pen.setLineDash([])
+    const words = person.sex === 'm' ? L('남성|문턱', 'male|threshold') : L('여성|문턱', 'female|threshold')
+    words.split('|').forEach((s, i) => text(pen, s, bx + bar / 2 + 9, y - 6 + 12.5 * i, { size: P.narrow ? 11 : 12, a }))
+  }
+
+  /** 부모와 자녀를 잇는 가계도의 선 */
+  function pedigree(pen, a) {
+    const [d, m] = P.parents.map((b) => b.x + P.big.man[0])
+    const y0 = P.parents[0].y + P.big.man[1] + 8
+    const y1 = y0 + (P.narrow ? 30 : 18)
+    const y2 = P.kids[0].y - (P.narrow ? 20 : 10)
+    const xs = P.kids.map((b) => b.x + P.small.man[0])
+    const mid = (d + m) / 2
+    pen.strokeStyle = rgba(INK, 0.35 * a)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.moveTo(d, y0)
+    pen.lineTo(d, y1)
+    pen.lineTo(m, y1)
+    pen.lineTo(m, y0)
+    pen.moveTo(mid, y1)
+    pen.lineTo(mid, y2)
+    pen.moveTo(xs[0], y2)
+    pen.lineTo(xs[2], y2)
+    for (const x of xs) {
+      pen.moveTo(x, y2)
+      pen.lineTo(x, y2 + (P.narrow ? 12 : 7))
+    }
+    pen.stroke()
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    const GREY = [150, 164, 166]
+
+    pedigree(pen, phase(time, 0.1, 0.8))
+    PARENTS.forEach((p, i) => {
+      const base = P.parents[i]
+      const spec = P.big
+      const a = phase(time, 0.1, 0.8)
+      text(pen, i ? L('어머니', 'Mother') : L('아버지', 'Father'), base.x + (P.narrow ? 4 : 8), base.y + 10, { size: 15, weight: 700, color: p.hue.map((v) => v * 0.8), a })
+      figure(pen, base.x + spec.man[0], base.y + spec.man[1], P.narrow ? 78 : 112, p.sex, GREY, a)
+      for (let c = 0; c < 3; c++)
+        for (const h of [0, 1]) {
+          const marks = p.has.filter((k) => V[k].c === c && V[k].h === h).map((k) => ({ hue: p.hue, p: V[k].p, glow: phase(time, 1.2, 1.7) * (1 - phase(time, 2.8, 3.5)) }))
+          chromosome(pen, ...slot(base, spec.chrom, c, h), c, shade(p.hue, h), marks, a)
+        }
+      gauge(pen, base, spec, p, time, L, phase(time, 2.6, 3.2))
+    })
+
+    KIDS.forEach((kid, i) => {
+      const base = P.kids[i]
+      const spec = P.small
+      const a = phase(time, kid.t - 0.5, kid.t + 0.2)
+      // 차례가 오기 전에는 흐리게 서 있다
+      const faint = phase(time, 0.1, 0.8) * mix(0.32, 1, a)
+      const name = [L('아들', 'Son'), L('딸', 'Daughter'), L('다른 딸', 'Another daughter')][i]
+      const done = phase(time, kid.stack + 0.75 * kid.has.length + 0.2, kid.stack + 0.75 * kid.has.length + 0.8)
+      text(pen, name, base.x + (P.narrow ? 0 : 8), base.y + 10, { size: P.narrow ? 12.5 : 15, weight: 700, a: faint })
+      const col = kid.over ? GREY.map((v, k) => mix(v, TEAL[k], done)) : GREY
+      figure(pen, base.x + spec.man[0], base.y + spec.man[1], P.narrow ? 66 : 100, kid.sex, col, faint)
+      gauge(pen, base, spec, kid, time, L, a)
+      // 염색체가 부모에게서 하나씩 온다
+      for (let c = 0; c < 3; c++) {
+        const pair = ['dad', 'mom']
+        pair.forEach((who, side) => {
+          const h = kid[who][c]
+          const from = slot(P.parents[side], P.big.chrom, c, h)
+          const to = slot(base, spec.chrom, c, side)
+          const t = kid.t + 0.2 * c + 0.1 * side
+          const u = phase(time, t, t + 1.3)
+          if (u <= 0) return
+          const marks = kid.has.filter((k) => V[k].from === who && V[k].c === c).map((k) => ({ hue: side ? MOM : DAD, p: V[k].p }))
+          if (kid.fresh && c === V[kid.fresh].c && who === 'dad') {
+            const s = kid.t + 1.7
+            marks.push({ hue: NEW, p: V[kid.fresh].p, show: phase(time, s, s + 0.2), glow: phase(time, s, s + 0.2) * (1 - phase(time, s + 0.8, s + 1.4)) })
+          }
+          const lift = Math.sin(Math.PI * u) * 14
+          chromosome(pen, mix(from[0], to[0], u) + (side ? lift : -lift), mix(from[1], to[1], u), c, shade(side ? MOM : DAD, h), marks, Math.min(1, u * 5))
+        })
+      }
+      if (kid.fresh) {
+        const s = kid.t + 1.7
+        const c = V[kid.fresh].c
+        const [x, y] = slot(base, spec.chrom, c, 0)
+        text(pen, L('신생 변이', 'de novo'), x + (P.narrow ? 18 : 20), y + P.long * SIZE[c] + 10, { size: P.narrow ? 11 : 12, weight: 700, color: NEW.map((v) => v * 0.8), a: phase(time, s, s + 0.4), align: 'center' })
+      }
+      const out = kid.over ? L('자폐', 'Autism') : L('자폐 아님', 'No autism')
+      const by = base.y + spec.bar[1]
+      text(pen, out, base.x + spec.bar[0], by + 17, { size: P.narrow ? 12.5 : 14, weight: 700, color: kid.over ? TEAL : [96, 112, 114], a: done, align: 'center' })
+    })
+  }
+
+  function caption(time, { L }) {
+    if (time < 3) return L('부모의 염색체 가운데 세 쌍이다. 색 띠는 자폐 위험을 조금 높이는 희귀 변이다.', 'Three chromosome pairs from each parent. A colored band is a rare variant that slightly raises the chance of autism.')
+    if (time < KIDS[0].t - 0.5) return L('변이의 효과를 쌓아 문턱과 견준다. 두 사람 모두 자기 문턱에 이르지 않았고 자폐가 없다. 여성의 문턱은 더 높다고 본다.', 'Stack the effects and compare them with a threshold. Neither parent reaches theirs, and neither has autism. In this model the threshold is higher for females.')
+    if (time < KIDS[1].t - 0.5) return L('아들은 쌍마다 하나씩을 물려받는다. 부모에게 나뉘어 있던 변이 셋이 한 사람에게 모여 문턱을 넘는다.', 'A son inherits one chromosome of each pair from each parent. Three variants that were split between the parents meet in him and cross the threshold.')
+    if (time < KIDS[2].t - 0.5) return L('딸이 똑같은 변이 셋을 물려받았다. 쌓인 높이는 아들과 같지만 더 높은 여성 문턱에는 이르지 못한다.', 'A daughter inherits the same three variants. Her stack is as tall as her brother’s, but it stays below the higher female threshold.')
+    if (time < 27.6) return L('다른 딸은 둘을 물려받고, 부모에게 없던 신생 변이가 하나 더 생겼다. 이번에는 여성 문턱도 넘는다.', 'Another daughter inherits two of them and also has a de novo variant that neither parent carries. Now even the female threshold is crossed.')
+    return L('이 모형은 자폐로 진단받은 여성에게 남성보다 변이의 짐이 더 큰 경우가 많은 까닭을 설명한다. 효과의 크기와 문턱의 높이는 예시다.', 'This model explains why females with autism often carry a larger burden of variants than males with autism. Effect sizes and threshold heights are illustrative.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 512] : [722, 452]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('자폐가 없는 부모의 희귀 변이가 자녀에게 모인다. 아들은 변이 셋으로 남성 문턱을 넘고, 같은 변이 셋을 받은 딸은 더 높은 여성 문턱에 이르지 않는다. 신생 변이가 더해진 다른 딸은 여성 문턱을 넘는다.', 'Rare variants from two parents without autism add up in their children. A son with three variants crosses the male threshold; a daughter with the same three stays below the higher female threshold; another daughter with an added de novo variant crosses it.'),
+  })
+})()
+</script>
+</body>
+</html>

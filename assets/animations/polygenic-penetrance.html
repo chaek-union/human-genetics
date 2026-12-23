@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a polygenic background changes the penetrance of a rare variant</title>
+</head>
+<body>
+<noscript><img src="polygenic-penetrance.png" alt="Hearts of carriers of a rare pathogenic variant, with low and high polygenic scores" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 19장 DCM. 같은 희귀 변이를 지닌 사람들의 침투율이 다유전자 배경에 따라 달라지는 과정.
+ *
+ * 두 사람의 상염색체 22쌍에 같은 TTN 절단 변이가 하나씩 있다. 흔한 위험 대립유전자의 수는 다르다. 나이가
+ * 들며 한 사람의 좌심실이 늘어나고 벽이 얇아지고 잘 줄어들지 않는다. 이어서 화면이 물러나 실제 보인자 집단이 된다.
+ *
+ * 실제 값
+ *   염색체 길이와 동원체, TTN의 자리(chr2:178.7 Mb): GRCh38.
+ *   보인자 1,546명을 다유전자 점수로 다섯 무리로 나눈 유병률: 위 7.3%, 아래 1.7% (Zheng et al. 2024, UK Biobank).
+ *   한 무리는 약 309명이므로 확장된 심장은 0.073 * 309 = 23개, 0.017 * 309 = 5개를 그린다.
+ * 예시
+ *   흔한 변이 80곳의 자리와 두 사람의 대립유전자 수(52, 78), 두 사람의 심장이 변하는 나이.
+ *   수는 80곳의 빈도가 0.4일 때 평균 64, 표준편차 약 6에서 양쪽으로 표준편차 두 배쯤 떨어진 값이다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const RARE = [196, 60, 44]
+  const COMMON = [214, 150, 20]
+  const MUSCLE = [193, 96, 82]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const LEN = [248.96, 242.19, 198.3, 190.21, 181.54, 170.81, 159.35, 145.14, 138.39, 133.8, 135.09, 133.28, 114.36, 107.04, 101.99, 90.34, 83.26, 80.37, 58.62, 64.44, 46.71, 50.82]
+  const CEN = [123.4, 93.9, 90.9, 50, 48.8, 59.8, 60.1, 45.2, 43, 39.8, 53.4, 35.5, 17.7, 17.2, 19, 36.8, 25.1, 18.5, 26.2, 28.1, 12, 15]
+  const TTN = 178.7
+  const GROUP = 309
+  const COUNT = [52, 78]
+  const SICK = [Math.round(0.017 * GROUP), Math.round(0.073 * GROUP)]
+  const END = 31
+
+  const RARE_AT = 1.6
+  const DROP = [5.2, 9.6] // 흔한 위험 대립유전자가 나타나는 때
+  const AGE = [11, 18.4]
+  const OUT = [19.4, 21.4] // 한 사람에서 집단으로 물러나는 때
+  const ILL = [22.6, 26.6]
+
+  // 흔한 변이 80곳. 두 사람이 같은 자리를 쓰고, 지닌 위험 대립유전자의 수만 다르다.
+  const loci = (() => {
+    const random = seeded(7)
+    const total = LEN.reduce((a, b) => a + b)
+    return Array.from({ length: 80 }, (_, i) => {
+      let at = ((i + random()) / 80) * total
+      let c = 0
+      while (at > LEN[c]) at -= LEN[c++]
+      return { c, p: Math.min(LEN[c] - 4, Math.max(4, at)) }
+    })
+  })()
+  const people = COUNT.map((n, who) => {
+    const random = seeded(31 + who)
+    const slots = loci.flatMap((l) => [0, 1].map((h) => ({ ...l, h, r: random() })))
+    const chosen = slots.sort((a, b) => a.r - b.r).slice(0, n)
+    chosen.forEach((m) => (m.t = mix(DROP[0], DROP[1], random())))
+    return chosen
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? { narrow, W: 350, H: 650, w: 334, h: 317, at: [[8, 4], [8, 329]], pair: 15.1, tall: 84, top: 44, heart: [222, 228, 1.12], grid: { cols: 24, dx: 13.7, dy: 18.4, y: 72 }, tiny: 0.128 }
+      : { narrow, W: 722, H: 470, w: 345, h: 470, at: [[10, 0], [367, 0]], pair: 15.6, tall: 104, top: 52, heart: [196, 326, 1.86], grid: { cols: 20, dx: 17, dy: 23.4, y: 90 }, tiny: 0.162 }
+    // 집단 안의 자리와 늘어난 심장. 앞에서 본 사람은 정해진 자리에 선다.
+    const mid = narrow ? 24 * 5 + 11 : 20 * 7 + 9
+    P.sick = SICK.map((n, who) => {
+      const random = seeded(90 + who * 5)
+      const map = new Map()
+      if (who === 1) map.set(mid, ILL[0] - 9)
+      while (map.size < n) {
+        const i = Math.floor(random() * GROUP)
+        const near = [...map.keys()].some((j) => Math.abs((i % P.grid.cols) - (j % P.grid.cols)) < 2 && Math.abs(Math.floor(i / P.grid.cols) - Math.floor(j / P.grid.cols)) < 2)
+        if (!near) map.set(i, mix(ILL[0], ILL[1] - 0.8, map.size / n))
+      }
+      return map
+    })
+    P.mid = mid
+  }
+
+  function text(pen, s, x, y, { size = 12, weight = 400, color = INK, a = 1, align = 'left', style = '' } = {}) {
+    if (a <= 0) return 0
+    pen.font = `${style} ${weight} ${size}px ${P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(s, x, y)
+    return pen.measureText(s).width
+  }
+
+  /* ---- 염색체 ---- */
+  function chromosome(pen, x, y, c, w, k, a) {
+    const h = LEN[c] * k
+    const m = CEN[c] * k
+    pen.beginPath()
+    pen.roundRect(x - w / 2, y, w, m - 0.6, w / 2)
+    pen.roundRect(x - w / 2, y + m + 0.6, w, h - m - 0.6, w / 2)
+    pen.fillStyle = `rgba(255,255,255,${a})`
+    pen.fill()
+    pen.strokeStyle = rgba(TEAL, 0.55 * a)
+    pen.lineWidth = 0.8
+    pen.stroke()
+  }
+
+  function genome(pen, who, time, a, L) {
+    if (a <= 0) return
+    const { pair, tall, top } = P
+    const k = tall / LEN[0]
+    const w = 5
+    const spot = (c, h) => 8 + c * pair + (h ? 6.2 : 0)
+    for (let c = 0; c < 22; c++) for (const h of [0, 1]) chromosome(pen, spot(c, h), top, c, w, k, a)
+    for (const m of people[who]) {
+      const on = phase(time, m.t, m.t + 0.25)
+      if (on <= 0) continue
+      const y = top + m.p * k
+      const x = spot(m.c, m.h)
+      const lit = 1 - phase(time, m.t + 0.2, m.t + 1)
+      if (lit > 0) {
+        pen.fillStyle = rgba(MARK, 0.85 * lit * a)
+        pen.beginPath()
+        pen.arc(x, y, 5, 0, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(COMMON, on * a)
+      pen.fillRect(x - w / 2, y - 1.1, w, 2.2)
+    }
+    // 희귀 변이
+    const on = phase(time, RARE_AT, RARE_AT + 0.4) * a
+    if (on > 0) {
+      const x = spot(1, 0)
+      const y = top + TTN * k
+      const lit = on * (1 - phase(time, RARE_AT + 2.2, RARE_AT + 3.2))
+      if (lit > 0) {
+        pen.fillStyle = rgba(MARK, 0.9 * lit)
+        pen.beginPath()
+        pen.arc(x, y, 9, 0, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(RARE, on)
+      pen.fillRect(x - w / 2 - 1.5, y - 2, w + 3, 4)
+      const ly = top + tall + 12
+      pen.strokeStyle = rgba(RARE, on)
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.moveTo(x, y + 3)
+      pen.lineTo(x, ly - 7)
+      pen.stroke()
+      const wide = text(pen, 'TTN', 4, ly, { size: 12, weight: 700, color: RARE, a: on, style: 'italic' })
+      text(pen, L('절단 변이', 'truncating variant'), 8 + wide, ly, { size: 12, weight: 600, color: RARE, a: on })
+    }
+    // 흔한 위험 대립유전자의 수
+    const show = phase(time, DROP[0] - 0.3, DROP[0] + 0.2) * a
+    if (show > 0) {
+      const n = people[who].filter((m) => time >= m.t).length
+      const right = P.w - 4
+      const y = top + tall + 12
+      text(pen, String(n), right, y, { size: 16, weight: 700, color: [160, 106, 0], a: show, align: 'right' })
+      text(pen, L('흔한 위험 대립유전자', 'common risk alleles'), right - 24, y + 0.5, { size: 12, color: [160, 106, 0], weight: 600, a: show, align: 'right' })
+    }
+  }
+
+  /* ---- 심장: 네 방이 보이게 자른 단면. d는 늘어난 정도, s는 수축한 정도 ---- */
+  function drop(pen, cx, cy, rx, ry, tilt, taper) {
+    const [c, s] = [Math.cos(tilt), Math.sin(tilt)]
+    pen.beginPath()
+    for (let i = 0; i <= 44; i++) {
+      const t = (i / 44) * Math.PI * 2
+      const x = rx * Math.cos(t) * (1 - taper * Math.sin(t))
+      const y = ry * Math.sin(t)
+      pen.lineTo(cx + x * c - y * s, cy + x * s + y * c)
+    }
+    pen.closePath()
+  }
+
+  /** 좌심실의 모양 */
+  function ventricle(d, s) {
+    const squeeze = mix(0.36, 0.1, d) * s
+    const rx = mix(15.5, 27, d) * (1 - squeeze)
+    const ry = mix(31, 37, d) * (1 - 0.45 * squeeze)
+    const wall = mix(10.5, 5.6, d) * (1 + 0.7 * squeeze)
+    return { cx: mix(17, 21, d), cy: mix(17, 19, d), rx, ry, wall, tilt: -0.32, taper: mix(0.34, 0.12, d) }
+  }
+
+  function bigHeart(pen, x, y, k, d, s, a, tone = 1) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha = a
+    pen.translate(x, y)
+    pen.scale(k, k)
+    const v = ventricle(d, s)
+    const rv = 1 - 0.2 * s
+    const fillAtria = 1 + 0.12 * s
+    // tone이 0이면 집단 속의 건강한 심장이라 색을 뺀다
+    const tint = (hue, grey) => hue.map((c, i) => mix(grey[i], c, tone))
+    const FLESH = tint(MUSCLE, [148, 168, 168])
+    pen.fillStyle = rgba(FLESH)
+    pen.save()
+    if (k > 0.5) {
+      pen.shadowColor = 'rgba(28,52,56,0.25)'
+      pen.shadowBlur = 8
+      pen.shadowOffsetY = 3
+    }
+    // 심방, 큰 혈관
+    drop(pen, 17 + 4 * d, -34, 18.5 * fillAtria, 14.5 * fillAtria, 0.1, 0)
+    pen.fill()
+    pen.restore()
+    drop(pen, -25, -29, 18.5 * fillAtria, 16 * fillAtria, -0.2, 0)
+    pen.fill()
+    // 우심실
+    drop(pen, -14 - 2 * d, 14, 26 * rv + 3.6, 32 * rv + 4, -0.42, 0.3)
+    pen.fill()
+    drop(pen, v.cx, v.cy, v.rx + v.wall, v.ry + v.wall, v.tilt, v.taper * 0.8)
+    pen.fill()
+    // 피가 도는 안쪽
+    const RED = tint([250, 224, 216], [250, 252, 252])
+    const BLUE = tint([214, 224, 238], [250, 252, 252])
+    pen.fillStyle = rgba(BLUE)
+    drop(pen, -25, -29, 14.5 * fillAtria, 12 * fillAtria, -0.2, 0)
+    pen.fill()
+    // 우심실 안쪽에서 좌심실 벽을 뺀다
+    pen.save()
+    pen.beginPath()
+    drop(pen, -14 - 2 * d, 14, 26 * rv, 32 * rv, -0.42, 0.3)
+    pen.clip()
+    pen.fillRect(-80, -80, 160, 160)
+    pen.fillStyle = rgba(FLESH)
+    drop(pen, v.cx, v.cy, v.rx + v.wall, v.ry + v.wall, v.tilt, v.taper * 0.8)
+    pen.fill()
+    pen.restore()
+    pen.fillStyle = rgba(RED)
+    drop(pen, 17 + 4 * d, -34, 14.5 * fillAtria, 10.5 * fillAtria, 0.1, 0)
+    pen.fill()
+    drop(pen, v.cx, v.cy, v.rx, v.ry, v.tilt, v.taper)
+    pen.fill()
+    // 판막: 좌심방과 좌심실 사이, 우심방과 우심실 사이
+    const open = 1 - s
+    if (k < 0.3) return pen.restore()
+    for (const [vx, vy, wide, blood] of [[12 + 3 * d, -19 - 0.5 * d, 8, RED], [-24, -13, 8, BLUE]]) {
+      pen.strokeStyle = rgba(blood)
+      pen.lineWidth = 7
+      pen.beginPath()
+      pen.moveTo(vx - wide * 0.62, vy)
+      pen.lineTo(vx + wide * 0.62, vy)
+      pen.stroke()
+      pen.strokeStyle = rgba([140, 60, 52])
+      pen.lineWidth = 1.5
+      pen.lineCap = 'round'
+      pen.beginPath()
+      for (const e of [-1, 1]) {
+        pen.moveTo(vx + e * wide, vy - 1)
+        pen.lineTo(vx + e * mix(0.6, wide * 0.72, open), vy + mix(3, 8, open))
+      }
+      pen.stroke()
+      pen.lineCap = 'butt'
+    }
+    pen.restore()
+  }
+
+  /** 집단 속의 심장. 건강한 심장은 수축 단계마다 한 번만 그려 두고 되풀이해 쓴다. */
+  const sprites = new Map()
+  function tinyHeart(pen, x, y, k, d, s, a, tone) {
+    if (a <= 0) return
+    if (tone > 0) return bigHeart(pen, x, y, k, d, s, a, tone)
+    const step = Math.round(s * 8)
+    const key = `${P.tiny}-${step}`
+    if (!sprites.has(key)) {
+      const c = Object.assign(document.createElement('canvas'), { width: 96, height: 96 })
+      const q = c.getContext('2d')
+      q.scale(4, 4)
+      bigHeart(q, 12, 12, P.tiny, 0, step / 8, 1, 0)
+      sprites.set(key, c)
+    }
+    const r = (12 * k) / P.tiny
+    pen.globalAlpha = a
+    pen.drawImage(sprites.get(key), x - r, y - r, 2 * r, 2 * r)
+    pen.globalAlpha = 1
+  }
+
+  /** 심장 박동: 짧은 수축과 긴 이완 */
+  function beat(time, lag = 0) {
+    const u = (((time * 1.05 + lag) % 1) + 1) % 1
+    return u < 0.42 ? Math.sin((Math.PI * u) / 0.42) ** 1.4 : 0
+  }
+
+  function paint(pen, time, view) {
+    const { L } = view
+    P.font = view.font
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    pen.fillStyle = rgba(INK, 0.16)
+    if (P.narrow) pen.fillRect(8, 324, 334, 1)
+    else pen.fillRect(360.5, 18, 1, P.H - 36)
+
+    const age = Math.round(mix(30, 70, clamp((time - AGE[0]) / (AGE[1] - AGE[0]))))
+    const back = phase(time, OUT[0], OUT[1])
+    const one = 1 - phase(time, OUT[0], OUT[0] + 0.7)
+    const all = phase(time, OUT[0] + 0.5, OUT[1])
+
+    for (const who of [0, 1]) {
+      pen.save()
+      pen.translate(...P.at[who])
+      const [hx, hy, hk] = P.heart
+      genome(pen, who, time, phase(time, 0, 0.6) * one, L)
+      text(pen, who ? L('보인자 B', 'Carrier B') : L('보인자 A', 'Carrier A'), 4, 22, { size: 15, weight: 700, a: one })
+
+      const d = who ? 0.92 * phase(time, AGE[0] + 1.6, AGE[1] - 0.2) : 0
+      const g = P.grid
+      const place = (i) => [g.dx * ((i % g.cols) + 0.5) + (P.w - g.cols * g.dx) / 2, g.y + g.dy * (Math.floor(i / g.cols) + 0.5)]
+      // 집단
+      if (all > 0) {
+        for (let i = 0; i < GROUP; i++) {
+          if (i === P.mid && back < 1) continue
+          const [x, y] = place(i)
+          const t = P.sick[who].get(i)
+          const sick = t === undefined ? 0 : phase(time, t, t + 0.8)
+          const glow = t === undefined ? 0 : sick * (1 - phase(time, t + 0.9, t + 1.8))
+          if (glow > 0) {
+            pen.fillStyle = rgba(MARK, 0.9 * glow * all)
+            pen.beginPath()
+            pen.arc(x, y, 72 * P.tiny, 0, 7)
+            pen.fill()
+          }
+          const far = Math.hypot(x - hx, y - hy) / 260
+          tinyHeart(pen, x, y, P.tiny * (1 + 0.08 * sick), sick * 0.92, beat(time, (i * 0.618) % 1), clamp(all * 2 - far), sick)
+        }
+      }
+      // 앞에서 본 한 사람의 심장이 집단의 자리로 물러난다
+      if (back < 1) {
+        const [mx, my] = place(P.mid)
+        const k = Math.exp(mix(Math.log(hk), Math.log(P.tiny * (1 + 0.08 * who)), back))
+        const [x, y] = [mix(hx, mx, back), mix(hy, my, back)]
+        bigHeart(pen, x, y, k, d, beat(time, who * 0.37), phase(time, 0.2, 0.9) * (who ? 1 : 1 - phase(back, 0.7, 1)))
+        if (!who && back > 0.7) tinyHeart(pen, x, y, k, 0, beat(time, 0), phase(back, 0.7, 1), 0)
+      }
+      // 좌심실 이름표와 나이
+      const lab = phase(time, 0.8, 1.4) * one
+      if (lab > 0) {
+        const lx = P.narrow ? 74 : 60
+        const ly = hy + 20 * hk
+        const px = hx + 12 * hk
+        text(pen, L('좌심실', 'Left ventricle'), lx, ly, { size: 12, weight: 600, a: lab, align: 'center' })
+        pen.strokeStyle = rgba(INK, 0.55 * lab)
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.moveTo(lx + (view.lang === 'ko' ? 22 : 42), ly)
+        pen.lineTo(px, ly)
+        pen.stroke()
+        pen.fillStyle = rgba(INK, 0.7 * lab)
+        pen.beginPath()
+        pen.arc(px, ly, 2, 0, 7)
+        pen.fill()
+      }
+      const years = phase(time, AGE[0] - 0.5, AGE[0]) * one
+      if (years > 0) {
+        const lx = P.narrow ? 74 : 60
+        text(pen, L(`${age}세`, `Age ${age}`), lx, hy - 18 * hk, { size: 17, weight: 700, color: TEAL, a: years, align: 'center' })
+      }
+
+      // 집단의 제목과 유병률
+      if (all > 0) {
+        const y = P.narrow ? 20 : 26
+        text(pen, who ? L('다유전자 점수 상위 20%인 보인자', 'Carriers in the top fifth of polygenic scores') : L('다유전자 점수 하위 20%인 보인자', 'Carriers in the bottom fifth of polygenic scores'), 4, y, { size: 13.5, weight: 700, a: all })
+        const n = phase(time, ILL[1] - 0.4, ILL[1] + 0.3)
+        text(pen, L('모두 희귀 병원성 변이가 있다', 'all have a rare pathogenic variant'), 4, y + 20, { size: 12, a: 0.85 * all })
+        text(pen, L('심장 하나가 보인자 한 명', 'one heart = one carrier'), 4, y + 36, { size: 12, a: 0.85 * all })
+        const w = text(pen, who ? '7.3%' : '1.7%', P.w - 4, y + 29, { size: 20, weight: 700, color: RARE, a: n, align: 'right' })
+        text(pen, L('DCM', 'with DCM'), P.w - 10 - w, y + 30, { size: 12, weight: 600, color: RARE, a: n, align: 'right' })
+      }
+      pen.restore()
+    }
+  }
+
+  function caption(time, { L }) {
+    if (time < DROP[0] - 0.4) return L('두 사람의 염색체와 심장이다. 두 사람 모두 심장 근육의 단백질 타이틴을 도중에 끊는 희귀한 TTN 변이를 하나 지녔다.', 'The chromosomes and hearts of two people. Both carry one rare TTN variant that cuts short titin, the scaffold protein of heart muscle.')
+    if (time < AGE[0] - 0.5) return L('나머지 유전체는 다르다. 흔한 위험 대립유전자가 A에는 적고 B에는 많다. 하나하나의 효과는 아주 작다.', 'The rest of their genomes differ. Carrier A has few common risk alleles and carrier B has many. Each one has a tiny effect.')
+    if (time < OUT[0]) return L('세월이 지난다. B의 좌심실은 늘어나고 벽이 얇아져 잘 줄어들지 못한다. 확장성 심근병증(DCM)이다. A의 심장은 그대로다.', "Years pass. B's left ventricle stretches, its wall thins and it can barely squeeze: dilated cardiomyopathy (DCM). A's heart stays healthy.")
+    if (time < ILL[0] - 0.4) return L('두 사람만의 이야기일까? UK Biobank의 희귀 병원성 변이 보인자 가운데 점수가 가장 낮은 5분의 1과 가장 높은 5분의 1을 모았다.', 'Is this true beyond two people? Here are UK Biobank carriers of rare pathogenic variants: the fifth with the lowest scores and the fifth with the highest.')
+    if (time < ILL[1] + 0.2) return L('늘어난 심장이 DCM을 진단받은 보인자다.', 'The stretched hearts belong to carriers with a DCM diagnosis.')
+    return L('점수가 높은 쪽에서 DCM이 네 배쯤 많다. 그래도 두 무리 모두 대부분은 건강하다. 배경은 희귀 변이의 침투율을 바꾸지만 결과를 정하지는 않는다.', 'DCM is about four times as common with high scores, yet most carriers in both groups are healthy. The background shifts the penetrance of a rare variant without deciding the outcome.')
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 650] : [722, 470]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) => L('같은 TTN 절단 변이를 지닌 두 사람 가운데 흔한 위험 대립유전자가 많은 사람의 좌심실이 늘어난다. 희귀 변이 보인자 집단에서 DCM은 다유전자 점수 하위 20%의 1.7%, 상위 20%의 7.3%에서 나타난다.', 'Of two people with the same TTN truncating variant, the one with more common risk alleles develops a dilated left ventricle. Among rare-variant carriers, 1.7% of the bottom fifth of polygenic scores and 7.3% of the top fifth have DCM.'),
+  })
+})()
+</script>
+</body>
+</html>

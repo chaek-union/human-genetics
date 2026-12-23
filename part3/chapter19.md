@@ -56,6 +56,14 @@ Here's where it gets really interesting. Among people who carry rare pathogenic 
 
 In other words, your polygenic background modifies the penetrance of rare mutations. The rare mutation doesn't act alone—it's influenced by the cumulative effect of common variants across the genome.
 
+<iframe src="../assets/animations/polygenic-penetrance.html" title="How a polygenic background changes the penetrance of a rare variant" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![How a polygenic background changes the penetrance of a rare variant](../assets/animations/polygenic-penetrance.png)
+
+</iframe>
+
+The animation starts with two people who carry the same kind of rare variant, a truncating variant in one copy of *TTN*, on different polygenic backgrounds. The two people, their risk-allele counts and their common variant positions are examples. The two groups at the end use published numbers: among 1,546 UK Biobank carriers of rare pathogenic variants in DCM genes, 1.7% of those in the bottom fifth of polygenic scores had DCM, compared with 7.3% in the top fifth (Zheng et al. 2024). Most of these carriers had truncating variants in *TTN*.
+
 Some DCM patients also carry **multiple rare variants** in different cardiomyopathy-relevant genes ([Hershberger et al. 2021, Circulation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8158434/)). It's not one big hit; it's several smaller hits that accumulate. Each variant on its own might not be enough to cause disease, but together they cross a threshold.
 
 ### Limited Yield of Clinical Panels
@@ -110,6 +118,14 @@ Here's the problem: many AD risk genes—both rare and common—affect this proc
 
 If this clearance system is impaired, amyloid and other toxic proteins accumulate, driving neurodegeneration.
 
+<iframe src="../assets/animations/microglia-efferocytosis.html" title="How a microglial cell clears debris, and where Alzheimer's risk genes stall it" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![How a microglial cell clears debris, and where Alzheimer's risk genes stall it](../assets/animations/microglia-efferocytosis.png)
+
+</iframe>
+
+The animation first follows one fragment through all four stages. It then runs four cells side by side. In three of them, one gene weakens one stage: *TREM2* for detection, *GRN* for digestion in the lysosome, and *ABCA1* for cholesterol export. The cells fail in different ways on the inside, but debris and amyloid build up outside all three. The drawing is schematic: molecules are enlarged, and the pace of the buildup is illustrative.
+
 ![Andrews2023-EBioMed-Fig3](../assets/figures/Andrews2023-EBioMed-Fig3.jpg)
 
 **Figure: Prioritized AD risk genes converge on microglial efferocytosis**. Many Alzheimer's risk genes—both rare and common—converge on microglial efferocytosis, the process by which microglia clear dead cells and debris. Different genes affect different stages: recognizing targets (TREM2), engulfing debris, digesting it (lysosomes), and recycling components (cholesterol metabolism via ABCA1, APOE, LPL). This functional convergence suggests that impaired microglial clearance is a key hub in Alzheimer's pathology, linking immune dysfunction, lipid metabolism, and neurodegeneration. Source: Andrews, S.J. et al. (2023). Interpretation of risk loci from genome-wide association studies of Alzheimer's disease. EBioMedicine. https://www.thelancet.com/journals/ebiom/article/PIIS2352-3964(23)00077-0/fulltext. License: CC-BY.
@@ -161,6 +177,14 @@ In these cases, autism features are just one part of a broader clinical picture.
 ### Sex Differences and the Female Protective Effect
 
 Autism is diagnosed about **4 times more often in males** than in females. One explanation is the **female protective effect**: females appear to require a higher genetic burden to develop autism. In other words, females can carry more risk variants without crossing the threshold into clinical diagnosis. When females do develop autism, they often carry more rare variants or a higher polygenic score than affected males.
+
+<iframe src="../assets/animations/family-threshold.html" title="How rare variants from two parents add up in their children" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+
+![How rare variants from two parents add up in their children](../assets/animations/family-threshold.png)
+
+</iframe>
+
+The animation follows rare variants from two parents without autism to three of their children. It puts together three ideas from this section: inherited variants that add up, a de novo variant, and a higher threshold in females. A brother and sister with the same three variants end up on different sides of their thresholds. The effect sizes and threshold heights are illustrative, only three chromosome pairs are shown, and crossing over is left out.
 
 This sex difference might be biological (X-linked genes, hormonal effects) or diagnostic (females with autism might be underdiagnosed because they present differently).
 
