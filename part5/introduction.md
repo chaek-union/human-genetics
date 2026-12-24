@@ -110,31 +110,7 @@ Modern genomics requires understanding:
 
 ---
 
-## Learning Objectives
-
-Across these seven chapters, you will develop the skills to:
-
-1. **Distinguish forward and reverse genetics**, explaining when each approach is needed and how they complement each other in the discovery process
-
-2. **Interpret GWAS and burden test results**, understanding what association means, what it doesn't mean, and why fine-mapping and functional studies are essential
-
-3. **Design reverse genetics experiments** using CRISPR, explaining the logic of knockout, activation, and rescue experiments
-
-4. **Explain the CRISPRa strategy** for treating haploinsufficiency, distinguishing it from gene therapy and describing when dosage restoration is appropriate
-
-5. **Describe gene regulation mechanisms**, distinguishing promoters from enhancers, and explaining how 3D chromatin structure brings distant elements together
-
-6. **Interpret regulatory genomics data** from RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, and sequence-to-function foundation models
-
-7. **Explain QTL analysis**, distinguishing bulk, single-nucleus, interaction, 3′ polyadenylation, and protein QTLs, and describing how QTL integration with GWAS identifies causal genes
-
-8. **Connect variants to mechanisms** by integrating genetic association, gene regulation, and functional data
-
-9. **Evaluate evolutionary foundation models and AI virtual cells**, explaining how sequence, protein, and single-cell representations predict cellular states and perturbations—and where direct experimental validation remains essential
-
----
-
-## What Makes This Different from Classic Genetics
+## What Makes This Different From Classic Genetics
 
 | Classic Gene Discovery | Modern Mechanistic Genetics |
 |----------------------|---------------------------|

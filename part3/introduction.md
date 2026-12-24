@@ -128,28 +128,6 @@ Both frameworks are valid—they describe different ends of the genetic architec
 
 ---
 
-## Learning Objectives
-
-By the end of this part, you should be able to:
-
-1. **Explain Fisher's insight** that continuous traits arise from many genes with small additive effects, and understand how this unified Mendelian and biometric perspectives
-
-2. **Distinguish additive from dominant alleles** using molecular mechanisms and population data, and understand why most effects are additive
-
-3. **Interpret heritability correctly** as a population statistic measuring variance components, not as individual genetic determination
-
-4. **Apply variance partitioning** to distinguish correlation from causation in observational studies, recognizing how shared genetic and environmental factors create confounding
-
-5. **Read and interpret GWAS results** including Manhattan plots, QQ plots, pathway enrichment, and cell type analyses
-
-6. **Calculate and understand polygenic scores**, including their construction, interpretation, limitations, and ethical implications
-
-7. **Describe genetic architecture** of complex diseases, recognizing that rare and common variants can contribute to the same phenotype through convergent pathways
-
-8. **Connect GWAS associations to biological mechanisms** by integrating statistical evidence with functional studies, pathway analyses, and cell type data
-
----
-
 ## Let's Begin
 
 Part 2 showed you how to interpret single variants—determining whether a mutation causes disease, understanding dominance mechanisms, applying Mendel's laws to sequence data.

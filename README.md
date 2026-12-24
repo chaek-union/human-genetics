@@ -1,10 +1,10 @@
-# Introduction
+# Human Genetics
 
-Welcome to **Human Genetics**
+Author: [Joon-Yong An, Korea University](https://joonanlab.github.io/team/)
 
-Author: [*Joon-Yong An*, Korea University](https://joonanlab.github.io/team/)
+*Last updated: December 24, 2026*
 
-![Front Cover](assets/human-genetics-cover-en.png)
+![Front cover of Human Genetics](assets/human-genetics-cover-en.png)
 
 ---
 
@@ -22,7 +22,7 @@ Rather than focusing primarily on model organisms or molecular genetics from a m
 
 * [Getting Started](getting-started.md)
 
-## Part 1. The Human Genome Project and Next-Generation Sequencing
+### Part 1. The Human Genome Project and Next-Generation Sequencing
 * [Introduction](part1/introduction.md)
 * [Chapter 1. The Human Genome Project](part1/chapter1.md)
 * [Chapter 2. The Telomere-to-Telomere Genome Project](part1/chapter2.md)
@@ -32,7 +32,7 @@ Rather than focusing primarily on model organisms or molecular genetics from a m
 * [Chapter 6. NGS Applications in Genomics](part1/chapter6.md)
 * [Chapter 7. Annotation and Databases for Genetic Variants](part1/chapter7.md)
 
-## Part 2. Mendelian Genetics in Next-Generation Sequencing
+### Part 2. Mendelian Genetics in Next-Generation Sequencing
 * [Introduction](part2/introduction.md)
 * [Chapter 8. Genetic Variants](part2/chapter8.md)
 * [Chapter 9. Transmission: How Variants Pass Through Generations](part2/chapter9.md)
@@ -41,7 +41,7 @@ Rather than focusing primarily on model organisms or molecular genetics from a m
 * [Chapter 12. Recessive Alleles in Human Disorders](part2/chapter12.md)
 * [Chapter 13. Structural Variation in Human Genomes](part2/chapter13.md)
 
-## Part 3. Polygenic Genetics and Complex Traits
+### Part 3. Polygenic Genetics and Complex Traits
 * [Introduction](part3/introduction.md)
 * [Chapter 14. Additive and Dominant Alleles](part3/chapter14.md)
 * [Chapter 15. Polygenic Models of Traits](part3/chapter15.md)
@@ -50,7 +50,7 @@ Rather than focusing primarily on model organisms or molecular genetics from a m
 * [Chapter 18. Introduction to Genome-Wide Association Studies](part3/chapter18.md)
 * [Chapter 19. Genetic Architecture of Traits and Disorders](part3/chapter19.md)
 
-## Part 4. Recombination, Linkage, and Population Genetics
+### Part 4. Recombination, Linkage, and Population Genetics
 * [Introduction](part4/introduction.md)
 * [Chapter 20. Allele Frequency](part4/chapter20.md)
 * [Chapter 21. Population Structure](part4/chapter21.md)
@@ -58,7 +58,7 @@ Rather than focusing primarily on model organisms or molecular genetics from a m
 * [Chapter 23. Recombination, Linkage, and Haplotypes](part4/chapter23.md)
 * [Chapter 24. Data Types for Alleles and Populations](part4/chapter24.md)
 
-## Part 5. From Variant to System
+### Part 5. From Variant to System
 * [Introduction](part5/introduction.md)
 * [Chapter 25. Forward Genetics: From Phenotype to Gene](part5/chapter25.md)
 * [Chapter 26. Reverse Genetics: From Gene to Function](part5/chapter26.md)
@@ -68,13 +68,13 @@ Rather than focusing primarily on model organisms or molecular genetics from a m
 * [Chapter 30. QTLs: Connecting Alleles to Molecular Traits](part5/chapter30.md)
 * [Chapter 31. Evolutionary Foundation Models and AI Virtual Cells](part5/chapter31.md)
 
-## Back Matter
+### Back Matter
 * [Glossary](glossary.md)
 
 ---
 
 ## License
 
-This book is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may share and adapt it for non-commercial purposes if you give credit. Commercial use is not permitted. See [LICENSE](LICENSE) for details.
+This book is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). You may share it for non-commercial purposes if you give credit, without distributing modified versions. Commercial use and distribution of derivative works are not permitted. See [LICENSE](LICENSE) for details.
 
-Figures and other material from third parties keep their original licenses.
+Figures and other material from third parties keep their original licenses, as noted in their captions.

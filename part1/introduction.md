@@ -138,28 +138,6 @@ Mendel's laws still apply. But now we can see those genes, read their sequences,
 
 ---
 
-## Learning Objectives
-
-By the end of this part, you should be able to:
-
-1. **Explain how Mendel's "factors" connect to modern DNA variants**, understanding how the same biology can be studied at different levels
-
-2. **Describe the Human Genome Project's impact**, including what it achieved, what remained unfinished, and why reference genomes matter
-
-3. **Compare reference genome versions** (GRCh37 → GRCh38 → T2T-CHM13 → Pangenome) and explain why diverse references are needed
-
-4. **Distinguish NGS platforms** (Illumina, PacBio, Nanopore) by their principles, strengths, limitations, and appropriate applications
-
-5. **Compare WGS and WES**, knowing when each approach is appropriate for research or clinical use
-
-6. **Explain the sequencing workflow** from DNA sample to variant calls, including library prep, sequencing, alignment, and variant calling
-
-7. **Understand variant interpretation** using databases (dbSNP, gnomAD, ClinVar) and why population data distinguishes benign from pathogenic variants
-
-8. **Think critically about genomic data**, recognizing that raw sequences require quality control, appropriate references, and careful interpretation
-
----
-
 ## Let's Begin
 
 In 1990, scientists embarked on what seemed impossible: reading all 3 billion letters of the human genome. They didn't know exactly how they'd do it, how long it would take, or whether existing technology could achieve it.
