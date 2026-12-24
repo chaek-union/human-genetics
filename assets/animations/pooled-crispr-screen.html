@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a pooled CRISPR screen turns cell survival into guide RNA counts</title>
+</head>
+<body>
+<noscript><img src="pooled-crispr-screen.png" alt="Cells carrying four different guide RNAs grow in one dish for 14 days; guides targeting an essential gene drop out while a growth-brake guide expands, revealing each gene's fitness from sequencing counts alone" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 26장. 풀(pooled) CRISPR 스크린.
+ *
+ * 배양 접시 하나에 세포 16개가 들어 있고, 세포마다 네 종류의 가이드 RNA(A, B, C, D) 가운데 하나씩만
+ * 들어간다(각 4개, 25%씩). 배양 14일 동안 필수 유전자를 끈 A 세포는 죽어 사라지고, 비필수 유전자를
+ * 끈 B와 C 세포는 보통 속도로 분열하며, 증식 억제 유전자를 끈 D 세포는 더 빨리 분열한다. 14일째
+ * 살아남은 세포의 가이드 RNA를 한꺼번에 시퀀싱해 세면, 처음과 비교한 비율 변화(log2 fold change)만으로
+ * 어느 유전자가 생존에 필수적인지 한 번에 가려낼 수 있다.
+ *
+ * 막대 비율과 log2 fold change는 접시 안 살아 있는 세포 수에서 직접 계산한다. 모의 데이터.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+  const TAU = Math.PI * 2
+
+  const GUIDES = [
+    { id: 'A', shortKo: '필수 유전자', shortEn: 'Essential', color: [214, 106, 84] },
+    { id: 'B', shortKo: '비필수', shortEn: 'Neutral', color: [92, 126, 178] },
+    { id: 'C', shortKo: '비필수', shortEn: 'Neutral', color: [58, 142, 128] },
+    { id: 'D', shortKo: '증식 억제', shortEn: 'Growth brake', color: [150, 112, 168] },
+  ]
+
+  const SLOTS = (() => {
+    const r = seeded(2602)
+    const pts = []
+    const rings = [
+      [1, 0.0],
+      [6, 0.27],
+      [12, 0.54],
+      [16, 0.79],
+    ]
+    for (const [count, rad] of rings) {
+      const off = r() * TAU
+      for (let k = 0; k < count; k++) {
+        const ang = off + (TAU * k) / count + (r() - 0.5) * 0.14
+        const rr = rad + (rad > 0 ? (r() - 0.5) * 0.045 : 0)
+        pts.push([rr * Math.cos(ang), rr * Math.sin(ang)])
+      }
+    }
+    return pts
+  })()
+
+  const T = {
+    infect: 1.4,
+    day0: 4.8,
+    w1: 8.6,
+    w1End: 13.6,
+    w2: 14.6,
+    w2End: 20.0,
+    day14: 21.0,
+    day14End: 25.8,
+    judge: 26.6,
+    end: 32.0,
+  }
+
+  const CELLS = (() => {
+    const r = seeded(2609)
+    const idx = SLOTS.map((_, i) => i).sort(() => r() - 0.5)
+    const initSlots = idx.slice(0, 16)
+    const freeSlots = idx.slice(16)
+    const takeNearest = (px, py) => {
+      let best = 0
+      let bestD = 1e9
+      for (let i = 0; i < freeSlots.length; i++) {
+        const [x, y] = SLOTS[freeSlots[i]]
+        const d = (x - px) ** 2 + (y - py) ** 2
+        if (d < bestD) {
+          bestD = d
+          best = i
+        }
+      }
+      return freeSlots.splice(best, 1)[0]
+    }
+
+    const cells = []
+    for (let g = 0; g < 4; g++) {
+      for (let k = 0; k < 4; k++) {
+        const slot = initSlots[g * 4 + k]
+        const [x, y] = SLOTS[slot]
+        let dieAt = null
+        if (g === 0 && k < 2) dieAt = T.w1 + 0.8 + k * 1.4
+        if (g === 0 && k === 2) dieAt = T.w2 + 1.0
+        cells.push({ id: cells.length, g, x, y, px: x, py: y, bornAt: 0, dieAt })
+      }
+    }
+
+    const spawn = (parent, bornAt) => {
+      const slot = takeNearest(parent.x, parent.y)
+      const [x, y] = SLOTS[slot]
+      const child = { id: cells.length, g: parent.g, x, y, px: parent.x, py: parent.y, bornAt, dieAt: null }
+      cells.push(child)
+      return child
+    }
+
+    const byG = (g) => cells.filter((c) => c.g === g)
+    const bInit = byG(1)
+    const cInit = byG(2)
+    const dInit = byG(3)
+    spawn(bInit[0], T.w1 + 0.6)
+    spawn(bInit[1], T.w1 + 2.2)
+    spawn(cInit[0], T.w1 + 1.0)
+    spawn(cInit[1], T.w1 + 2.6)
+    const dW1 = dInit.map((p, i) => spawn(p, T.w1 + 0.4 + i * 0.9))
+
+    spawn(bInit[2], T.w2 + 0.5)
+    spawn(bInit[3], T.w2 + 2.2)
+    spawn(cInit[2], T.w2 + 0.9)
+    spawn(cInit[3], T.w2 + 2.6)
+    const dPool = [...dInit, ...dW1]
+    for (let i = 0; i < 7; i++) spawn(dPool[i], T.w2 + 0.3 + i * 0.58)
+
+    return cells
+  })()
+
+  const DAY0 = GUIDES.map((_, g) => CELLS.filter((c) => c.g === g && c.bornAt === 0).length)
+  const DAY14 = GUIDES.map((_, g) => CELLS.filter((c) => c.g === g && c.dieAt === null).length)
+  const TOT0 = DAY0.reduce((a, b) => a + b, 0)
+  const TOT14 = DAY14.reduce((a, b) => a + b, 0)
+  const PCT0 = DAY0.map((n) => (100 * n) / TOT0)
+  const PCT14 = DAY14.map((n) => (100 * n) / TOT14)
+  const LFC = GUIDES.map((_, g) => Math.log2(PCT14[g] / PCT0[g]))
+
+  const SEQ0 = CELLS.filter((c) => c.bornAt === 0)
+  const SEQ14 = CELLS.filter((c) => c.dieAt === null)
+  SEQ0.forEach((c, i) => (c.s0 = mix(T.day0 + 0.2, T.day0 + 2.6, i / Math.max(1, SEQ0.length - 1))))
+  SEQ14.forEach((c, i) => (c.s14 = mix(T.day14 + 0.2, T.day14End - 0.8, i / Math.max(1, SEQ14.length - 1))))
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? {
+          narrow,
+          W: 350,
+          H: 576,
+          dish: { cx: 175, cy: 158, r: 114 },
+          cellR: 13.0,
+          panel: { x: 10, y: 290, w: 330, h: 274 },
+          barX: 122,
+          barW: 118,
+          rowY0: 368,
+          rowGap: 50,
+        }
+      : {
+          narrow,
+          W: 722,
+          H: 444,
+          dish: { cx: 180, cy: 234, r: 150 },
+          cellR: 16.0,
+          panel: { x: 358, y: 18, w: 350, h: 408 },
+          barX: 484,
+          barW: 134,
+          rowY0: 114,
+          rowGap: 78,
+        }
+  }
+
+  // Unified helper: text(pen, x, y, str, opts)
+  function text(pen, x, y, str, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+
+  function dishPos(u, v) {
+    return [P.dish.cx + u * P.dish.r, P.dish.cy + v * P.dish.r]
+  }
+
+  function drawDish(pen, time, view) {
+    const { cx, cy, r } = P.dish
+    const { L } = view
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.14)'
+    pen.shadowBlur = 12
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#f8fbfb'
+    pen.beginPath()
+    pen.arc(cx, cy, r + 8, 0, TAU)
+    pen.fill()
+    pen.restore()
+
+    pen.fillStyle = 'rgba(224,238,240,0.68)'
+    pen.strokeStyle = rgba([116, 148, 152], 0.85)
+    pen.lineWidth = 2.2
+    pen.beginPath()
+    pen.arc(cx, cy, r, 0, TAU)
+    pen.fill()
+    pen.stroke()
+
+    pen.strokeStyle = rgba([116, 148, 152], 0.35)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.arc(cx, cy, r + 7, 0, TAU)
+    pen.stroke()
+
+    let day = 0
+    if (time >= T.w1 && time < T.w1End) day = Math.round(mix(0, 7, (time - T.w1) / (T.w1End - T.w1)))
+    else if (time >= T.w1End && time < T.w2) day = 7
+    else if (time >= T.w2 && time < T.w2End) day = Math.round(mix(7, 14, (time - T.w2) / (T.w2End - T.w2)))
+    else if (time >= T.w2End) day = 14
+
+    const live = CELLS.filter((c) => c.bornAt <= time && (c.dieAt === null || time < c.dieAt + 0.9)).length
+    const hy = P.narrow ? 20 : 34
+    text(pen, cx, hy, L(`배양 접시 — ${day}일째 (세포 ${live}개)`, `Culture dish — Day ${day} (${live} cells)`), { size: P.narrow ? 12.5 : 13.5, weight: 700, align: 'center' })
+
+    const infect = phase(time, T.infect, T.infect + 1.8)
+    for (const c of CELLS) {
+      if (c.bornAt > time) continue
+      const g = GUIDES[c.g]
+      const split = c.bornAt > 0 ? phase(time, c.bornAt, c.bornAt + 1.1) : 1
+      const die = c.dieAt !== null ? phase(time, c.dieAt, c.dieAt + 1.1) : 0
+      if (die >= 1) continue
+
+      const [x0, y0] = dishPos(c.px, c.py)
+      const [x1, y1] = dishPos(c.x, c.y)
+      const wobble = 1.4 * Math.sin(time * 1.1 + c.id * 1.7)
+      const x = mix(x0, x1, split) + wobble
+      const y = mix(y0, y1, split) + 1.2 * Math.cos(time * 0.9 + c.id)
+      const rad = P.cellR * mix(0.65, 1, split) * (1 - 0.25 * die)
+      const alpha = (1 - die) * (c.bornAt > 0 ? clamp(split * 2) : 1)
+
+      pen.save()
+      pen.globalAlpha = alpha
+      pen.fillStyle = die > 0 ? 'rgba(235,220,218,0.8)' : 'rgba(255,252,248,0.96)'
+      pen.strokeStyle = die > 0 ? rgba(g.color, 0.7) : rgba([120, 138, 140], 0.85)
+      pen.lineWidth = 1.5
+      if (die > 0) pen.setLineDash([3, 3])
+      pen.beginPath()
+      pen.arc(x, y, rad, 0, TAU)
+      pen.fill()
+      pen.stroke()
+      pen.setLineDash([])
+
+      const tagA = c.bornAt === 0 ? infect : 1
+      if (tagA > 0) {
+        const badgeR = rad * 0.56
+        pen.fillStyle = rgba(g.color, tagA)
+        pen.beginPath()
+        pen.arc(x, y, badgeR, 0, TAU)
+        pen.fill()
+        text(pen, x, y + 0.5, g.id, { size: P.narrow ? 11 : 11.5, weight: 700, color: [255, 255, 255], align: 'center', a: tagA })
+      }
+      pen.restore()
+    }
+  }
+
+  function drawPanel(pen, time, view) {
+    const { L } = view
+    const { x, y, w, h } = P.panel
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.12)'
+    pen.shadowBlur = 10
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 8)
+    pen.fill()
+    pen.restore()
+
+    text(pen, x + 14, y + 22, L('시퀀싱 가이드 RNA 비율', 'Sequenced guide RNA share'), { size: P.narrow ? 12.5 : 14, weight: 700 })
+
+    const ly = y + (P.narrow ? 44 : 52)
+    const show0 = phase(time, T.day0, T.day0 + 0.6)
+    const show14 = phase(time, T.day14, T.day14 + 0.6)
+    if (show0 > 0) {
+      pen.fillStyle = rgba([170, 184, 186], show0)
+      pen.fillRect(P.barX, ly - 4, 12, 8)
+      text(pen, P.barX + 16, ly, L('0일째', 'Day 0'), { size: 11, weight: 600, a: show0 })
+    }
+    if (show14 > 0) {
+      pen.fillStyle = rgba(TEAL, show14)
+      pen.fillRect(P.barX + (P.narrow ? 58 : 66), ly - 4, 12, 8)
+      text(pen, P.barX + (P.narrow ? 74 : 82), ly, L('14일째', 'Day 14'), { size: 11, weight: 600, a: show14 })
+    }
+    const showFC = phase(time, T.judge, T.judge + 0.8)
+    if (showFC > 0) {
+      text(pen, x + w - 12, ly, 'log2FC', { size: 11, weight: 700, align: 'right', a: showFC })
+    }
+
+    const barH = P.narrow ? 11 : 14
+    const maxPct = 55
+    GUIDES.forEach((g, idx) => {
+      const ry = P.rowY0 + idx * P.rowGap
+      if (showFC > 0 && (idx === 0 || idx === 3)) {
+        pen.fillStyle = rgba(MARK, 0.32 * showFC)
+        pen.beginPath()
+        pen.roundRect(x + 6, ry - (P.narrow ? 19 : 24), w - 12, P.narrow ? 40 : 50, 6)
+        pen.fill()
+      }
+
+      pen.fillStyle = rgba(g.color, 1)
+      pen.beginPath()
+      pen.arc(x + 20, ry, 10, 0, TAU)
+      pen.fill()
+      text(pen, x + 20, ry + 0.5, g.id, { size: 11.5, weight: 700, color: [255, 255, 255], align: 'center' })
+      text(pen, x + 35, ry, L(g.shortKo, g.shortEn), { size: P.narrow ? 11 : 11.5, weight: 600 })
+
+      const n0 = SEQ0.filter((c) => c.g === idx && time >= c.s0 + 0.7).length
+      const p0 = (100 * n0) / TOT0
+      const w0 = (p0 / maxPct) * P.barW
+      pen.fillStyle = rgba([188, 198, 200], 1)
+      pen.fillRect(P.barX, ry - barH - 1, w0, barH)
+      if (n0 > 0) {
+        text(pen, P.barX + w0 + 4, ry - barH / 2 - 1, `${Math.round(p0)}%`, { size: 11, color: [96, 112, 114] })
+      }
+
+      const n14 = SEQ14.filter((c) => c.g === idx && time >= c.s14 + 0.7).length
+      const p14 = (100 * n14) / TOT14
+      const w14 = (p14 / maxPct) * P.barW
+      pen.fillStyle = rgba(g.color, 1)
+      pen.fillRect(P.barX, ry + 2, w14, barH)
+      if (n14 > 0) {
+        text(pen, P.barX + w14 + 4, ry + barH / 2 + 2, `${Math.round(p14)}%`, { size: 11, weight: 700, color: g.color })
+      }
+
+      if (showFC > 0) {
+        const val = LFC[idx]
+        const str = (val > 0.05 ? '+' : '') + val.toFixed(1)
+        const col = idx === 0 || idx === 3 ? g.color : [96, 112, 114]
+        const yNum = idx === 0 || idx === 3 ? ry - 6 : ry + 1
+        text(pen, x + w - 12, yNum, str, { size: P.narrow ? 12.5 : 13.5, weight: 700, color: col, align: 'right', a: showFC })
+        if (idx === 0) text(pen, x + w - 12, ry + 10, L('감소', 'depleted'), { size: 11, weight: 600, color: col, align: 'right', a: showFC })
+        if (idx === 3) text(pen, x + w - 12, ry + 10, L('증가', 'enriched'), { size: 11, weight: 600, color: col, align: 'right', a: showFC })
+      }
+    })
+  }
+
+  function drawFlyingTags(pen, time) {
+    for (const c of SEQ0) {
+      const u = phase(time, c.s0, c.s0 + 0.75)
+      if (u <= 0 || u >= 1) continue
+      const [sx, sy] = dishPos(c.x, c.y)
+      const tx = P.barX + 20
+      const ty = P.rowY0 + c.g * P.rowGap - 6
+      const x = mix(sx, tx, u)
+      const y = mix(sy, ty, u) - 24 * Math.sin(Math.PI * u)
+      pen.fillStyle = rgba(GUIDES[c.g].color, 1 - 0.3 * u)
+      pen.beginPath()
+      pen.arc(x, y, 5.5, 0, TAU)
+      pen.fill()
+    }
+    for (const c of SEQ14) {
+      const u = phase(time, c.s14, c.s14 + 0.75)
+      if (u <= 0 || u >= 1) continue
+      const [sx, sy] = dishPos(c.x, c.y)
+      const tx = P.barX + 20
+      const ty = P.rowY0 + c.g * P.rowGap + 8
+      const x = mix(sx, tx, u)
+      const y = mix(sy, ty, u) - 24 * Math.sin(Math.PI * u)
+      pen.fillStyle = rgba(GUIDES[c.g].color, 1 - 0.3 * u)
+      pen.beginPath()
+      pen.arc(x, y, 5.5, 0, TAU)
+      pen.fill()
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    drawDish(pen, time, view)
+    drawPanel(pen, time, view)
+    drawFlyingTags(pen, time)
+  }
+
+  function caption(time, { L }) {
+    if (time < T.day0) return L('배양 접시 하나의 세포 16개에 가이드 RNA 네 종류(A, B, C, D)를 하나씩 넣는다. 각 세포는 유전자 하나만 잃는다.', 'Sixteen cells in one dish each receive a single guide RNA (A, B, C, or D), so each cell knocks out one gene.')
+    if (time < T.w1) return L('0일째에 일부를 시퀀싱하면 네 가이드의 비율이 25%씩 같다. 이것이 출발 기준선이다.', 'Sequencing at Day 0 confirms that all four guides start at an equal 25% share—the baseline.')
+    if (time < T.w2) return L('세포가 자라기 시작한다. 필수 유전자를 끈 A 세포는 죽어 사라지고, B와 C는 보통 속도로, D는 더 빠르게 분열한다.', 'As the pool grows, cells carrying guide A (an essential gene) die off, B and C divide normally, and D divides faster.')
+    if (time < T.day14) return L('14일째에는 32개 세포가 남는다. 유전자별로 접시를 나누지 않아도 생존 차이가 세포 수의 차이로 쌓인다.', 'By Day 14, 32 cells remain. Even in one shared dish, fitness differences accumulate into different cell counts.')
+    if (time < T.judge) return L('살아남은 세포에서 가이드 RNA 바코드를 한꺼번에 시퀀싱해 센다. 세포 수가 그대로 가이드 비율이 된다.', 'Sequencing the surviving guide barcodes turns cell survival directly into guide proportions.')
+    return L('A는 25%에서 3%로 줄어(log2FC −3.0) 필수 유전자로, D는 47%로 늘어(+0.9) 증식 억제 유전자로 드러난다. 모의 데이터.', 'Guide A drops from 25% to 3% (log2FC −3.0, essential gene) while D climbs to 47% (+0.9, growth brake). Simulated data.')
+  }
+
+  window.checkScene = () => ({ DAY0, DAY14, PCT0, PCT14, LFC: LFC.map((v) => +v.toFixed(2)) })
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 576] : [722, 444]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) =>
+      L(
+        '한 접시에 A, B, C, D 가이드 RNA를 4개 세포(25%)씩 넣고 14일 키운 뒤 시퀀싱하면, 필수 유전자 A는 3%(log2FC -3.0)로 줄고 비필수 B와 C는 25%(0.0)를 유지하며 증식 억제 유전자 D는 47%(+0.9)로 늘어난다.',
+        'Four guide RNAs (A, B, C, D) start at 4 cells (25%) each in one dish. After 14 days, sequencing shows essential guide A depleted to 3% (log2FC -3.0), neutral B and C steady at 25% (0.0), and growth-brake D enriched to 47% (+0.9).'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

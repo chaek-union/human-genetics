@@ -89,6 +89,14 @@ This is incredibly useful for modeling disease mutations. If a patient has a C-t
 
 **Prime editors** go even further. They can make small insertions, deletions, or any base-to-base change without a double-strand break. They cut only one of the two DNA strands. Think of prime editing as "find and replace" for the genome—you specify the target sequence and the desired replacement, and the editor writes in the new sequence. It's more flexible than base editing but also more complex.
 
+The animation below compares Cas9 knockout and cytosine base editing on the same 18-base coding segment. Both use the same guide RNA beside a PAM sequence, but Cas9 breaks both strands so error-prone repair drops one base pair and introduces a premature stop codon, whereas the base editor nicks only one strand and converts a single C to T while keeping the reading frame intact.
+
+<iframe src="../assets/animations/cas9-cut-vs-base-edit.html" title="How Cas9 knockout breaks both DNA strands while a base editor changes one letter" loading="lazy" style="display:block;width:100%;height:577px;margin:1.5em 0 1em;border:0">
+
+![How Cas9 knockout breaks both DNA strands while a base editor changes one letter](../assets/animations/cas9-cut-vs-base-edit.png)
+
+</iframe>
+
 ### CRISPRa and CRISPRi: Controlling Gene Expression
 
 What if you don't want to edit the DNA at all? What if you just want to turn a gene up or down?
@@ -127,6 +135,14 @@ Pooled screens are now routine and incredibly powerful. They've been used to ide
 - Host factors for viral infection (which genes does a virus need to replicate?)
 - Developmental regulators (which genes control differentiation into specific cell types?)
 
+The animation below follows 16 cells carrying four guide RNAs (A, B, C, and D) in one shared dish over 14 days of simulated growth. Without ever separating the genes into separate wells, sequencing the surviving guide barcodes at Day 0 and Day 14 turns cell death into depletion of essential guide A and faster division into enrichment of growth-brake guide D.
+
+<iframe src="../assets/animations/pooled-crispr-screen.html" title="How a pooled CRISPR screen turns cell survival into guide RNA counts" loading="lazy" style="display:block;width:100%;height:542px;margin:1.5em 0 1em;border:0">
+
+![How a pooled CRISPR screen turns cell survival into guide RNA counts](../assets/animations/pooled-crispr-screen.png)
+
+</iframe>
+
 ### Perturb-seq: Linking Perturbations to Transcriptomes
 
 Pooled screens tell you *which* genes affect a phenotype, but not *how*. Enter **Perturb-seq**, which combines CRISPR perturbations with single-cell RNA sequencing.
@@ -150,6 +166,14 @@ CRISPR screens focus on genes. But what about the 98% of the genome that doesn't
 **Figure 26-3. Large-scale lentiMPRA experimental strategy.** Massively parallel reporter assays enable functional testing of thousands of regulatory sequences simultaneously. (a) Candidate regulatory elements—including both potential enhancers and promoters—are synthesized as oligonucleotide libraries, linked to a minimal promoter and random barcodes in a lentiviral reporter vector, and integrated into cell genomes; after culture, comparing RNA barcode counts (transcriptional activity) to DNA barcode counts (integration efficiency) yields normalized activity scores. (b, c) Library composition and normalized activity distributions across cell types (HepG2, K562, and WTC11) show that this genomic lentiviral approach provides physiologically relevant measurements in difficult-to-transfect cell types. Source: Agarwal, V. et al. (2025). Massively parallel characterization of transcriptional regulatory elements. *Nature*, 639(8054):411–420 ([DOI](https://doi.org/10.1038/s41586-024-08430-9)). License: CC BY 4.0.
 
 For example, if a GWAS identifies a variant in an enhancer near a diabetes-risk gene, you can use MPRA to test whether the risk allele increases or decreases enhancer activity. This connects non-coding variants to functional effects ([Agarwal et al. 2025, Nature](https://doi.org/10.1038/s41586-024-08430-9)).
+
+Why does MPRA sequence both RNA and DNA barcodes? In the simulated assay below, the reference and SNP enhancer alleles produce the exact same number of RNA barcodes (12 each) only because the SNP construct integrated at three times as many DNA copies; dividing RNA counts by DNA counts separates their true transcriptional activities (6.0 versus 2.0).
+
+<iframe src="../assets/animations/mpra-barcode-ratio.html" title="Why MPRA divides RNA barcode counts by DNA barcode counts" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
+
+![Why MPRA divides RNA barcode counts by DNA barcode counts](../assets/animations/mpra-barcode-ratio.png)
+
+</iframe>
 
 ---
 

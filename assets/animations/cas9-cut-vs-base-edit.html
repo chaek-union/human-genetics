@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Cas9 knock-out breaks both DNA strands while a base editor changes one letter</title>
+</head>
+<body>
+<noscript><img src="cas9-cut-vs-base-edit.png" alt="On the same coding DNA sequence, Cas9 cuts both strands and repair drops one base to create a premature stop codon, whereas a cytosine base editor nicks one strand and converts a single C to T without shifting the reading frame" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 26장. Cas9 녹아웃과 염기 편집기(CBE)의 차이.
+ *
+ * 같은 18염기 코딩 서열(GCG GAA AAG GAT ATG AGG, PAM은 AGG)에 같은 가이드 RNA가 붙는다.
+ * 위쪽 Cas9은 PAM에서 3염기 앞(11번과 12번 사이)의 두 가닥을 모두 자른다. 절단면을 다시 잇는
+ * 과정에서 염기쌍 하나(A:T)가 빠지면 뒤의 염기가 한 칸 당겨져 TGA 조기 종결 코돈이 생기고 유전자가
+ * 꺼진다. 아래쪽 염기 편집기(nCas9 + 탈아미노효소)는 아래 가닥 하나만 살짝 긋고, 편집 창 안의
+ * C 하나만 U를 거쳐 T로 바꾼다. 이중 가닥 절단이나 읽는 틀 이동 없이 아미노산 하나(Ala -> Val)만 바뀐다.
+ *
+ * 코돈과 아미노산은 표준 유전 암호표로 아래 코드에서 직접 계산한다.
+ */
+(() => {
+  const { mix, phase, flash } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const PURP = [150, 112, 168]
+  const SLATE = [96, 112, 114]
+  const BASE = {
+    A: [58, 142, 128],
+    C: [92, 126, 178],
+    G: [214, 150, 20],
+    T: [214, 106, 84],
+    U: [150, 112, 168],
+  }
+  const COMP = { A: 'T', T: 'A', C: 'G', G: 'C', U: 'A' }
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const AA = {}
+  ;[
+    'TTT TTC Phe', 'TTA TTG CTT CTC CTA CTG Leu', 'ATT ATC ATA Ile', 'ATG Met',
+    'GTT GTC GTA GTG Val', 'TCT TCC TCA TCG AGT AGC Ser', 'CCT CCC CCA CCG Pro',
+    'ACT ACC ACA ACG Thr', 'GCT GCC GCA GCG Ala', 'TAT TAC Tyr', 'TAA TAG TGA Stop',
+    'CAT CAC His', 'CAA CAG Gln', 'AAT AAC Asn', 'AAA AAG Lys', 'GAT GAC Asp',
+    'GAA GAG Glu', 'TGT TGC Cys', 'TGG Trp', 'CGT CGC CGA CGG AGA AGG Arg', 'GGT GGC GGA GGG Gly',
+  ].forEach((line) => {
+    const parts = line.split(' ')
+    const name = parts.pop()
+    for (const c of parts) AA[c] = name
+  })
+
+  function translate(seq) {
+    const out = []
+    for (let i = 0; i + 3 <= seq.length; i += 3) {
+      const aa = AA[seq.slice(i, i + 3)]
+      out.push(aa)
+      if (aa === 'Stop') break
+    }
+    return out
+  }
+
+  // 18 bp coding segment: 6 codons, PAM AGG at 15..17, Cas9 DSB between 11 and 12 (3 bp upstream of PAM).
+  // Single C in protospacer sits at index 1 (GCG -> GTG, Ala -> Val) inside the CBE editing window.
+  const REF = 'GCGGAAAAGGATATGAGG'
+  const N = REF.length
+  const PAM = 15
+  const CUT = 12
+  const EDIT = 1
+  const KO_SEQ = REF.slice(0, CUT) + REF.slice(CUT + 1)
+  const BE_SEQ = REF.slice(0, EDIT) + 'T' + REF.slice(EDIT + 1)
+  const REF_AA = translate(REF)
+  const KO_AA = translate(KO_SEQ)
+  const BE_AA = translate(BE_SEQ)
+
+  const T = {
+    casIn: 3.4,
+    casCut: 6.4,
+    split: 7.4,
+    drop: 10.0,
+    slide: 11.2,
+    koRead: 12.6,
+    koEnd: 16.0,
+    beIn: 17.0,
+    nick: 19.6,
+    deam: 20.8,
+    toT: 23.0,
+    beOut: 25.0,
+    beRead: 26.2,
+    end: 32.0,
+  }
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? {
+          narrow,
+          W: 350,
+          H: 564,
+          cards: [
+            { x: 8, y: 10, w: 334, h: 266 },
+            { x: 8, y: 288, w: 334, h: 266 },
+          ],
+          x0: 16,
+          cw: 17.6,
+          dnaOff: 126,
+          strandGap: 24,
+          baseSz: 12.5,
+          aaOff: 214,
+          aaW: 44,
+          aaH: 20,
+          aaSz: 11,
+        }
+      : {
+          narrow,
+          W: 722,
+          H: 478,
+          cards: [
+            { x: 14, y: 10, w: 694, h: 224 },
+            { x: 14, y: 244, w: 694, h: 224 },
+          ],
+          x0: 56,
+          cw: 34,
+          dnaOff: 106,
+          strandGap: 26,
+          baseSz: 16.5,
+          aaOff: 184,
+          aaW: 66,
+          aaH: 23,
+          aaSz: 12.5,
+        }
+  }
+
+  // Unified helper: text(pen, x, y, str, opts)
+  function text(pen, x, y, str, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+
+  function card(pen, c) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.12)'
+    pen.shadowBlur = 10
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(c.x, c.y, c.w, c.h, 8)
+    pen.fill()
+    pen.restore()
+  }
+
+  function oval(pen, x, y, rx, ry, color, tilt = 0) {
+    pen.fillStyle = color
+    pen.beginPath()
+    pen.ellipse(x, y, rx, ry, tilt, 0, Math.PI * 2)
+    pen.fill()
+  }
+
+  function stopOctagon(pen, x, y, w, h, a) {
+    pen.save()
+    pen.globalAlpha *= a
+    pen.fillStyle = rgba(CORAL, 1)
+    const rx = w * 0.44
+    const ry = h * 0.62
+    pen.beginPath()
+    for (let i = 0; i < 8; i++) {
+      const ang = Math.PI / 8 + (i * Math.PI) / 4
+      pen[i ? 'lineTo' : 'moveTo'](x + rx * Math.cos(ang), y + ry * Math.sin(ang))
+    }
+    pen.closePath()
+    pen.fill()
+    text(pen, x, y + 0.5, 'Stop', { size: P.aaSz, weight: 700, color: [255, 255, 255], align: 'center' })
+    pen.restore()
+  }
+
+  function drawGuideAndCas(pen, laneY, cx, alpha, isBaseEditor, deamGlow) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    const s = P.narrow ? 0.68 : 1
+    const y = laneY - (P.narrow ? 44 : 46)
+    oval(pen, cx - 28 * s, y, 54 * s, 19 * s, rgba(SLATE, 0.22), -0.05)
+    oval(pen, cx + 26 * s, y + 2 * s, 44 * s, 18 * s, rgba(SLATE, 0.22), 0.05)
+    pen.strokeStyle = rgba(SLATE, 0.55)
+    pen.lineWidth = 1.5
+    pen.beginPath()
+    pen.ellipse(cx - 28 * s, y, 54 * s, 19 * s, -0.05, 0, Math.PI * 2)
+    pen.stroke()
+    pen.beginPath()
+    pen.ellipse(cx + 26 * s, y + 2 * s, 44 * s, 18 * s, 0.05, 0, Math.PI * 2)
+    pen.stroke()
+
+    const gStart = P.x0 + 1.5 * P.cw
+    const gEnd = P.x0 + (PAM - 0.3) * P.cw
+    pen.strokeStyle = rgba(MARK, 0.98)
+    pen.lineWidth = P.narrow ? 3 : 4
+    pen.lineCap = 'round'
+    pen.beginPath()
+    pen.moveTo(gStart, laneY - (P.narrow ? 22 : 24))
+    pen.lineTo(gEnd - 12 * s, laneY - (P.narrow ? 22 : 24))
+    pen.quadraticCurveTo(gEnd + 6 * s, laneY - (P.narrow ? 22 : 24), gEnd + 2 * s, y - 4 * s)
+    pen.quadraticCurveTo(gEnd - 6 * s, y - 14 * s, gEnd - 22 * s, y - 7 * s)
+    pen.stroke()
+
+    if (isBaseEditor) {
+      const dx = P.x0 + (EDIT + 0.5) * P.cw
+      const dy = laneY - (P.narrow ? 38 : 42)
+      pen.strokeStyle = rgba(PURP, 0.85)
+      pen.lineWidth = 2.2
+      pen.beginPath()
+      pen.moveTo(cx - 72 * s, y + 3 * s)
+      pen.quadraticCurveTo((cx - 72 * s + dx) / 2, y - 14 * s, dx + 10 * s, dy)
+      pen.stroke()
+      if (deamGlow > 0) {
+        pen.fillStyle = rgba(MARK, 0.55 * deamGlow)
+        pen.beginPath()
+        pen.arc(dx, laneY - 2, (P.narrow ? 14 : 20) * (0.9 + 0.15 * deamGlow), 0, Math.PI * 2)
+        pen.fill()
+      }
+      oval(pen, dx, dy, 18 * s, 12 * s, rgba(PURP, 0.94))
+      text(pen, dx, dy + 0.5, 'CBE', { size: 11, weight: 700, color: [255, 255, 255], align: 'center' })
+    }
+    pen.restore()
+  }
+
+  function drawCodons(pen, y, list, x0, cw, refList, activeIdx, a, highlightChanged) {
+    if (a <= 0) return
+    list.forEach((aa, j) => {
+      const cx = x0 + (3 * j + 1.5) * cw
+      if (j > 0 && aa !== 'Stop') {
+        pen.strokeStyle = rgba(INK, 0.45 * a)
+        pen.lineWidth = 2
+        pen.beginPath()
+        pen.moveTo(x0 + (3 * j - 1.5) * cw + P.aaW / 2 + 2, y)
+        pen.lineTo(cx - P.aaW / 2 - 2, y)
+        pen.stroke()
+      }
+      if (aa === 'Stop') {
+        stopOctagon(pen, cx, y, P.aaW, P.aaH, a)
+        return
+      }
+      const changed = highlightChanged && aa !== refList[j]
+      if (j === activeIdx) {
+        pen.fillStyle = rgba(MARK, 0.9)
+        pen.beginPath()
+        pen.roundRect(cx - P.aaW / 2 - 3, y - P.aaH / 2 - 3, P.aaW + 6, P.aaH + 6, P.aaH / 2 + 3)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(changed ? PURP : TEAL, a)
+      pen.beginPath()
+      pen.roundRect(cx - P.aaW / 2, y - P.aaH / 2, P.aaW, P.aaH, P.aaH / 2)
+      pen.fill()
+      text(pen, cx, y + 0.5, aa, { size: P.aaSz, weight: 600, color: [255, 255, 255], align: 'center', a })
+    })
+  }
+
+  function drawTrackCas9(pen, time, view) {
+    const { L } = view
+    const c = P.cards[0]
+    card(pen, c)
+    const yTop = c.y + P.dnaOff
+    const yBot = yTop + P.strandGap
+
+    text(pen, c.x + 14, c.y + 20, L('Cas9 녹아웃 (이중 가닥 절단)', 'Cas9 knock-out (double-strand break)'), { size: P.narrow ? 12 : 14, weight: 700 })
+
+    const casIn = phase(time, T.casIn, T.casIn + 1.4)
+    const casOut = phase(time, T.drop + 0.2, T.drop + 1.4)
+    const casA = casIn * (1 - casOut)
+    const cutFlash = flash(time, T.casCut, 1.4)
+    const split = phase(time, T.split, T.split + 1.1) * (1 - phase(time, T.slide - 0.3, T.slide + 0.8))
+    const dropped = phase(time, T.drop, T.drop + 1.1)
+    const slid = phase(time, T.slide, T.slide + 1.1)
+    const koDone = phase(time, T.koEnd - 0.5, T.koEnd)
+
+    if (koDone > 0) {
+      const msg = L('1염기 결실 → 조기 종결', '1 bp lost → early stop')
+      if (P.narrow) text(pen, c.x + 14, c.y + 39, msg, { size: 11.5, weight: 700, color: CORAL, a: koDone })
+      else text(pen, c.x + c.w - 14, c.y + 20, msg, { size: 12.5, weight: 700, color: CORAL, align: 'right', a: koDone })
+    }
+
+    const cutX = P.x0 + CUT * P.cw
+    if (cutFlash > 0 || (time >= T.casCut && time < T.slide)) {
+      const glowA = Math.max(cutFlash, phase(time, T.casCut, T.casCut + 0.4) * (1 - phase(time, T.slide - 0.2, T.slide + 0.3)))
+      pen.fillStyle = rgba(MARK, 0.45 * glowA)
+      pen.beginPath()
+      pen.roundRect(cutX - P.cw * 0.55, yTop - 13, P.cw * 1.1, P.strandGap + 26, 6)
+      pen.fill()
+    }
+
+    const gapPx = (P.narrow ? 9 : 15) * split
+    const leftEnd = cutX - 2 - gapPx * 0.5
+    const rightStart = cutX + 2 + gapPx * 0.5
+    const rightEnd = P.x0 + (N - slid) * P.cw
+    pen.strokeStyle = rgba([130, 148, 150], 0.85)
+    pen.lineWidth = 2
+    for (const ry of [yTop - 10, yBot + 10]) {
+      pen.beginPath()
+      pen.moveTo(P.x0 - 4, ry)
+      pen.lineTo(leftEnd, ry)
+      pen.moveTo(rightStart, ry)
+      pen.lineTo(rightEnd + 4, ry)
+      pen.stroke()
+    }
+    if (split > 0.05) {
+      pen.strokeStyle = rgba(CORAL, split)
+      pen.lineWidth = 2.2
+      for (const bx of [leftEnd, rightStart]) {
+        pen.beginPath()
+        pen.moveTo(bx, yTop - 14)
+        pen.lineTo(bx, yBot + 14)
+        pen.stroke()
+      }
+      text(pen, cutX, yBot + 28, L('양쪽 가닥 절단', 'Both strands cut'), { size: 11, weight: 700, color: CORAL, align: 'center', a: split })
+    }
+
+    const casX = mix(c.x + c.w - 46, P.x0 + 8.5 * P.cw, casIn)
+    drawGuideAndCas(pen, yTop, casX, casA, false, 0)
+    if (casA > 0.2) {
+      text(pen, casX, yTop - (P.narrow ? 44 : 46), 'Cas9 + gRNA', { size: P.narrow ? 11 : 12, weight: 700, align: 'center', a: casA })
+    }
+
+    const pamX0 = P.x0 + (PAM - slid) * P.cw + 2
+    const pamX1 = P.x0 + (N - slid) * P.cw - 2
+    pen.strokeStyle = rgba(INK, 0.45)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.moveTo(pamX0, yBot + 14)
+    pen.lineTo(pamX0, yBot + 19)
+    pen.lineTo(pamX1, yBot + 19)
+    pen.lineTo(pamX1, yBot + 14)
+    pen.stroke()
+    text(pen, (pamX0 + pamX1) / 2, yBot + 29, 'PAM', { size: 11, weight: 600, align: 'center', a: 0.78 })
+
+    for (let i = 0; i < N; i++) {
+      const b = REF[i]
+      const cb = COMP[b]
+      if (i === CUT && dropped > 0) {
+        if (dropped < 1) {
+          const x = P.x0 + (i + 0.5) * P.cw + gapPx * 0.5
+          const dy = -26 * dropped
+          pen.fillStyle = rgba(CORAL, 0.25 * (1 - dropped))
+          pen.beginPath()
+          pen.roundRect(x - P.cw * 0.42, yTop - 9 + dy, P.cw * 0.84, P.strandGap + 18, 4)
+          pen.fill()
+          text(pen, x, yTop + dy, b, { size: P.baseSz, weight: 700, color: BASE[b], align: 'center', font: MONO, a: 1 - dropped })
+          text(pen, x, yBot + dy, cb, { size: P.baseSz, weight: 700, color: BASE[cb], align: 'center', font: MONO, a: 1 - dropped })
+        }
+        continue
+      }
+      const pos = i < CUT ? i : i - slid
+      const shift = i < CUT ? -gapPx * 0.5 : gapPx * 0.5
+      const x = P.x0 + (pos + 0.5) * P.cw + shift
+      pen.strokeStyle = rgba(INK, 0.16)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.moveTo(x, yTop + 7)
+      pen.lineTo(x, yBot - 7)
+      pen.stroke()
+      const pastStop = time >= T.koEnd - 0.5 && pos >= 15
+      const baseA = pastStop ? 1 - 0.55 * koDone : 1
+      text(pen, x, yTop, b, { size: P.baseSz, weight: 700, color: BASE[b], align: 'center', font: MONO, a: baseA })
+      text(pen, x, yBot, cb, { size: P.baseSz, weight: 700, color: BASE[cb], align: 'center', font: MONO, a: baseA * 0.72 })
+    }
+
+    if (slid > 0.2) {
+      pen.fillStyle = rgba(CORAL, 0.85 * slid)
+      pen.fillRect(cutX - 1.2, yTop - 13, 2.4, P.strandGap + 26)
+      if (koDone > 0) {
+        text(pen, cutX, yTop - 25, L('−A:T (절단 후 복구 오류)', '−1 bp (repair error)'), { size: 11, weight: 700, color: CORAL, align: 'center', a: koDone })
+      }
+    }
+
+    const yAA = c.y + P.aaOff
+    if (time < T.koRead) {
+      const refA = phase(time, 0.4, 1.4) * (1 - phase(time, T.split, T.split + 0.7))
+      drawCodons(pen, yAA, REF_AA, P.x0, P.cw, REF_AA, -1, refA, false)
+    } else {
+      const step = (T.koEnd - T.koRead) / KO_AA.length
+      const nShown = Math.min(KO_AA.length, Math.floor((time - T.koRead) / step) + 1)
+      const active = time < T.koEnd ? nShown - 1 : -1
+      drawCodons(pen, yAA, KO_AA.slice(0, nShown), P.x0, P.cw, REF_AA, active, 1, true)
+    }
+  }
+
+  function drawTrackBaseEditor(pen, time, view) {
+    const { L } = view
+    const c = P.cards[1]
+    card(pen, c)
+    const yTop = c.y + P.dnaOff
+    const yBot = yTop + P.strandGap
+
+    text(pen, c.x + 14, c.y + 20, L('시토신 염기 편집기 (nCas9 + 탈아미노효소)', 'Cytosine base editor (nCas9 + deaminase)'), { size: P.narrow ? 12 : 14, weight: 700 })
+
+    const beIn = phase(time, T.beIn, T.beIn + 1.5)
+    const beOut = phase(time, T.beOut, T.beOut + 1.2)
+    const beA = beIn * (1 - beOut)
+    const nicked = phase(time, T.nick, T.nick + 0.8) * (1 - phase(time, T.toT + 0.6, T.toT + 1.5))
+    const toU = phase(time, T.deam, T.deam + 1.0)
+    const toT = phase(time, T.toT, T.toT + 1.0)
+    const beDone = phase(time, T.beRead + 2.4, T.beRead + 3.0)
+
+    if (beDone > 0) {
+      const msg = L('C → T 단일 치환 (틀 유지)', 'Single C → T edit (frame kept)')
+      if (P.narrow) text(pen, c.x + 14, c.y + 39, msg, { size: 11.5, weight: 700, color: PURP, a: beDone })
+      else text(pen, c.x + c.w - 14, c.y + 20, msg, { size: 12.5, weight: 700, color: PURP, align: 'right', a: beDone })
+    }
+
+    pen.strokeStyle = rgba([130, 148, 150], 0.85)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.moveTo(P.x0 - 4, yTop - 10)
+    pen.lineTo(P.x0 + N * P.cw + 4, yTop - 10)
+    pen.stroke()
+
+    const cutX = P.x0 + CUT * P.cw
+    const nickGap = 4 * nicked
+    pen.beginPath()
+    pen.moveTo(P.x0 - 4, yBot + 10)
+    pen.lineTo(cutX - nickGap, yBot + 10)
+    pen.moveTo(cutX + nickGap, yBot + 10)
+    pen.lineTo(P.x0 + N * P.cw + 4, yBot + 10)
+    pen.stroke()
+    if (nicked > 0.05) {
+      pen.strokeStyle = rgba(TEAL, nicked)
+      pen.lineWidth = 2
+      pen.beginPath()
+      pen.moveTo(cutX, yBot + 4)
+      pen.lineTo(cutX, yBot + 17)
+      pen.stroke()
+      text(pen, cutX - (P.narrow ? 28 : 0), yBot + 29, L('한 가닥만 틈 (nick)', 'Single-strand nick'), { size: 11, weight: 700, color: TEAL, align: 'center', a: nicked })
+    }
+
+    const editX = P.x0 + (EDIT + 0.5) * P.cw
+    if (toU > 0) {
+      const glow = toU * (1 - phase(time, T.beOut + 0.4, T.beOut + 1.4))
+      if (glow > 0) {
+        pen.fillStyle = rgba(MARK, 0.55 * glow)
+        pen.beginPath()
+        pen.roundRect(editX - P.cw * 0.48, yTop - 11, P.cw * 0.96, P.strandGap + 22, 5)
+        pen.fill()
+      }
+      if (toT > 0.3) {
+        pen.strokeStyle = rgba(PURP, 0.85 * toT)
+        pen.lineWidth = 2
+        pen.beginPath()
+        pen.roundRect(editX - P.cw * 0.46, yTop - 10, P.cw * 0.92, P.strandGap + 20, 5)
+        pen.stroke()
+      }
+      if (beDone > 0) {
+        text(pen, editX, yTop - 25, L('C → T (절단 없음)', 'C → T (no DSB)'), { size: 11, weight: 700, color: PURP, align: 'left', a: beDone })
+      }
+    }
+
+    const beX = mix(c.x + c.w - 46, P.x0 + 8.5 * P.cw, beIn)
+    const deamGlow = phase(time, T.deam - 0.4, T.deam + 0.2) * (1 - phase(time, T.toT + 0.3, T.toT + 1.0))
+    drawGuideAndCas(pen, yTop, beX, beA, true, deamGlow)
+    if (beA > 0.2) {
+      text(pen, beX, yTop - (P.narrow ? 44 : 46), 'nCas9 + gRNA', { size: P.narrow ? 11 : 12, weight: 700, align: 'center', a: beA })
+    }
+
+    const pamX0 = P.x0 + PAM * P.cw + 2
+    const pamX1 = P.x0 + N * P.cw - 2
+    pen.strokeStyle = rgba(INK, 0.45)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.moveTo(pamX0, yBot + 14)
+    pen.lineTo(pamX0, yBot + 19)
+    pen.lineTo(pamX1, yBot + 19)
+    pen.lineTo(pamX1, yBot + 14)
+    pen.stroke()
+    text(pen, (pamX0 + pamX1) / 2, yBot + 29, 'PAM', { size: 11, weight: 600, align: 'center', a: 0.78 })
+
+    for (let i = 0; i < N; i++) {
+      let b = REF[i]
+      let cb = COMP[b]
+      if (i === EDIT) {
+        if (toT > 0.5) {
+          b = 'T'
+          cb = 'A'
+        } else if (toU > 0.5) {
+          b = 'U'
+          cb = 'G'
+        }
+      }
+      const x = P.x0 + (i + 0.5) * P.cw
+      pen.strokeStyle = rgba(INK, i === EDIT && toU > 0.5 && toT <= 0.5 ? 0.08 : 0.16)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.moveTo(x, yTop + 7)
+      pen.lineTo(x, yBot - 7)
+      pen.stroke()
+      text(pen, x, yTop, b, { size: P.baseSz, weight: 700, color: BASE[b], align: 'center', font: MONO })
+      text(pen, x, yBot, cb, { size: P.baseSz, weight: 700, color: BASE[cb], align: 'center', font: MONO, a: 0.72 })
+    }
+
+    const yAA = c.y + P.aaOff
+    if (time < T.beRead) {
+      drawCodons(pen, yAA, REF_AA, P.x0, P.cw, REF_AA, -1, phase(time, 0.4, 1.4), false)
+    } else {
+      const step = 3.0 / BE_AA.length
+      const nShown = Math.min(BE_AA.length, Math.floor((time - T.beRead) / step) + 1)
+      const active = time < T.beRead + 3.0 ? nShown - 1 : -1
+      drawCodons(pen, yAA, BE_AA.slice(0, nShown), P.x0, P.cw, REF_AA, active, 1, true)
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    drawTrackCas9(pen, time, view)
+    drawTrackBaseEditor(pen, time, view)
+  }
+
+  function caption(time, { L }) {
+    if (time < T.casIn) return L('두 장면은 같은 18염기 코딩 서열에서 시작한다. 여섯 코돈은 Ala-Glu-Lys-Asp-Met-Arg를 만든다.', 'Both lanes start from the same 18-base coding sequence, which translates to Ala-Glu-Lys-Asp-Met-Arg.')
+    if (time < T.split) return L('위쪽에서 가이드 RNA가 PAM(AGG) 옆 표적 서열로 Cas9을 데려온다. Cas9은 PAM에서 3염기 앞의 두 가닥을 모두 자른다.', 'In the top lane, the guide RNA brings Cas9 beside the PAM (AGG), where Cas9 cuts both DNA strands three bases upstream.')
+    if (time < T.slide) return L('이중 가닥 절단이 생기면 세포가 끊어진 끝을 다시 잇는다. 이 과정에서 염기쌍 하나가 빠지거나 끼어드는 오류가 잦다.', 'Once both strands break, the cell stitches the ends back together—an error-prone repair that often loses or inserts bases.')
+    if (time < T.beIn) return L('A:T 한 쌍이 빠지며 뒤 서열이 한 칸 밀린다. 코돈이 어긋나 TGA 조기 종결 코돈이 생기고 유전자가 망가진다.', 'Losing one A:T base pair shifts every base after it, creating a premature TGA stop codon that knocks out the gene.')
+    if (time < T.deam) return L('아래쪽은 같은 가이드 RNA에 nCas9과 탈아미노효소를 달았다. nCas9은 아래 가닥 하나만 살짝 긋고 위 가닥은 끊지 않는다.', 'Below, the same guide RNA carries a Cas9 nickase fused to a deaminase. It nicks only the bottom strand and leaves the top strand unbroken.')
+    if (time < T.beRead) return L('탈아미노효소가 편집 창 안의 C 하나를 U로 바꾸고, 아래 가닥의 틈을 따라 복구되면서 C:G 쌍이 T:A로 바뀐다.', 'The deaminase converts a single C in its window to U, and nick-guided repair resolves the mismatch into a T:A base pair.')
+    return L('이중 가닥 절단도 읽는 틀 이동도 없다. 첫 코돈만 Ala에서 Val로 바뀌고 나머지 단백질 서열은 그대로 남는다.', 'No double-strand break and no frameshift: only the first codon changes from Ala to Val, leaving the rest of the protein intact.')
+  }
+
+  window.checkScene = () => ({ REF, KO_SEQ, BE_SEQ, REF_AA, KO_AA, BE_AA })
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 564] : [722, 478]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) =>
+      L(
+        '같은 DNA 서열(GCG GAA AAG GAT ATG AGG)에서 Cas9 녹아웃은 두 가닥을 자른 뒤 A:T 한 쌍이 빠져 조기 종결 코돈(TGA)을 만들고, 시토신 염기 편집기는 한 가닥만 그은 뒤 첫 C를 T로 바꾸어 Ala를 Val로만 치환한다.',
+        'On the same DNA sequence (GCG GAA AAG GAT ATG AGG), Cas9 knock-out cuts both strands and loses one A:T pair to create a premature TGA stop codon, whereas a cytosine base editor nicks one strand and converts one C to T, changing only Ala to Val.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

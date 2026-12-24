@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why MPRA divides RNA barcode counts by DNA barcode counts</title>
+</head>
+<body>
+<noscript><img src="mpra-barcode-ratio.png" alt="Reference and risk enhancer alleles both produce 12 RNA barcode reads because the risk construct integrated 6 times versus 2 times; dividing RNA by DNA reveals true activity of 6.0 versus 2.0" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 26장. MPRA(대규모 병렬 리포터 분석)에서 RNA 바코드 수를 DNA 바코드 수로 나누는 이유.
+ *
+ * 후보 조절 서열 셋(기준 인핸서, SNP 변이 인핸서, 대조 서열)을 각각 최소 프로모터, 리포터 유전자,
+ * 고유 바코드(GCTA, TACG, CAGT)에 붙여 세포 유전체에 삽입한다. 기준 인핸서는 DNA가 2벌만
+ * 들어갔지만 벌당 RNA를 6개씩 만들어 RNA 합계가 12개다. 변이 인핸서는 DNA가 6벌 들어갔고 벌당
+ * RNA를 2개씩 만들어 RNA 합계가 똑같이 12개다. RNA만 세면 두 인핸서가 같아 보이지만, DNA 바코드
+ * 수로 나누면(12/2 = 6.0 대 12/6 = 2.0) 비코딩 SNP가 인핸서 활성을 1/3로 줄였음이 드러난다.
+ *
+ * 모든 수치와 비율은 통합 DNA 사본과 전사체 배열에서 직접 계산한다. 모의 데이터.
+ */
+(() => {
+  const { mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  const ITEMS = [
+    {
+      ko: '인핸서 (기준)',
+      en: 'Enhancer (ref)',
+      bc: 'GCTA',
+      color: [58, 142, 128],
+      dna: 2,
+      rate: 6,
+      snp: false,
+    },
+    {
+      ko: '인핸서 (SNP)',
+      en: 'Enhancer (SNP)',
+      bc: 'TACG',
+      color: [214, 106, 84],
+      dna: 6,
+      rate: 2,
+      snp: true,
+    },
+    {
+      ko: '대조 서열',
+      en: 'Control',
+      bc: 'CAGT',
+      color: [92, 126, 178],
+      dna: 4,
+      rate: 1,
+      snp: false,
+    },
+  ]
+
+  const COPIES = []
+  const RNAS = []
+  ITEMS.forEach((it, g) => {
+    for (let k = 0; k < it.dna; k++) {
+      COPIES.push({ g, k, of: it.dna })
+      for (let m = 0; m < it.rate; m++) {
+        RNAS.push({ g, k, m, of: it.rate })
+      }
+    }
+  })
+
+  const T = {
+    integ: 4.0,
+    integEnd: 8.6,
+    tx: 9.4,
+    txEnd: 16.4,
+    trap: 17.0,
+    dnaRead: 20.8,
+    dnaEnd: 24.4,
+    ratio: 25.2,
+    end: 32.0,
+  }
+
+  RNAS.forEach((r) => {
+    const start = mix(T.tx, T.txEnd - 2.2, (r.m + r.k * 0.14) / 6.5)
+    r.born = start
+    r.arrive = start + 1.5
+  })
+  COPIES.forEach((c, i) => {
+    c.readAt = mix(T.dnaRead, T.dnaEnd - 1.0, i / Math.max(1, COPIES.length - 1))
+    c.arrive = c.readAt + 0.9
+  })
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? {
+          narrow,
+          W: 350,
+          H: 580,
+          cellBox: { x: 10, y: 78, w: 330, h: 222 },
+          table: { x: 10, y: 312, w: 330, h: 258 },
+          laneY: [142, 206, 270],
+          colRNA: 136,
+          colDNA: 180,
+          barX: 210,
+          barW: 84,
+          rowY: [392, 448, 504],
+        }
+      : {
+          narrow,
+          W: 722,
+          H: 452,
+          cellBox: { x: 14, y: 92, w: 330, h: 348 },
+          table: { x: 358, y: 92, w: 350, h: 348 },
+          laneY: [176, 276, 376],
+          colRNA: 492,
+          colDNA: 540,
+          barX: 574,
+          barW: 88,
+          rowY: [192, 272, 352],
+        }
+  }
+
+  // Unified helper: text(pen, x, y, str, opts)
+  function text(pen, x, y, str, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+
+  function card(pen, x, y, w, h) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.12)'
+    pen.shadowBlur = 10
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 8)
+    pen.fill()
+    pen.restore()
+  }
+
+  function drawConstructHeader(pen, time, view) {
+    const { L } = view
+    const x = P.narrow ? 10 : 14
+    const w = P.narrow ? 330 : 694
+    const h = P.narrow ? 58 : 70
+    card(pen, x, 10, w, h)
+    text(pen, x + 12, 25, L(P.narrow ? 'MPRA 리포터 구성 (조절 서열 + 바코드)' : '리포터 구성: 조절 서열 + 최소 프로모터 + 리포터 + 고유 바코드', P.narrow ? 'MPRA reporter construct' : 'Construct: candidate element + minimal promoter + reporter + barcode'), { size: P.narrow ? 11.5 : 12.5, weight: 700 })
+
+    const y = P.narrow ? 49 : 55
+    const x0 = P.narrow ? 18 : 66
+    const segs = P.narrow
+      ? [
+          [78, [58, 142, 128], L('인핸서', 'Enhancer')],
+          [52, [130, 146, 148], 'minP'],
+          [78, [45, 106, 106], L('리포터', 'Reporter')],
+          [74, [214, 150, 20], L('바코드', 'Barcode')],
+        ]
+      : [
+          [164, [58, 142, 128], L('후보 조절 서열 (기준/SNP)', 'Candidate element (ref / SNP)')],
+          [88, [130, 146, 148], 'minP'],
+          [150, [45, 106, 106], L('리포터 유전자 (GFP)', 'Reporter gene (GFP)')],
+          [134, [214, 150, 20], L('고유 바코드 (DNA=RNA)', 'Unique barcode')],
+        ]
+    let cx = x0
+    pen.strokeStyle = rgba(INK, 0.35)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.moveTo(x0 - 8, y)
+    pen.lineTo(x0 + segs.reduce((s, d) => s + d[0] + (P.narrow ? 8 : 16), 0), y)
+    pen.stroke()
+    for (const [sw, col, lbl] of segs) {
+      pen.fillStyle = rgba(col, 0.92)
+      pen.beginPath()
+      pen.roundRect(cx, y - 10, sw, 20, 4)
+      pen.fill()
+      text(pen, cx + sw / 2, y + 0.5, lbl, { size: 11, weight: 600, color: [255, 255, 255], align: 'center' })
+      cx += sw + (P.narrow ? 8 : 16)
+    }
+  }
+
+  function copyPos(c) {
+    const b = P.cellBox
+    const y = P.laneY[c.g]
+    const cw = P.narrow ? 42 : 44
+    const gap = P.narrow ? 6 : 8
+    const startX = b.x + 14
+    return [startX + c.k * (cw + gap), y, cw]
+  }
+
+  function drawIntegratedCell(pen, time, view) {
+    const { L } = view
+    const b = P.cellBox
+    card(pen, b.x, b.y, b.w, b.h)
+    text(pen, b.x + 14, b.y + 20, L('세포 유전체에 통합된 DNA 사본과 전사', 'Integrated DNA copies & transcription'), { size: P.narrow ? 12 : 13.5, weight: 700 })
+
+    ITEMS.forEach((it, g) => {
+      const y = P.laneY[g]
+      const ly = y - (P.narrow ? 24 : 28)
+      text(pen, b.x + 14, ly, L(it.ko, it.en), { size: 11.5, weight: 700, color: it.color })
+
+      const bx = b.x + (P.narrow ? 116 : 128)
+      pen.fillStyle = '#f3f6f6'
+      pen.strokeStyle = rgba(it.color, 0.75)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.roundRect(bx, ly - 8, 44, 16, 3)
+      pen.fill()
+      pen.stroke()
+      text(pen, bx + 22, ly + 0.5, it.bc, { size: 11, weight: 700, color: it.color, align: 'center', font: MONO })
+
+      const copiesNow = COPIES.filter((c) => c.g === g && time >= T.integ + g * 0.4 + c.k * 0.42).length
+      if (copiesNow > 0) {
+        text(pen, b.x + b.w - 14, ly, L(`DNA ${copiesNow}벌`, `${copiesNow} DNA`), { size: 11, weight: 600, align: 'right', a: 0.85 })
+      }
+
+      const copies = COPIES.filter((c) => c.g === g)
+      for (const c of copies) {
+        const appear = phase(time, T.integ + g * 0.4 + c.k * 0.42, T.integ + g * 0.4 + c.k * 0.42 + 0.6)
+        if (appear <= 0) continue
+        const [x, cy, cw] = copyPos(c)
+        const dy = mix(-14, 0, appear)
+        pen.save()
+        pen.globalAlpha = appear
+        pen.strokeStyle = rgba([150, 166, 168], 0.8)
+        pen.lineWidth = 2
+        pen.beginPath()
+        pen.moveTo(x - 2, cy + dy)
+        pen.lineTo(x + cw + 2, cy + dy)
+        pen.stroke()
+        pen.fillStyle = rgba(it.color, 0.92)
+        pen.beginPath()
+        pen.roundRect(x, cy - 6 + dy, cw * 0.62, 12, 3)
+        pen.fill()
+        if (it.snp) {
+          pen.fillStyle = rgba(MARK, 1)
+          pen.fillRect(x + cw * 0.3, cy - 6 + dy, 3, 12)
+        }
+        pen.fillStyle = rgba([214, 150, 20], 0.9)
+        pen.beginPath()
+        pen.roundRect(x + cw * 0.66, cy - 5 + dy, cw * 0.32, 10, 2)
+        pen.fill()
+        const activeRnas = RNAS.filter((r) => r.g === g && r.k === c.k && time >= r.born && time < r.arrive)
+        if (activeRnas.length > 0) {
+          pen.fillStyle = rgba(MARK, 0.45)
+          pen.beginPath()
+          pen.roundRect(x - 2, cy - 8 + dy, cw + 4, 16, 4)
+          pen.fill()
+        }
+        pen.restore()
+      }
+    })
+  }
+
+  function drawTable(pen, time, view) {
+    const { L } = view
+    const t = P.table
+    card(pen, t.x, t.y, t.w, t.h)
+    text(pen, t.x + 14, t.y + 20, L('시퀀싱 결과와 활성 정규화', 'Sequencing counts & normalized activity'), { size: P.narrow ? 12 : 13.5, weight: 700 })
+
+    const hy = t.y + (P.narrow ? 46 : 54)
+    const showDNA = phase(time, T.dnaRead, T.dnaRead + 0.6)
+    const showRatio = phase(time, T.ratio, T.ratio + 0.8)
+    text(pen, P.colRNA, hy, L('RNA 수', 'RNA'), { size: 11.5, weight: 700, align: 'center' })
+    text(pen, P.colDNA, hy, L('DNA 수', 'DNA'), { size: 11.5, weight: 700, align: 'center', a: showDNA })
+    text(pen, P.barX + P.barW / 2, hy, 'RNA / DNA', { size: 11.5, weight: 700, align: 'center', a: showRatio })
+
+    const trap = phase(time, T.trap, T.trap + 0.5) * (1 - phase(time, T.dnaRead + 0.2, T.dnaRead + 0.9))
+    if (trap > 0) {
+      pen.fillStyle = rgba(MARK, 0.55 * trap)
+      pen.beginPath()
+      pen.roundRect(P.colRNA - 22, P.rowY[0] - 20, 44, P.rowY[1] - P.rowY[0] + 40, 6)
+      pen.fill()
+      text(pen, t.x + t.w / 2, t.y + t.h - 20, L('RNA는 둘 다 12 — 활성이 같을까?', 'Both have 12 RNAs — equal activity?'), { size: 11.5, weight: 700, align: 'center', a: trap })
+    }
+
+    const win = phase(time, T.ratio + 1.4, T.ratio + 2.2)
+    if (win > 0) {
+      pen.fillStyle = rgba(MARK, 0.35 * win)
+      pen.beginPath()
+      pen.roundRect(P.barX - 8, P.rowY[0] - 18, P.barW + 44, P.rowY[1] - P.rowY[0] + 36, 6)
+      pen.fill()
+    }
+
+    ITEMS.forEach((it, g) => {
+      const y = P.rowY[g]
+      if (g > 0) {
+        pen.fillStyle = rgba(INK, 0.1)
+        pen.fillRect(t.x + 12, (P.rowY[g - 1] + y) / 2, t.w - 24, 1)
+      }
+      text(pen, t.x + 12, y - 7, L(it.ko, it.en), { size: 11.5, weight: 700, color: it.color })
+      text(pen, t.x + 12, y + 10, it.bc, { size: 11, weight: 600, font: MONO, a: 0.8 })
+
+      const rnaN = RNAS.filter((r) => r.g === g && time >= r.arrive).length
+      text(pen, P.colRNA, y, String(rnaN), { size: 15, weight: 700, align: 'center', color: rnaN > 0 ? INK : [150, 162, 164], a: rnaN > 0 || time >= T.tx ? 1 : 0.35 })
+
+      const dnaN = COPIES.filter((c) => c.g === g && time >= c.arrive).length
+      if (showDNA > 0) {
+        text(pen, P.colDNA, y, String(dnaN), { size: 15, weight: 700, align: 'center', a: showDNA })
+      }
+
+      if (showRatio > 0) {
+        const val = (it.dna * it.rate) / it.dna
+        const grow = phase(time, T.ratio + g * 0.35, T.ratio + 1.1 + g * 0.35)
+        const bw = (val / 6.5) * P.barW * grow
+        pen.fillStyle = rgba(it.color, 0.92)
+        pen.beginPath()
+        pen.roundRect(P.barX, y - 9, bw, 18, 3)
+        pen.fill()
+        if (grow > 0.7) {
+          text(pen, P.barX + bw + 6, y + 0.5, val.toFixed(1), { size: 13, weight: 700, color: it.color, a: phase(grow, 0.7, 1) })
+        }
+      }
+    })
+
+    if (win > 0) {
+      text(pen, t.x + t.w - 14, t.y + t.h - 20, L('SNP 활성 1/3 감소 (6.0 → 2.0)', 'SNP cuts activity 3-fold (6.0 → 2.0)'), { size: 11.5, weight: 700, color: TEAL, align: 'right', a: win })
+    }
+  }
+
+  function drawFlyingMolecules(pen, time) {
+    for (const r of RNAS) {
+      const u = phase(time, r.born, r.arrive)
+      if (u <= 0 || u >= 1) continue
+      const [sx, sy, cw] = copyPos({ g: r.g, k: r.k })
+      const tx = P.colRNA
+      const ty = P.rowY[r.g]
+      const x = mix(sx + cw * 0.5, tx, u)
+      const y = mix(sy - 8, ty, u) - 22 * Math.sin(Math.PI * u)
+      const col = ITEMS[r.g].color
+      pen.save()
+      pen.globalAlpha = 1 - 0.25 * u
+      pen.strokeStyle = rgba(col, 1)
+      pen.lineWidth = 2.4
+      pen.lineCap = 'round'
+      pen.beginPath()
+      for (let i = 0; i <= 8; i++) {
+        const dx = i * 2.2 - 9
+        pen[i ? 'lineTo' : 'moveTo'](x + dx, y + 2.2 * Math.sin(i * 1.4))
+      }
+      pen.stroke()
+      pen.fillStyle = rgba([214, 150, 20], 1)
+      pen.beginPath()
+      pen.arc(x + 10, y, 3, 0, Math.PI * 2)
+      pen.fill()
+      pen.restore()
+    }
+
+    for (const c of COPIES) {
+      const u = phase(time, c.readAt, c.arrive)
+      if (u <= 0 || u >= 1) continue
+      const [sx, sy, cw] = copyPos(c)
+      const tx = P.colDNA
+      const ty = P.rowY[c.g]
+      const x = mix(sx + cw * 0.8, tx, u)
+      const y = mix(sy, ty, u) - 18 * Math.sin(Math.PI * u)
+      pen.fillStyle = rgba(ITEMS[c.g].color, 1 - 0.2 * u)
+      pen.beginPath()
+      pen.roundRect(x - 6, y - 4, 12, 8, 2)
+      pen.fill()
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    drawConstructHeader(pen, time, view)
+    drawIntegratedCell(pen, time, view)
+    drawTable(pen, time, view)
+    drawFlyingMolecules(pen, time)
+  }
+
+  function caption(time, { L }) {
+    if (time < T.integ) return L('MPRA는 비코딩 조절 서열마다 최소 프로모터, 리포터 유전자, 고유 바코드를 붙여 한 번에 시험한다.', 'MPRA links each non-coding candidate element to a minimal promoter, a reporter gene, and a unique barcode.')
+    if (time < T.tx) return L('렌티바이러스로 세포 유전체에 넣으면 서열마다 들어가는 DNA 사본 수가 달라진다. 여기서는 기준 2벌, SNP 6벌, 대조 4벌이 들어갔다.', 'Lentiviral integration lands in unequal copy numbers: here 2 DNA copies for reference, 6 for the SNP allele, and 4 for control.')
+    if (time < T.trap) return L('통합된 DNA 사본마다 전사가 일어난다. 기준 인핸서는 사본당 6개, SNP 인핸서는 사본당 2개씩 바코드 RNA를 만든다.', 'Each integrated copy drives transcription: 6 barcoded RNAs per copy from reference, 2 per copy from the SNP allele, and 1 from control.')
+    if (time < T.dnaRead) return L('RNA 바코드만 세면 기준과 SNP가 똑같이 12개다. DNA 사본 수 차이를 모르면 둘의 활성이 같다고 착각한다.', 'Counting RNA barcodes alone gives 12 for both reference and SNP—hiding the true difference behind unequal copy numbers.')
+    if (time < T.ratio) return L('그래서 같은 세포에서 통합된 DNA 바코드도 함께 시퀀싱한다. 기준은 2벌, SNP는 6벌, 대조는 4벌이다.', 'Sequencing the integrated DNA barcodes from the same cells reveals 2 copies for reference, 6 for SNP, and 4 for control.')
+    return L('RNA 수를 DNA 수로 나누면 기준 6.0, SNP 2.0, 대조 1.0이 된다. 비코딩 SNP가 인핸서 활성을 1/3로 줄였음이 드러난다. 모의 데이터.', 'Dividing RNA by DNA yields 6.0 for reference, 2.0 for SNP, and 1.0 for control—showing the SNP cuts enhancer activity 3-fold. Simulated data.')
+  }
+
+  window.checkScene = () => ({
+    dna: ITEMS.map((i) => i.dna),
+    rna: ITEMS.map((i) => i.dna * i.rate),
+    ratio: ITEMS.map((i) => (i.dna * i.rate) / i.dna),
+  })
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 580] : [722, 452]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) =>
+      L(
+        'MPRA에서 기준 인핸서는 DNA 2벌에서 RNA 12개를, SNP 인핸서는 DNA 6벌에서 RNA 12개를 만든다. RNA 바코드만 세면 같아 보이지만 DNA 수로 나눈 활성은 기준 6.0, SNP 2.0, 대조 1.0으로 갈린다.',
+        'In MPRA, the reference enhancer integrates at 2 DNA copies and produces 12 RNA barcodes, while the SNP enhancer integrates at 6 DNA copies and also produces 12 RNA barcodes. Dividing RNA by DNA separates their true activities: 6.0 versus 2.0, against 1.0 for control.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
