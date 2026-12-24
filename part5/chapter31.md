@@ -32,6 +32,14 @@ A breakthrough insight from evolutionary biology solved this vocabulary problem:
 
 Two landmark models published in 2026 demonstrate how powerful this protein-anchored strategy is: **Universal Cell Embeddings (UCE)** and **TranscriptFormer** (Figure 31-1; Table 31-1).
 
+The animation below contrasts one-to-one ortholog lookup with frozen ESM-2 protein embeddings across human, zebrafish, and an unseen stony coral. Gene-symbol tables break on duplicated zebrafish paralogs (`scn1laa`, `scn1lab`) and unmapped coral genes (`LOC_8412`), whereas conserved amino-acid motifs yield high-similarity ESM-2 vectors that pull cells from all three species into shared cell-type clusters without ortholog tables.
+
+<iframe src="../assets/animations/protein-anchored-cell-space.html" title="How ESM-2 protein embeddings align cells across species without ortholog tables" loading="lazy" style="display:block;width:100%;height:567px;margin:1.5em 0 1em;border:0">
+
+![How ESM-2 protein embeddings align cells across species without ortholog tables](../assets/animations/protein-anchored-cell-space.png)
+
+</iframe>
+
 ### Universal Cell Embeddings (UCE)
 
 **Universal Cell Embeddings (UCE)** is a 33-layer, >650-million-parameter self-supervised transformer trained on more than 36 million cells drawn from over 300 datasets across 8 species ([Rosen et al. 2026, Nature](https://doi.org/10.1038/s41586-026-10689-z)). To feed a cell into a transformer without relying on a fixed human gene list, UCE converts each cell into a **cell sentence**. From the genes expressed in that cell, the model samples 1,024 gene tokens weighted by their expression levels, sorts those genes by their physical order along chromosomes, replaces each gene with its frozen 5,120-dimensional ESM-2 protein vector, and appends a summary token (`CLS`). Passing this cell sentence through the 33-layer encoder produces a single 1,280-dimensional vector representing the cell's biological state (Figure 31-1(a)).
@@ -49,6 +57,14 @@ Think about how a cell's transcriptome actually exists inside the cytoplasm: mRN
 This generative, deep-evolutionary pretraining yields clear gains across cross-species, human atlas, and drug-response tasks (Figure 31-1(b)). When classifying cell types in six unseen species absent from training, `TF-Metazoa` reached a mean macro F1 of 0.778 and `TF-Exemplar` reached 0.770, compared with 0.701 for UCE—maintaining a macro F1 above 0.65 even on unseen stony coral, a lineage that diverged from humans roughly 685 million years ago. On human Tabula Sapiens 2.0, `TF-Exemplar` achieved 0.910 macro F1 (`TF-Metazoa` 0.907, UCE 0.906), and on SARS-CoV-2-infected cells TranscriptFormer reached 0.859. Evaluated across 95 drug perturbations in the Tahoe-100M dataset, `TF-Sapiens` reached a mean AUC of 0.879, outperforming UCE (0.779), scGPT (0.774), and scVI (0.709).
 
 Equally remarkable is the evolutionary biology that emerged spontaneously inside TranscriptFormer's embedding space. The cosine similarity between homologous cell types across species tracked evolutionary divergence time closely (Spearman r = −0.705, p = 0.004), reconstructing phylogenetic relationships directly from single-cell gene expression. Sponge choanocytes—collared feeding cells in one of the earliest-branching animals—mapped onto vertebrate sensory neurons, echoing long-standing evolutionary hypotheses about the origins of animal sensory machinery. Even unicellular yeast environmental stress states mapped onto animal embryonic progenitor states in 9 of 10 cases. Finally, because TranscriptFormer is generative, biologists can "prompt" it with a transcription factor and ask which genes it expects to co-express; prompting with the cell-cycle regulator `FOXM1`, for instance, returned 105 known interacting partners in the STRING v12.0 network compared with only 4.1 expected by chance ([Pearce et al. 2026, Science](https://doi.org/10.1126/science.aec8514)).
+
+The animation below illustrates TranscriptFormer's two-step generative bag-of-transcripts loop conditioned on a sequencing assay token and a `FOXM1` prompt. At each step the model samples the next gene identity from a categorical distribution and its transcript count from a zero-truncated Poisson distribution (`k ≥ 1`), elevating STRING cell-cycle partners (`TPX2`, `CCNB1`, `KIF18B`) over unrelated markers (`GFAP`, `HBB`).
+
+<iframe src="../assets/animations/transcript-bag-generation.html" title="How TranscriptFormer generates a bag of transcripts and responds to a FOXM1 prompt" loading="lazy" style="display:block;width:100%;height:562px;margin:1.5em 0 1em;border:0">
+
+![How TranscriptFormer generates a bag of transcripts and responds to a FOXM1 prompt](../assets/animations/transcript-bag-generation.png)
+
+</iframe>
 
 ![Evolutionary cell foundation models: shared ESM-2 architecture and cross-species benchmark performance](../assets/figures/ch31_fig01_evolutionary_cell_models.png)
 
@@ -127,3 +143,11 @@ In Part 1, you began with Gregor Mendel counting purple and white pea flowers an
 Notice what has *not* changed across that century-long arc. Computational models—whether Mendel's binomial ratios, a linear regression for an eQTL, or a 40-billion-parameter evolutionary transformer—do not replace biological experiments; they sharpen them. An evolutionary DNA model like Evo 2 or AlphaGenome can narrow millions of non-coding variants down to a handful of candidate enhancers in seconds. A universal cell model like UCE or TranscriptFormer can point to the exact rare cell population—or the right animal model—where a disease gene acts. A perturbation model like State can prioritize which drug or CRISPR target is most likely to shift a diseased cell population back toward health.
 
 Yet every computational prediction remains a hypothesis until living cells answer back. Because *cis*-regulatory wiring diverges across species and cell states even when proteins stay conserved, the future of human genetics belongs to **lab-in-the-loop** discovery: using evolutionary foundation models and AI virtual cells to design smarter perturbations, testing those predictions directly with CRISPR, prime editing, single-cell multi-omics, and patient-derived organoids, and feeding each new experimental result back to improve the next generation of models. The genome gave us the parts list; functional genomics and AI virtual cells are now teaching us how the living system works—and how to repair it when it breaks.
+
+The animation below follows a perturbation virtual cell across trained and rewired regulatory contexts. Moving an entire cell cloud captures population heterogeneity and minimizes energy distance in a trained context, misses when distal enhancer wiring shifts in a new context despite a conserved transcription factor protein, and converges onto observed CRISPR cells after lab-in-the-loop feedback.
+
+<iframe src="../assets/animations/perturbation-cell-shift.html" title="How virtual cells shift cell distributions, hit enhancer rewiring, and update via lab-in-the-loop" loading="lazy" style="display:block;width:100%;height:571px;margin:1.5em 0 1em;border:0">
+
+![How virtual cells shift cell distributions, hit enhancer rewiring, and update via lab-in-the-loop](../assets/animations/perturbation-cell-shift.png)
+
+</iframe>

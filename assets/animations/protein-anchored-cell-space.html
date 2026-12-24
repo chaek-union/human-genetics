@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How ESM-2 protein embeddings align cells across species without ortholog tables</title>
+</head>
+<body>
+<noscript><img src="protein-anchored-cell-space.png" alt="Gene name matching breaks across human, zebrafish paralogs, and an unseen stony coral gene, whereas conserved amino-acid motifs yield similar ESM-2 protein vectors that align single cells from all three species by cell type" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 31장. 단백질 진화 임베딩(ESM-2)을 통한 종 간 공통 세포 공간 정렬.
+ *
+ * 사람(SCN2A), 제브라피시 중복 paralog(scn1laa, scn1lab), 미학습 산호(stony coral, LOC_8412)는
+ * 유전자 이름표가 다르고 1:2 중복과 미등록 유전자 때문에 1:1 ortholog 표에서 매칭이 깨진다.
+ * 반면 각 유전자가 만드는 단백질의 보존된 아미노산 모티프를 ESM-2 단백질 언어 모델로 벡터화하면
+ * 네 유전자가 거의 같은 방향의 벡터를 얻는다(코사인 유사도는 아래 코드에서 직접 계산).
+ * 이 공통 단백질 어휘로 세포를 표현하면 종별로 흩어져 있던 세포들(점 하나가 세포 하나)이
+ * 종이 아니라 세포 유형(Sensory neuron, Epithelial cell, Norn cell)으로 정렬되고,
+ * 미학습 산호 세포와 폐와 심장의 희귀 Norn-like 세포까지 같은 공간에 안착한다. 모의 데이터.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const MINT = [58, 142, 128]
+  const PURP = [150, 112, 168]
+  const SLATE = [96, 112, 114]
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const TAU = Math.PI * 2
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  // 종별 상동 나트륨 통로 유전자와 보존된 기공 아미노산 모티프(8잔기 발췌) 및 축약 ESM-2 6차원 투영 벡터
+  const GENES = [
+    {
+      speciesKo: '사람',
+      speciesEn: 'Human',
+      name: 'SCN2A',
+      motif: 'FVLCIIGF',
+      vec: [0.88, -0.42, 0.76, 0.54, -0.61, 0.82],
+      shape: 'circle',
+      orthoNoteKo: '기준 유전자',
+      orthoNoteEn: 'Reference',
+      orthoOk: true,
+    },
+    {
+      speciesKo: '제브라피시',
+      speciesEn: 'Zebrafish',
+      name: 'scn1laa',
+      motif: 'FVLCIIGF',
+      vec: [0.87, -0.35, 0.76, 0.44, -0.52, 0.78],
+      shape: 'square',
+      orthoNoteKo: '1:2 중복 paralog',
+      orthoNoteEn: '1:2 paralog split',
+      orthoOk: false,
+    },
+    {
+      speciesKo: '제브라피시',
+      speciesEn: 'Zebrafish',
+      name: 'scn1lab',
+      motif: 'FVLCIVGF',
+      vec: [0.84, -0.25, 0.73, 0.34, -0.45, 0.79],
+      shape: 'square',
+      orthoNoteKo: '1:2 중복 paralog',
+      orthoNoteEn: '1:2 paralog split',
+      orthoOk: false,
+    },
+    {
+      speciesKo: '산호 (미학습)',
+      speciesEn: 'Coral (unseen)',
+      name: 'LOC_8412',
+      motif: 'FILCIVGF',
+      vec: [0.76, -0.10, 0.65, 0.22, -0.32, 0.78],
+      shape: 'diamond',
+      orthoNoteKo: '대응표 없음',
+      orthoNoteEn: 'No table entry',
+      orthoOk: false,
+    },
+  ]
+
+  function cosine(a, b) {
+    let dot = 0, na = 0, nb = 0
+    for (let i = 0; i < a.length; i++) {
+      dot += a[i] * b[i]
+      na += a[i] * a[i]
+      nb += b[i] * b[i]
+    }
+    return dot / (Math.sqrt(na) * Math.sqrt(nb))
+  }
+  const COS = GENES.map((g) => cosine(GENES[0].vec, g.vec))
+  const CONSERVED = [0, 2, 3, 4, 6, 7] // 네 서열 모두 동일한 아미노산 위치
+
+  // 세포 유형 (논문 원명 유지, 생물학적으로 산호에는 Norn 세포를 두지 않음)
+  const TYPES = [
+    { id: 0, ko: 'Sensory neuron', en: 'Sensory neuron', color: TEAL, cx: 0.28, cy: 0.27 },
+    { id: 1, ko: 'Epithelial cell', en: 'Epithelial cell', color: BLUE, cx: 0.74, cy: 0.29 },
+    { id: 2, ko: 'Norn cell', en: 'Norn cell', color: CORAL, cx: 0.48, cy: 0.70 },
+  ]
+  const SPECIES_POS = {
+    circle: [0.24, 0.30],
+    square: [0.76, 0.32],
+    diamond: [0.50, 0.78],
+  }
+
+  // 34개 세포 점 결정적 생성 (점 하나가 세포 하나)
+  const CELLS = (() => {
+    const r = seeded(3101)
+    const list = []
+    const specPlan = [
+      // Human (circle): 5 sensory, 5 epithelial, 4 kidney Norn + 2 lung/heart Norn-like
+      ['circle', 0, 5, false],
+      ['circle', 1, 5, false],
+      ['circle', 2, 4, false],
+      ['circle', 2, 2, true],
+      // Zebrafish (square): 4 sensory, 4 epithelial, 2 Norn
+      ['square', 0, 4, false],
+      ['square', 1, 4, false],
+      ['square', 2, 2, false],
+      // Unseen stony coral (diamond): 4 sensory, 4 epithelial
+      ['diamond', 0, 4, false],
+      ['diamond', 1, 4, false],
+    ]
+    for (const [shape, type, count, rare] of specPlan) {
+      const [sx0, sy0] = SPECIES_POS[shape]
+      const t = TYPES[type]
+      for (let k = 0; k < count; k++) {
+        const a1 = r() * TAU
+        const d1 = 0.04 + 0.11 * Math.sqrt(r())
+        const a2 = r() * TAU
+        const d2 = rare ? 0.085 + 0.02 * k : 0.025 + 0.075 * Math.sqrt(r())
+        list.push({
+          id: list.length,
+          shape,
+          type,
+          rare,
+          unseen: shape === 'diamond',
+          sx: clamp(sx0 + d1 * Math.cos(a1) * 1.1),
+          sy: clamp(sy0 + d1 * Math.sin(a1) * 0.95),
+          tx: clamp(t.cx + d2 * Math.cos(a2) * 1.1),
+          ty: clamp(t.cy + d2 * Math.sin(a2) * 0.92),
+          jitter: r() * TAU,
+        })
+      }
+    }
+    return list
+  })()
+
+  const T = {
+    orthoTry: 2.2,
+    orthoFail: 5.0,
+    seqOpen: 8.4,
+    vecForm: 12.6,
+    alignStart: 16.4,
+    alignEnd: 23.0,
+    highlight: 24.4,
+    end: 31.0,
+  }
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? {
+          narrow,
+          W: 350,
+          H: 604,
+          left: { x: 8, y: 8, w: 334, h: 244 },
+          right: { x: 8, y: 262, w: 334, h: 334 },
+          plot: { x: 20, y: 312, w: 310, h: 212 },
+          rowY0: 84,
+          rowGap: 41,
+        }
+      : {
+          narrow,
+          W: 722,
+          H: 468,
+          left: { x: 14, y: 12, w: 338, h: 444 },
+          right: { x: 366, y: 12, w: 342, h: 444 },
+          plot: { x: 382, y: 74, w: 310, h: 300 },
+          rowY0: 118,
+          rowGap: 74,
+        }
+  }
+
+  function text(pen, x, y, str, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+
+  function card(pen, c) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.12)'
+    pen.shadowBlur = 10
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(c.x, c.y, c.w, c.h, 8)
+    pen.fill()
+    pen.restore()
+  }
+
+  function shapeGlyph(pen, shape, x, y, r, fill, stroke, lw = 1.4, a = 1) {
+    if (a <= 0) return
+    pen.save()
+    pen.globalAlpha *= a
+    pen.fillStyle = fill
+    pen.strokeStyle = stroke
+    pen.lineWidth = lw
+    pen.beginPath()
+    if (shape === 'circle') {
+      pen.arc(x, y, r, 0, TAU)
+    } else if (shape === 'square') {
+      const s = r * 1.72
+      pen.rect(x - s / 2, y - s / 2, s, s)
+    } else {
+      const d = r * 1.32
+      pen.moveTo(x, y - d)
+      pen.lineTo(x + d, y)
+      pen.lineTo(x, y + d)
+      pen.lineTo(x - d, y)
+      pen.closePath()
+    }
+    pen.fill()
+    if (lw > 0) pen.stroke()
+    pen.restore()
+  }
+
+  function drawLeftCard(pen, time, view) {
+    const { L } = view
+    const c = P.left
+    card(pen, c)
+
+    const orthoIn = phase(time, T.orthoTry, T.orthoTry + 1.0)
+    const orthoFail = phase(time, T.orthoFail, T.orthoFail + 1.0)
+    const orthoOut = phase(time, T.seqOpen - 0.6, T.seqOpen + 0.5)
+    const orthoA = orthoIn * (1 - orthoOut)
+
+    const seqIn = phase(time, T.seqOpen, T.seqOpen + 1.2)
+    const vecIn = phase(time, T.vecForm, T.vecForm + 1.4)
+
+    text(
+      pen,
+      c.x + 14,
+      c.y + 22,
+      L('유전자 이름 대 ESM-2 단백질 벡터', 'Gene labels vs. ESM-2 protein vectors'),
+      { size: P.narrow ? 12.5 : 13.5, weight: 700 }
+    )
+
+    // 서브 상태 헤더
+    const subY = c.y + (P.narrow ? 42 : 46)
+    if (seqIn < 0.8) {
+      text(
+        pen,
+        c.x + 14,
+        subY,
+        L('1:1 ortholog 표로 이름 맞추기 시도', 'Matching by 1:1 ortholog table'),
+        { size: 11.5, weight: 600, color: orthoFail > 0.3 ? CORAL : SLATE, a: 1 - seqIn }
+      )
+    }
+    if (seqIn > 0.1) {
+      text(
+        pen,
+        c.x + 14,
+        subY,
+        L('아미노산 모티프 → 공통 ESM-2 벡터 (5,120차원)', 'Amino-acid motif → shared ESM-2 vector (5,120-d)'),
+        { size: 11.2, weight: 600, color: TEAL, a: seqIn }
+      )
+    }
+
+    // 열 제목 (넓은 배치)
+    if (!P.narrow) {
+      text(pen, c.x + 28, c.y + 74, L('유전자', 'Gene'), { size: 11, weight: 700, color: SLATE })
+      if (orthoA > 0.05) {
+        text(pen, c.x + 196, c.y + 74, L('Ortholog 표 매칭', 'Ortholog lookup'), { size: 11, weight: 700, color: SLATE, a: orthoA })
+      }
+      if (seqIn > 0.05) {
+        text(pen, c.x + 126, c.y + 74, L('보존 모티프', 'Conserved motif'), { size: 11, weight: 700, color: SLATE, a: seqIn })
+      }
+      if (vecIn > 0.05) {
+        text(pen, c.x + 232, c.y + 74, 'ESM-2 cos', { size: 11, weight: 700, color: TEAL, a: vecIn })
+      }
+    }
+
+    GENES.forEach((g, idx) => {
+      const y = P.rowY0 + idx * P.rowGap
+      // 종 모양 아이콘 + 유전자 이름
+      shapeGlyph(pen, g.shape, c.x + 22, y - (P.narrow ? 4 : 6), 5, rgba(TEAL, 0.9), '#fff', 1.2)
+      text(pen, c.x + 34, y - (P.narrow ? 6 : 8), g.name, {
+        size: P.narrow ? 12 : 13,
+        weight: 700,
+        font: MONO,
+      })
+      text(pen, c.x + 34, y + (P.narrow ? 10 : 11), L(g.speciesKo, g.speciesEn), {
+        size: 11,
+        color: SLATE,
+      })
+
+      // 1막: Ortholog 표 매칭 실패 시각화
+      if (orthoA > 0.02) {
+        const bx = c.x + (P.narrow ? 168 : 166)
+        const bw = P.narrow ? 154 : 156
+        const bh = P.narrow ? 24 : 30
+        pen.save()
+        pen.globalAlpha = orthoA
+        const bad = !g.orthoOk && orthoFail > 0.2
+        pen.fillStyle = bad ? rgba(CORAL, 0.12) : 'rgba(233,238,238,0.8)'
+        pen.strokeStyle = bad ? rgba(CORAL, 0.8) : rgba(SLATE, 0.45)
+        pen.lineWidth = 1.3
+        if (bad) pen.setLineDash([4, 3])
+        pen.beginPath()
+        pen.roundRect(bx, y - bh / 2, bw, bh, 5)
+        pen.fill()
+        pen.stroke()
+        pen.setLineDash([])
+        const label = g.orthoOk
+          ? L('기준 행 #1', 'Ref row #1')
+          : orthoFail > 0.3
+            ? '✕ ' + L(g.orthoNoteKo, g.orthoNoteEn)
+            : L('이름 검색 중...', 'Looking up...')
+        text(pen, bx + bw / 2, y + 0.5, label, {
+          size: 11,
+          weight: bad ? 700 : 500,
+          color: bad ? CORAL : INK,
+          align: 'center',
+        })
+        pen.restore()
+      }
+
+      // 2막: 아미노산 보존 모티프
+      if (seqIn > 0.02) {
+        const mx0 = c.x + (P.narrow ? 124 : 124)
+        const step = P.narrow ? 11.8 : 12.6
+        const glow = phase(time, T.seqOpen + 0.6, T.seqOpen + 1.4) * (1 - phase(time, T.alignStart + 0.5, T.alignStart + 2.0))
+        for (let k = 0; k < g.motif.length; k++) {
+          const rx = mx0 + k * step
+          const cons = CONSERVED.includes(k)
+          if (cons) {
+            pen.fillStyle = rgba(MARK, (0.32 + 0.58 * glow) * seqIn)
+            pen.beginPath()
+            pen.roundRect(rx - 5.2, y - 10, 10.4, 20, 3)
+            pen.fill()
+          }
+          text(pen, rx, y + 0.5, g.motif[k], {
+            size: P.narrow ? 11 : 12,
+            weight: cons ? 700 : 500,
+            color: cons ? INK : SLATE,
+            align: 'center',
+            font: MONO,
+            a: seqIn,
+          })
+        }
+      }
+
+      // 3막: ESM-2 6칸 벡터 히트맵 바 + 코사인 유사도
+      if (vecIn > 0.02) {
+        const vx = c.x + (P.narrow ? 222 : 228)
+        const cellW = P.narrow ? 9 : 9.5
+        const cellH = P.narrow ? 14 : 18
+        pen.save()
+        pen.globalAlpha = vecIn
+        g.vec.forEach((val, j) => {
+          const col = val >= 0 ? TEAL : CORAL
+          pen.fillStyle = rgba(col, 0.25 + 0.72 * Math.abs(val))
+          pen.fillRect(vx + j * (cellW + 1), y - cellH / 2, cellW, cellH)
+        })
+        pen.strokeStyle = rgba(INK, 0.28)
+        pen.lineWidth = 1
+        pen.strokeRect(vx, y - cellH / 2, g.vec.length * (cellW + 1) - 1, cellH)
+        const cosStr = idx === 0 ? '1.00' : COS[idx].toFixed(2)
+        text(pen, c.x + c.w - 12, y + 0.5, cosStr, {
+          size: 11,
+          weight: 700,
+          color: TEAL,
+          align: 'right',
+          font: MONO,
+        })
+        pen.restore()
+      }
+    })
+
+    // 넓은 배치 하단 요약 노트 (단백질 벡터 통합 안내)
+    if (!P.narrow && vecIn > 0.1) {
+      const ny = c.y + c.h - 46
+      pen.fillStyle = rgba(TEAL, 0.08 * vecIn)
+      pen.beginPath()
+      pen.roundRect(c.x + 14, ny - 18, c.w - 28, 42, 6)
+      pen.fill()
+      text(
+        pen,
+        c.x + 24,
+        ny - 3,
+        L('이름이 달라도 보존된 단백질 서열이 같은 벡터를 만든다', 'Shared protein motif → shared ESM-2 vector'),
+        { size: 11.2, weight: 600, color: TEAL, a: vecIn }
+      )
+      text(
+        pen,
+        c.x + 24,
+        ny + 14,
+        L('정렬 대상: 사람, 제브라피시, 미학습 산호 (약 6.85억 년)', 'Aligned without ortholog tables (coral ~685 MYA)'),
+        { size: 11, color: SLATE, a: vecIn }
+      )
+    }
+  }
+
+  function drawRightCard(pen, time, view) {
+    const { L } = view
+    const c = P.right
+    const pl = P.plot
+    card(pen, c)
+
+    const alignT = phase(time, T.alignStart, T.alignEnd)
+    const hiT = phase(time, T.highlight, T.highlight + 1.2)
+
+    text(
+      pen,
+      c.x + 14,
+      c.y + 22,
+      L('공통 세포 임베딩 공간', 'Shared cell embedding space'),
+      { size: P.narrow ? 12.5 : 13.5, weight: 700 }
+    )
+    text(
+      pen,
+      c.x + c.w - 14,
+      c.y + (P.narrow ? 40 : 22),
+      L('점 하나가 세포 하나', 'One dot = one cell'),
+      { size: 11, weight: 600, color: SLATE, align: 'right' }
+    )
+
+    // 상태 표시 배지
+    const statusY = c.y + (P.narrow ? 40 : 48)
+    if (alignT < 0.5) {
+      text(
+        pen,
+        c.x + 14,
+        statusY,
+        L('이전: 종별로 흩어진 발현 공간', 'Before: separated by species'),
+        { size: 11.2, weight: 600, color: CORAL, a: 1 - alignT * 2 }
+      )
+    } else {
+      text(
+        pen,
+        c.x + 14,
+        statusY,
+        L('ESM-2 고정 뒤: 세포 유형별 정렬', 'ESM-2 anchored: aligned by cell type'),
+        { size: 11.2, weight: 600, color: TEAL, a: (alignT - 0.5) * 2 }
+      )
+    }
+
+    // 플롯 배경
+    pen.fillStyle = '#f6f9f9'
+    pen.strokeStyle = rgba(INK, 0.16)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.roundRect(pl.x, pl.y, pl.w, pl.h, 6)
+    pen.fill()
+    pen.stroke()
+
+    // 초기 종별 그룹 윤곽 (사라짐)
+    const preA = 1 - phase(alignT, 0.05, 0.45)
+    if (preA > 0.02) {
+      const spLabels = [
+        ['circle', L('사람 세포', 'Human cells')],
+        ['square', L('제브라피시', 'Zebrafish')],
+        ['diamond', L('산호 (미학습)', 'Stony coral')],
+      ]
+      spLabels.forEach(([sh, lbl]) => {
+        const [ux, uy] = SPECIES_POS[sh]
+        const px = pl.x + ux * pl.w
+        const py = pl.y + uy * pl.h
+        pen.save()
+        pen.globalAlpha = preA
+        pen.strokeStyle = rgba(SLATE, 0.35)
+        pen.setLineDash([4, 4])
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.ellipse(px, py, pl.w * 0.17, pl.h * 0.17, 0, 0, TAU)
+        pen.stroke()
+        pen.setLineDash([])
+        text(pen, px, py - pl.h * 0.19 - 4, lbl, { size: 11, weight: 600, color: SLATE, align: 'center' })
+        pen.restore()
+      })
+    }
+
+    // 정렬 후 세포 유형 군집 윤곽 + 논문 이름표
+    const postA = phase(alignT, 0.55, 1.0)
+    if (postA > 0.02) {
+      TYPES.forEach((tp) => {
+        const px = pl.x + tp.cx * pl.w
+        const py = pl.y + tp.cy * pl.h
+        pen.save()
+        pen.globalAlpha = postA
+        pen.fillStyle = rgba(tp.color, 0.08)
+        pen.strokeStyle = rgba(tp.color, 0.52)
+        pen.setLineDash([5, 3])
+        pen.lineWidth = 1.4
+        pen.beginPath()
+        pen.ellipse(px, py, pl.w * 0.19, pl.h * 0.16, 0, 0, TAU)
+        pen.stroke()
+        pen.fill()
+        pen.setLineDash([])
+        const ly = tp.id === 2 ? py + pl.h * 0.16 + 11 : py - pl.h * 0.16 - 9
+        text(pen, px, ly, L(tp.ko, tp.en), { size: 11.5, weight: 700, color: tp.color, align: 'center' })
+        pen.restore()
+      })
+    }
+
+    // 세포 점 그리기
+    const rDot = P.narrow ? 4.6 : 5.4
+    CELLS.forEach((cell) => {
+      const u = mix(cell.sx, cell.tx, alignT)
+      const v = mix(cell.sy, cell.ty, alignT)
+      const wob = 1.6 * Math.sin(time * 0.9 + cell.jitter) * (1 - 0.5 * alignT)
+      const x = pl.x + u * pl.w + wob
+      const y = pl.y + v * pl.h + 1.4 * Math.cos(time * 0.8 + cell.jitter) * (1 - 0.5 * alignT)
+      const col = TYPES[cell.type].color
+
+      // 강조 링: 미학습 산호 감각 뉴런과 폐와 심장의 희귀 Norn-like 세포
+      if (hiT > 0.05 && ((cell.unseen && cell.type === 0) || cell.rare)) {
+        pen.save()
+        pen.strokeStyle = rgba(MARK, 0.95 * hiT)
+        pen.lineWidth = 2.6
+        pen.beginPath()
+        pen.arc(x, y, rDot + 4.2, 0, TAU)
+        pen.stroke()
+        pen.restore()
+      }
+
+      shapeGlyph(pen, cell.shape, x, y, rDot, rgba(col, 0.92), '#fff', 1.2)
+    })
+
+    // 강조 콜아웃 라벨 (겹치지 않게 군집 바깥에 배치)
+    if (hiT > 0.05) {
+      const coralY = pl.y + TYPES[0].cy * pl.h + pl.h * 0.18 + 8
+      text(pen, pl.x + TYPES[0].cx * pl.w, coralY, L('◇ 미학습 산호 정렬', '◇ Unseen coral aligned'), {
+        size: 11,
+        weight: 700,
+        color: INK,
+        align: 'center',
+        a: hiT,
+      })
+      const nornX = pl.x + TYPES[2].cx * pl.w + pl.w * 0.21
+      const nornY = pl.y + TYPES[2].cy * pl.h - 6
+      text(pen, nornX, nornY, L('희귀 Norn-like', 'Rare Norn-like'), {
+        size: 11,
+        weight: 700,
+        color: CORAL,
+        align: 'left',
+        a: hiT,
+      })
+      text(pen, nornX, nornY + 14, L('폐와 심장', 'lung and heart'), {
+        size: 11,
+        color: SLATE,
+        align: 'left',
+        a: hiT,
+      })
+    }
+
+    // 하단 범례 2줄 (종 모양 + 세포 유형 색)
+    const legY1 = pl.y + pl.h + (P.narrow ? 20 : 26)
+    const legY2 = legY1 + (P.narrow ? 22 : 24)
+    const spItems = [
+      ['circle', L('사람', 'Human'), 0],
+      ['square', L('제브라피시', 'Zebrafish'), P.narrow ? 84 : 92],
+      ['diamond', L('산호 (미학습)', 'Stony coral (unseen)'), P.narrow ? 182 : 196],
+    ]
+    spItems.forEach(([sh, lbl, dx]) => {
+      shapeGlyph(pen, sh, pl.x + 6 + dx, legY1, 4.4, rgba(SLATE, 0.85), '#fff', 1)
+      text(pen, pl.x + 15 + dx, legY1 + 0.5, lbl, { size: 11, color: INK })
+    })
+
+    const tpItems = [
+      [TYPES[0], 0],
+      [TYPES[1], P.narrow ? 116 : 122],
+      [TYPES[2], P.narrow ? 226 : 232],
+    ]
+    tpItems.forEach(([tp, dx]) => {
+      pen.fillStyle = rgba(tp.color, 0.92)
+      pen.beginPath()
+      pen.arc(pl.x + 6 + dx, legY2, 4.4, 0, TAU)
+      pen.fill()
+      text(pen, pl.x + 15 + dx, legY2 + 0.5, L(tp.ko, tp.en), { size: 11, color: INK })
+    })
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    drawLeftCard(pen, time, view)
+    drawRightCard(pen, time, view)
+  }
+
+  function caption(time, { L }) {
+    if (time < T.orthoFail) {
+      return L(
+        '종이 다른 단일세포 자료를 유전자 이름표로 맞추면 사람 SCN2A, 제브라피시 중복 유전자, 미학습 산호 유전자가 바로 어긋난다.',
+        'Matching single-cell matrices by gene symbols breaks immediately across human SCN2A, duplicated zebrafish genes, and unannotated coral loci.'
+      )
+    }
+    if (time < T.seqOpen) {
+      return L(
+        '일대일 ortholog 표는 1:2 중복 paralog(scn1laa, scn1lab)를 갈라 버리고 표에 없는 산호 유전자를 탈락시켜 세포들이 종별로 흩어진 채 남는다.',
+        'One-to-one ortholog tables drop 1:2 paralogs (scn1laa, scn1lab) and unmapped coral genes, leaving cells trapped in separate species clusters.'
+      )
+    }
+    if (time < T.vecForm) {
+      return L(
+        '이름표 대신 단백질의 아미노산 서열을 꺼내 보면, 진화가 보존한 핵심 잔기 모티프가 네 유전자에서 거의 똑같이 유지된다.',
+        'Looking at amino-acid sequences instead of gene names reveals conserved protein motifs preserved across all four homologous genes.'
+      )
+    }
+    if (time < T.alignStart) {
+      return L(
+        'ESM-2 단백질 언어 모델은 이 아미노산 서열을 공통 5,120차원 벡터로 바꾼다. 이름표가 달라도 상동 단백질의 코사인 유사도는 0.9 이상으로 모인다.',
+        'The ESM-2 protein language model turns those sequences into shared 5,120-dimensional vectors, giving homologous genes cosine similarity near 1.0 despite different names.'
+      )
+    }
+    if (time < T.highlight) {
+      return L(
+        '고정된 ESM-2 벡터를 유전자 어휘로 쓰면 종별로 흩어져 있던 세포들(점 하나가 세포 하나)이 ortholog 표 없이 같은 세포 유형 군집으로 모인다.',
+        'Freezing ESM-2 vectors as the gene vocabulary pulls species-separated cells (one dot = one cell) into shared cell-type clusters with zero ortholog tables.'
+      )
+    }
+    return L(
+      '훈련에 없던 산호 세포가 감각 신경세포 군집에 정렬되고, 신장 Norn 세포(98.3% 재포착) 옆에 폐와 심장의 희귀 Norn-like 세포가 모인다. 모의 데이터.',
+      'Unseen stony coral cells align with sensory neurons, while kidney Norn cells (98.3% recapture) co-locate with rare lung and heart Norn-like cells. Simulated data.'
+    )
+  }
+
+  window.checkScene = () => ({
+    genes: GENES.map((g, i) => ({ name: g.name, cosToHuman: +COS[i].toFixed(3) })),
+    totalCells: CELLS.length,
+    coralInNorn: CELLS.filter((c) => c.shape === 'diamond' && c.type === 2).length,
+  })
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 604] : [722, 468]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) =>
+      L(
+        '사람 SCN2A, 제브라피시 중복 paralog scn1laa와 scn1lab, 미학습 산호 LOC_8412는 1:1 ortholog 표에서 매칭이 깨지지만 보존된 아미노산 모티프를 ESM-2 단백질 벡터로 바꾸면 높은 코사인 유사도로 묶이고, 사람과 제브라피시와 산호의 세포(점 하나가 세포 하나)가 공통 공간에서 Sensory neuron, Epithelial cell, Norn cell 군집으로 정렬된다.',
+        'Gene-symbol matching breaks across human SCN2A, zebrafish paralogs scn1laa and scn1lab, and unseen stony coral LOC_8412, whereas conserved amino-acid motifs yield high-similarity ESM-2 protein vectors that align cells (one dot = one cell) from all three species into shared Sensory neuron, Epithelial cell, and Norn cell clusters.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

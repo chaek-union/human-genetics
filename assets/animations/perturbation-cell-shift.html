@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How virtual cells shift cell distributions, hit enhancer rewiring, and update via lab-in-the-loop</title>
+</head>
+<body>
+<noscript><img src="perturbation-cell-shift.png" alt="A perturbation virtual cell shifts an entire unperturbed cell distribution to match observed cells in a trained context, misses when distal enhancer wiring changes in a new context despite conserved proteins, and converges after wet-lab CRISPR feedback in a lab-in-the-loop cycle" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 31장. 섭동 가상세포(State Transition)의 분포 이동, 인핸서 재배선 한계, lab-in-the-loop 갱신.
+ *
+ * 1) 단순 평균 예측은 세포 집단의 이질성을 잃지만, State Transition은 비섭동 세포 구름 전체(점 하나가 세포 하나)를
+ *    이동시켜 예측 구름과 실측 구름의 에너지 거리(MMD)를 최소화한다.
+ * 2) 훈련된 맥락(Context A)에서는 Gene A 전사인자가 인핸서 E1을 통해 Gene B를 조절하며 예측과 실측이 맞는다.
+ * 3) 새 세포 맥락이나 종(Context B)에서는 Gene A 단백질 서열이 보존되어도 원거리 인핸서가 E2로 재배선되어
+ *    실측 세포 구름이 Gene C 방향으로 이동하고, zero-shot 예측과 큰 에너지 거리 괴리가 생긴다.
+ * 4) CRISPR/Perturb-seq 실측 결과를 되먹임하는 lab-in-the-loop 순환을 거치면 예측 구름이 실측 분포에 수렴한다.
+ * 에너지 거리(Energy distance)는 세 단계 모두 실제 점 구름 좌표에서 코드로 직접 계산한다. 모의 데이터.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const MINT = [58, 142, 128]
+  const PURP = [150, 112, 168]
+  const SLATE = [96, 112, 114]
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const TAU = Math.PI * 2
+  const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
+
+  // 20개 세포 점 구름 결정적 생성 (정규화 좌표 [0, 1]^2)
+  function makeCloud(seed, cx, cy, sx, sy, bimodal = false) {
+    const r = seeded(seed)
+    const pts = []
+    for (let i = 0; i < 20; i++) {
+      const a = r() * TAU
+      const rad = 0.25 + 0.75 * Math.sqrt(r())
+      const shiftY = bimodal ? (i % 2 === 0 ? -0.055 : 0.055) : 0
+      pts.push([
+        clamp(cx + rad * sx * Math.cos(a)),
+        clamp(cy + shiftY + rad * sy * Math.sin(a)),
+      ])
+    }
+    return pts
+  }
+
+  // 비섭동(좌하), Context A 예측/실측(우하, Gene B 반응), Context B 초기예측(우하) vs 실측(좌상, Gene C 반응) vs 갱신예측(좌상)
+  const C_UNP = makeCloud(3111, 0.22, 0.76, 0.095, 0.095)
+  const C_OBS_A = makeCloud(3112, 0.76, 0.68, 0.115, 0.105, true)
+  const C_PRED_A = makeCloud(3113, 0.72, 0.65, 0.115, 0.105, true)
+  const C_PRED_B0 = makeCloud(3114, 0.74, 0.66, 0.11, 0.10, true) // 단백질 보존만 보고 Context A와 유사하게 예측
+  const C_OBS_B = makeCloud(3115, 0.30, 0.26, 0.115, 0.10, true)  // 인핸서 E2 재배선으로 Gene C 반응
+  const C_PRED_B1 = makeCloud(3116, 0.34, 0.29, 0.115, 0.10, true) // lab-in-the-loop 되먹임 후 수렴
+
+  // 실제 에너지 거리(Energy distance) 계산: E(P, Q) = 2*mean|x-y| - mean|x-x'| - mean|y-y'|
+  function energyDist(P1, P2) {
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+    let xy = 0, xx = 0, yy = 0
+    for (const a of P1) for (const b of P2) xy += dist(a, b)
+    for (const a of P1) for (const b of P1) xx += dist(a, b)
+    for (const a of P2) for (const b of P2) yy += dist(a, b)
+    return Math.max(0, (2 * xy) / (P1.length * P2.length) - xx / (P1.length * P1.length) - yy / (P2.length * P2.length))
+  }
+
+  const ED_A = energyDist(C_PRED_A, C_OBS_A)
+  const ED_B0 = energyDist(C_PRED_B0, C_OBS_B)
+  const ED_B1 = energyDist(C_PRED_B1, C_OBS_B)
+
+  function meanPt(pts) {
+    let x = 0, y = 0
+    for (const p of pts) { x += p[0]; y += p[1] }
+    return [x / pts.length, y / pts.length]
+  }
+  const MEAN_A = meanPt(C_OBS_A)
+
+  const T = {
+    meanShow: 2.2,
+    shiftA: 5.4,
+    obsA: 9.8,
+    rewire: 14.4,
+    shiftB: 17.6,
+    obsB: 20.4,
+    loopIn: 24.4,
+    convergeEnd: 28.4,
+    end: 31.5,
+  }
+
+  let P
+  function setup({ narrow }) {
+    P = narrow
+      ? {
+          narrow,
+          W: 350,
+          H: 608,
+          left: { x: 8, y: 8, w: 334, h: 224 },
+          right: { x: 8, y: 242, w: 334, h: 358 },
+          plot: { x: 42, y: 298, w: 282, h: 224 },
+          dnaY: 102,
+          edY0: 152,
+        }
+      : {
+          narrow,
+          W: 722,
+          H: 472,
+          left: { x: 14, y: 12, w: 274, h: 448 },
+          right: { x: 302, y: 12, w: 406, h: 448 },
+          plot: { x: 352, y: 74, w: 336, h: 320 },
+          dnaY: 144,
+          edY0: 256,
+        }
+  }
+
+  function text(pen, x, y, str, { size = 12, weight = 400, color = INK, a = 1, align = 'left', font } = {}) {
+    if (a <= 0) return
+    pen.font = `${weight} ${size}px ${font || P.font}`
+    pen.textAlign = align
+    pen.textBaseline = 'middle'
+    pen.fillStyle = rgba(color, a)
+    pen.fillText(str, x, y)
+  }
+
+  function card(pen, c) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.12)'
+    pen.shadowBlur = 10
+    pen.shadowOffsetY = 2
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(c.x, c.y, c.w, c.h, 8)
+    pen.fill()
+    pen.restore()
+  }
+
+  function drawLeftCard(pen, time, view) {
+    const { L } = view
+    const c = P.left
+    card(pen, c)
+
+    const rewired = phase(time, T.rewire, T.rewire + 1.4)
+    const loopT = phase(time, T.loopIn, T.convergeEnd)
+
+    text(
+      pen,
+      c.x + 14,
+      c.y + 22,
+      L('맥락별 인핸서 배선과 분포 오차', 'Enhancer wiring & distribution error'),
+      { size: P.narrow ? 12.2 : 13.2, weight: 700 }
+    )
+
+    // --- 염색질 DNA + 보존된 전사인자(활성 인핸서에 직접 결합) + 인핸서 고리 ---
+    const dy = P.dnaY
+    const x0 = c.x + 18
+    const x1 = c.x + c.w - 18
+    const e1X = mix(x0, x1, 0.18)    // Enhancer E1 -> Gene B
+    const bX = mix(x0, x1, 0.42)     // Gene B promoter
+    const e2X = mix(x0, x1, 0.66)    // Enhancer E2 -> Gene C
+    const cX = mix(x0, x1, 0.88)     // Gene C promoter
+    const tfX = mix(e1X, e2X, rewired)
+
+    // 상태 제목
+    const ctxY = P.narrow ? c.y + 42 : c.y + 52
+    if (rewired < 0.5) {
+      text(pen, c.x + 14, ctxY, L('맥락 A (훈련됨): 인핸서 E1 활성', 'Context A (trained): enhancer E1 active'), {
+        size: 11.2,
+        weight: 700,
+        color: TEAL,
+        a: 1 - rewired * 2,
+      })
+    } else {
+      text(pen, c.x + 14, ctxY, L('맥락 B (새 맥락): 인핸서 E2로 재배선', 'Context B (new): enhancer rewired to E2'), {
+        size: 11.2,
+        weight: 700,
+        color: CORAL,
+        a: (rewired - 0.5) * 2,
+      })
+    }
+
+    // DNA 가닥
+    pen.strokeStyle = rgba([130, 148, 150], 0.9)
+    pen.lineWidth = 3
+    pen.beginPath()
+    pen.moveTo(x0, dy)
+    pen.lineTo(x1, dy)
+    pen.stroke()
+
+    // 인핸서 E1 / E2 및 프로모터 B / C 박스
+    const drawSite = (x, label, col, active) => {
+      pen.fillStyle = active ? rgba(col, 0.92) : '#dde4e5'
+      pen.strokeStyle = active ? rgba(col, 1) : rgba(SLATE, 0.5)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.roundRect(x - 14, dy - 7, 28, 14, 3)
+      pen.fill()
+      pen.stroke()
+      text(pen, x, dy + 17, label, { size: 11, weight: active ? 700 : 500, color: active ? col : SLATE, align: 'center' })
+    }
+    drawSite(e1X, 'E1', TEAL, rewired < 0.5)
+    drawSite(bX, 'B', BLUE, rewired < 0.5)
+    drawSite(e2X, 'E2', CORAL, rewired >= 0.5)
+    drawSite(cX, 'C', CORAL, rewired >= 0.5)
+
+    // 염색질 고리 (Context A: E1 -> B; Context B: E2 -> C)
+    if (rewired < 0.95) {
+      pen.save()
+      pen.globalAlpha = 1 - rewired
+      pen.strokeStyle = rgba(TEAL, 0.85)
+      pen.lineWidth = 2.2
+      pen.beginPath()
+      pen.moveTo(e1X + 4, dy - 18)
+      pen.quadraticCurveTo((e1X + bX) / 2, dy - 52, bX, dy - 9)
+      pen.stroke()
+      pen.restore()
+    }
+    if (rewired > 0.05) {
+      const flashA = phase(time, T.rewire, T.rewire + 0.9) * (1 - phase(time, T.shiftB, T.shiftB + 1.0))
+      pen.save()
+      pen.globalAlpha = rewired
+      if (flashA > 0) {
+        pen.strokeStyle = rgba(MARK, 0.8 * flashA)
+        pen.lineWidth = 6
+        pen.beginPath()
+        pen.moveTo(e2X + 4, dy - 18)
+        pen.quadraticCurveTo((e2X + cX) / 2, dy - 52, cX, dy - 9)
+        pen.stroke()
+      }
+      pen.strokeStyle = rgba(CORAL, 0.92)
+      pen.lineWidth = 2.2
+      pen.beginPath()
+      pen.moveTo(e2X + 4, dy - 18)
+      pen.quadraticCurveTo((e2X + cX) / 2, dy - 52, cX, dy - 9)
+      pen.stroke()
+      pen.restore()
+    }
+
+    // 보존된 단백질(Gene A TF)이 활성 인핸서(E1 -> E2)에 직접 결합
+    pen.fillStyle = rgba(TEAL, 0.96)
+    pen.beginPath()
+    pen.arc(tfX, dy - 18, 11.5, 0, TAU)
+    pen.fill()
+    text(pen, tfX, dy - 17.5, 'TF', { size: 11, weight: 700, color: [255, 255, 255], align: 'center' })
+    text(pen, tfX, dy - 37, L('보존 TF', 'Same TF'), { size: 11, weight: 600, color: TEAL, align: 'center' })
+
+    // 구분선
+    const divY = P.edY0 - (P.narrow ? 14 : 24)
+    pen.strokeStyle = rgba(INK, 0.14)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.moveTo(c.x + 14, divY)
+    pen.lineTo(c.x + c.w - 14, divY)
+    pen.stroke()
+
+    // --- 에너지 거리(MMD) 3단계 비교 막대 ---
+    text(pen, c.x + 14, P.edY0, L('예측-실측 에너지 거리 (낮을수록 정확)', 'Energy distance (lower = better)'), {
+      size: 11.2,
+      weight: 700,
+      color: SLATE,
+    })
+
+    const barX = c.x + (P.narrow ? 124 : 112)
+    const barW = c.w - (P.narrow ? 176 : 162)
+    const maxED = 1.0
+    const rows = [
+      {
+        ko: '맥락 A (훈련)',
+        en: 'Ctx A (trained)',
+        val: ED_A,
+        show: phase(time, T.obsA + 0.5, T.obsA + 1.5),
+        col: TEAL,
+      },
+      {
+        ko: '맥락 B (초기)',
+        en: 'Ctx B (initial)',
+        val: ED_B0,
+        show: phase(time, T.obsB + 0.5, T.obsB + 1.5),
+        col: CORAL,
+      },
+      {
+        ko: '맥락 B (되먹임)',
+        en: 'Ctx B (updated)',
+        val: mix(ED_B0, ED_B1, loopT),
+        show: phase(time, T.loopIn + 0.3, T.loopIn + 1.2),
+        col: MINT,
+      },
+    ]
+
+    rows.forEach((row, i) => {
+      const ry = P.edY0 + 24 + i * (P.narrow ? 21 : 28)
+      text(pen, c.x + 14, ry, L(row.ko, row.en), { size: 11, weight: 600, color: row.show > 0.1 ? INK : SLATE, a: 0.35 + 0.65 * row.show })
+      pen.fillStyle = '#eef3f3'
+      pen.fillRect(barX, ry - 6, barW, 12)
+      if (row.show > 0.02) {
+        const w = Math.max(4, clamp(row.val / maxED) * barW) * row.show
+        pen.fillStyle = rgba(row.col, 0.88)
+        pen.fillRect(barX, ry - 6, w, 12)
+        text(pen, barX + barW + 6, ry + 0.5, row.val.toFixed(2), {
+          size: 11,
+          weight: 700,
+          color: row.col,
+          font: MONO,
+          a: row.show,
+        })
+      }
+    })
+
+    // 넓은 배치 하단 범례 (플롯 색과 100% 일치)
+    if (!P.narrow) {
+      const ly = c.y + c.h - 90
+      pen.fillStyle = '#f6f9f9'
+      pen.beginPath()
+      pen.roundRect(c.x + 14, ly - 8, c.w - 28, 86, 6)
+      pen.fill()
+      const items = [
+        [SLATE, false, L('비섭동 세포 (Unperturbed)', 'Unperturbed cells')],
+        [BLUE, true, L('초기 예측 (점선)', 'Initial prediction (dashed)')],
+        [MINT, true, L('되먹임 갱신 예측 (점선)', 'Updated prediction (dashed)')],
+        [CORAL, false, L('CRISPR 실측 세포 (실선)', 'Observed CRISPR (solid)')],
+      ]
+      items.forEach(([col, dashed, lbl], i) => {
+        const iy = ly + 6 + i * 20
+        if (dashed) {
+          pen.strokeStyle = rgba(col, 0.95)
+          pen.setLineDash([3, 2])
+          pen.lineWidth = 2
+          pen.beginPath()
+          pen.arc(c.x + 28, iy, 4.8, 0, TAU)
+          pen.stroke()
+          pen.setLineDash([])
+        } else {
+          pen.fillStyle = rgba(col, 0.9)
+          pen.beginPath()
+          pen.arc(c.x + 28, iy, 4.6, 0, TAU)
+          pen.fill()
+        }
+        text(pen, c.x + 40, iy + 0.5, lbl, { size: 11, color: INK })
+      })
+    }
+  }
+
+  function drawCloud(pen, pts, pl, col, fillA, strokeA, dashed, rDot, time) {
+    if (fillA <= 0.01 && strokeA <= 0.01) return
+    const [mx, my] = meanPt(pts)
+    const cx = pl.x + mx * pl.w
+    const cy = pl.y + my * pl.h
+    pen.save()
+    pen.fillStyle = rgba(col, 0.09 * Math.max(fillA, strokeA))
+    pen.strokeStyle = rgba(col, 0.85 * strokeA)
+    pen.lineWidth = dashed ? 2 : 1.8
+    if (dashed) pen.setLineDash([5, 3])
+    pen.beginPath()
+    pen.ellipse(cx, cy, pl.w * 0.145, pl.h * 0.145, 0, 0, TAU)
+    pen.fill()
+    if (strokeA > 0.01) pen.stroke()
+    pen.setLineDash([])
+    pen.restore()
+
+    if (fillA > 0.01) {
+      pts.forEach((pt, idx) => {
+        const x = pl.x + pt[0] * pl.w + 1.2 * Math.sin(time * 0.9 + idx)
+        const y = pl.y + pt[1] * pl.h + 1.2 * Math.cos(time * 0.8 + idx)
+        pen.fillStyle = rgba(col, fillA)
+        pen.beginPath()
+        pen.arc(x, y, rDot, 0, TAU)
+        pen.fill()
+      })
+    }
+  }
+
+  function drawRightCard(pen, time, view) {
+    const { L } = view
+    const c = P.right
+    const pl = P.plot
+    card(pen, c)
+
+    text(pen, c.x + 14, c.y + 22, L('섭동 세포 분포 공간 (State)', 'Perturbation cell space (State)'), {
+      size: P.narrow ? 12.5 : 13.5,
+      weight: 700,
+    })
+    text(pen, c.x + c.w - 14, c.y + (P.narrow ? 40 : 22), L('점 하나가 세포 하나', 'One dot = one cell'), {
+      size: 11,
+      weight: 600,
+      color: SLATE,
+      align: 'right',
+    })
+
+    // 축과 플롯 틀
+    pen.fillStyle = '#f6f9f9'
+    pen.strokeStyle = rgba(INK, 0.18)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.roundRect(pl.x, pl.y, pl.w, pl.h, 6)
+    pen.fill()
+    pen.stroke()
+
+    text(pen, pl.x + pl.w / 2, pl.y + pl.h + 16, L('Gene B 발현 변화 (Δ)', 'Gene B response (Δ)'), {
+      size: 11.2,
+      weight: 600,
+      color: SLATE,
+      align: 'center',
+    })
+    pen.save()
+    pen.translate(pl.x - 18, pl.y + pl.h / 2)
+    pen.rotate(-Math.PI / 2)
+    text(pen, 0, 0, L('Gene C 발현 변화 (Δ)', 'Gene C response (Δ)'), {
+      size: 11.2,
+      weight: 600,
+      color: SLATE,
+      align: 'center',
+    })
+    pen.restore()
+
+    const rDot = P.narrow ? 3.5 : 4.2
+    const inCtxB = time >= T.rewire
+
+    // 1) 항상 비섭동 출발 구름 표시 (약하게 배경 유지)
+    const unpA = inCtxB ? 0.35 : 0.72
+    drawCloud(pen, C_UNP, pl, SLATE, unpA, 0.45, false, rDot, time)
+    text(pen, pl.x + 0.22 * pl.w, pl.y + 0.93 * pl.h, L('비섭동', 'Unperturbed'), {
+      size: 11,
+      weight: 600,
+      color: SLATE,
+      align: 'center',
+    })
+
+    // 2) 단순 평균 예측 (t = 2.2 .. 5.6)
+    const meanA = phase(time, T.meanShow, T.meanShow + 0.7) * (1 - phase(time, T.shiftA + 0.2, T.shiftA + 1.0))
+    if (meanA > 0.02) {
+      const mx = pl.x + MEAN_A[0] * pl.w
+      const my = pl.y + MEAN_A[1] * pl.h
+      pen.save()
+      pen.globalAlpha = meanA
+      pen.strokeStyle = rgba(SLATE, 0.85)
+      pen.lineWidth = 2.4
+      pen.beginPath()
+      pen.moveTo(mx - 6, my - 6); pen.lineTo(mx + 6, my + 6)
+      pen.moveTo(mx + 6, my - 6); pen.lineTo(mx - 6, my + 6)
+      pen.stroke()
+      text(pen, Math.min(mx, pl.x + pl.w - 86), my - 16, L('평균 점 하나 (이질성 손실)', 'Single mean (loses spread)'), {
+        size: 11,
+        weight: 700,
+        color: SLATE,
+        align: 'center',
+      })
+      pen.restore()
+    }
+
+    // 3) Context A: State 분포 이동 + 실측 일치
+    const shiftA = phase(time, T.shiftA, T.shiftA + 2.4)
+    const fadeA = 1 - phase(time, T.rewire, T.rewire + 1.0)
+    if (shiftA > 0.02 && fadeA > 0.02) {
+      const movingA = C_UNP.map((p, i) => [mix(p[0], C_PRED_A[i][0], shiftA), mix(p[1], C_PRED_A[i][1], shiftA)])
+      drawCloud(pen, movingA, pl, BLUE, 0.65 * fadeA, 0.9 * fadeA, true, rDot, time)
+      const obsA = phase(time, T.obsA, T.obsA + 1.0) * fadeA
+      if (obsA > 0.02) {
+        drawCloud(pen, C_OBS_A, pl, CORAL, 0.82 * obsA, 0.95 * obsA, false, rDot, time)
+        text(pen, pl.x + 0.75 * pl.w, pl.y + 0.48 * pl.h, L('맥락 A: 분포 일치', 'Context A: match'), {
+          size: 11.5,
+          weight: 700,
+          color: TEAL,
+          align: 'center',
+          a: obsA,
+        })
+      }
+    }
+
+    // 4) Context B: 단백질 보존으로 잘못 예측(우하) vs 실제 CRISPR(좌상) -> lab-in-the-loop 수렴!
+    if (inCtxB) {
+      const shiftB = phase(time, T.shiftB, T.shiftB + 2.0)
+      const obsB = phase(time, T.obsB, T.obsB + 1.2)
+      const loopT = phase(time, T.loopIn, T.convergeEnd)
+
+      // 초기 예측(우하)의 잔상 윤곽 (되먹임 후에도 어디서 옮겨 왔는지 보여 정지 그림 가독성 극대화!)
+      if (loopT > 0.05) {
+        drawCloud(pen, C_PRED_B0, pl, BLUE, 0, 0.42, true, rDot, time)
+        text(pen, pl.x + 0.74 * pl.w, pl.y + 0.84 * pl.h, L('초기 예측 (어긋남)', 'Initial pred. (miss)'), {
+          size: 11,
+          weight: 600,
+          color: BLUE,
+          align: 'center',
+          a: Math.min(1, loopT * 1.6),
+        })
+      }
+
+      // 현재 예측 구름 (초기에는 우하로 이동 -> 되먹임으로 좌상 실측 구름으로 이동!)
+      if (shiftB > 0.02) {
+        const curPred = C_UNP.map((p, i) => {
+          const x0 = mix(p[0], C_PRED_B0[i][0], shiftB)
+          const y0 = mix(p[1], C_PRED_B0[i][1], shiftB)
+          return [mix(x0, C_PRED_B1[i][0], loopT), mix(y0, C_PRED_B1[i][1], loopT)]
+        })
+        const predCol = loopT > 0.5 ? MINT : BLUE
+        drawCloud(pen, curPred, pl, predCol, 0.55, 0.95, true, rDot, time)
+
+        if (loopT < 0.3 && shiftB > 0.7) {
+          text(pen, pl.x + 0.74 * pl.w, pl.y + 0.87 * pl.h, L('초기 예측 (E1 가정)', 'Initial pred. (assumes E1)'), {
+            size: 11,
+            weight: 700,
+            color: BLUE,
+            align: 'center',
+            a: 1 - loopT * 3,
+          })
+        }
+      }
+
+      // 실제 CRISPR 실험 구름 (좌상, Gene C 방향)
+      if (obsB > 0.02) {
+        drawCloud(pen, C_OBS_B, pl, CORAL, 0.86 * obsB, 0.96 * obsB, false, rDot, time)
+        text(pen, pl.x + 0.31 * pl.w, pl.y + 0.08 * pl.h, L('CRISPR 실측 (E2 활성)', 'Observed CRISPR (E2 active)'), {
+          size: 11.2,
+          weight: 700,
+          color: CORAL,
+          align: 'center',
+          a: obsB,
+        })
+      }
+
+      // 괴리 점선 화살표 (되먹임 전) -> 되먹임 수렴 화살표 (되먹임 중/후)
+      const gapA = phase(time, T.obsB + 0.7, T.obsB + 1.4) * (1 - phase(time, T.loopIn + 0.6, T.loopIn + 1.5))
+      if (gapA > 0.02) {
+        const ax = pl.x + 0.63 * pl.w, ay = pl.y + 0.57 * pl.h
+        const bx = pl.x + 0.42 * pl.w, by = pl.y + 0.36 * pl.h
+        pen.save()
+        pen.globalAlpha = gapA
+        pen.strokeStyle = rgba(CORAL, 0.9)
+        pen.lineWidth = 2.2
+        pen.setLineDash([4, 3])
+        pen.beginPath()
+        pen.moveTo(ax, ay)
+        pen.lineTo(bx, by)
+        pen.stroke()
+        pen.setLineDash([])
+        text(pen, (ax + bx) / 2 + 14, (ay + by) / 2 - 20, L('예측 괴리', 'Prediction gap'), {
+          size: 11.5,
+          weight: 700,
+          color: CORAL,
+          align: 'left',
+        })
+        pen.restore()
+      }
+
+      if (loopT > 0.05) {
+        const ax = pl.x + 0.64 * pl.w, ay = pl.y + 0.56 * pl.h
+        const bx = pl.x + 0.43 * pl.w, by = pl.y + 0.35 * pl.h
+        const pulse = phase(time, T.loopIn, T.loopIn + 1.0) * (1 - phase(time, T.convergeEnd, T.convergeEnd + 1.2))
+        pen.save()
+        if (pulse > 0) {
+          pen.strokeStyle = rgba(MARK, 0.85 * pulse)
+          pen.lineWidth = 7
+          pen.beginPath()
+          pen.moveTo(ax, ay)
+          pen.quadraticCurveTo(pl.x + 0.62 * pl.w, pl.y + 0.32 * pl.h, bx, by)
+          pen.stroke()
+        }
+        pen.strokeStyle = rgba(MINT, 0.95)
+        pen.lineWidth = 2.4
+        pen.beginPath()
+        pen.moveTo(ax, ay)
+        pen.quadraticCurveTo(pl.x + 0.62 * pl.w, pl.y + 0.32 * pl.h, bx, by)
+        pen.stroke()
+        // 화살촉
+        pen.fillStyle = rgba(MINT, 0.95)
+        pen.beginPath()
+        pen.moveTo(bx - 2, by - 1)
+        pen.lineTo(bx + 9, by - 2)
+        pen.lineTo(bx + 4, by + 8)
+        pen.closePath()
+        pen.fill()
+
+        text(pen, pl.x + 0.74 * pl.w, pl.y + 0.22 * pl.h, 'Lab-in-the-loop', {
+          size: 11.2,
+          weight: 700,
+          color: MINT,
+          align: 'center',
+          a: Math.min(1, loopT * 1.4),
+        })
+        text(pen, pl.x + 0.74 * pl.w, pl.y + 0.29 * pl.h, L('실측 되먹임 갱신', 'wet-lab update'), {
+          size: 11,
+          color: SLATE,
+          align: 'center',
+          a: Math.min(1, loopT * 1.4),
+        })
+        pen.restore()
+      }
+    }
+
+    // 좁은 배치 하단 간략 범례 (4항목 모두 일치)
+    if (P.narrow) {
+      const ly = pl.y + pl.h + 38
+      const items = [
+        [SLATE, false, L('비섭동', 'Unp.'), 0],
+        [BLUE, true, L('초기예측', 'Init.'), 66],
+        [MINT, true, L('갱신', 'Upd.'), 148],
+        [CORAL, false, L('실측', 'Obs.'), 224],
+      ]
+      items.forEach(([col, dashed, lbl, dx]) => {
+        const ix = c.x + 18 + dx
+        if (dashed) {
+          pen.strokeStyle = rgba(col, 0.95)
+          pen.setLineDash([3, 2])
+          pen.lineWidth = 2
+          pen.beginPath()
+          pen.arc(ix, ly, 4.2, 0, TAU)
+          pen.stroke()
+          pen.setLineDash([])
+        } else {
+          pen.fillStyle = rgba(col, 0.9)
+          pen.beginPath()
+          pen.arc(ix, ly, 4.2, 0, TAU)
+          pen.fill()
+        }
+        text(pen, ix + 9, ly + 0.5, lbl, { size: 11, color: INK })
+      })
+    }
+  }
+
+  function paint(pen, time, view) {
+    P.font = view.font
+    pen.globalAlpha = 1
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, P.W, P.H)
+    drawLeftCard(pen, time, view)
+    drawRightCard(pen, time, view)
+  }
+
+  function caption(time, { L }) {
+    if (time < T.shiftA) {
+      return L(
+        '유전자 섭동은 세포 집단을 한 점으로 옮기지 않는다. 평균 벡터 하나만 예측하면 세포마다 다른 반응의 퍼짐(이질성)을 잃는다.',
+        'Perturbing a gene does not collapse cells onto one point. Predicting only a single mean vector loses the heterogeneity of the cell population.'
+      )
+    }
+    if (time < T.rewire) {
+      return L(
+        'State Transition은 비섭동 세포 구름(점 하나가 세포 하나) 전체를 이동시켜 예측 구름과 실측 구름의 에너지 거리를 줄인다. 훈련된 맥락 A에서는 분포가 잘 맞는다.',
+        'State Transition shifts the entire unperturbed cell cloud (one dot = one cell) to minimize energy distance to observed cells, matching the distribution in trained context A.'
+      )
+    }
+    if (time < T.obsB) {
+      return L(
+        '새로운 세포 맥락 B로 옮기면 전사인자 단백질은 보존되어도 원거리 인핸서가 E1에서 E2로 재배선된다. 단백질만 본 초기 예측은 여전히 Gene B 방향을 가리킨다.',
+        'In a new context B, the transcription factor protein stays conserved while distal enhancer wiring switches from E1 to E2. The zero-shot prediction still points toward Gene B.'
+      )
+    }
+    if (time < T.loopIn) {
+      return L(
+        '그러나 실제 CRISPR 실험 세포들은 재배선된 인핸서 E2 때문에 Gene C 방향으로 이동한다. 예측 구름과 실측 구름 사이에 큰 에너지 거리 괴리가 드러난다.',
+        'In real CRISPR experiments, rewired enhancer E2 shifts cells toward Gene C instead, opening a wide energy-distance gap between prediction and observation.'
+      )
+    }
+    return L(
+      'CRISPR 실측 분포를 모델에 되먹임하는 lab-in-the-loop 순환을 거치면 예측 구름이 실측 분포에 수렴하며 에너지 거리가 줄어든다. 모의 데이터.',
+      'Feeding the wet-lab CRISPR distribution back into the model in a lab-in-the-loop cycle pulls the predicted cloud onto the observed cells and drops energy distance. Simulated data.'
+    )
+  }
+
+  window.checkScene = () => ({
+    energyDistContextA: +ED_A.toFixed(3),
+    energyDistContextB_initial: +ED_B0.toFixed(3),
+    energyDistContextB_updated: +ED_B1.toFixed(3),
+  })
+
+  conceptAnimation({
+    seconds: T.end,
+    size: ({ narrow }) => (narrow ? [350, 608] : [722, 472]),
+    setup,
+    paint,
+    caption,
+    alt: ({ L }) =>
+      L(
+        '섭동 가상세포(State)가 비섭동 세포 구름(점 하나가 세포 하나) 전체를 이동시켜 훈련된 맥락 A에서는 실측 CRISPR 분포와 낮은 에너지 거리로 일치하지만, 맥락 B에서 전사인자 단백질은 보존된 채 인핸서가 E1에서 E2로 재배선되면 초기 예측이 Gene B 방향으로 어긋나고, 실측 결과를 되먹임하는 lab-in-the-loop 순환을 거쳐 Gene C 방향의 실측 구름에 수렴한다.',
+        'A perturbation virtual cell shifts an entire unperturbed cell cloud (one dot = one cell) to match observed CRISPR cells with low energy distance in trained context A; in context B, where the TF protein is conserved but enhancer wiring switches from E1 to E2, the initial prediction misses toward Gene B until lab-in-the-loop feedback aligns it with the observed Gene C shift.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
