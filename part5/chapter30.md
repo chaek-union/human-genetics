@@ -94,11 +94,11 @@ When you test millions of SNPs against thousands of genes, you're doing billions
 
 eQTLs are the most common type of QTL. They tell you whether a genetic variant changes how much mRNA is produced from a gene.
 
-Most disease-associated variants from GWAS are actually eQTLs. They don't change protein sequences—they change gene expression. A single nucleotide change in an enhancer can reduce expression by 20-30%, and that's enough to shift disease risk.
+Many disease-associated variants from GWAS act as eQTLs. They don't change protein sequences—they change gene expression. In the GTEx project, 43% of GWAS associations across 87 traits colocalized with a cis-eQTL, meaning that the two signals probably share a causal variant ([GTEx Consortium et al 2020, Science](https://www.science.org/doi/10.1126/science.aaz1776)). A single nucleotide change in an enhancer can reduce expression by 20-30%, and that's enough to shift disease risk.
 
 For example, many type 2 diabetes risk variants fall in enhancers that regulate genes in pancreatic beta cells. The variants don't break the genes—they just turn down the volume slightly, reducing insulin production over time.
 
-eQTLs are tissue-specific. A variant might affect expression in the liver but not in the brain, because different tissues use different enhancers and have different chromatin states. The GTEx project mapped eQTLs across 54 human tissues and found that most eQTLs are active in only a subset of tissues ([GTEx Consortium et al 2020, Science](https://www.science.org/doi/10.1126/science.aaz1776)).
+eQTLs can be tissue-specific. A variant might affect expression in the liver but not in the brain, because different tissues use different enhancers and have different chromatin states. The GTEx project mapped eQTLs across 49 human tissues and found that eQTL effects tend to be either shared by many tissues or specific to a few ([GTEx Consortium et al 2020, Science](https://www.science.org/doi/10.1126/science.aaz1776)).
 
 ---
 
@@ -144,15 +144,15 @@ The key finding? Genetic control of protein levels is established early in life 
 
 Most genetic analyses assume that a variant has the same effect whether it comes from your mother or your father. But that's not always true. Some genes are **imprinted**, meaning only one parental copy is expressed.
 
-UK Biobank data were used to test whether pQTLs show **parent-of-origin effects (POEs)**—cases where the maternal and paternal alleles have different effects on protein levels or disease risk ([Hofmeister et al 2025, Nature](https://www.nature.com/articles/s41586-025-09357-5)).
+UK Biobank data were used to test whether variants for complex traits and protein levels show **parent-of-origin effects (POEs)**—cases where the maternal and paternal alleles have different effects on protein levels or disease risk ([Hofmeister et al 2025, Nature](https://www.nature.com/articles/s41586-025-09357-5)).
 
-The study analyzed ~109,000 participants and tested over 14,000 known pQTLs for parent-specific effects. More than **30 significant POEs** were identified, including classic imprinted loci like:
+The study analyzed ~109,000 participants and tested 59 complex traits and over 14,000 known pQTLs for parent-specific effects. More than **30 POEs** were identified in total, most of them for complex traits such as height and type 2 diabetes. Among the known pQTLs, four showed a significant POE: those for DLK1, CPA4, ADAM23, and PER3. The trait effects included classic imprinted loci like:
 
 - **H19-IGF2**: Involved in growth; the paternal allele of IGF2 is expressed while the maternal allele is silenced
 - **KCNQ1**: A potassium channel gene implicated in diabetes; shows parent-specific regulation
 - **KLF14/MEST**: Two nearby genes with opposite imprinting patterns—KLF14 is maternally expressed, MEST is paternally expressed
 
-What's striking is that **40% of these POEs showed antagonistic effects**—the maternal and paternal alleles pushed traits in opposite directions. For example, at one locus, the maternal allele increased triglycerides while the paternal allele decreased them.
+What's striking is that **more than one third of these POEs showed opposite effects**—the maternal and paternal alleles pushed traits in opposite directions. For example, at one locus, the maternal allele increased triglycerides while the paternal allele decreased them.
 
 This matters because standard additive models miss these effects. If you average over maternal and paternal contributions, you underestimate the true variance explained by genetics.
 
@@ -164,7 +164,7 @@ This matters because standard additive models miss these effects. If you average
 
 The animation compares two children with the same genotype, AG. Because only the paternal copy of *IGF2* is expressed, G changes the protein level only when it comes from the father. The same thing appears in many people: the AG group is really two groups, and a line fitted to the number of G copies runs between them. At a locus with opposite parental effects, that line is flat and the association disappears until the group is split by parent. The data are simulated, and the effects are drawn much larger than those found in real studies.
 
-The findings were replicated in the Estonian Biobank (~85,000 people) and Norwegian MoBa cohort (~42,000 offspring), with **~87% of associations confirmed**.
+The findings were replicated in the Estonian Biobank (~85,000 people) and Norwegian MoBa cohort (~42,000 offspring), with **87% of the associations that could be tested confirmed**.
 
 ---
 
@@ -180,7 +180,7 @@ The causal proteins fell into several functional categories:
 - **Immune and complement pathways**: Inflammation in the brain, especially relevant for Alzheimer's disease
 - **Mitochondrial metabolism**: Energy production and oxidative stress
 
-About **29% of causal pQTLs** were in coding regions (missense or nonsense variants that directly change the protein). The rest were in **promoters, UTRs, or enhancers**, showing that both transcriptional and post-transcriptional regulation shape brain protein levels.
+Among the causal pQTLs linked to these diseases, about **29%** were coding variants, and most of those change the protein sequence. The rest were **non-coding**, including variants in UTRs, showing that both transcriptional and post-transcriptional regulation shape brain protein levels.
 
 Importantly, **ancestry-specific signals** were found. For example, novel loci for alcohol use disorder appeared only in African-ancestry data. This highlights that genetic architecture isn't universal—some regulatory variants are population-specific.
 
@@ -188,7 +188,7 @@ Predictive models trained on one ancestry generally worked well in others, but n
 
 ![Wingo2025-NatGenet-Fig2.png](../assets/figures/Wingo2025-NatGenet-Fig2.png)
 
-**Figure: Population-specific and shared brain pQTLs across ancestries**. *These LocusZoom plots illustrate genetic regulation patterns across populations. Panel (a) shows the DDX58 locus on chromosome 9, where a pQTL (purple diamond) is specific to African Americans—the variant strongly associates with DDX58 protein levels in the AA population but not in Hispanic or non-Hispanic white populations. Panel (b) shows the PPIL3 locus on chromosome 2, where a pQTL is shared across all three populations, demonstrating multiancestry regulation. Each point represents a genetic variant, with the y-axis showing association strength (−log P value) and the x-axis showing genomic position. Point colors indicate linkage disequilibrium (r²) with the lead causal variant (purple diamond), helping distinguish true causal signals from correlated variants. This comparison reveals that while most causal pQTLs are shared across ancestries, some regulatory variants show population-specific effects, underscoring the importance of multi-ancestry studies for understanding protein regulation. Source: Wingo, T. S. et al. (2025). Multiancestry brain pQTL fine-mapping and integration with genome-wide association studies of 21 neurologic and psychiatric conditions. Nature Genetics. https://www.nature.com/articles/s41588-025-02291-2. License: CC-BY 4.0.*
+**Figure: Population-specific and shared brain pQTLs across ancestries**. *These LocusZoom plots illustrate genetic regulation patterns across populations. Panel (a) shows the DDX58 locus on chromosome 9, where a pQTL (purple diamond) is specific to African Americans—the variant strongly associates with DDX58 protein levels in the AA population but not in Hispanic or non-Hispanic white populations. Panel (b) shows the PPIL3 locus on chromosome 2, where a pQTL is shared across all three populations, demonstrating multiancestry regulation. Each point represents a genetic variant, with the y-axis showing association strength (−log P value) and the x-axis showing genomic position. Point colors indicate linkage disequilibrium (r²) with the lead causal variant (purple diamond), helping distinguish true causal signals from correlated variants. This comparison reveals that while most causal pQTLs are shared across ancestries, some regulatory variants show population-specific effects, underscoring the importance of multi-ancestry studies for understanding protein regulation. Source: Wingo, A. P. et al. (2025). Multiancestry brain pQTL fine-mapping and integration with genome-wide association studies of 21 neurologic and psychiatric conditions. Nature Genetics. https://www.nature.com/articles/s41588-025-02291-2. License: CC-BY 4.0.*
 
 ---
 
@@ -245,10 +245,10 @@ The real power of QTLs emerges when you combine them with GWAS.
 
 Here's the workflow:
 
-1. **GWAS identifies a disease-associated locus**—let's say a region on chromosome 19 linked to Alzheimer's disease
-2. **eQTL/pQTL mapping shows that the same variants affect *APOE* and *CLU* expression** in astrocytes
+1. **GWAS identifies a disease-associated locus**—let's say a region on chromosome 8 linked to Alzheimer's disease
+2. **eQTL/pQTL mapping shows that the same variants affect *CLU* expression** in astrocytes
 3. **Colocalization analysis tests whether the GWAS signal and the QTL signal are driven by the same causal variant**
-4. **If they colocalize, you have strong evidence that dysregulation of *APOE* and *CLU* mediates Alzheimer's risk**
+4. **If they colocalize, you have strong evidence that dysregulation of *CLU* mediates Alzheimer's risk**
 
 This approach has identified causal genes for hundreds of GWAS loci. Without QTL data, GWAS can only point to a genomic region—it can't tell you which gene in that region actually matters.
 
@@ -285,7 +285,7 @@ For example, variants in immune genes often form trans-eQTL hotspots—single lo
 
 ## Summary
 
-QTLs bridge the gap between DNA variation and molecular traits, transforming human genetics from a static "gene → disease" model to a dynamic "variant → regulation → molecular trait → disease" framework. eQTLs measure genetic effects on RNA levels while pQTLs measure genetic effects on protein levels, revealing that most disease-associated GWAS variants work by changing gene expression rather than protein sequences. These effects are highly tissue-specific and context-dependent, with only 40-60% of eQTLs showing corresponding pQTLs—demonstrating that RNA and protein regulation operate as distinct regulatory layers. Individual QTL effect sizes are usually small, explaining just 1-20% of variance in molecular traits, but thousands of these small effects accumulate across the genome to shape complex traits and disease risk.
+QTLs bridge the gap between DNA variation and molecular traits, transforming human genetics from a static "gene → disease" model to a dynamic "variant → regulation → molecular trait → disease" framework. eQTLs measure genetic effects on RNA levels while pQTLs measure genetic effects on protein levels, revealing that many disease-associated GWAS variants work by changing gene expression rather than protein sequences. These effects are often tissue-specific and context-dependent, with only 40-60% of eQTLs showing corresponding pQTLs—demonstrating that RNA and protein regulation operate as distinct regulatory layers. Individual QTL effect sizes are usually small, explaining just 1-20% of variance in molecular traits, but thousands of these small effects accumulate across the genome to shape complex traits and disease risk.
 
 The power of QTLs lies in their ability to explain GWAS hits, reveal tissue-specific disease mechanisms, guide drug development, and connect biological layers. Most GWAS variants are non-coding and work through gene regulation, making QTLs essential for identifying which genes they actually regulate and in which cell types the action occurs. When a pQTL shows that raising a protein level reduces disease risk, that protein becomes a therapeutic target. By measuring both RNA and protein, QTLs reveal how genetic effects propagate through regulatory networks, and inter-individual variation in drug response can be traced to eQTLs and pQTLs affecting drug-metabolizing enzymes and targets—enabling precision medicine approaches.
 

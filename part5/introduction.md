@@ -12,7 +12,7 @@ These questions required a completely different toolkit. Not sequencing or stati
 
 This pattern repeats across genetics. GWAS finds hundreds of type 2 diabetes loci—but which genes at each locus actually matter? Burden tests implicate loss-of-function mutations in *SCN2A* in epilepsy—but can you treat it by boosting the remaining gene copy? Variant discovery is just the beginning. Understanding mechanism requires **moving from variant to system**.
 
-Then in 2024, Lenk and colleagues used CRISPR activation to treat *SCN2A* haploinsufficiency in mice—not by fixing the mutation, but by increasing expression of the normal copy. Neurons fired properly again. Seizures decreased. The approach worked because they understood not just which gene was broken, but *how* gene regulation could be manipulated to restore normal function.
+Then in 2025, Tamura and colleagues used CRISPR activation to treat *SCN2A* haploinsufficiency in mice—not by fixing the mutation, but by increasing expression of the normal copy. Action potentials and synapses recovered in cortical neurons. Seizure activity triggered by a drug fell to normal levels. The approach worked because they understood not just which gene was broken, but *how* gene regulation could be manipulated to restore normal function.
 
 This chapter lives at the intersection of discovery and mechanism: how we find disease genes, how we test their function experimentally, how gene regulation controls which genes are active, and how genetic variants affect molecular traits.
 

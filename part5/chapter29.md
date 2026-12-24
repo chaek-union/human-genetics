@@ -136,12 +136,13 @@ Step 1: Cell Suspension
 └─ Dissociate tissue into single cells
 
 Step 2: Droplet Generation
-├─ Encapsulate each cell in oil droplet
-├─ Each droplet contains:
+├─ Encapsulate cells in water-based droplets surrounded by oil
+├─ A droplet with a cell contains:
 │  ├─ One cell
 │  ├─ One gel bead with unique barcode
 │  └─ Lysis buffer + RT reagents
-└─ Result: ~10,000 droplets/run
+└─ Result: ~100,000 droplets per channel; thousands hold a cell,
+   and most hold no cell
 
 Step 3: In-Droplet Reactions
 ├─ Cell lyses, releasing mRNA
@@ -172,7 +173,7 @@ Key Innovation: BARCODING
 
 ![Single-cell RNA-seq workflow](../assets/figures/RNAseq-workflow-singlecell.png)
 
-**Figure: Single-cell RNA-seq captures individual cellular identities**. Unlike bulk RNA-seq, single-cell approaches isolate individual cells before sequencing. In droplet-based methods (like 10x Genomics, shown here), each cell is encapsulated in a tiny oil droplet along with a gel bead carrying a unique barcode sequence. When the cell lyses inside the droplet, its mRNA molecules are captured and tagged with that cell's specific barcode during reverse transcription. This means that even though all cells are pooled together for sequencing, every sequencing read can be traced back to its cell of origin using the barcode. The result is a **cell-by-gene matrix** where each row represents one cell's complete transcriptome. This reveals cellular heterogeneity that's completely hidden in bulk RNA-seq—you can discover rare cell types, transitional states, and cell-to-cell variability that bulk sequencing averages away. For example, in brain tissue, single-cell RNA-seq can distinguish dozens of neuronal subtypes, glial populations, and vascular cells that all look identical when bulk-sequenced. [Source: Microbe Notes. Single Cell Sequencing](https://microbenotes.com/single-cell-sequencing/).
+**Figure: Single-cell RNA-seq captures individual cellular identities**. Unlike bulk RNA-seq, single-cell approaches isolate individual cells before sequencing. In droplet-based methods (like 10x Genomics, shown here), each cell is encapsulated in a tiny water-based droplet, surrounded by oil, along with a gel bead carrying a unique barcode sequence. When the cell lyses inside the droplet, its mRNA molecules are captured and tagged with that cell's specific barcode during reverse transcription. This means that even though all cells are pooled together for sequencing, every sequencing read can be traced back to its cell of origin using the barcode. The result is a **cell-by-gene matrix** where each row represents one cell's complete transcriptome. This reveals cellular heterogeneity that's completely hidden in bulk RNA-seq—you can discover rare cell types, transitional states, and cell-to-cell variability that bulk sequencing averages away. For example, in brain tissue, single-cell RNA-seq can distinguish dozens of neuronal subtypes, glial populations, and vascular cells that all look identical when bulk-sequenced. [Source: Microbe Notes. Single Cell Sequencing](https://microbenotes.com/single-cell-sequencing/).
 
 The output is a **cell-by-gene matrix**: each row is a cell, each column is a gene, and each value is the expression level in that cell.
 
@@ -511,7 +512,7 @@ Data Integration:
 │ ATAC-seq:    ███████ (open chromatin)  │
 │ H3K27ac:     ███████ (active mark)     │
 │ H3K4me1:     ███████ (enhancer mark)   │
-│ RNA Pol II:  ─────── (not at enhancer) │
+│ RNA Pol II:  ███──── (often present)   │
 │ Gene 500kb:  ███████ (high expression) │
 └────────────────────────────────────────┘
            ↓
@@ -520,6 +521,7 @@ Data Integration:
     • Open chromatin = accessible
     • H3K27ac = active
     • H3K4me1 = enhancer identity
+    • Pol II = often bound, makes eRNAs
     • Likely controls nearby gene
 
 Example: Identifying Polycomb-Repressed Gene
@@ -603,13 +605,13 @@ SNP in Enhancer (breaks TF2 site):
    DISEASE
 
 Example: Type 2 Diabetes GWAS hits
-• Most are in pancreatic islet enhancers
-• Reduce insulin gene expression by 10-20%
+• Enriched in pancreatic islet enhancers
+• Can disrupt TF binding and enhancer activity
 • Small effect per variant
 • But 100+ variants add up → disease risk
 ```
 
-For example, many type 2 diabetes risk variants are in enhancers that control pancreatic beta-cell genes. The variants don't break the genes—they just turn down the volume, reducing insulin production slightly. Over time, that small reduction contributes to disease risk.
+For example, type 2 diabetes risk variants are enriched in enhancers that are active in pancreatic islets, and some of them disrupt transcription factor binding and enhancer activity ([Pasquali et al. 2014, Nature Genetics](https://doi.org/10.1038/ng.2870)). The variants don't break the genes—they change how strongly the genes are expressed. Over time, many small changes like this contribute to disease risk.
 
 Understanding gene regulation is also essential for interpreting rare variants. If you find a de novo variant in a patient and it's in a conserved non-coding region marked by H3K27ac, there's a good chance it's disrupting an enhancer. Functional validation (using reporter assays or CRISPR deletion of the enhancer) can confirm whether the variant is causal.
 

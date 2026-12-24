@@ -117,7 +117,7 @@ Output: List of associated loci
 
 Most variants show no difference—they're just random noise. But some variants pop up significantly more often in people with diabetes. Those are your association signals.
 
-GWAS typically identifies dozens to hundreds of genomic regions (called **loci**) associated with a trait. For example, the largest GWAS of type 2 diabetes to date found over 600 risk loci across 1.4 million participants ([Suzuki et al. 2024, Nature](https://www.nature.com/articles/s41586-024-07019-6)). Each individual locus has a tiny effect—maybe increasing disease risk by 5% or 10%—but together they point to biological pathways involved in insulin secretion, glucose metabolism, and pancreatic beta-cell function.
+GWAS typically identifies dozens to hundreds of genomic regions (called **loci**) associated with a trait. For example, the largest GWAS of type 2 diabetes to date found over 600 risk loci across 2.5 million participants ([Suzuki et al. 2024, Nature](https://www.nature.com/articles/s41586-024-07019-6)). Each individual locus has a tiny effect—maybe increasing disease risk by 5% or 10%—but together they point to biological pathways involved in insulin secretion, glucose metabolism, and pancreatic beta-cell function.
 
 ### What GWAS tells you
 
@@ -210,7 +210,7 @@ Step 4: Statistical test
 Step 5: Multiple testing correction
 └─ Genome-wide significance: p < 2.5×10⁻⁶ (20,000 genes)
 
-Output: Ranked list of intolerant genes
+Output: Ranked list of candidate risk genes
 ```
 
 Let's say you're studying autism. You sequence the exomes of 10,000 individuals with autism and 10,000 unaffected controls. For every gene, you count how many people carry a loss-of-function (LoF) mutation—nonsense, frameshift, or splice-site variants that knock out the gene.
@@ -239,27 +239,32 @@ Burden tests are especially powerful for:
 Burden test results are typically presented as a list of genes ranked by statistical significance:
 
 ```
-Example Burden Test Results (Autism)
-====================================
+Burden Test Results (Autism)
+============================
 
-Gene      Cases_LoF  Controls_LoF  Odds_Ratio  P-value      Interpretation
-------------------------------------------------------------------------------
-CHD8      35         2             18.5        1.2e-25      High-confidence risk gene
-SCN2A     28         3             9.8         4.5e-20      High-confidence risk gene
-SYNGAP1   22         1             23.1        8.1e-18      High-confidence risk gene
-GRIN2B    18         4             4.7         2.3e-10      Moderate-confidence
-SHANK3    15         2             7.8         6.7e-09      Moderate-confidence
-ADNP      12         1             12.5        3.2e-08      Suggestive
+LoF variants counted in the study, and the combined result per gene
 
-Interpretation thresholds:
-• p < 2.5×10⁻⁶: Genome-wide significant (Bonferroni for ~20K genes)
-• Odds ratio > 5: Strong effect size
-• Cases > 10: Sufficient observations for confidence
+          De novo LoF     LoF variants    LoF variants
+          in 6,430        in 5,556        in 8,809
+Gene      family cases    other cases     controls       FDR (q-value)
+----------------------------------------------------------------------
+CHD8      11              2               0              < 1e-14
+SCN2A     9               3               0              < 1e-14
+SYNGAP1   10              4               0              < 1e-14
+ADNP      9               3               0              < 1e-14
+GRIN2B    4               6               0              2.0e-08
+SHANK3    5               2               0              1.7e-07
 
-Source: Satterstrom et al. 2020, Cell
+How to read the table:
+• One statistical model (TADA) combines all of these counts with
+  damaging de novo missense variants and gene constraint
+• The study called a gene a risk gene at FDR ≤ 0.1
+• 102 genes passed, and these six are far below the threshold
+
+Source: Satterstrom et al. 2020, Cell (Table S2)
 ```
 
-These results tell you which genes are intolerant to mutation and likely play a key role in the disease.
+These results tell you which genes carry more damaging mutations in cases than expected and are therefore likely risk genes for the disease.
 
 ---
 
@@ -300,7 +305,8 @@ Schizophrenia: Integrated Genetic Architecture
 GWAS Findings (Common Variants)
 ├─ 287 genome-wide significant loci
 ├─ Each variant: OR 1.03-1.15 (3-15% risk increase)
-├─ Collectively: ~20% of liability variance explained
+├─ All common SNPs together: ~24% of liability variance
+├─ Genome-wide significant SNPs alone: ~2.4%
 ├─ Location: 95% non-coding (regulatory regions)
 └─ Mechanism: Fine-tune gene expression
    Source: Trubetskoy et al. 2022, Nature
@@ -331,7 +337,7 @@ Both common and rare variants converge on:
 → Neuronal development pathways
 ```
 
-Here's a concrete example. In **schizophrenia**, GWAS has identified 287 common risk loci that collectively explain about 20% of the genetic variance in liability ([Trubetskoy et al. 2022, Nature](https://www.nature.com/articles/s41586-022-04434-5)). Most of these variants are in non-coding regions and probably affect gene regulation. But whole-exome sequencing and burden tests have also found that ultra-rare LoF mutations in 10 genes—like *SETD1A* and *GRIN2A*—dramatically increase schizophrenia risk ([Singh et al. 2022, Nature](https://www.nature.com/articles/s41586-022-04556-w)). Each mutation is found in maybe 0.01% of cases, but when you carry one, your risk goes up 3-50 fold.
+Here's a concrete example. In **schizophrenia**, GWAS has identified 287 common risk loci ([Trubetskoy et al. 2022, Nature](https://www.nature.com/articles/s41586-022-04434-5)). All common SNPs together account for about 24% of the variance in liability in people of European ancestry, but the SNPs that reach genome-wide significance explain only about 2.4%. The rest of the signal is spread across many variants that are still too weak to detect one by one. Most of the associated variants are in non-coding regions and probably affect gene regulation. But whole-exome sequencing and burden tests have also found that ultra-rare LoF mutations in 10 genes—like *SETD1A* and *GRIN2A*—dramatically increase schizophrenia risk ([Singh et al. 2022, Nature](https://www.nature.com/articles/s41586-022-04556-w)). Each mutation is found in maybe 0.01% of cases, but when you carry one, your risk goes up 3-50 fold.
 
 So the full genetic architecture of schizophrenia includes:
 

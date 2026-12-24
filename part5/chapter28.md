@@ -135,10 +135,10 @@ Enhancers are short (50-1500 bp) sequences that serve as binding platforms for t
 
 | Property | Description | Example |
 |----------|-------------|---------|
-| **Distance-independent** | Can be 1 Mb away, upstream/downstream/intronic | *SHH* gene regulated by ZRS enhancer >1 Mb away |
+| **Distance-independent** | Can be 1 Mb away, upstream/downstream/intronic | *SHH* gene regulated by ZRS enhancer ~1 Mb away |
 | **Orientation-independent** | Work in both forward and reverse orientation | Unlike promoters which are directional |
 | **Combinatorial logic** | Require multiple TFs binding simultaneously | Muscle enhancers: MYOD + MEF2 + SRF |
-| **Cell-type specific** | Active only in cells expressing right TF combination | Neuron enhancers: NEUROD + REST + SOX |
+| **Cell-type specific** | Active only in cells expressing right TF combination | Neuron enhancers: NEUROD1 + SOX11 |
 | **H3K27ac marked** | Active enhancers have this histone acetylation | Universal signature across cell types |
 | **H3K4me1 marked** | All enhancers (active and poised) have this mark | Distinguishes enhancers from promoters |
 | **Produce eRNAs** | Active enhancers transcribe short enhancer RNAs | Bidirectional, unstable transcripts |
@@ -149,7 +149,7 @@ Enhancers are short (50-1500 bp) sequences that serve as binding platforms for t
 
 An enhancer can be 1 megabase away from its target gene. It doesn't matter if it's upstream, downstream, or even inside an intron. As long as it can physically contact the promoter via chromatin looping, it can activate transcription.
 
-For example, the *SHH* (sonic hedgehog) gene—essential for limb and brain development—is regulated by an enhancer called ZRS that's located over 1 million base pairs away. Mutations in ZRS cause polydactyly (extra fingers) in humans because the enhancer fails to properly activate *SHH* in developing limbs.
+For example, the *SHH* (sonic hedgehog) gene—essential for limb and brain development—is regulated by an enhancer called ZRS that's located about 1 million base pairs away. ZRS normally turns on *SHH* only at the back (posterior) edge of the developing limb bud. Point mutations in ZRS cause polydactyly (extra fingers) in humans, and mouse models show why: *SHH* is also turned on at the front (anterior) edge, where it should be off ([Lettice et al. 2003, Human Molecular Genetics](https://doi.org/10.1093/hmg/ddg180)).
 
 ### They integrate multiple signals
 
@@ -171,8 +171,8 @@ In Muscle Cells (all 3 factors present):
               ↓
     Gene TRANSCRIBED
 
-In Liver Cells (factors absent):
-    No MYOD, No MEF2, No SRF → Enhancer INACTIVE
+In Liver Cells (MYOD absent):
+    The set of factors is incomplete → Enhancer INACTIVE
               ↓
     No looping
               ↓
@@ -185,7 +185,7 @@ This is why the same DNA produces different cell types:
 • Different gene expression programs
 ```
 
-For example, muscle-specific enhancers require binding of **MYOD**, **MEF2**, and **SRF**. Neuron-specific enhancers need **NEUROD**, **REST**, and **SOX** factors. This combinatorial binding allows precise spatial and temporal control—muscle enhancers are active only in muscle cells because only muscle cells express the right combination of TFs.
+For example, muscle-specific enhancers require binding of **MYOD**, **MEF2**, and **SRF**. Neuron-specific enhancers use other factors, such as **NEUROD1** and **SOX11**. This combinatorial binding allows precise spatial and temporal control—muscle enhancers are active only in muscle cells because only muscle cells express the right combination of TFs. SRF, for example, is found in almost every cell type, but MYOD is not.
 
 ### They're marked by specific histone modifications
 
@@ -209,7 +209,7 @@ Enhancers are far away in linear DNA sequence, but they get physically close to 
 
 ![Osato 2019, bioRxiv](../assets/figures/Osato2019-bioRxiv-Fig1.jpg)
 
-**Figure: CTCF motif orientation determines chromatin loop formation**. *Panel A shows how enhancers and promoters are brought together through CTCF- and cohesin-mediated chromatin looping. The cohesin complex (orange ring) physically embraces DNA and extrudes loops until it encounters CTCF proteins (green = reverse orientation; red = forward orientation) bound at specific genomic sites. Transcription factors (TF, brown) bind to enhancers, which are marked by specific histone modifications (colored dots on nucleosomes). When an enhancer and promoter are brought into proximity by looping, gene transcription is activated. The lower schematic demonstrates that CTCF orientation matters: loops form preferentially when CTCF binding sites are in convergent orientation (forward facing reverse, indicated by red-green arrows pointing toward each other). Panel B illustrates the "single nearest gene association rule" showing how CTCF boundaries define regulatory domains. In the linear genome view (left), genes may be equidistant from an enhancer. However, the 3D chromatin structure (right) determines function: convergently oriented CTCF sites create a loop that brings the enhancer to a specific gene promoter, while genes outside this loop are excluded from regulation by that enhancer. The CTCF motif sequences (shown at bottom) reveal the asymmetric DNA-binding preference that enables directional loop formation. This convergent orientation rule is fundamental to proper genome organization—over 90% of chromatin loops occur at convergent CTCF sites. Source: Osato, D. (2019). Discovery of biased orientations of human DNA motif sequences affecting enhancer-promoter interactions and transcription of genes. bioRxiv 290825. https://www.biorxiv.org/content/10.1101/290825v12.full. License: CC-BY 4.0.*
+**Figure: CTCF motif orientation determines chromatin loop formation**. *Panel A shows how enhancers and promoters are brought together through CTCF- and cohesin-mediated chromatin looping. The cohesin complex (orange ring) physically embraces DNA and extrudes loops until it encounters CTCF proteins (green = reverse orientation; red = forward orientation) bound at specific genomic sites. Transcription factors (TF, brown) bind to enhancers, which are marked by specific histone modifications (colored dots on nucleosomes). When an enhancer and promoter are brought into proximity by looping, gene transcription is activated. The lower schematic demonstrates that CTCF orientation matters: loops form preferentially when CTCF binding sites are in convergent orientation (forward facing reverse, indicated by red-green arrows pointing toward each other). Panel B illustrates the "single nearest gene association rule" showing how CTCF boundaries define regulatory domains. In the linear genome view (left), genes may be equidistant from an enhancer. However, the 3D chromatin structure (right) determines function: convergently oriented CTCF sites create a loop that brings the enhancer to a specific gene promoter, while genes outside this loop are excluded from regulation by that enhancer. The CTCF motif sequences (shown at bottom) reveal the asymmetric DNA-binding preference that enables directional loop formation. This convergent orientation rule is fundamental to proper genome organization—over 90% of chromatin loops occur at convergent CTCF sites. Source: Osato, N. (2019). Discovery of biased orientation of human DNA motif sequences affecting enhancer-promoter interactions and transcription of genes. bioRxiv 290825. https://www.biorxiv.org/content/10.1101/290825v12.full. License: CC-BY 4.0.*
 
 ```
 Components of Chromatin Architecture:
@@ -287,7 +287,7 @@ A classic example: in some T-cell leukemias, a rearrangement brings a super-enha
 
 ### A real example: IGF2/H19 imprinting
 
-The IGF2/H19 locus provides a beautiful example of how 3D chromatin architecture controls gene expression (see Figure above). This locus contains two genes—*IGF2* (insulin-like growth factor 2) and *H19* (a long noncoding RNA)—that are regulated by genomic imprinting, meaning they're expressed differently depending on whether they came from mom or dad.
+The IGF2/H19 locus provides a beautiful example of how 3D chromatin architecture controls gene expression (see the figure at the end of this section). This locus contains two genes—*IGF2* (insulin-like growth factor 2) and *H19* (a long noncoding RNA)—that are regulated by genomic imprinting, meaning they're expressed differently depending on whether they came from mom or dad.
 
 Both genes share the same distal enhancer, but CTCF-mediated looping determines which gene gets activated:
 
@@ -318,7 +318,7 @@ Chromatin loops are dynamic. They form and dissolve in response to developmental
 
 ![Merkenschlager & Odom 2013, Cell](../assets/figures/Merkenschlager2013-Cell-Fig1.png)
 
-**Figure: 3D chromatin architecture brings distant regulatory elements together at the IGF2/H19 locus**. *The imprinted IGF2/H19 locus illustrates how chromatin loops create functional regulatory neighborhoods. In the linear genome (bottom), the IGF2 and H19 promoters (dark blue) are separated by a differentially methylated region (DMR, red insulator) and a distal enhancer (light blue). The 3D organization differs between parental alleles: On the paternal allele (left loop), the DMR is methylated and CTCF cannot bind, inactivating the insulator. This allows the enhancer to loop to and activate the IGF2 promoter through cohesin-mediated contacts (indicated by Mediator and Nipbl-cohesin complexes, yellow dots). On the maternal allele (right loop), the unmethylated DMR binds CTCF, which blocks enhancer-IGF2 communication. Instead, CTCF creates an insulated boundary that redirects the enhancer to activate H19, silencing IGF2. The loops are stabilized by cohesin complexes (gray circles representing nucleosomes with chromatin marks) that physically hold enhancers and promoters together in 3D space. This demonstrates how chromatin architecture—not just DNA sequence—determines which genes are expressed. Source: Merkenschlager, M. & Odom, D.T. (2013). CTCF and Cohesin: Linking Gene Regulatory Elements with Their Targets. [Cell 152(6):1285-1297](https://www.cell.com/cell/fulltext/S0092-8674(13)00218-3).*
+**Figure: 3D chromatin architecture brings distant regulatory elements together at the IGF2/H19 locus**. *The imprinted IGF2/H19 locus illustrates how chromatin loops create functional regulatory neighborhoods. In the linear genome (box at bottom left), the IGF2 and H19 promoters (green arrows) are separated by a differentially methylated region (DMR, red insulator), and the distal enhancer they share (blue box) lies beyond H19. The 3D organization differs between parental alleles: On the paternal allele (left loop), the DMR is methylated and CTCF cannot bind, inactivating the insulator. This allows the enhancer to loop to and activate the IGF2 promoter through contacts held by Mediator, Nipbl, and cohesin. Yellow circles are transcription factors. On the maternal allele (right loop), the unmethylated DMR binds CTCF, which blocks enhancer-IGF2 communication. Instead, CTCF creates an insulated boundary that redirects the enhancer to activate H19, silencing IGF2. Cohesin helps hold enhancers and promoters together in 3D space. Gray circles are nucleosomes, and the small flags on them are chromatin marks. This demonstrates how chromatin architecture—not just DNA sequence—determines which genes are expressed. Source: Merkenschlager, M. & Odom, D.T. (2013). CTCF and Cohesin: Linking Gene Regulatory Elements with Their Targets. [Cell 152(6):1285-1297](https://www.cell.com/cell/fulltext/S0092-8674(13)00218-3).*
 
 ---
 
