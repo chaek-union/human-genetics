@@ -1,49 +1,49 @@
 # Summary
 
 * [Introduction](README.md)
-* [Getting started](getting-started.md)
+* [Getting Started](getting-started.md)
 
-## Part 1. The Human Genome Project and NGS
+## Part 1. The Human Genome Project and Next-Generation Sequencing
 * [Introduction](part1/introduction.md)
 * [Chapter 1. The Human Genome Project](part1/chapter1.md)
-* [Chapter 2. T2T Genome Project](part1/chapter2.md)
-* [Chapter 3. CHM13 Cell Line](part1/chapter3.md)
-* [Chapter 4. Human Pangenome Reference Consortium](part1/chapter4.md)
-* [Chapter 5. Next-Generation Sequencing](part1/chapter5.md)
-* [Chapter 6. NGS Application](part1/chapter6.md)
-* [Chapter 7. Annotation & Database](part1/chapter7.md)
+* [Chapter 2. The Telomere-to-Telomere Genome Project](part1/chapter2.md)
+* [Chapter 3. The CHM13 Cell Line](part1/chapter3.md)
+* [Chapter 4. From Single Reference to Pangenome](part1/chapter4.md)
+* [Chapter 5. The Emergence of Next-Generation Sequencing Technologies](part1/chapter5.md)
+* [Chapter 6. NGS Applications in Genomics](part1/chapter6.md)
+* [Chapter 7. Annotation and Databases for Genetic Variants](part1/chapter7.md)
 
-## Part 2. Mendelian Genetics in NGS
+## Part 2. Mendelian Genetics in Next-Generation Sequencing
 * [Introduction](part2/introduction.md)
-* [Chapter 8. Genetic Variant](part2/chapter8.md)
-* [Chapter 9. Transmission](part2/chapter9.md)
-* [Chapter 10. Dominant Allele](part2/chapter10.md)
+* [Chapter 8. Genetic Variants](part2/chapter8.md)
+* [Chapter 9. Transmission: How Variants Pass Through Generations](part2/chapter9.md)
+* [Chapter 10. Dominant Alleles in Human Disorders](part2/chapter10.md)
 * [Chapter 11. Haploinsufficiency](part2/chapter11.md)
-* [Chapter 12. Recessive Allele](part2/chapter12.md)
-* [Chapter 13. Structural Variation](part2/chapter13.md)
+* [Chapter 12. Recessive Alleles in Human Disorders](part2/chapter12.md)
+* [Chapter 13. Structural Variation in Human Genomes](part2/chapter13.md)
 
-## Part 3. Polygenic and Genetic Architecture
+## Part 3. Polygenic Genetics and Complex Traits
 * [Introduction](part3/introduction.md)
-* [Chapter 14. Additive and Dominant Allele](part3/chapter14.md)
-* [Chapter 15. Polygenic Model](part3/chapter15.md)
+* [Chapter 14. Additive and Dominant Alleles](part3/chapter14.md)
+* [Chapter 15. Polygenic Models of Traits](part3/chapter15.md)
 * [Chapter 16. Heritability](part3/chapter16.md)
-* [Chapter 17. Partioned Variance](part3/chapter17.md)
-* [Chapter 18. GWAS](part3/chapter18.md)
-* [Chapter 19. Genetic Architecture](part3/chapter19.md)
+* [Chapter 17. Partitioned Variance: Learn from Real-World Examples](part3/chapter17.md)
+* [Chapter 18. Introduction to Genome-Wide Association Studies](part3/chapter18.md)
+* [Chapter 19. Genetic Architecture of Traits and Disorders](part3/chapter19.md)
 
-## Part 4. Recombination, Linkage and Population
+## Part 4. Recombination, Linkage, and Population Genetics
 * [Introduction](part4/introduction.md)
 * [Chapter 20. Allele Frequency](part4/chapter20.md)
 * [Chapter 21. Population Structure](part4/chapter21.md)
-* [Chapter 22. Discovery of Linkage](part4/chapter22.md)
-* [Chapter 23. Linkage in NGS era](part4/chapter23.md)
-* [Chapter 24. Data Type for Alleles and Population](part4/chapter24.md)
+* [Chapter 22. From Mendel to Morgan: Discovery of Linkage](part4/chapter22.md)
+* [Chapter 23. Recombination, Linkage, and Haplotypes](part4/chapter23.md)
+* [Chapter 24. Data Types for Alleles and Populations](part4/chapter24.md)
 
-## Part 5. Variant to System
+## Part 5. From Variant to System
 * [Introduction](part5/introduction.md)
-* [Chapter 25. Forward Genetics](part5/chapter25.md)
-* [Chapter 26. Reverse Genetics](part5/chapter26.md)
-* [Chapter 27. CRISPRa in human disorder](part5/chapter27.md)
-* [Chapter 28. Gene Regulation](part5/chapter28.md)
-* [Chapter 29. Methods and Applications](part5/chapter29.md)
-* [Chapter 30. QTL](part5/chapter30.md)
+* [Chapter 25. Forward Genetics: From Phenotype to Gene](part5/chapter25.md)
+* [Chapter 26. Reverse Genetics: From Gene to Function](part5/chapter26.md)
+* [Chapter 27. CRISPRa Therapy for SCN2A Haploinsufficiency](part5/chapter27.md)
+* [Chapter 28. Gene Regulation: How Cells Read the Same Book Differently](part5/chapter28.md)
+* [Chapter 29. Gene Regulation: Methods and Applications](part5/chapter29.md)
+* [Chapter 30. QTLs: Connecting Alleles to Molecular Traits](part5/chapter30.md)

@@ -8,7 +8,7 @@ Genetic variation is observed in individuals, but its meaning emerges only when 
 
 To describe how common or rare a variant is, geneticists use the concept of **allele frequency**. It's a simple idea—what proportion of all copies of a gene carry this particular variant?—but it turns out to be remarkably powerful. Allele frequency tells us about evolutionary history, disease risk, and population structure all at once.
 
-Recent large-scale genome analyses have given us an unprecedented view of allele frequency. **141,456 people** from diverse populations were sequenced in the gnomAD database, cataloging hundreds of millions of variants ([Karczewski et al. 2020, Nature](https://www.nature.com/articles/s41586-020-2308-7)). This dataset is large enough to detect variants that appear in only one or two people out of hundreds of thousands. It's revolutionized how we think about genetic variation.
+Recent large-scale genome analyses have given us an unprecedented view of allele frequency. **141,456 people** from diverse populations were sequenced in the gnomAD database, cataloging hundreds of millions of variants ([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)). This dataset is large enough to detect variants that appear in only one or two people out of hundreds of thousands. It's revolutionized how we think about genetic variation.
 
 Let's start with the basics and build up to why this matters.
 
@@ -74,7 +74,7 @@ The animation below applies this rule to 20 simulated people, then to the single
 
 ## Minor Allele Frequency (MAF)
 
-At most positions in the genome, we find two alleles in the population. One is more common—we call this the **major allele**. The other is less common—the **minor allele**. The frequency of the minor allele is called the **Minor Allele Frequency (MAF)**.
+At most positions in the genome, we find two alleles in the population. One is more common—we call this the **major allele**. The other is less common—the **minor allele**. The frequency of the minor allele is called the **minor allele frequency (MAF)**.
 
 For example, suppose at a certain position:
 - 92% of alleles are A (the major allele)
@@ -98,23 +98,23 @@ Multiple classification systems exist in the literature, reflecting different re
 
 | Study | Common | Low-frequency | Rare | Ultra-rare/Singleton |
 |-------|--------|---------------|------|----------------------|
-| **1000 Genomes ([Byrska-Bishop et al. 2022, Cell](https://www.cell.com/cell/fulltext/S0092-8674(22)00991-6))** | AF > 1% | - | AF ≤ 1% (excluding singletons) | Singletons (AC = 1) |
-| **Schizophrenia genetics ([Akingbuwa et al. 2022, Mol Psychiatry](https://www.nature.com/articles/s41380-022-01621-8))** | MAF > 1% | - | AF < 0.1% (excluding singletons) | Singletons only |
-| **Gene expression heritability ([Hernandez et al. 2019, Nat Genet](https://www.nature.com/articles/s41588-019-0487-7))** | - | - | - | Singletons; gnomAD MAF < 0.01% |
-| **AD/dementia GWAS ([Andrews et al. 2023, EBioMedicine](https://doi.org/10.1016/j.ebiom.2023.104511))** | MAF > 5% | 1-5% | 0.1-1% | MAF < 0.1% |
-| **COVID-19 severity ([Fallerini et al. 2021, Hum Genet](https://link.springer.com/article/10.1007/s00439-021-02397-7))** | MAF ≥ 5% | 1% ≤ MAF < 5% | 0.1% ≤ MAF < 1% | MAF < 0.1% |
+| **1000 Genomes ([Byrska-Bishop et al. 2022, Cell](https://doi.org/10.1016/j.cell.2022.08.004))** | AF > 1% | – | AF ≤ 1% (excluding singletons) | Singletons (AC = 1) |
+| **Schizophrenia genetics ([Akingbuwa et al. 2022, Molecular Psychiatry](https://doi.org/10.1038/s41380-022-01621-8))** | MAF > 1% | – | AF < 0.1% (excluding singletons) | Singletons only |
+| **Gene expression heritability ([Hernandez et al. 2019, Nature Genetics](https://doi.org/10.1038/s41588-019-0487-7))** | – | – | – | Singletons; gnomAD MAF < 0.01% |
+| **AD/dementia GWAS ([Andrews et al. 2023, EBioMedicine](https://doi.org/10.1016/j.ebiom.2023.104511))** | MAF > 5% | 1–5% | 0.1–1% | MAF < 0.1% |
+| **COVID-19 severity ([Fallerini et al. 2021, Human Genetics](https://doi.org/10.1007/s00439-021-02397-7))** | MAF ≥ 5% | 1% ≤ MAF < 5% | 0.1% ≤ MAF < 1% | MAF < 0.1% |
 
-**Key observation**: As noted in a comprehensive review, "the threshold of MAF in rare variants has not yet been clearly defined" and varies between 0.1% and 5% across studies ([Momozawa & Mizukami 2021, J Hum Genet](https://www.nature.com/articles/s10038-020-00845-2)). The cutoffs are somewhat arbitrary and should be chosen based on the specific research question, disease penetrance, and available sample size.
+**Key observation**: As noted in a comprehensive review, "the threshold of MAF in rare variants has not yet been clearly defined" and varies between 0.1% and 5% across studies ([Momozawa & Mizukami 2021, Journal of Human Genetics](https://doi.org/10.1038/s10038-020-00845-2)). The cutoffs are somewhat arbitrary and should be chosen based on the specific research question, disease penetrance, and available sample size.
 
 ### Why Do Cutoffs Vary?
 
 The variation in frequency thresholds reflects different research priorities:
 
-**Disease-specific considerations**: For highly penetrant neuropsychiatric disorders, researchers often focus on ultra-rare variants or singletons that likely represent recent, highly deleterious mutations. In schizophrenia genetics, ultra-rare variants (singletons only) showed the strongest association with disease, while "rare" variants (AF < 0.1% excluding singletons) showed no significant enrichment ([Akingbuwa et al. 2022, Mol Psychiatry](https://www.nature.com/articles/s41380-022-01621-8)). This suggests that the most deleterious variants are truly ultra-rare, supporting stringent thresholds for some disorders.
+**Disease-specific considerations**: For highly penetrant neuropsychiatric disorders, researchers often focus on ultra-rare variants or singletons that likely represent recent, highly deleterious mutations. In schizophrenia genetics, ultra-rare variants (singletons only) showed the strongest association with disease, while "rare" variants (AF < 0.1% excluding singletons) showed no significant enrichment ([Akingbuwa et al. 2022, Molecular Psychiatry](https://doi.org/10.1038/s41380-022-01621-8)). This suggests that the most deleterious variants are truly ultra-rare, supporting stringent thresholds for some disorders.
 
-**Methodological and technological constraints**: Cutoffs can differ even within one paper. When the 1000 Genomes Project was resequenced at high coverage (30X), the authors sorted the discovered variants into singletons, rare (AF ≤ 1%), and common (AF > 1%). To test imputation in the same paper, they used very rare (MAF < 0.5%), rare (0.5% ≤ MAF < 5%), and common (MAF ≥ 5%) ([Byrska-Bishop et al. 2022, Cell](https://www.cell.com/cell/fulltext/S0092-8674(22)00991-6)). Array-based GWAS historically focused on MAF > 5% due to imputation limitations, while whole-genome sequencing enables finer distinctions.
+**Methodological and technological constraints**: Cutoffs can differ even within one paper. When the 1000 Genomes Project was resequenced at high coverage (30×), the authors sorted the discovered variants into singletons, rare (AF ≤ 1%), and common (AF > 1%). To test imputation in the same paper, they used very rare (MAF < 0.5%), rare (0.5% ≤ MAF < 5%), and common (MAF ≥ 5%) ([Byrska-Bishop et al. 2022, Cell](https://doi.org/10.1016/j.cell.2022.08.004)). Array-based GWAS historically focused on MAF > 5% due to imputation limitations, while whole-genome sequencing enables finer distinctions.
 
-**Statistical and biological considerations**: Studies examining gene expression found that 90% of singleton heritability derives from variants with population frequency < 0.01% in gnomAD ([Hernandez et al. 2019, Nat Genet](https://www.nature.com/articles/s41588-019-0487-7)). This suggests that functionally important regulatory variants are kept at extremely low frequencies by selection, motivating even stricter definitions of "ultra-rare" for specific biological questions.
+**Statistical and biological considerations**: Studies examining gene expression found that 90% of singleton heritability derives from variants with population frequency < 0.01% in gnomAD ([Hernandez et al. 2019, Nature Genetics](https://doi.org/10.1038/s41588-019-0487-7)). This suggests that functionally important regulatory variants are kept at extremely low frequencies by selection, motivating even stricter definitions of "ultra-rare" for specific biological questions.
 
 When reading genetic studies, always check how the authors define their frequency categories—it matters for interpretation.
 
@@ -125,18 +125,18 @@ Despite variation in exact thresholds, most studies follow this general pattern:
 | Category | Typical MAF Range | Typical Allele Age | Selection Pattern | Study Implications |
 |----------|-------------------|-------------------|-------------------|-------------------|
 | **Common** | > 5% | Thousands to tens of thousands of years | Usually neutral or weakly selected | Useful for GWAS; high statistical power |
-| **Low-frequency** | 1-5% | Intermediate | Mild selection or recent spread | Moderate power; specialized designs needed |
-| **Rare** | 0.1-1% (or < 1%) | Recent (hundreds to thousands of years) | Often under purifying selection; may be functional | Large effects but hard to study; low power |
+| **Low-frequency** | 1–5% | Intermediate | Mild selection or recent spread | Moderate power; specialized designs needed |
+| **Rare** | 0.1–1% (or < 1%) | Recent (hundreds to thousands of years) | Often under purifying selection; may be functional | Large effects but hard to study; low power |
 | **Ultra-rare** | < 0.1% | Very recent | Strong selection; often deleterious | Detected mainly by sequencing; often private |
-| **Private (singletons)** | ~0% | Very recent (1-10 generations); often *de novo* | Not yet filtered by selection | Uncertain significance; most will be lost |
+| **Private (singletons)** | ~0% | Very recent (1–10 generations); often *de novo* | Not yet filtered by selection | Uncertain significance; most will be lost |
 
 ### Key Insights by Category
 
 **Common variants** have persisted through many generations because they don't harm fitness much. Most are in non-coding regions or have minimal functional impact. They're old enough that selection has had plenty of time to act—if they were harmful, they'd be gone by now. Their high frequency makes them ideal for GWAS, where you need many people carrying the variant to detect associations.
 
-**Rare variants** tell a different story. Here's a striking pattern from the gnomAD data: when loss-of-function variants were examined—mutations that completely break a gene by introducing a premature stop codon or disrupting splicing—most were found to be **singletons** ([Karczewski et al. 2020, Nature](https://www.nature.com/articles/s41586-020-2308-7)). Each variant appeared in only one person out of 141,456. Why? Because breaking an important gene reduces fitness, and natural selection removes these variants before they can spread. Rare variants are often functional and frequently deleterious—they're kept rare by selection constantly pushing them down.
+**Rare variants** tell a different story. Here's a striking pattern from the gnomAD data: when loss-of-function variants were examined—mutations that completely break a gene by introducing a premature stop codon or disrupting splicing—most were found to be **singletons** ([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)). Each variant appeared in only one person out of 141,456. Why? Because breaking an important gene reduces fitness, and natural selection removes these variants before they can spread. Rare variants are often functional and frequently deleterious—they're kept rare by selection constantly pushing them down.
 
-The definition of "rare" varies by context. For highly penetrant Mendelian diseases where even heterozygotes show symptoms, researchers often use stricter thresholds (MAF < 0.1% or even < 0.01%) to filter out benign variants ([Hall et al. 2018, Eur J Hum Genet](https://www.nature.com/articles/s41431-018-0169-4)). For complex diseases with reduced penetrance, more relaxed thresholds (MAF < 1% or < 5%) are common. The choice depends on the expected disease prevalence, penetrance, and genetic heterogeneity.
+The definition of "rare" varies by context. For highly penetrant Mendelian diseases where even heterozygotes show symptoms, researchers often use stricter thresholds (MAF < 0.1% or even < 0.01%) to filter out benign variants ([Hall et al. 2018, European Journal of Human Genetics](https://doi.org/10.1038/s41431-018-0169-4)). For complex diseases with reduced penetrance, more relaxed thresholds (MAF < 1% or < 5%) are common. The choice depends on the expected disease prevalence, penetrance, and genetic heterogeneity.
 
 **Private variants** are too new to tell us much about selection. They haven't been tested by evolutionary forces yet. Most arose recently—perhaps *de novo* in the individual, or inherited from a parent who got a new mutation. Most will disappear in the next few generations through random chance or selection, but a tiny fraction might persist or even spread if they happen to be neutral or beneficial.
 
@@ -180,13 +180,13 @@ Here's the critical relationship:
 
 If your selection coefficient is smaller than this threshold, the variant behaves like it's neutral—its fate is determined by random chance (genetic drift) rather than by selection.
 
-**In large populations:**
+**In large populations**:
 - Ne is large → 1/Ne is small
 - Even tiny fitness effects matter
 - Selection efficiently removes harmful variants
 - Few deleterious alleles persist
 
-**In small populations:**
+**In small populations**:
 - Ne is small → 1/Ne is large
 - Only large fitness effects overcome drift
 - Mildly harmful variants behave neutrally
@@ -200,51 +200,42 @@ The animation below starts with drift alone, as each generation copies randomly 
 
 </iframe>
 
-Human populations have moderate effective sizes (Ne ≈ 10,000-50,000, depending on ancestry), so selection can act on variants with effect sizes down to about 0.01-0.001%. But that still means many mildly deleterious variants persist at low frequency, drifting around until selection eventually removes them or they disappear by chance.
+Human populations have moderate effective sizes (Ne ≈ 10,000–50,000, depending on ancestry), so selection can act on variants with effect sizes down to about 0.01–0.001%. But that still means many mildly deleterious variants persist at low frequency, drifting around until selection eventually removes them or they disappear by chance.
 
-This explains why loss-of-function variants are overwhelmingly rare but not completely absent. They keep arising through mutation, and in a finite population, it takes time for selection to purge them. Some stick around for a few generations before disappearing. A few get lucky and drift to higher frequency before selection catches up.
+This explains why loss-of-function variants are overwhelmingly rare but not completely absent. They keep arising through mutation, and in a finite population, it takes time for selection to purge them. Some stick around for a few generations before disappearing. A few get lucky and drift to higher frequency before selection catches up. Both the minor allele frequency categories and the selection–drift threshold are summarized in Figure 20-1.
 
-![Figure 20-1. Minor allele frequency categories and the selection-versus-drift boundary](../assets/figures/chapter20_fig1_maf_selection_drift.png)
+![Minor allele frequency categories and the selection-versus-drift boundary](../assets/figures/chapter20_fig1_maf_selection_drift.png)
 
-**Figure 20-1. Minor allele frequency categories and the interplay of natural selection and genetic drift.** (a) Log-scale overview of the five minor allele frequency (MAF) categories spanning from an illustrative singleton (one heterozygote in a gnomAD-sized sample of 141,456 people, or 1 of 282,912 alleles = 0.00035%) through ultra-rare (<0.1%), rare (0.1–1%), low-frequency (1–5%), and common variants (5–50%, typically thousands to tens of thousands of years old). Below, a separate qualitative ordering summarizes functional severity from nonsense variants (almost always rare; most loss-of-function variants in gnomAD are singletons, Karczewski et al. 2020) through missense to synonymous variants (often common). (b) Log-log selection–drift phase diagram plotting selection coefficient (s) against effective population size (Ne). Above s = 1/Ne (white), natural selection efficiently removes harmful alleles; below s = 1/Ne (light grey), genetic drift dominates. The shaded vertical band marks human Ne (10,000–50,000; threshold roughly 0.01%–0.001%, since 1/50,000 = 0.002%). Open squares mark the chapter's simulation parameters at s = 1%: Ne = 25 (1/25 = 4%, drift dominates) versus Ne = 5,000 (1/5,000 = 0.02%, selection dominates).
+**Figure 20-1. Minor allele frequency categories and the interplay of natural selection and genetic drift.** (a) Log-scale overview of the five minor allele frequency (MAF) categories spanning from an illustrative singleton (one heterozygote in a gnomAD-sized sample of 141,456 people, or 1 of 282,912 alleles = 0.00035%) through ultra-rare (<0.1%), rare (0.1–1%), low-frequency (1–5%), and common variants (5–50%, typically thousands to tens of thousands of years old). Below, a separate qualitative ordering summarizes functional severity from nonsense variants (almost always rare; most loss-of-function variants in gnomAD are singletons, [Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)) through missense to synonymous variants (often common). (b) Log-log selection–drift phase diagram plotting selection coefficient (s) against effective population size (Ne). Above s = 1/Ne (white), natural selection efficiently removes harmful alleles; below s = 1/Ne (light gray), genetic drift dominates. The shaded vertical band marks human Ne (10,000–50,000; threshold roughly 0.01%–0.001%, since 1/50,000 = 0.002%). Open squares mark the chapter's simulation parameters at s = 1%: Ne = 25 (1/25 = 4%, drift dominates) versus Ne = 5,000 (1/5,000 = 0.02%, selection dominates).
 
 ### The Allele Frequency-Effect Size Spectrum
 
-This inverse relationship between allele frequency and effect size creates a distinctive pattern in genetic disease. Variants across the genome occupy different positions along two dimensions: how common they are (minor allele frequency) and how much they affect disease risk (effect size).
+This inverse relationship between allele frequency and effect size creates a distinctive pattern in genetic disease. Variants across the genome occupy different positions along two dimensions: how common they are (minor allele frequency) and how much they affect disease risk (effect size), as illustrated for Alzheimer's disease (Figure 20-2).
 
-![Andrews2023-EBioMed-Fig1](../assets/figures/Andrews2023-EBioMed-Fig1.jpg)
+![Genetic architecture of Alzheimer's disease plotting minor allele frequency against effect size](../assets/figures/Andrews2023-EBioMed-Fig1.jpg)
 
-**Figure: Genetic architecture of Alzheimer's disease showing the relationship between allele frequency and effect size.** Variants are conceptualized along two dimensions: population minor allele frequency (x-axis, log scale) and effect size as odds ratio (y-axis, log scale). Highly penetrant mutations in APP, PSEN1, and PSEN2 causing autosomal dominant AD are extremely rare with large effect sizes, so they are drawn separately at the upper left, off the numeric axes. APOE genotypes show intermediate patterns with the APOE ε4/ε4 genotype at ~3% frequency conferring substantial risk (OR ~12). Most variants discovered by GWAS are common to low-frequency (MAF > 0.01) with small effect sizes (OR < 1.5). The gray shaded area marks the effect sizes that can be detected with 80% power at each frequency, from an effective sample size of 382,472 (upper edge) to 1 million (lower edge). This pattern reflects natural selection: variants with strong detrimental effects are kept rare by purifying selection, while common variants that have persisted must have weak or neutral effects on fitness. The same inverse relationship between frequency and effect size appears across many complex diseases. Source: Andrews, S.J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. EBioMedicine 90, 104511. https://doi.org/10.1016/j.ebiom.2023.104511. License: CC BY-NC-ND 4.0.
+**Figure 20-2. Genetic architecture of Alzheimer's disease showing the relationship between allele frequency and effect size.** Variants are conceptualized along two dimensions: population minor allele frequency (x-axis, log scale) and effect size as odds ratio (y-axis, log scale). Highly penetrant mutations in *APP*, *PSEN1*, and *PSEN2* causing autosomal dominant Alzheimer's disease are extremely rare with large effect sizes, so they are drawn separately at the upper left, off the numeric axes. *APOE* genotypes show intermediate patterns with the *APOE* ε4/ε4 genotype at ~3% frequency conferring substantial risk (OR ~12). Most variants discovered by GWAS are common to low-frequency (MAF > 0.01) with small effect sizes (OR < 1.5). The gray shaded area marks the effect sizes that can be detected with 80% power at each frequency, from an effective sample size of 382,472 (upper edge) to 1 million (lower edge). This pattern reflects natural selection: variants with strong detrimental effects are kept rare by purifying selection, while common variants that have persisted must have weak or neutral effects on fitness. The same inverse relationship between frequency and effect size appears across many complex diseases. Source: Andrews, S. J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. *EBioMedicine*, 90:104511 ([DOI](https://doi.org/10.1016/j.ebiom.2023.104511)). License: CC BY-NC-ND 4.0.
 
 ---
 
-## Summary
+## Looking Ahead
 
-**Allele frequency**—the proportion of a variant in a population—is the fundamental unit of population genetics. It's calculated simply (count variant alleles, divide by total alleles), but this single number encodes evolutionary history, functional impact, and disease risk.
+This chapter established *what* allele frequencies are and *why* they vary. But a critical question remains: why do the same variants have different frequencies in different populations?
 
-### Core Concepts
+The next chapter on **Population Structure** (Chapter 21) will explore how human history—migration, isolation, admixture—created frequency differences between populations. We'll learn to distinguish genetic ancestry from social categories, interpret principal component analysis (PCA) plots showing population relationships, and understand why population structure matters for genomic medicine.
 
-**Frequency categories** vary by study context, but generally span common (MAF > 5%), low-frequency (1-5%), rare (< 1%), and ultra-rare/private variants. These categories reflect variant age and selection history: common variants are old and survived selection, rare variants are recent and often functional, private variants are brand new and untested by evolution.
+Then we'll see how variants don't just vary in frequency—they travel together on chromosomes. **From Mendel to Morgan: Discovery of Linkage** (Chapter 22) and **Recombination, Linkage, and Haplotypes** (Chapter 23) will explain how physical proximity creates correlations between variants, how recombination breaks these correlations, and how haplotypes—blocks of variants inherited together—record this history.
 
-**Selection shapes frequency**: The gnomAD dataset revealed that loss-of-function variants are overwhelmingly singletons—direct evidence of purifying selection removing harmful mutations. The inverse relationship between effect size and frequency appears across diseases: variants that strongly affect fitness cannot reach high frequency.
-
-**Population size modulates selection efficiency**: In large populations like humans (Ne ≈ 10,000-50,000), even mildly deleterious variants face selection pressure. But drift still matters—many rare variants persist temporarily before selection removes them or chance makes them disappear.
-
-### Why This Matters
-
-Allele frequency is essential for:
-- **Variant interpretation**: Distinguishing pathogenic mutations (rare) from benign polymorphisms (common)
-- **Study design**: Powering GWAS (need common variants) versus rare variant studies (need large samples)
-- **Understanding disease architecture**: Common variants explain much heritability despite small individual effects
-
-### Looking Ahead
-
-This chapter established *what* allele frequencies are and *why* they vary. But a critical question remains: why do the same variants have different frequencies in different populations? 
-
-The next chapter on **Population Structure** will explore how human history—migration, isolation, admixture—created frequency differences between populations. We'll learn to distinguish genetic ancestry from social categories, interpret PCA plots showing population relationships, and understand why population structure matters for genomic medicine.
-
-Then we'll see how variants don't just vary in frequency—they travel together on chromosomes. **Linkage and Recombination** will explain how physical proximity creates correlations between variants, how recombination breaks these correlations, and how haplotypes—blocks of variants inherited together—record this history.
-
-Finally, we'll learn to work with this data. **VCF format** encodes allele frequencies, genotypes, and annotations in a standardized way, making modern population-scale genomics possible.
+Finally, we'll learn to work with this data. **Variant Call Format (VCF)** (Chapter 24) encodes allele frequencies, genotypes, and annotations in a standardized way, making modern population-scale genomics possible.
 
 Allele frequency is where population genetics begins. Get comfortable with it—you'll see it in every chapter that follows.
+
+---
+
+## Key Takeaways
+
+- **Allele frequency counts chromosomes, not people**: Because humans are diploid, allele frequency equals the number of variant alleles divided by twice the number of individuals (each heterozygote contributes 1 copy and each homozygote contributes 2).
+- **Frequency categories reflect variant age and study context**: Although cutoffs vary across studies, variants generally span common (MAF > 5%, old and neutral or weakly selected), low-frequency (1–5%), rare (< 1%, recent and often functional), and ultra-rare or private singletons (brand new and untested by selection).
+- **Purifying selection links functional severity to rarity**: In gnomAD, most loss-of-function variants appear as singletons, and across complex diseases such as Alzheimer's disease, variants with large deleterious effects are kept rare while common variants have small individual effects.
+- **Effective population size sets the boundary between selection and drift**: Selection efficiently removes deleterious alleles only when s > 1/Ne; in human populations (Ne ≈ 10,000–50,000), strongly harmful variants are purged, whereas mildly deleterious alleles can drift at low frequency before disappearing.
+- **Population frequency guides both clinical interpretation and study design**: Allele frequencies help separate rare pathogenic variants from common benign polymorphisms, determine power for GWAS versus rare-variant sequencing studies, and explain how common variants can collectively drive complex trait heritability.

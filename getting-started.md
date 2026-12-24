@@ -1,16 +1,16 @@
 # Getting Started
 
-## Why I wrote this book for undergraduate students
+## Why I Wrote This Book for Undergraduate Students
 
 If you learned genetics in Korean high school, you probably remember learning about "유전자" (gene) when studying Mendel's pea plant experiments. Later, you might have encountered "대립유전자" (allele) and thought, "Isn't that just another type of 유전자?" This confusion isn't your fault—it's a symptom of how biological concepts have evolved faster than the language we use to teach them. The two Korean terms sound like they're related (one just has 대립- added to the front), but they actually refer to completely different biological concepts. A gene is a functional unit of DNA that codes for a protein or RNA, like a recipe in a cookbook. An allele is a specific sequence variant at a position in your genome, like having version A versus version B of that recipe. The distinction matters profoundly when you move from textbook exercises to real research.
 
-Many of you will graduate and enter research labs and companies where you'll analyze NGS (Next-Generation Sequencing) data. There, you'll encounter terms like "genetic variants," "allele frequencies," and "SNVs"—concepts that seem disconnected from what your textbooks taught. This gap exists because both high school and university textbooks often teach genetics from perspectives developed decades ago, while modern genomics operates with fundamentally different frameworks. But this disconnect reveals something deeper about how science actually works: it is not about memorizing terms, but about *how our perspectives evolve*. Biology has advanced not because new words were invented, but because scientists began to *see the same phenomena differently*.
+Many of you will graduate and enter research labs and companies where you'll analyze next-generation sequencing (NGS) data. There, you'll encounter terms like "genetic variants," "allele frequencies," and "single-nucleotide variants (SNVs)"—concepts that seem disconnected from what your textbooks taught. This gap exists because both high school and university textbooks often teach genetics from perspectives developed decades ago, while modern genomics operates with fundamentally different frameworks. But this disconnect reveals something deeper about how science actually works: it is not about memorizing terms, but about *how our perspectives evolve*. Biology has advanced not because new words were invented, but because scientists began to *see the same phenomena differently*.
 
 Genetics shows this transformation more clearly than perhaps any other field. Over the past 150 years, what we now call an "allele" evolved from an invisible "factor" to a measurable genetic variant. Each generation of discovery didn't erase the previous one—it *expanded* what "allele" could mean, revealing new layers of how inheritance actually works.
 
 Consider what Mendel himself wrote in 1866. In his original German paper, he never used words like "gene" or "allele." Instead, he wrote about *Factoren*—factors:
 
-> *"Wir müssen es daher als nothwendig erachten, dass auch bei Erzeugung der constanten Formen an der Hybridpflanze vollkommen gleiche Factoren zusammenwirken." Mendel, G. (1866). Versuche über Pflanzenhybriden. Verhandlungen des naturforschenden Vereines in Brünn, Bd. IV, 3-47."*
+> *"Wir müssen es daher als nothwendig erachten, dass auch bei Erzeugung der constanten Formen an der Hybridpflanze vollkommen gleiche Factoren zusammenwirken." Mendel, G. (1866). Versuche über Pflanzenhybriden. Verhandlungen des naturforschenden Vereines in Brünn, Bd. IV, 3–47.*
 >
 > (We must therefore consider it necessary that perfectly equal factors also work together in the production of the constant forms on the hybrid plant.)
 
@@ -38,7 +38,7 @@ Science advances when perspectives evolve—and your own research may one day be
 
 ---
 
-## From consuming knowledge to creating it
+## From Consuming Knowledge to Creating It
 
 The confusion between "gene" and "allele" isn't just a translation problem—it reflects something deeper about how biological knowledge evolves. Every generation of scientists inherits not only data, but also a **paradigm**: a shared framework for interpreting the world. A paradigm defines what counts as a meaningful question, what methods are trusted, and what kinds of explanations make sense.
 
@@ -57,7 +57,7 @@ Your scientific journey begins not with knowing all the answers, but with learni
 
 ---
 
-## Why this course feels different
+## Why This Course Feels Different
 
 Some students tell me this course feels too computational or mathematical for biology. They're right—and that reflects how genetics itself has transformed. When I was a student in the early 2000s, understanding genetics meant knowing key mechanisms: how transcription works, how proteins fold, how genes regulate cell behavior. Today, the questions have fundamentally changed. We don't ask "What does this gene do?" but "How do thousands of genetic variants collectively influence disease risk?" We don't just describe what genes are expressed, but build models to predict expression patterns from DNA sequence using machine learning.
 
@@ -95,11 +95,11 @@ Not all papers serve the same purpose. Recognizing the type helps you approach i
 
 5. **Avoid secondary sources for cutting-edge genomics.** For the latest genomic and genetic research, **Korean-language resources simply don't exist**—not on Naver, not on Tistory blogs, not even in translated news articles. These sources are often outdated, oversimplified, or outright incorrect. If you're serious about understanding current research, you must read the original English papers.
 
-6. **Wikipedia vs. research papers.** Wikipedia offers consensus knowledge—a stable background. Papers reflect active discovery—sometimes uncertain or even contradictory. The difference between them is what makes science dynamic.
+6. **Wikipedia vs research papers.** Wikipedia offers consensus knowledge—a stable background. Papers reflect active discovery—sometimes uncertain or even contradictory. The difference between them is what makes science dynamic.
 
 7. **Annotate as you read.** Write short notes in the margins or keep a glossary of terms. Over time, you'll build your own understanding of the field's language.
 
-8. **Check citation formats.** *et al.* means *"and others."* It's used to cite studies with multiple authors, e.g., *Kim et al. (2024)*. When you write, always include the year and keep the format consistent.
+8. **Check citation formats.** *et al.* means "and others." It's used to cite studies with multiple authors, e.g., Kim et al. (2024). When you write, always include the year and keep the format consistent.
 
 Reading scientific papers is like learning a new language—you start by recognizing patterns, then understanding meaning, and finally gaining fluency. It's less about decoding every word and more about **joining an ongoing conversation**: learning how scientists reason, argue, and refine their understanding through shared curiosity and a willingness to keep interpreting.
 
@@ -113,22 +113,22 @@ Artificial intelligence can be a powerful companion in learning to read scientif
 
 Let's be honest: you will likely ask AI to summarize sections of this book. That's fine—but understand what you gain and what you lose.
 
-**What AI summaries can do:**
+**What AI summaries can do**:
 - Give you a quick overview before reading in detail
 - Help you review key points after you've studied
 - Clarify a confusing paragraph you've already tried to understand
 
-**What AI summaries cannot do:**
+**What AI summaries cannot do**:
 - Replace the experience of working through an explanation step-by-step
 - Teach you how concepts connect across chapters
 - Help you develop the intuition that comes from seeing examples worked out in full
 
 A summary might tell you "Hardy-Weinberg equilibrium describes allele frequencies in a non-evolving population." But this textbook shows you *why* that matters, *how* real populations deviate from it, and *what* those deviations teach us about evolution and disease. The summary gives you words to memorize; the textbook gives you a way of thinking.
 
-**A better approach:** Use AI as a conversation partner *while you read*. For example:
+**A better approach**: Use AI as a conversation partner *while you read*. For example:
 
 ```
-I just read the section on linkage disequilibrium in Chapter 3. The textbook 
+I just read the section on linkage disequilibrium in Chapter 23. The textbook 
 says LD decays over generations due to recombination, but I'm confused about 
 why some regions have high LD even after many generations. Can you help me 
 think through this?
@@ -162,25 +162,25 @@ However, remember these rules:
 
 ### Recommended AI Tools for This Course
 
-You can use several large language models (LLMs) to study and discuss scientific papers and textbook material. While many tools exist, **I particularly recommend two for this course:**
+You can use several large language models (LLMs) to study and discuss scientific papers and textbook material. While many tools exist, **I particularly recommend two for this course**:
 
-**Claude (Anthropic)** — My top recommendation for this course. Claude excels at:
+**Claude (Anthropic)**: My top recommendation for this course. Claude excels at:
 - Long-form reasoning and interpreting complex scientific papers
 - Having extended conversations where you build understanding iteratively
 - Handling technical genetics concepts with nuance
 - Reading uploaded PDFs of papers and textbook chapters directly
 
-**NotebookLM (Google)** — Excellent for:
+**NotebookLM (Google)**: Excellent for:
 - Uploading and organizing multiple papers or textbook chapters
 - Creating study guides and summaries from your uploaded materials
 - Asking questions across several documents simultaneously
 - Generating practice questions based on course content
 
 Other tools you might encounter:
-- **ChatGPT (OpenAI)** — balanced general reasoning and academic reading ability
-- **Gemini (Google)** — strong integration with Google search and datasets
+- **ChatGPT (OpenAI)**: Balanced general reasoning and academic reading ability
+- **Gemini (Google)**: Strong integration with Google search and datasets
 
-All of these tools can assist in reading, summarizing, and questioning research papers and textbooks. The goal is not to let the AI read *for* you, but to **learn to read *with* the AI**.
+All of these tools can assist in reading, summarizing, and questioning research papers and textbooks. The goal is not to let the AI read *for* you, but to **learn to read with the AI**.
 
 ### Writing Good Prompts: A Conversation Example
 

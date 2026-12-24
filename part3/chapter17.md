@@ -8,9 +8,9 @@ The idea is simple but powerful. When you measure a trait in a population, the v
 
 In this section, we'll look at two recent studies that beautifully illustrate this approach:
 
-1. **Yap et al. (2021, Cell)** asked: Does the gut microbiome cause autism? They partitioned variance across biological layers—genome, diet, and microbiome—to find out.
+1. Yap et al. ([2021, Cell](https://doi.org/10.1016/j.cell.2021.10.015)) asked: Does the gut microbiome cause autism? They partitioned variance across biological layers—genome, diet, and microbiome—to find out.
 
-2. **Ahlqvist et al. (2024, JAMA)** asked: Does taking Tylenol during pregnancy increase autism risk? They partitioned variance into familial (shared) and environmental (unique) components using siblings.
+2. Ahlqvist et al. ([2024, JAMA](https://doi.org/10.1001/jama.2024.3172)) asked: Does taking Tylenol during pregnancy increase autism risk? They partitioned variance into familial (shared) and environmental (unique) components using siblings.
 
 Both studies reveal something surprising: associations that seem real at first glance often disappear when you properly account for where the variance comes from. Let's dive in.
 
@@ -22,7 +22,7 @@ You've probably heard claims about gut bacteria affecting everything from mood t
 
 But here's the question: do those microbial differences actually *cause* autism, or are they just a reflection of something else?
 
-**Yap et al. (2021)** set out to answer this question using a clever approach. They studied 247 children, including those with ASD, and measured three things: autism diagnosis, dietary patterns, and gut microbiome composition. Then they used a statistical method to estimate how much of the variation in each trait could be explained by differences in the microbiome.
+Yap et al. (2021) set out to answer this question using a clever approach. They studied 247 children, including those with ASD, and measured three things: autism diagnosis, dietary patterns, and gut microbiome composition. Then they used a statistical method to estimate how much of the variation in each trait could be explained by differences in the microbiome.
 
 They created a metric called the **microbiome-association index (b²)**, which works just like heritability (h²), but for microbes instead of genes. If the microbiome explains a lot of variance in a trait, b² is high. If it explains little, b² is low.
 
@@ -75,7 +75,7 @@ Let's look at a different kind of question. Does taking acetaminophen (Tylenol) 
 
 This question matters because acetaminophen is one of the most commonly used medications during pregnancy. It's generally considered safe for pain and fever. But over the past decade, some studies have suggested a link between prenatal acetaminophen use and neurodevelopmental disorders. Understandably, this has worried a lot of pregnant people.
 
-**Ahlqvist et al. (2024)** tackled this question using a massive dataset: **2.48 million children born in Sweden**. They had access to detailed records of medication use during pregnancy and diagnoses of autism and ADHD in childhood.
+Ahlqvist et al. (2024) tackled this question using a massive dataset: **2.48 million children born in Sweden**. They had access to detailed records of medication use during pregnancy and diagnoses of autism and ADHD in childhood.
 
 ### What They Found at First
 
@@ -128,15 +128,15 @@ This demonstrates why **additive variance (VA)** matters so much in real-world r
 
 ## Connecting the Two Examples
 
-![Figure 17-1. Causal pathways and variance-partitioning evidence from microbiome and sibling-control autism studies](../assets/figures/chapter17_fig1_confounding_dags.png)
+![Causal pathways and variance-partitioning evidence from microbiome and sibling-control autism studies](../assets/figures/chapter17_fig1_confounding_dags.png)
 
 **Figure 17-1. Variance partitioning separates confounding from direct association in two autism studies.** (a) Yap et al. (2021, n = 247): causal pathway consistent with diet-mediated rather than microbiome-driven association (left; single-timepoint sampling cannot rule out pre-diagnosis microbiome effects), alongside reported microbiome-association index (b²) ranges of 0–7% for ASD diagnosis (none statistically different from zero; coral) versus 40–64% for dietary patterns and stool consistency (teal; right). (b) Ahlqvist et al. (2024, n = 2.48 million): shared familial genetic and environmental factors confound both prenatal acetaminophen use and child ASD (left; sibling comparison removes shared environment and the shared half of genetics while leaving non-shared sibling genetic differences); the population-level association (HR = 1.05, 95% CI 1.02–1.08, coral) disappears in sibling-control analysis (HR = 0.98, 95% CI 0.93–1.04, teal; right).
 
 Let's step back and see what these two studies have in common (Figure 17-1).
 
-**Yap et al.** focused on the microbiome and behavioral mediation. They asked: Does the gut microbiome explain autism? Their approach was to partition variance using b² (the microbiome analog of heritability). They found that the apparent ASD–microbiome link was really a story about diet and behavior. The microbiome reflects dietary patterns, which in turn reflect autism-related eating behaviors. Once you account for behavior, the direct microbiome effect on autism vanishes.
+Yap et al. (2021) focused on the microbiome and behavioral mediation. They asked: Does the gut microbiome explain autism? Their approach was to partition variance using b² (the microbiome analog of heritability). They found that the apparent ASD–microbiome link was really a story about diet and behavior. The microbiome reflects dietary patterns, which in turn reflect autism-related eating behaviors. Once you account for behavior, the direct microbiome effect on autism vanishes.
 
-**Ahlqvist et al.** focused on prenatal drug exposure and familial confounding. They asked: Does acetaminophen cause autism? Their approach was a sibling control analysis, which partitions variance into shared family factors versus unique environmental effects. They found that the apparent Tylenol–ASD link was really a story about shared family characteristics. Once you compare siblings (controlling for shared family factors), the acetaminophen effect vanishes.
+Ahlqvist et al. (2024) focused on prenatal drug exposure and familial confounding. They asked: Does acetaminophen cause autism? Their approach was a sibling control analysis, which partitions variance into shared family factors versus unique environmental effects. They found that the apparent Tylenol–ASD link was really a story about shared family characteristics. Once you compare siblings (controlling for shared family factors), the acetaminophen effect vanishes.
 
 Despite studying completely different questions, both studies followed the same logic:
 1. Observe an association in the population.
@@ -147,9 +147,9 @@ In the Yap study, the confounding factor was **behavior** (selective eating). In
 
 Here's a side-by-side comparison:
 
-**Yap et al. (Cell, 2021)**: They studied the microbiome and behavioral mediation. Their approach used variance partitioning with b² (microbiome analog of heritability). The key finding was that the ASD–microbiome link was explained by diet and behavior, not direct microbial effects. The main takeaway: environmental variation (microbiome) can reflect behavior and gene-by-environment interactions, not causation.
+**Yap et al. (2021)**: They studied the microbiome and behavioral mediation. Their approach used variance partitioning with b² (microbiome analog of heritability). The key finding was that the ASD–microbiome link was explained by diet and behavior, not direct microbial effects. The main takeaway: environmental variation (microbiome) can reflect behavior and gene-by-environment interactions, not causation.
 
-**Ahlqvist et al. (JAMA, 2024)**: They studied prenatal drug exposure and familial confounding. Their approach used sibling control analysis (within-family adjustment). The key finding was that the Tylenol–ASD link was explained by shared family factors, not the drug itself. The main takeaway: shared family factors must be accounted for to reveal true environmental effects.
+**Ahlqvist et al. (2024)**: They studied prenatal drug exposure and familial confounding. Their approach used sibling control analysis (within-family adjustment). The key finding was that the Tylenol–ASD link was explained by shared family factors, not the drug itself. The main takeaway: shared family factors must be accounted for to reveal true environmental effects.
 
 Both studies show how **partitioning variance**—into additive, dominance, environmental, and behavioral components—helps answer complex biological questions. By properly accounting for shared influences and environmental interactions, researchers can distinguish genuine causal effects from correlations shaped by family background or behavior.
 
@@ -169,8 +169,15 @@ Let's pull out the lessons that apply beyond these specific studies.
 
 **Fisher's framework remains a universal tool.** Whether you're studying genome, microbiome, or family-level effects, the logic is the same: VP = VA + VD + VI + VEnvironment. Partition the variance into components, model each one separately, and see which ones actually matter. More than 100 years after Fisher introduced this approach, it's still the gold standard for analyzing complex traits.
 
----
-
 These real-world examples show why we spent so much time learning theory. The math and concepts aren't just abstract—they're tools for answering the questions that matter. Can we prevent autism by changing gut bacteria? Should pregnant people avoid Tylenol? These are high-stakes questions, and getting the answers right requires careful partitioning of variance.
 
 The next time you see a headline claiming "X causes Y," ask yourself: Did they account for shared familial factors? Did they consider behavioral pathways? Did they partition the variance? If not, take the claim with a grain of salt.
+
+---
+
+## Key Takeaways
+
+- Variance partitioning extends Fisher's framework beyond genetics alone, allowing researchers to separate genetic, behavioral, shared-family, and unique-environmental contributions to observational correlations.
+- In Yap et al. (2021), the gut microbiome explained 0–7% of variance in ASD diagnosis (indistinguishable from zero) but 40–64% of variance in diet and stool consistency, showing that selective eating mediates the apparent autism–microbiome link.
+- In Ahlqvist et al. (2024), a small population-level association between prenatal acetaminophen exposure and ASD (HR = 1.05) vanished in sibling-control models (HR = 0.98), demonstrating that shared familial genetic and environmental factors—not the drug—drove the correlation.
+- Distinguishing correlation from causation in complex human traits requires study designs that explicitly account for behavioral mediation and shared familial confounding.

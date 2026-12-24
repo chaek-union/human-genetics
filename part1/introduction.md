@@ -2,7 +2,7 @@
 
 ## From Invisible Factors to Readable Genomes
 
-In the 1860s, Gregor Mendel discovered that traits like pea flower color don't blend—they remain discrete, passing from generation to generation as distinct units he called **"factors."** He couldn't see these factors or measure them directly, but by counting offspring and analyzing patterns, he deduced they must follow specific rules.
+In the 1860s, Gregor Mendel discovered that traits like pea flower color don't blend—they remain discrete, passing from generation to generation as distinct units he called "**factors**." He couldn't see these factors or measure them directly, but by counting offspring and analyzing patterns, he deduced they must follow specific rules.
 
 Mendel was doing genetics without seeing genes—like discovering planets by observing gravitational effects without ever seeing them through a telescope.
 
@@ -14,43 +14,40 @@ The **Human Genome Project** said: let's do it anyway.
 
 ---
 
-## What This Chapter Is About
+## What This Part Is About
 
-This chapter tells the story of how genetics transformed from an observational science into a digital one—how we went from inferring genes to directly reading them, base by base.
+This part tells the story of how genetics transformed from an observational science into a digital one—how we went from inferring genes to directly reading them, base by base.
 
-You'll learn about the technological and conceptual advances that made this revolution possible:
+Across seven chapters (Chapters 1–7), you'll learn about the technological and conceptual advances that made this revolution possible:
 
-### The Foundation: Reference Genomes
+### The Foundation: Reference Genomes (Chapters 1–4)
 
-**The Human Genome Project (2003)** provided the first map of human DNA, revealing where genes are located and creating a reference sequence for comparing individual genomes.
+- **Chapter 1. The Human Genome Project**: How the first human reference map (2003) revealed gene locations, transformed genetics into a genome-wide discipline, and left ~8% of repetitive DNA unresolved.
+- **Chapter 2. The Telomere-to-Telomere Genome Project**: How reference genome evolution progressed from GRCh37/hg19 and GRCh38/hg38 to the complete, gapless **T2T-CHM13** assembly (2022) and **T2T-Y** (2023)—finally filling all remaining gaps.
+- **Chapter 3. The CHM13 Cell Line**: Why the functionally haploid, hTERT-immortalized CHM13 cell line eliminated heterozygous assembly ambiguity and made gapless assembly possible.
+- **Chapter 4. From Single Reference to Pangenome**: How the **Human Pangenome Reference Consortium (HPRC)** addresses the fundamental limitation of any single reference by assembling diverse global genomes into a pangenome graph.
 
-**Reference genome evolution** progressed from the initial GRCh37/hg19 to GRCh38/hg38, culminating in the complete, gapless **T2T-CHM13** genome in 2022—finally filling all the gaps.
+### The Technology: Sequencing Platforms (Chapter 5)
 
-**The pangenome** addresses a fundamental limitation: a single reference can't represent human diversity. The Human Pangenome Project builds a collection of genomes from diverse populations to capture the full spectrum of human variation.
+- **Chapter 5. The Emergence of Next-Generation Sequencing Technologies**: How **next-generation sequencing (NGS)** dropped sequencing costs from ~$300 million for the HGP draft (and ~$100 million per genome in 2001) to under $1,000 in two decades—far exceeding Moore's Law.
 
-### The Technology: Sequencing Platforms
-
-**Next-Generation Sequencing (NGS)** dropped sequencing costs from about $100 million per genome in 2001 to under $1,000 in two decades—a 100,000-fold reduction, far exceeding Moore's Law.
-
-**Platform comparison:**
-- **Illumina**: Short reads (150-300 bp), high accuracy, dominates clinical applications
-- **PacBio**: Long reads (10-30 kb), excellent for repetitive regions and structural variants
+**Platform comparison**:
+- **Illumina**: Short reads (150–300 bp), high accuracy, dominates clinical applications
+- **PacBio**: Long reads (10–30 kb), excellent for repetitive regions and structural variants
 - **Oxford Nanopore**: Ultra-long reads (100+ kb), portable, real-time sequencing
 
-### The Strategy: What to Sequence
+### The Strategy: What to Sequence (Chapter 6)
 
-**WGS vs. WES**: Should you sequence the entire genome or just protein-coding regions? Each approach has distinct advantages:
+- **Chapter 6. NGS Applications in Genomics**: Comparing **whole-genome sequencing (WGS) vs whole-exome sequencing (WES)**—should you sequence the entire genome or focus on protein-coding exons? Each approach has distinct advantages:
 
 | Approach | Coverage | Cost | Best For |
 |----------|----------|------|----------|
 | **WES** | ~2% of genome (exons) | Lower | Mendelian diseases, clinical diagnostics |
 | **WGS** | Entire genome | Higher | Structural variants, regulatory regions, research |
 
-### The Interpretation: Making Sense of Data
+### The Interpretation: Making Sense of Data (Chapter 7)
 
-**Variant annotation** adds biological context: Is this variant in a gene? Does it change the protein? Is it common or rare? Has it been seen in disease?
-
-**Databases** provide the knowledge: dbSNP catalogs variants, gnomAD shows population frequencies, ClinVar links variants to disease.
+- **Chapter 7. Annotation and Databases for Genetic Variants**: How **variant annotation** adds biological context (gene location, protein impact, population frequency, clinical significance) using **databases**—dbSNP catalogs variants, gnomAD provides population frequencies, and ClinVar links variants to disease.
 
 ---
 
@@ -82,17 +79,17 @@ The patterns Mendel discovered remain valid. We've just moved from observing eff
 ![NGS Price Drop](../assets/part1/cheap-ngs.png)
 
 **2001**: Sequencing one human genome cost ~$100 million, took months  
-**2024**: Genome sequencing costs ~$600-1,000, takes days
+**2024**: Genome sequencing costs ~$600–$1,000, takes days
 
 This 100,000-fold cost reduction has transformed genomics from elite research into a clinical tool:
 
-**Medicine:**
+**Medicine**:
 - Diagnose rare genetic diseases (ending years of diagnostic odyssey)
 - Guide cancer therapy based on tumor mutations
 - Predict disease risk for early intervention
 - Enable pharmacogenomics (right drug, right dose)
 
-**Research:**
+**Research**:
 - Trace human evolution and migration
 - Discover new disease genes
 - Understand gene function
@@ -102,20 +99,20 @@ But this revolution required more than cheaper sequencing. It needed reference g
 
 ---
 
-## How to Approach This Chapter
+## How to Approach This Part
 
-This chapter differs from traditional textbooks—it tells a story of technological evolution rather than presenting concepts to memorize.
+This part differs from traditional textbooks—it tells a story of technological evolution rather than presenting concepts to memorize.
 
 ### Key Themes to Watch For
 
 **1. Technology enables new questions**  
-Once sequencing became affordable, impossible questions became routine. This pattern repeats throughout the chapter.
+Once sequencing became affordable, impossible questions became routine. This pattern repeats throughout this part.
 
 **2. Better references, better answers**  
 The same sequencing data yields more accurate results with improved reference genomes (GRCh37 → GRCh38 → T2T-CHM13 → Pangenome).
 
 **3. No single "right" approach**  
-WGS vs. WES? Short reads vs. long reads? It depends on your question, budget, and sample. Modern genetics requires choosing the right tool for the job.
+WGS vs WES? Short reads vs long reads? It depends on your question, budget, and sample. Modern genetics requires choosing the right tool for the job.
 
 **4. We're still learning**  
 Even with complete genomes, we don't fully understand what most DNA does. Interpreting non-coding variants remains challenging. The field evolves rapidly.
@@ -153,7 +150,7 @@ Mendel's laws still apply. But now we can see those genes, read their sequences,
 
 ## Learning Objectives
 
-By the end of this chapter, you should be able to:
+By the end of this part, you should be able to:
 
 1. **Explain how Mendel's "factors" connect to modern DNA variants**, understanding how the same biology can be studied at different levels
 

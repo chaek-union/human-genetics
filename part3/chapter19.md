@@ -10,19 +10,19 @@ In this chapter, we'll explore the genetic architecture of three complex disorde
 
 ---
 
-## What is Genetic Architecture?
+## What Is Genetic Architecture?
 
 Think of genetic architecture like the blueprint of a city. A city isn't just buildings—it's roads, utilities, parks, neighborhoods, all interconnected in complex ways. Some structures are huge and obvious (like a downtown skyscraper). Others are small but numerous (like individual houses). And the way the city functions depends not just on the parts, but on how they interact.
 
 **Genetic architecture** is the same idea, but for traits and diseases. It encompasses all the genetic contributors to a phenotype, including:
 
-**Variant types**: Not all genetic changes are the same. You might have single nucleotide variants (SNVs—single-letter changes), copy-number variants (CNVs—duplications or deletions of DNA segments), indels (small insertions or deletions), or larger structural variants. Each type can affect genes in different ways.
+**Variant types**: Not all genetic changes are the same. You might have single-nucleotide variants (SNVs—single-letter changes), copy-number variants (CNVs—duplications or deletions of DNA segments), indels (small insertions or deletions), or larger structural variants. Each type can affect genes in different ways.
 
-**Effect sizes**: Some variants have large, dominant effects—like the FGFR3 mutation causing achondroplasia that we discussed earlier. Others have tiny additive effects that only matter when combined with hundreds of other variants. The genetic architecture includes both ends of this spectrum.
+**Effect sizes**: Some variants have large, dominant effects—like the *FGFR3* mutation causing achondroplasia that we discussed earlier. Others have tiny additive effects that only matter when combined with hundreds of other variants. The genetic architecture includes both ends of this spectrum.
 
 **Allele frequency**: Are we talking about rare variants that appear in less than 0.1% of people, or common variants that show up in 10% or more? Rare variants tend to have bigger effects (otherwise natural selection would weed them out). Common variants usually have smaller effects but are easier to study because more people carry them.
 
-**Interactions**: Genes don't act in isolation. Gene-gene interactions (epistasis) happen when the effect of one variant depends on which alleles you have at another gene. Gene-environment interactions (G×E) occur when genetic risk is modified by environmental factors like diet, stress, or toxins.
+**Interactions**: Genes don't act in isolation. Gene-gene interactions (epistasis) happen when the effect of one variant depends on which alleles you have at another gene. Gene-environment interactions (G × E) occur when genetic risk is modified by environmental factors like diet, stress, or toxins.
 
 **Context dependencies**: When does the gene act? During fetal development? In childhood? Only in old age? Which tissues matter? Does it work differently in males versus females? All of this context shapes how genetic variants manifest.
 
@@ -40,13 +40,13 @@ For decades, doctors knew DCM could run in families, suggesting a genetic compon
 
 ### Rare High-Impact Variants
 
-In about **20–35% of DCM patients**, clinical testing finds a genetic cause, usually a pathogenic mutation in a key heart gene like *TTN*, *LMNA*, *DSP*, or *FLNC* ([Hershberger et al. 2021, Circ Res](https://pmc.ncbi.nlm.nih.gov/articles/PMC8158434/)). These are rare variants—each mutation might appear in only one family—but they have big effects. If you carry a pathogenic *TTN* mutation (TTN encodes titin, a giant protein that forms the scaffold of heart muscle), your risk of developing DCM is high.
+In about **20–35% of DCM patients**, clinical testing finds a genetic cause, usually a pathogenic mutation in a key heart gene like *TTN*, *LMNA*, *DSP*, or *FLNC* ([Hershberger et al. 2021, Circulation Research](https://pmc.ncbi.nlm.nih.gov/articles/PMC8158434/)). These are rare variants—each mutation might appear in only one family—but they have big effects. If you carry a pathogenic *TTN* mutation (*TTN* encodes titin, a giant protein that forms the scaffold of heart muscle), your risk of developing DCM is high.
 
 But here's the thing: even among people with these pathogenic mutations, not everyone develops DCM. Some carriers stay healthy their whole lives. That tells us the rare mutation isn't the whole story.
 
 ### Polygenic Risk
 
-A massive GWAS compared over **14,000 DCM cases** with more than **a million controls** and found **80 genomic loci** associated with DCM ([Zheng et al. 2024, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC11631752/)). These are common variants with small effects—the kind we talked about in the last chapter.
+A massive GWAS compared over **14,000 DCM cases** with more than **a million controls** and found **80 genomic loci** associated with DCM ([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). These are common variants with small effects—the kind we talked about in the last chapter.
 
 Individually, each of these 80 loci barely nudges your risk. But collectively, they add up. When a polygenic score (PGS) for DCM was calculated, people in the **top 1% of PGS had about 3.8 times the odds** of DCM compared to those in the middle of the distribution, and about 7 times the odds of those in the lowest 1%.
 
@@ -62,9 +62,9 @@ In other words, your polygenic background modifies the penetrance of rare mutati
 
 </iframe>
 
-The animation starts with two people who carry the same kind of rare variant, a truncating variant in one copy of *TTN*, on different polygenic backgrounds. The two people, their risk-allele counts and their common variant positions are examples. The two groups at the end use published numbers: among 1,546 UK Biobank carriers of rare pathogenic variants in DCM genes, 1.7% of those in the bottom fifth of polygenic scores had DCM, compared with 7.3% in the top fifth (Zheng et al. 2024). Most of these carriers had truncating variants in *TTN*.
+The animation starts with two people who carry the same kind of rare variant, a truncating variant in one copy of *TTN*, on different polygenic backgrounds. The two people, their risk-allele counts and their common variant positions are examples. The two groups at the end use published numbers: among 1,546 UK Biobank carriers of rare pathogenic variants in DCM genes, 1.7% of those in the bottom fifth of polygenic scores had DCM, compared with 7.3% in the top fifth ([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). Most of these carriers had truncating variants in *TTN*.
 
-Some DCM patients also carry **multiple rare variants** in different cardiomyopathy-relevant genes ([Hershberger et al. 2021, Circ Res](https://pmc.ncbi.nlm.nih.gov/articles/PMC8158434/)). It's not one big hit; it's several smaller hits that accumulate. Each variant on its own might not be enough to cause disease, but together they cross a threshold.
+Some DCM patients also carry **multiple rare variants** in different cardiomyopathy-relevant genes ([Hershberger et al. 2021, Circulation Research](https://pmc.ncbi.nlm.nih.gov/articles/PMC8158434/)). It's not one big hit; it's several smaller hits that accumulate. Each variant on its own might not be enough to cause disease, but together they cross a threshold.
 
 ### Limited Yield of Clinical Panels
 
@@ -90,19 +90,19 @@ It's like many roads leading to the same destination. Different starting points,
 
 A small fraction of Alzheimer's cases—less than 1%—are caused by **rare, highly penetrant mutations** in three genes: *APP*, *PSEN1*, and *PSEN2*. These mutations cause early-onset familial AD, where symptoms appear before age 65, sometimes as early as the 30s or 40s. If you carry one of these mutations, your risk is nearly 100%. But these cases are exceptional.
 
-### The APOE ε4 Allele
+### The *APOE* ε4 Allele
 
-The biggest genetic risk factor for late-onset AD—the common form that affects people in their 60s, 70s, and beyond—is the **APOE ε4 allele**. APOE comes in three major versions: ε2, ε3, and ε4. The ε4 allele increases AD risk by about **3-fold if you have one copy** and **12-fold if you have two copies**.
+The biggest genetic risk factor for late-onset AD—the common form that affects people in their 60s, 70s, and beyond—is the *APOE* ε4 allele. *APOE* comes in three major versions: ε2, ε3, and ε4. The ε4 allele increases AD risk by about **3-fold if you have one copy** and **12-fold if you have two copies**.
 
-APOE ε4 is common. In people of European ancestry, it makes up about 15% of all APOE alleles, so roughly one in four people carries at least one copy ([gnomAD](https://gnomad.broadinstitute.org/variant/19-44908684-T-C?dataset=gnomad_r4)). Unlike the rare APP or PSEN mutations, ε4 is not a guarantee of disease. Plenty of ε4 carriers never develop Alzheimer's, and plenty of non-carriers do. It's a strong risk factor, not a deterministic cause.
+*APOE* ε4 is common. In people of European ancestry, it makes up about 15% of all *APOE* alleles, so roughly one in four people carries at least one copy ([gnomAD](https://gnomad.broadinstitute.org/variant/19-44908684-T-C?dataset=gnomad_r4)). Unlike the rare *APP*, *PSEN1*, or *PSEN2* mutations, ε4 is not a guarantee of disease. Plenty of ε4 carriers never develop Alzheimer's, and plenty of non-carriers do. It's a strong risk factor, not a deterministic cause.
 
 ### Polygenic Background
 
-Large GWAS meta-analyses have identified many additional loci with smaller effects. These variants implicate pathways involved in **immune function** (especially microglia, the brain's immune cells), **lipid metabolism** (how the brain handles cholesterol and other fats), and **endocytosis** (how cells take in material from outside) ([Bellenguez et al. 2022, Nat Genet](https://www.nature.com/articles/s41588-022-01024-z); [Andrews et al. 2023, EBioMedicine](https://pmc.ncbi.nlm.nih.gov/articles/PMC10024184/)).
+Large GWAS meta-analyses have identified many additional loci with smaller effects. These variants implicate pathways involved in **immune function** (especially microglia, the brain's immune cells), **lipid metabolism** (how the brain handles cholesterol and other fats), and **endocytosis** (how cells take in material from outside) ([Bellenguez et al. 2022, Nature Genetics](https://doi.org/10.1038/s41588-022-01024-z); [Andrews et al. 2023, EBioMedicine](https://doi.org/10.1016/j.ebiom.2023.104511); Figure 19-1).
 
-![Andrews2023-EBioMed-Fig1](../assets/figures/Andrews2023-EBioMed-Fig1.jpg)
+![Alzheimer's disease risk variants plotted by minor allele frequency and effect size](../assets/figures/Andrews2023-EBioMed-Fig1.jpg)
 
-**Figure: Alzheimer's risk variants by frequency and effect size**. Each point is a genetic variant or an APOE genotype. The horizontal axis shows how common it is, and the vertical axis shows how strongly it changes the odds of disease. Pathogenic mutations in *APP*, *PSEN1*, and *PSEN2* sit at the top left: very rare, with very large effects. Rare variants such as *TREM2* R47H have intermediate effects. Most GWAS variants sit at the bottom right, enlarged in the lower panel: common, with very small effects. APOE ε4 stands apart because it is common and still has a large effect. Risk is spread over many loci, and the size of each contribution differs widely. Source: Andrews, S.J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. EBioMedicine 90:104511. https://www.thelancet.com/journals/ebiom/article/PIIS2352-3964(23)00076-2/fulltext. License: CC-BY.
+**Figure 19-1. Alzheimer's disease risk variants span the spectrum of allele frequency and effect size.** Each point represents a genetic variant or an *APOE* genotype. The horizontal axis shows global minor allele frequency, and the vertical axis shows how strongly the variant changes disease odds. Pathogenic mutations in *APP*, *PSEN1*, and *PSEN2* sit at the top left as very rare variants with very large effects, whereas rare variants such as *TREM2* R47H have intermediate effects. Most GWAS variants sit at the bottom right (enlarged in the lower panel) as common variants with small effects, while *APOE* ε4 stands apart by being both common and strongly impactful. Source: Andrews, S. J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. *EBioMedicine*, 90:104511 ([DOI](https://doi.org/10.1016/j.ebiom.2023.104511)). License: CC BY-NC-ND 4.0.
 
 ### Converging Pathways: Microglial Efferocytosis
 
@@ -116,7 +116,7 @@ Here's the problem: many AD risk genes—both rare and common—affect this proc
 3. Digesting material through lysosomal fusion
 4. Processing metabolic byproducts like cholesterol
 
-If this clearance system is impaired, amyloid and other toxic proteins accumulate, driving neurodegeneration.
+If this clearance system is impaired, amyloid and other toxic proteins accumulate, driving neurodegeneration (Figure 19-2).
 
 <iframe src="../assets/animations/microglia-efferocytosis.html" title="How a microglial cell clears debris, and where Alzheimer's risk genes stall it" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -126,20 +126,19 @@ If this clearance system is impaired, amyloid and other toxic proteins accumulat
 
 The animation first follows one fragment through all four stages. It then runs four cells side by side. In three of them, one gene weakens one stage: *TREM2* for detection, *GRN* for digestion in the lysosome, and *ABCA1* for cholesterol export. The cells fail in different ways on the inside, but debris and amyloid build up outside all three. The drawing is schematic: molecules are enlarged, and the pace of the buildup is illustrative.
 
-![Andrews2023-EBioMed-Fig3](../assets/figures/Andrews2023-EBioMed-Fig3.jpg)
+![Convergence of Alzheimer's disease risk genes on microglial efferocytosis pathways](../assets/figures/Andrews2023-EBioMed-Fig3.jpg)
 
-**Figure: Prioritized AD risk genes converge on microglial efferocytosis**. Many Alzheimer's risk genes—both rare and common—converge on microglial efferocytosis, the process by which microglia clear dead cells and debris. Different genes affect different stages: recognizing targets (TREM2), engulfing debris, digesting it (lysosomes), and recycling components (cholesterol metabolism via ABCA1, APOE, LPL). This functional convergence suggests that impaired microglial clearance is a key hub in Alzheimer's pathology, linking immune dysfunction, lipid metabolism, and neurodegeneration. Source: Andrews, S.J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. EBioMedicine 90:104511. https://www.thelancet.com/journals/ebiom/article/PIIS2352-3964(23)00076-2/fulltext. License: CC-BY.
+**Figure 19-2. Prioritized Alzheimer's disease risk genes converge on microglial efferocytosis.** Many Alzheimer's disease risk genes—both rare and common—converge on microglial efferocytosis, the process by which microglia clear dead cells and debris. Different genes affect distinct stages: recognizing targets (*TREM2*), engulfing debris, digesting material in lysosomes, and recycling components (cholesterol metabolism via *ABCA1*, *APOE*, and *LPL*). This functional convergence positions impaired microglial clearance as a key hub linking immune dysfunction, lipid metabolism, and neurodegeneration. Source: Andrews, S. J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. *EBioMedicine*, 90:104511 ([DOI](https://doi.org/10.1016/j.ebiom.2023.104511)). License: CC BY-NC-ND 4.0.
 
 ### Composite Model of Risk
 
-Late-onset Alzheimer's is influenced by a composite model: rare variants (like APOE ε4 homozygosity acts almost like a rare variant in terms of effect size), common polygenic risk, and environmental/vascular factors (hypertension, diabetes, cardiovascular health).
+Late-onset Alzheimer's is influenced by a composite model: rare variants (and *APOE* ε4 homozygosity, which acts almost like a rare variant in terms of effect size), common polygenic risk, and environmental/vascular factors (hypertension, diabetes, cardiovascular health).
 
-A recent study from the K-ROAD consortium looked at individuals with **multiple genetic risk factors**. Among APOE ε4 carriers, those who also had a high polygenic score or a structural variant had more amyloid, and those with a high polygenic score also had worse memory. Risk accumulates ([Kim et al. 2025, Nat Commun](https://www.nature.com/articles/s41467-025-59949-y)).
+A recent study from the K-ROAD consortium looked at individuals with **multiple genetic risk factors**. Among *APOE* ε4 carriers, those who also had a high polygenic score or a structural variant had more amyloid, and those with a high polygenic score also had worse memory. Risk accumulates ([Kim et al. 2025, Nature Communications](https://doi.org/10.1038/s41467-025-59949-y); Figure 19-3).
 
-![KROAD2025-NatCommun-Fig5](../assets/figures/KROAD2025-NatCommun-Fig5.png)
+![Cumulative impact of genetic risk factors on amyloid burden and cognitive scores in Alzheimer's disease](../assets/figures/KROAD2025-NatCommun-Fig5.png)
 
-
-**Figure: Genetic risk accumulates in Alzheimer's disease**. This violin plot shows how the number of genetic risk factors affects Alzheimer's disease outcomes. Individuals are grouped by their risk burden: non-carriers (no risk factors), single-factor carriers (rare noncoding variants only, structural variants only, high polygenic risk score only, or APOE ε4 only), and those with 2 or 3 risk factors combined. The p-values compare each purple group with non-carriers. People with APOE ε4 only, 2 factors, or 3 factors have a higher amyloid-β (Aβ) burden, lower cognitive function (lower K-MMSE scores), worse dementia severity (higher CDR-SB scores), and poorer verbal and visual memory. Rare noncoding variants, structural variants, or a high polygenic score alone did not make a significant difference. APOE ε4 alone already has a large effect, and the additional factors matter most in people who carry it. This is composite genetic architecture in action. Source: Kim, J.P. et al. (2025). Whole-genome sequencing analyses suggest novel genetic factors associated with Alzheimer's disease and a cumulative effects model for risk liability. Nature Communications 16:4870. https://www.nature.com/articles/s41467-025-59949-y. License: CC-BY.
+**Figure 19-3. Genetic risk factors accumulate to worsen amyloid burden and cognitive decline in Alzheimer's disease.** Violin plots showing how the number of genetic risk factors relates to Alzheimer's disease outcomes across non-carriers, single-factor carriers (rare non-coding variants only, structural variants only, high polygenic score only, or *APOE* ε4 only), and individuals carrying 2 or 3 combined risk factors (p-values compare each purple group with non-carriers). Carriers of *APOE* ε4 only, 2 factors, or 3 factors have higher amyloid-β (Aβ) burden, lower cognitive function (lower K-MMSE scores), worse dementia severity (higher CDR-SB scores), and poorer verbal and visual memory, whereas rare non-coding variants, structural variants, or a high polygenic score alone did not differ significantly from non-carriers. *APOE* ε4 alone already has a large effect, and additional factors matter most in people who carry it, illustrating composite genetic architecture in action. Source: Kim, J. P. et al. (2025). Whole-genome sequencing analyses suggest novel genetic factors associated with Alzheimer's disease and a cumulative effects model for risk liability. *Nature Communications*, 16:4870 ([DOI](https://doi.org/10.1038/s41467-025-59949-y)). License: CC BY-NC-ND 4.0.
 
 ---
 
@@ -147,11 +146,11 @@ A recent study from the K-ROAD consortium looked at individuals with **multiple 
 
 **Autism spectrum disorder (ASD)** is perhaps the most genetically heterogeneous condition we'll discuss. It's not one disorder—it's a spectrum of neurodevelopmental differences with diverse genetic causes.
 
-### De Novo Variants
+### *De Novo* Variants
 
-Many cases of autism—especially those classified as level 3 (requiring very substantial support)—are associated with **de novo variants**: new mutations that weren't inherited from either parent. These include:
-- **De novo protein-truncating variants (dnPTV)**: mutations that create premature stop codons
-- **De novo copy-number variants (dnCNV)**: large deletions or duplications
+Many cases of autism—especially those classified as level 3 (requiring very substantial support)—are associated with *de novo* variants: new mutations that weren't inherited from either parent. These include:
+- *De novo* protein-truncating variants (**dnPTV**): mutations that create premature stop codons
+- *De novo* copy-number variants (**dnCNV**): large deletions or duplications
 
 These variants often hit genes involved in brain development, especially during fetal and early postnatal periods. Each individual mutation is rare, but collectively they account for a meaningful fraction of autism cases.
 
@@ -163,7 +162,7 @@ This is sometimes called the "additive rare-variant model." You inherit a few ri
 
 ### Polygenic Risk
 
-Common SNPs explain part of the **population-level liability** for autism, but estimates of how much depend on the study. A Swedish study of strictly defined autism estimated about 49% ([Gaugler et al. 2014, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC4137411/)), while a larger GWAS of autism spectrum disorder estimated about 12% ([Grove et al. 2019, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC6454898/)). These are the typical GWAS variants—thousands of common alleles with tiny effects. As with the other disorders, polygenic risk modulates the impact of rare variants.
+Common SNPs explain part of the **population-level liability** for autism, but estimates of how much depend on the study. A Swedish study of strictly defined autism estimated about 49% ([Gaugler et al. 2014, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC4137411/)), while a larger GWAS of autism spectrum disorder estimated about 12% ([Grove et al. 2019, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6454898/)). These are the typical GWAS variants—thousands of common alleles with tiny effects. As with the other disorders, polygenic risk modulates the impact of rare variants.
 
 ### Syndromic Autism
 
@@ -184,7 +183,7 @@ Autism is diagnosed about **4 times more often in males** than in females. One e
 
 </iframe>
 
-The animation follows rare variants from two parents without autism to three of their children. It puts together three ideas from this section: inherited variants that add up, a de novo variant, and a higher threshold in females. A brother and sister with the same three variants end up on different sides of their thresholds. The effect sizes and threshold heights are illustrative, only three chromosome pairs are shown, and crossing over is left out.
+The animation follows rare variants from two parents without autism to three of their children. It puts together three ideas from this section: inherited variants that add up, a *de novo* variant, and a higher threshold in females. A brother and sister with the same three variants end up on different sides of their thresholds. The effect sizes and threshold heights are illustrative, only three chromosome pairs are shown, and crossing over is left out.
 
 This sex difference might be biological (X-linked genes, hormonal effects) or diagnostic (females with autism might be underdiagnosed because they present differently).
 
@@ -195,31 +194,31 @@ Despite involving hundreds of different genes, autism-associated variants conver
 - **Synaptic signaling** (how neurons communicate at synapses)
 - **Chromatin regulation** (how DNA is packaged and which genes are turned on or off)
 
-Many of these genes are especially active during **mid-fetal cortical development**—the period when the cortex is forming. This suggests that autism often arises from disruptions during a specific developmental window ([Willsey et al. 2013, Cell](https://pmc.ncbi.nlm.nih.gov/articles/PMC3995413/)).
+Many of these genes are especially active during **mid-fetal cortical development**—the period when the cortex is forming. This suggests that autism often arises from disruptions during a specific developmental window ([Willsey et al. 2013, Cell](https://pmc.ncbi.nlm.nih.gov/articles/PMC3995413/)). Together, these *de novo*, rare, and common variants combine under a liability threshold that differs between sexes (Figure 19-4) while converging onto a compact set of gene-expression and synaptic-communication pathways (Figure 19-5).
 
-![Kim2025-MolCells-Fig3](../assets/figures/Kim2025-MolCells-Fig3.jpg)
+![Liability threshold model of multiple genetic contributors and sex differences in autism](../assets/figures/Kim2025-MolCells-Fig3.jpg)
 
-**Figure: Multiple genetic contributors to autism risk**. Panel A shows the liability threshold model: a person is diagnosed when the total genetic burden passes a threshold (red dashed line). The jars show three ways to reach it. A de novo variant of large effect, such as a protein-truncating variant in *SCN2A*, can be enough on its own. A rare variant of moderate effect, such as one in *NAV3*, needs other variants as well. Common variants of small effect have to add up in large numbers. Panel B shows two models for the sex difference: females may have a higher threshold (Model 1), or liability may vary more among males (Model 2). Source: Kim, S.W. & An, J.Y. (2025). Advancing precision diagnosis in autism: Insights from large-scale genomic studies. Molecules and Cells 48:100248. https://doi.org/10.1016/j.mocell.2025.100248 License: CC-BY.
+**Figure 19-4. Multiple genetic contributors and sex-difference models under the autism liability threshold.** (A) The liability threshold model: a person is diagnosed when cumulative genetic burden passes a threshold (red dashed line). The jars illustrate three ways to reach it: a *de novo* variant of large effect (such as a protein-truncating variant in *SCN2A*) can be sufficient on its own; a rare variant of moderate effect (such as in *NAV3*) requires additional variants; and common variants of small effect must accumulate in large numbers. (B) Two models for the sex difference in autism: females may have a higher diagnostic threshold (Model 1), or liability may vary more broadly among males (Model 2). Source: Kim, S. W. & An, J. Y. (2025). Advancing precision diagnosis in autism: Insights from large-scale genomic studies. *Molecules and Cells*, 48(8):100248 ([DOI](https://doi.org/10.1016/j.mocell.2025.100248)). License: CC BY-NC-ND 4.0.
 
-![Satterstrom2020-Cell-Fig4](../assets/figures/Satterstrom2020-Cell-Fig4.jpg)
+![Functional grouping of 102 autism-associated genes into gene-expression, neuronal-communication, cytoskeleton, and other categories](../assets/figures/Satterstrom2020-Cell-Fig4.jpg)
 
-**Figure: ASD-associated genes grouped by function**. The study identified 102 ASD-associated genes. Most fall into two groups: 58 regulate gene expression, including chromatin regulators (how genes are turned on and off), and 24 act in neuronal communication (how neurons signal at synapses). Another 9 are linked to the cytoskeleton, and 11 have other functions. The genes are also split by whether disruptive de novo variants are more frequent in people ascertained for ASD (53 genes) or for severe neurodevelopmental delay (49 genes). Many roads, but they lead to a small number of shared processes. Source: Satterstrom, F.K. et al. (2020). Large-scale exome sequencing study implicates both developmental and functional changes in the neurobiology of autism. Cell. https://www.cell.com/cell/fulltext/S0092-8674(19)31398-4. License: CC-BY.
+**Figure 19-5. Autism-associated genes converge onto gene-expression regulation and neuronal communication.** Functional grouping of 102 ASD-associated genes (panel E of the source figure): 58 regulate gene expression (including chromatin regulators), 24 act in neuronal communication at synapses, 9 link to the cytoskeleton, and 11 have other functions. Genes are split by whether disruptive *de novo* variants are more frequent in individuals ascertained for ASD (53 genes, left) or for severe neurodevelopmental delay (49 genes, right), showing how many distinct genes lead to a small number of shared processes. Source: Satterstrom, F. K. et al. (2020). Large-scale exome sequencing study implicates both developmental and functional changes in the neurobiology of autism. *Cell*, 180(3):568–584.e23 ([DOI](https://doi.org/10.1016/j.cell.2019.12.036)). License: Used with attribution.
 
 ---
 
 ## Genetic Heterogeneity and Biological Convergence
 
-![Figure 19-1. Composite genetic architecture and biological convergence across DCM, Alzheimer's disease, and autism](../assets/figures/chapter19_fig1_heterogeneity_convergence.png)
+![Composite genetic architecture and biological convergence across dilated cardiomyopathy, Alzheimer's disease, and autism](../assets/figures/chapter19_fig1_heterogeneity_convergence.png)
 
-**Figure 19-1. Diverse genetic routes converge onto shared biological pathways across three complex disorders.** (a) Composite genetic architectures of dilated cardiomyopathy (DCM; clinical testing identifies a genetic cause in ~20–35% of cases; ~19 of ~51 panel genes have definitive, strong, or moderate monogenic evidence; 80 GWAS loci where the top 1% of polygenic risk carries ~3.8× the odds of the middle 40th–60th percentiles and ~7× the lowest 1%, and among 1,546 UK Biobank carriers of rare pathogenic DCM-gene variants prevalence rises from 1.7% in the bottom PGS fifth to 7.3% in the top fifth), Alzheimer's disease (*APOE* ε4 makes up ~15% of European alleles—roughly 1 in 4 people carrying ≥1 copy—raising risk ~3× with 1 copy and ~12× with 2 copies), and autism spectrum disorder (ASD; de novo and inherited rare variants, syndromic genes such as *FMR1*, *MECP2*, and *TSC1*/*TSC2*, common-SNP liability estimates ranging from ~12% in Grove et al. 2019 to ~49% in Gaugler et al. 2014, and a ~4:1 male-to-female diagnosis ratio). (b) Functional convergence of heterogeneous variants onto shared biological hubs in each disorder.
+**Figure 19-6. Diverse genetic routes converge onto shared biological pathways across three complex disorders.** (a) Composite genetic architectures of dilated cardiomyopathy (DCM; clinical testing identifies a genetic cause in ~20–35% of cases; ~19 of ~51 panel genes have definitive, strong, or moderate monogenic evidence; 80 GWAS loci where the top 1% of polygenic risk carries ~3.8× the odds of the middle 40th–60th percentiles and ~7× the lowest 1%, and among 1,546 UK Biobank carriers of rare pathogenic DCM-gene variants prevalence rises from 1.7% in the bottom PGS fifth to 7.3% in the top fifth), Alzheimer's disease (*APOE* ε4 makes up ~15% of European alleles—roughly 1 in 4 people carrying ≥1 copy—raising risk ~3× with 1 copy and ~12× with 2 copies), and autism spectrum disorder (ASD; *de novo* and inherited rare variants, syndromic genes such as *FMR1*, *MECP2*, and *TSC1*/*TSC2*, common-SNP liability estimates ranging from ~12% in Grove et al. 2019 to ~49% in Gaugler et al. 2014, and a ~4:1 male-to-female diagnosis ratio). (b) Functional convergence of heterogeneous variants onto shared biological hubs in each disorder.
 
-Let's step back and see the pattern (Figure 19-1). All three disorders—DCM, Alzheimer's, and autism—show **genetic heterogeneity**: different patients have different causal genes or variants leading to clinically similar outcomes.
+Let's step back and see the pattern (Figure 19-6). All three disorders—DCM, Alzheimer's, and autism—show **genetic heterogeneity**: different patients have different causal genes or variants leading to clinically similar outcomes.
 
 In DCM, one patient might have a *TTN* mutation, another might have high polygenic risk, and a third might have multiple rare variants in different genes. Yet they all end up with a dilated, weakened heart.
 
-In Alzheimer's, one patient might carry APOE ε4/ε4, another might have a rare *TREM2* variant, and a third might have high polygenic risk. But they all accumulate amyloid plaques and lose neurons.
+In Alzheimer's, one patient might carry *APOE* ε4/ε4, another might have a rare *TREM2* variant, and a third might have high polygenic risk. But they all accumulate amyloid plaques and lose neurons.
 
-In autism, one child might have a de novo CNV, another might inherit multiple rare variants, and a third might have high polygenic risk. But they all show differences in social communication and repetitive behaviors.
+In autism, one child might have a *de novo* CNV, another might inherit multiple rare variants, and a third might have high polygenic risk. But they all show differences in social communication and repetitive behaviors.
 
 This is the paradox of complex diseases: **many genetic routes, but shared clinical outcomes**.
 
@@ -281,3 +280,12 @@ Despite this heterogeneity, many genetic variants converge on **shared biologica
 Grasping this complexity is essential for interpreting genomic results and advancing personalized medicine. We can no longer think in simple Mendelian terms for most diseases. We need to embrace the complexity—the heterogeneity, the interactions, the context-dependence—to truly understand how genetics shapes health and disease.
 
 Genetic architecture is messy. But it's also beautiful, because it shows us how the same biological systems can be disrupted in many different ways, yet still funnel into coherent disease mechanisms. That gives us hope: if we understand the convergent pathways, we can develop therapies that work across genetically diverse patients. We don't need to fix every mutation—we just need to fix the shared pathway.
+
+---
+
+## Key Takeaways
+
+- Complex disorders follow composite genetic architectures that combine rare high-impact variants, common polygenic risk, and context dependencies including developmental timing, sex, and environmental exposures.
+- Genetic heterogeneity—both locus heterogeneity across genes and allelic heterogeneity within genes—means clinically similar patients can arrive at the same diagnosis through very different genetic routes.
+- Polygenic background and multiple rare variants act cumulatively and modify penetrance, as seen in *TTN* variant carriers with dilated cardiomyopathy, *APOE* ε4 carriers with Alzheimer's disease, and the liability threshold in autism.
+- Despite broad genetic heterogeneity, risk variants converge on core biological hubs—sarcomere, cell-adhesion, and extracellular-matrix pathways in DCM; microglial efferocytosis and lipid clearance in Alzheimer's disease; and chromatin regulation and synaptic signaling in autism—creating unified targets for therapeutic intervention.

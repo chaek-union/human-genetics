@@ -24,9 +24,7 @@ In 1918, R.A. Fisher figured out that both groups were right. His insight was si
 
 Think of it like baking a cake. Each ingredient—flour, sugar, eggs, butter—contributes a little bit to the final taste. No single ingredient determines whether the cake is good or bad. But together, in the right proportions, they create something complex. That's how genes work for traits like height. Hundreds or thousands of genes, each following Mendel's rules, combine to produce the continuous variation we observe.
 
-This 1918 paper laid the foundation for **quantitative genetics**, the field that studies complex traits without needing to know the specific genes involved ([Visscher et al. 2019, Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6456325/)). Fisher's framework is still used today, from twin studies to genome-wide association studies (GWAS) to polygenic risk scores.
-
----
+This 1918 paper laid the foundation for **quantitative genetics**, the field that studies complex traits without needing to know the specific genes involved ([Visscher et al. 2019, Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6456325/)). Fisher's framework is still used today, from twin studies to genome-wide association studies (GWAS) to polygenic scores.
 
 ### Partitioning Phenotypic Variance
 
@@ -51,8 +49,6 @@ Let's unpack each component:
 Fisher emphasized that **additive genetic variance (VA)** is the key component. Why? Because additive effects determine how much a trait can respond to selection (evolution) and how well we can predict offspring traits from parent traits. Most of the heritability we measure today reflects additive variance.
 
 And here's the cool part: modern studies confirm Fisher's model. Remember the 2022 GWAS on height? The study found **12,111 SNPs** spread across **7,209 genomic segments**, almost all with additive effects ([Yengo et al. 2022, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC9605867/)). That's Fisher's model in action, nearly 100 years later.
-
----
 
 ### Additive Alleles and the No-Dominance Assumption
 
@@ -85,13 +81,11 @@ In Field A, the plants grow to different heights—some are 150 cm, others are 1
 
 In Field B, the plants also vary in height, but they're all shorter overall—maybe 100 to 130 cm. Again, because they all experience the same poor conditions, most of the variation within Field B is genetic. You'd calculate a similar h² = 0.80.
 
-Now here's the key insight: even though heritability is high in both fields, the **difference between the two fields is entirely environmental**. The plants in Field A aren't genetically superior—they just had better soil. Heritability tells you nothing about why Field A plants are taller on average. It only tells you why plants within each field differ from each other.
+Now here's the key insight: even though heritability is high in both fields, the **difference between the two fields is entirely environmental** (Figure 16-1(a)). The plants in Field A aren't genetically superior—they just had better soil. Heritability tells you nothing about why Field A plants are taller on average. It only tells you why plants within each field differ from each other.
 
 This is why heritability doesn't mean a trait is "fixed" or that environment doesn't matter. High heritability just means that **within the specific environment you're studying**, most of the remaining variation between individuals comes from genetic differences. Change the environment, and heritability can change too.
 
 For human height, h² ≈ 0.68 in modern populations with good nutrition. But if we compared populations with vastly different access to food, environmental variance would increase, and heritability would drop—even though the genes haven't changed at all.
-
----
 
 ### Narrow-Sense and Broad-Sense Heritability
 
@@ -171,13 +165,13 @@ Here's how it works. Take a large sample of unrelated individuals—say, 50,000 
 
 The animation compares every pair among 450 simulated people. Some pairs of unrelated people are slightly more similar at their SNPs than others, but a single pair tells you almost nothing. The trend appears only when a very large number of pairs are averaged, which is why real studies need tens of thousands of people. The heritability built into this simulation is 0.50, and it is not an estimate for real human height.
 
-The method that compares pairs of people in this way is called **GREML**. Another popular method is **LDSC (linkage disequilibrium score regression)**, which we encountered in the previous section. LDSC does not compare people. It uses GWAS results and asks how much stronger the association signals are, on average, at SNPs that are in linkage disequilibrium with many other SNPs.
+The method that compares pairs of people in this way is called **genome-based restricted maximum likelihood (GREML)**. Another popular method is **LDSC (linkage disequilibrium score regression)**, which we encountered in the previous chapter. LDSC does not compare people. It uses GWAS results and asks how much stronger the association signals are, on average, at SNPs that are in linkage disequilibrium with many other SNPs.
 
-For height, heritability based on common SNPs comes out to about **h² ≈ 0.48** ([Wainschtein et al. 2022, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC9119698/)). That's much lower than the twin-study estimate of 0.80, and there are a few reasons why. SNP-based heritability typically uses common SNPs (MAF > 1%), so it misses many rarer variants. Also, it doesn't capture structural variants or other genetic differences that SNP chips don't detect well.
+For height, heritability based on common SNPs comes out to about **h² ≈ 0.48** ([Wainschtein et al. 2022, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC9119698/)). That's much lower than the twin-study estimate of 0.80, and there are a few reasons why. SNP-based heritability typically uses common SNPs (MAF > 1%), so it misses many rarer variants. Also, it doesn't capture structural variants or other genetic differences that SNP chips don't detect well.
 
-Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate.
+Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate (Figure 16-1(b)).
 
-![Figure 16-1. Environmental dependence of heritability and methods for estimating it](../assets/figures/chapter16_fig1_two_fields_and_estimation.png)
+![Environmental dependence of heritability and methods for estimating it](../assets/figures/chapter16_fig1_two_fields_and_estimation.png)
 
 **Figure 16-1. Environmental dependence of heritability and kinship versus SNP-based estimation.** (a) Schematic two-fields thought experiment: planting identical seed varieties (100 seeds per field) in poor soil (Field B, 100–130 cm, navy) versus rich soil (Field A, 150–180 cm, teal) can yield high within-field heritability (h² = 0.80) in both fields even though the height difference between the two fields is entirely environmental. (b) Top: kinship-based estimation compares phenotypic covariance across relatives sharing different proportions of DNA (MZ twins ~100%, DZ twins and full siblings ~50%, first cousins ~12.5%; height twin h² ≈ 0.80, which also requires accounting for shared household environment). Bottom: unrelated-sample methods (GREML comparing pairwise SNP similarity across tens of thousands of people, or LDSC using GWAS summary statistics) estimate common-SNP height heritability at h² ≈ 0.48, rising to h² ≈ 0.68 when rarer variants from whole-genome sequencing are included (Wainschtein et al. 2022).
 
@@ -211,9 +205,9 @@ Let's look at a few examples:
 
 **Blood pressure** has an h² of about 0.25, also relatively low. Diet, stress, physical activity, and medication all have large effects. Genetic differences contribute, but environment is a major player.
 
-Here's the key takeaway: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically.
+Here's the key takeaway: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (Figure 16-2).
 
-![Figure 16-2. Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/chapter16_fig2_variance_heritability.png)
+![Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/chapter16_fig2_variance_heritability.png)
 
 **Figure 16-2. Fisher's polygenic model, variance partitioning, and heritability across human traits.** (a) Top: Fisher (1918) unified Mendelian inheritance with continuous variation by showing that combining many discrete additive loci (illustrated with a single locus adding +0.5 cm per B allele across thousands of variants such as the 12,111 height SNPs) produces a smooth bell-shaped phenotype distribution. Bottom: schematic partitioning of total phenotypic variance (VP = VA + VD + VI + VEnvironment, where VI denotes epistatic interaction variance) into narrow-sense heritability (h² = VA / VP) and broad-sense heritability (H² = [VA + VD + VI] / VP). (b) Chapter heritability estimates across traits: height from twin studies (0.80), whole-genome sequencing including rarer variants (0.68, with low-LD variants at MAF < 10% contributing ~0.31), and common SNPs (0.48), compared with BMI (~0.30) and blood pressure (~0.25).
 
@@ -229,7 +223,7 @@ More than a century after Fisher's 1918 paper, his framework is still the backbo
 
 **Epistasis exists but contributes little to population-level variation.** A 2019 review emphasizes this point: gene-gene interactions happen, but they don't explain much of the trait variance we observe across populations ([Visscher et al. 2019, Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6456325/)). Additive effects dominate.
 
-Fisher's model has proven remarkably robust. It underlies everything from **twin studies** to **GWAS** to **polygenic risk scores**—those scores that combine information from thousands of SNPs to predict traits or disease risks.
+Fisher's model has proven remarkably robust. It underlies everything from **twin studies** to **GWAS** to **polygenic scores**—those scores that combine information from thousands of SNPs to predict traits or disease risks.
 
 As noted in a 2019 review, Fisher's 1918 framework still guides how we study genetic architecture today ([Visscher et al. 2019, Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6456325/)). It explains **trait variation**, not individual destiny. And that's an important distinction. Knowing that height has high heritability doesn't tell you how tall *you* will be—it tells you why people in a population differ from each other.
 
@@ -250,3 +244,12 @@ Heritability depends on environmental conditions and can change over time. If nu
 We estimate heritability through **covariance** between relatives. Twin studies compare identical and fraternal twins. SNP-based studies measure genetic similarity directly. Both approaches confirm that traits like height have substantial genetic influence, while traits like BMI and blood pressure show stronger environmental effects.
 
 Fisher's model still underlies modern GWAS and polygenic prediction. More than 100 years later, his framework remains the foundation for understanding complex traits. The details have gotten more sophisticated—we can now identify specific SNPs and measure their effects—but the basic model is Fisher's.
+
+---
+
+## Key Takeaways
+
+- Fisher's 1918 polygenic model reconciled Mendelian inheritance with continuous variation by partitioning total phenotypic variance into additive (VA), dominance (VD), epistatic (VI), and environmental (VEnvironment) components.
+- Narrow-sense heritability (h² = VA / VP) captures the additive fraction that drives parent–offspring resemblance and evolutionary response, whereas broad-sense heritability (H² = [VA + VD + VI] / VP) includes all genetic variance components.
+- Heritability is a population-specific and environment-specific statistic—not a measure of individual genetic destiny—and can change markedly when environmental variance changes even if genes stay identical.
+- Kinship designs (such as twin studies) and unrelated-sample genomic methods (GREML and LDSC) estimate heritability from genetic similarity; for human height, common SNPs capture h² ≈ 0.48, rising to h² ≈ 0.68 when rarer variants from whole-genome sequencing are included.

@@ -12,11 +12,11 @@ Let's dive in.
 
 ---
 
-## What is GWAS?
+## What Is GWAS?
 
-**GWAS** stands for Genome-Wide Association Study. At its core, GWAS asks a simple question: are certain genetic variants more common in people with a trait than in people without it?
+**GWAS** stands for genome-wide association study. At its core, GWAS asks a simple question: are certain genetic variants more common in people with a trait than in people without it?
 
-The variants we're usually talking about are **single nucleotide polymorphisms (SNPs)**—single-letter changes in the DNA sequence. Remember, these are common variants that appear in at least 1% of the population. They're not rare mutations that cause Mendelian disorders. They're the everyday genetic differences that make people different from each other.
+The variants we're usually talking about are **single-nucleotide polymorphisms (SNPs)**—single-letter changes in the DNA sequence. Remember, these are common variants that appear in at least 1% of the population. They're not rare mutations that cause Mendelian disorders. They're the everyday genetic differences that make people different from each other.
 
 Here's how GWAS works in practice. You collect two groups of people: a **case group** (people who have the trait or disease) and a **control group** (people who don't). Then you genotype millions of SNPs across their genomes and compare allele frequencies between the two groups. If a particular SNP allele is more common in cases than controls, that suggests the SNP is associated with the trait.
 
@@ -88,11 +88,11 @@ The horizontal dashed line at y ≈ 7.3 marks the genome-wide significance thres
 
 The animation shows why a skyscraper is made of many dots. SNPs that sit close together on a chromosome tend to be inherited together, so when one of them is more common in cases, its neighbors often are too. This correlation between nearby alleles is **linkage disequilibrium**. It means that a peak points to a region, and the highest SNP is not always the one that affects the trait. The chromosomes are simulated, and each p-value is calculated from the 160 chromosomes on screen.
 
-Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—a heart condition where the heart muscle becomes weak and enlarged—**14,256 cases** and **1,199,156 controls** were analyzed. Together with a joint analysis of related heart-imaging traits (called MTAG), the study identified **80 genomic loci** associated with DCM. Many of these loci clustered near genes like **MAP3K7**, **NEDD4L**, and **SSPN**, which are involved in heart muscle function ([Zheng et al. 2024, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC11631752/)).
+Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—a heart condition where the heart muscle becomes weak and enlarged—**14,256 cases** and **1,199,156 controls** were analyzed. Together with a joint analysis of related heart-imaging traits (called MTAG), the study identified **80 genomic loci** associated with DCM. Many of these loci clustered near genes like *MAP3K7*, *NEDD4L*, and *SSPN*, which are involved in heart muscle function ([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y); Figure 18-1).
 
-![Zheng2024-NatGenet-Fig2](../assets/figures/Zheng2024-NatGenet-Fig2.png)
+![Sideways Manhattan plot of dilated cardiomyopathy GWAS and MTAG associations across chromosomes 1 to 22](../assets/figures/Zheng2024-NatGenet-Fig2.png)
 
-**Figure: Manhattan plot of DCM GWAS identifying novel and previously reported genomic loci**. *Each dot represents a SNP. This Manhattan plot is turned on its side: chromosomes run down the page, and −log₁₀(p-value) runs along the horizontal axis, so dots farther from the center indicate stronger associations. The left side shows the DCM GWAS, and the right side shows MTAG, which adds information from related heart-imaging traits. Red peaks mark newly discovered loci, while orange peaks show previously known loci. The significant signals cluster at specific chromosomal regions. These clusters often contain genes involved in the same biological pathways, like muscle structure or cell adhesion. This visualization immediately shows where in the genome the strongest disease associations are located. Source: Zheng, S.L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
+**Figure 18-1. Manhattan plot of the dilated cardiomyopathy GWAS identifying novel and previously reported genomic loci.** Each dot represents a SNP. This Manhattan plot is turned on its side: chromosomes 1–22 run vertically down the center, and −log₁₀(p-value) extends along the horizontal axis so dots farther from the center indicate stronger associations. The left side shows the DCM GWAS, and the right side shows MTAG, which incorporates information from related heart-imaging traits. Red peaks mark newly discovered loci, whereas orange peaks show previously known loci. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
 
 ### Quantile-Quantile (QQ) Plot
 
@@ -106,11 +106,11 @@ But if the *entire* distribution is shifted upward—not just the tail—that's 
 
 In the DCM study, the QQ plot looked good. Most points fell on the diagonal, with upward deviation only at the tail where the 80 significant loci lived. This confirms the associations are real, not artifacts of confounding.
 
-Together, the Manhattan plot tells you *where* the associations are, and the QQ plot tells you *whether* they're trustworthy.
+Together, the Manhattan plot tells you *where* the associations are, and the QQ plot tells you *whether* they're trustworthy (Figure 18-2).
 
-![Figure 18-1. GWAS workflow and visual guide to reading Manhattan and QQ plots](../assets/figures/chapter18_fig1_gwas_manhattan_qq_guide.png)
+![GWAS workflow and visual guide to reading Manhattan and QQ plots](../assets/figures/chapter18_fig1_gwas_manhattan_qq_guide.png)
 
-**Figure 18-1. GWAS workflow and simulated guide to interpreting Manhattan and QQ plots.** (a) Four-stage GWAS workflow from case-control genotyping (500,000–1 million SNPs directly genotyped plus millions imputed) and multiple-testing correction (p < 5 × 10⁻⁸, −log₁₀ p ≈ 7.3, roughly a Bonferroni correction for 1 million independent tests, whereas p < 0.05 would produce ~50,000 false positives among 1 million tests) to pathway/cell-type convergence and polygenic scores (PGS). In this chapter's dilated cardiomyopathy (DCM) example (Zheng et al. 2024: 14,256 cases and 1,199,156 controls), 80 loci (including MTAG) prioritized 62 genes converging on muscle structure, cell adhesion, and ECM, and a 541,841-SNP PGS gave the top 1% ~3.8-fold higher odds than the middle 40th–60th percentiles (~7-fold vs lowest 1%) while modifying penetrance in 1,546 rare-variant carriers (7.3% in the top fifth vs 1.7% in the bottom fifth). (b) Simulated pedagogical guide to core GWAS plots: a Chr 1–22 Manhattan plot (left) showing correlated LD peaks rising above the dashed p = 5 × 10⁻⁸ line, paired with a QQ plot (right) contrasting the null diagonal (y = x, grey), a well-calibrated GWAS with upward deviation only in the upper tail (navy), and global inflation from population stratification (coral).
+**Figure 18-2. GWAS workflow and simulated guide to interpreting Manhattan and QQ plots.** (a) Four-stage GWAS workflow from case-control genotyping (500,000–1 million SNPs directly genotyped plus millions imputed) and multiple-testing correction (p < 5 × 10⁻⁸, −log₁₀ p ≈ 7.3, roughly a Bonferroni correction for 1 million independent tests, whereas p < 0.05 would produce ~50,000 false positives among 1 million tests) to pathway/cell-type convergence and polygenic scores (PGS). In this chapter's dilated cardiomyopathy (DCM) example (Zheng et al. 2024: 14,256 cases and 1,199,156 controls), 80 loci (including MTAG) prioritized 62 genes converging on muscle structure, cell adhesion, and ECM, and a 541,841-SNP PGS gave the top 1% ~3.8-fold higher odds than the middle 40th–60th percentiles (~7-fold vs lowest 1%) while modifying penetrance in 1,546 rare-variant carriers (7.3% in the top fifth vs 1.7% in the bottom fifth). (b) Simulated pedagogical guide to core GWAS plots: a Chr 1–22 Manhattan plot (left) showing correlated LD peaks rising above the dashed p = 5 × 10⁻⁸ line, paired with a QQ plot (right) contrasting the null diagonal (y = x, gray), a well-calibrated GWAS with upward deviation only in the upper tail (navy), and global inflation from population stratification (coral).
 
 ---
 
@@ -129,11 +129,11 @@ All of these are core components of heart muscle integrity. If the ECM is weak, 
 
 Single-nucleus RNA sequencing was also used to see which cell types express these genes. The analysis found that several risk genes are highly expressed in specific **cardiomyocyte states** (the muscle cells of the heart) and **fibroblasts** (cells that produce ECM). This cell-type specificity tells you *where* in the heart the genetic risk plays out.
 
-This is an example of **functional convergence**. Even though the 80 loci are scattered across the genome, they participate in shared biological pathways. It's like having 80 different entry points into the same building—they all lead to the same place.
+This is an example of **functional convergence**. Even though the 80 loci are scattered across the genome, they participate in shared biological pathways. It's like having 80 different entry points into the same building—they all lead to the same place (Figure 18-3).
 
-![Zheng2024-NatGenet-Fig5](../assets/figures/Zheng2024-NatGenet-Fig5.png)
+![Tissue, cell-type, and gene-expression enrichment of dilated cardiomyopathy risk loci](../assets/figures/Zheng2024-NatGenet-Fig5.png)
 
-**Figure: Tissues and cell types linked to DCM risk**. *Panel a shows that the genetic signal for DCM is enriched most strongly in heart tissue. Panel b shows the same test for heart cell types, where cardiomyocytes, mural cells (cells that wrap small blood vessels), and fibroblasts stand out. Panel c shows how strongly each prioritized gene is expressed in each cell type, and panel d shows how that expression changes in hearts with DCM. Panels e and f show signals sent between cell types. Despite the complexity—many loci, many genes—the biological story is coherent: these genes converge on mechanisms that maintain heart muscle structure. That's how a polygenic trait produces a unified disease phenotype. Source: Zheng, S.L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
+**Figure 18-3. Tissues and cardiac cell types linked to dilated cardiomyopathy risk.** (a) Enrichment of DCM genetic signals across human tissues, peaking most strongly in heart tissue. (b) Enrichment across cardiac cell types, highlighting cardiomyocytes, mural cells (cells wrapping small blood vessels), and fibroblasts. (c) Expression strength of each prioritized gene across cardiac cell types. (d) Differential expression of prioritized genes in hearts with DCM. (e, f) Intercellular signaling interactions between fibroblasts, endocardium, and cardiomyocytes. Despite involving many loci and genes, the signals converge coherently on mechanisms that maintain heart muscle structure. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
 
 ---
 
@@ -141,7 +141,7 @@ This is an example of **functional convergence**. Even though the 80 loci are sc
 
 We've found 80 loci associated with DCM. Each locus contributes a tiny bit to disease risk. How do we combine all that information into something useful for an individual person?
 
-That's where **polygenic scores (PGS)** come in. A polygenic score—also called a polygenic risk score or genomic score—quantifies your cumulative genetic risk by summing up the effects of all your risk alleles.
+That's where **polygenic scores (PGS)** come in. A polygenic score—also called a polygenic risk score (PRS) when applied to disease risk—quantifies your cumulative genetic risk by summing up the effects of all your risk alleles.
 
 Here's how it works. For each SNP in the score, the GWAS tells you the effect size—how much that SNP increases risk. You check which alleles the person carries at those SNPs, multiply by the effect sizes, and add them all up. The result is a single number representing that person's genetic liability for DCM.
 
@@ -165,13 +165,13 @@ Individuals in the **top 1%** of PGS had **3.8 times the odds** of having DCM co
 
 This association was seen **in the general population**, where only about 0.5% of people carried a rare pathogenic variant in a DCM gene. In other words, polygenic background matters well beyond the families with a known disease-causing mutation.
 
-But here's the really interesting part: among the 1,546 people who *did* carry pathogenic variants—mostly truncating variants in **TTN**, a known cause of cardiomyopathy—those with high PGS were **significantly more likely** to have DCM than carriers with low PGS. DCM was found in 7.3% of carriers in the top fifth of scores, but in only 1.7% of those in the bottom fifth.
+But here's the really interesting part: among the 1,546 people who *did* carry pathogenic variants—mostly truncating variants in *TTN*, a known cause of cardiomyopathy—those with high PGS were **significantly more likely** to have DCM than carriers with low PGS. DCM was found in 7.3% of carriers in the top fifth of scores, but in only 1.7% of those in the bottom fifth.
 
-This shows that polygenic background modifies penetrance. Having a rare mutation doesn't guarantee you'll get the disease. Your polygenic score acts as a modifier, tipping you toward or away from clinical disease.
+This shows that polygenic background modifies penetrance. Having a rare mutation doesn't guarantee you'll get the disease. Your polygenic score acts as a modifier, tipping you toward or away from clinical disease (Figure 18-4).
 
-![Zheng2024-NatGenet-Fig6](../assets/figures/Zheng2024-NatGenet-Fig6.png)
+![Association of dilated cardiomyopathy polygenic score with disease odds and rare-variant penetrance in UK Biobank](../assets/figures/Zheng2024-NatGenet-Fig6.png)
 
-**Figure: DCM PGS is associated with DCM disease status in the UK Biobank**. *Panel a shows the distribution of scores. Panel b shows the odds of DCM in each score group compared with the middle group (40th to 60th percentiles). The odds rise with the score, and people in the top 1% have about **3.8 times the odds** of the middle group. Panel c follows the general population and shows that DCM accumulates faster with age in people with high scores. Panel d shows the same for carriers of rare pathogenic variants: carriers in the top fifth of scores develop DCM more often than carriers in the middle or bottom fifth. Panel e shows other traits associated with the score. This demonstrates that polygenic background affects penetrance—even in what we used to think of as "monogenic" diseases. Source: Zheng, S.L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
+**Figure 18-4. Dilated cardiomyopathy polygenic score associates with disease status and modifies rare-variant penetrance in the UK Biobank.** (a) Distribution of polygenic scores (PGS) in individuals with and without DCM. (b) Odds ratios for DCM across score quantiles compared with the middle group (40th–60th percentiles), rising so that people in the top 1% have about 3.8 times the odds of the middle group. (c) Cumulative DCM diagnoses with age in the general population, accumulating faster in people with high scores. (d) Cumulative DCM diagnoses among carriers of rare pathogenic variants, showing that carriers in the top fifth of scores develop DCM more often than those in the middle or bottom fifth. (e) Phenome-wide associations of the score with other clinical traits. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
 
 ---
 
@@ -224,3 +224,12 @@ Polygenic scores quantify additive genetic risk by combining the effects of many
 But with great power comes great responsibility. Ethical challenges—ancestry bias, privacy, interpretation, psychological impacts, and regulatory oversight—must be addressed as genomics moves from research to real-world implementation. We need to ensure that genomic medicine is not only scientifically valid but also socially fair.
 
 GWAS has transformed our understanding of complex traits. It confirmed Fisher's century-old polygenic model and revealed the genetic architecture of thousands of traits and diseases. As datasets grow and methods improve, GWAS will continue to drive discoveries—but we must remain vigilant about how we apply those discoveries in society.
+
+---
+
+## Key Takeaways
+
+- Genome-wide association studies (GWAS) test millions of common single-nucleotide polymorphisms (SNPs) across large cohorts and enforce a stringent significance threshold (p < 5 × 10⁻⁸) to control false positives across roughly one million independent tests.
+- Manhattan plots pinpoint chromosomal regions with strong association peaks shaped by linkage disequilibrium, while quantile-quantile (QQ) plots distinguish true tail signals from global inflation caused by population stratification.
+- Pathway and single-cell enrichment analyses translate dispersed GWAS loci into coherent biology, as in dilated cardiomyopathy where 80 loci prioritize 62 genes converging on muscle structure, cell adhesion, and extracellular matrix pathways in cardiomyocytes and fibroblasts.
+- Polygenic scores (PGS) sum effect alleles across the genome to stratify disease risk and modify the penetrance of rare pathogenic variants, but equitable clinical translation requires addressing ancestry bias, privacy, probabilistic communication, and regulatory oversight.

@@ -1,4 +1,4 @@
-# Chapter 15. Polygenic Model in Traits
+# Chapter 15. Polygenic Models of Traits
 
 > **[Interactive Experience: From Alleles to the Polygenic Model](../interactive/ch14-15.html)** — Text flows around a bell curve and FGFR3 receptor. Explore genotype patterns, orthogonalized dominance, and the polygenic model.
 
@@ -19,23 +19,23 @@ With **additive alleles**, each B allele adds a consistent small effect. Let's u
 - If you have **AB** (one copy of B), you might be 170.5 cm—half a centimeter taller.
 - If you have **BB** (two copies of B), you'd be 171 cm—a full centimeter taller than AA.
 
-Notice the pattern: each additional B allele adds the same amount (0.5 cm). That's what makes it additive. It's like stacking blocks—each block adds the same height.
+Notice the pattern: each additional B allele adds the same amount (0.5 cm). That's what makes it additive—unlike dominance or overdominance, where heterozygotes deviate from a straight line (Figure 15-1). It's like stacking blocks—each block adds the same height.
 
-![Palmer2021-bioRxiv-Fig1](../assets/figures/Palmer2021-bioRxiv-Fig1.jpg)
+![Three modes of allelic effects on quantitative traits: additive, dominance, and overdominance](../assets/figures/Palmer2021-bioRxiv-Fig1.jpg)
 
-**Figure: Three modes of allelic effects on traits**. *Panel A shows additive effects, where trait values increase linearly with genotype dosage (0, 1, 2 copies). The effect of having two copies is exactly twice the effect of having one copy. Panel B shows dominance, where heterozygotes (AB) deviate from the additive expectation—having one copy produces most or all of the effect. Panel C shows overdominance, where heterozygotes have more extreme trait values than either homozygote. Each panel shows examples with different frequencies of the two alleles (p and q, where q = 1 − p). The blue-red bars indicate the relative contribution of additive (blue) versus dominance (red) variance. For most human traits, additive effects dominate. Source: Palmer, D.S. et al. (2021). Analysis of genetic dominance in the UK Biobank. bioRxiv. https://www.biorxiv.org/content/10.1101/2021.08.15.456387v2.full. License: CC-BY-NC-ND 4.0.*
+**Figure 15-1. Three modes of allelic effects on complex traits.** (A) Additive effects, where trait values increase linearly with genotype dosage (0, 1, or 2 copies) so that having two copies produces twice the effect of one copy. (B) Dominance, where heterozygotes (AB) deviate from the additive expectation and one copy produces most or all of the effect. (C) Overdominance, where heterozygotes have more extreme trait values than either homozygote. Each panel shows examples with different frequencies of the two alleles (p and q, where q = 1 − p), and the blue–red bars indicate the relative contributions of additive (blue) versus dominance (red) variance. Source: Palmer, D. S. et al. (2021). Analysis of genetic dominance in the UK Biobank. *bioRxiv* ([DOI](https://doi.org/10.1101/2021.08.15.456387)). License: CC BY-NC-ND 4.0.
 
 Now, here's the key finding. The study examined **361,194 individuals** across **1,060 different traits**—physical measurements like height and BMI, blood biomarkers, disease outcomes, and more. The analysis tested 13.7 million genetic variants to see which traits showed additive versus dominant effects ([Palmer et al. 2023, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC10345642/)).
 
 The result? About **700 of the 1,060 traits** showed detectable additive heritability. In other words, for roughly two-thirds of the traits examined, genetic variation could be explained by additive alleles acting together. This confirms that most human traits are **polygenic**—shaped by many small-effect variants rather than one or two big ones.
 
-But what about dominant effects? Remember, **dominant alleles** have a strong impact with just one copy. We've seen this with achondroplasia (FGFR3) and Marfan syndrome (FBN1), where a single mutated allele overrides the normal one and causes extreme changes.
+But what about dominant effects? Remember, **dominant alleles** have a strong impact with just one copy. We've seen this with achondroplasia (*FGFR3*) and Marfan syndrome (*FBN1*), where a single mutated allele overrides the normal one and causes extreme changes.
 
-The study found **183 trait–locus pairs** with detectable dominance effects. Each pair is one genomic locus linked to one trait. One example is **MC1R**, a gene affecting hair color. Most people with red hair carry two copies of red-hair MC1R variants, so people with one copy do not fall halfway between the two homozygotes ([Morgan et al. 2018, Nat Commun](https://pmc.ncbi.nlm.nih.gov/articles/PMC6288091/)). But here's the kicker: even though 183 pairs were identified, dominance explained **less than 1% as much variance as additive effects** on average (about 1/120 in this study, and about 1/200, or 0.5%, in earlier estimates). They're there, but they're rare and weak compared to the cumulative power of additive effects.
+The study found **183 trait–locus pairs** with detectable dominance effects. Each pair is one genomic locus linked to one trait. One example is *MC1R*, a gene affecting hair color. Most people with red hair carry two copies of red-hair *MC1R* variants, so people with one copy do not fall halfway between the two homozygotes ([Morgan et al. 2018, Nature Communications](https://pmc.ncbi.nlm.nih.gov/articles/PMC6288091/)). But here's the kicker: even though 183 pairs were identified, dominance explained **less than 1% as much variance as additive effects** on average (about 1/120 in this study, and about 1/200, or 0.5%, in earlier estimates). They're there, but they're rare and weak compared to the cumulative power of additive effects (Figure 15-2).
 
-![Palmer2021-bioRxiv-Fig2](../assets/figures/Palmer2021-bioRxiv-Fig2.jpg)
+![Genome-wide distribution of dominance and additive effects across UK Biobank traits](../assets/figures/Palmer2021-bioRxiv-Fig2.jpg)
 
-**Figure: Genome-wide distribution of additive and dominance effects across traits**. *This Manhattan-style plot shows the locations of genetic loci with significant dominance (top) and additive (bottom) effects across all chromosomes. Colors mark trait categories. Each vertical line represents a genomic region associated with one or more traits from different categories (cognitive function, physical traits, health biomarkers, etc.). The vast majority of associations show additive effects (bottom panel is densely populated), while dominance effects (top panel) are sparse—only 183 trait–locus pairs detected across all traits examined. Notable genes with dominance effects are labeled (MC1R, APOE, etc.). This visualization confirms that additive genetic architecture dominates human complex traits. Source: Palmer, D.S. et al. (2021). Analysis of genetic dominance in the UK Biobank. bioRxiv. https://www.biorxiv.org/content/10.1101/2021.08.15.456387v2.full. License: CC-BY-NC-ND 4.0.*
+**Figure 15-2. Genome-wide distribution of additive and dominance effects across 1,060 UK Biobank traits.** This mirrored Manhattan plot shows genomic loci with significant dominance (top) and additive (bottom) effects across chromosomes 1–22, with colors marking trait categories (cognitive function, physical measures, health biomarkers, and disease outcomes). Additive associations densely populate the lower panel, whereas dominance associations in the upper panel are sparse—only 183 trait–locus pairs detected across all traits examined, including labeled loci such as *MC1R* and *APOE*. Source: Palmer, D. S. et al. (2021). Analysis of genetic dominance in the UK Biobank. *bioRxiv* ([DOI](https://doi.org/10.1101/2021.08.15.456387)). License: CC BY-NC-ND 4.0.
 
 ---
 
@@ -46,8 +46,6 @@ The UK Biobank is one of the largest genetic datasets in existence. It includes 
 The approach builds on a method called **linkage disequilibrium score regression (LDSC)**. LDSC is a statistical technique that estimates how much of a trait's variation comes from genetics, without needing to identify every single causal variant. The method was extended to separately measure **additive** and **dominance** components of heritability. This new approach was called **dominance LDSC (d-LDSC)**, and it allowed researchers to tease apart how much extra variation dominance effects add beyond what additive effects already explain.
 
 Let's break down how each type of effect is measured.
-
----
 
 ### Measuring Additive Effects
 
@@ -61,8 +59,6 @@ Let's use a concrete example. Suppose we're measuring height:
 We can encode this numerically as 0, 1, 2—counting the number of B alleles. AA gets 0, AB gets 1, BB gets 2. If the trait value increases proportionally (0 → 1 → 2), the effect is additive.
 
 The study found that for most traits, this additive pattern captures nearly all the measurable genetic influence. The trait value scales smoothly with the number of effect alleles you carry.
-
----
 
 ### Measuring Dominant Effects
 
@@ -95,8 +91,6 @@ The key word here is "orthogonalized." In math, orthogonal means "independent" o
 
 The animation shows where the 0–1–0 shape comes from. Each figure is one simulated person, sorted by genotype at two variants, one additive (0–1–2) and one dominant (0–1–1), with alleles A and B equally common. The best-fitting straight line is the additive effect, and it rises at both variants. Once that line is subtracted, the three genotypes at the additive variant are level, but at the dominant variant AB still stands above both AA and BB. That leftover is what the dominance encoding measures.
 
----
-
 ### Explaining "Orthogonalized Dominance" Without Math
 
 Okay, that probably still sounds abstract. Let's try a different analogy.
@@ -115,8 +109,6 @@ In genetic terms:
 
 So when the analysis uses orthogonalized dominance encoding, it's asking: "Does being AB give you something extra that can't be explained by just having one B allele?" If yes, that's dominance.
 
----
-
 ### Measuring the Overall Contribution to Traits
 
 Using **additive LDSC** and **dominance LDSC (d-LDSC)**, the analysis quantified how much of each trait's variation comes from additive versus dominant effects.
@@ -125,11 +117,11 @@ Here's what was found:
 - The **additive component** explained a detectable proportion of variance in about **700 of the 1,060 traits**. For most traits, additive effects accounted for a substantial chunk of the genetic influence.
 - The **dominance component** was detected at **183 trait–locus pairs**, but on average it was **less than 1% of the additive component** (about 1/120 here, and about 1/200, or 0.5%, in earlier estimates).
 
-![Figure 15-1. Orthogonalized dominance encoding and UK Biobank additive versus dominance variance](../assets/figures/chapter15_fig1_orthogonal_dominance.png)
+![Orthogonalized dominance encoding and UK Biobank additive versus dominance variance](../assets/figures/chapter15_fig1_orthogonal_dominance.png)
 
-**Figure 15-1. Orthogonalized dominance encoding and additive versus dominance variance across 1,060 UK Biobank traits.** (a) Left: additive encoding (0–1–2) using the chapter height example (AA = 170.0, AB = 170.5, BB = 171.0 cm; +0.5 cm per B allele, navy fit). Center: complete dominance (0–1–1) fitted with an additive regression line under equal allele frequencies (p = q = 0.5, HWE weights 1/4, 1/2, 1/4; fitted values 0.25, 0.75, 1.25, navy dashed). Right: exact residuals after subtracting the additive line (AA = −0.25, AB = +0.25, BB = −0.25, amber), isolating the heterozygote deviation captured by orthogonalized 0–1–0 dominance encoding when alleles are equally common (adjusted by allele frequency otherwise). (b) Empirical UK Biobank d-LDSC summary (361,194 participants, 13.7 million variants, 1,060 traits; Palmer et al. 2023): about 700 traits show detectable additive heritability (top), dominance effects are detected at 183 trait–locus pairs, and dominance variance averages less than 1% of additive genetic variance (~1/120 in Palmer et al. 2023, ~0.5% in earlier estimates; bottom).
+**Figure 15-3. Orthogonalized dominance encoding and additive versus dominance variance across 1,060 UK Biobank traits.** (a) Left: additive encoding (0–1–2) using the chapter height example (AA = 170.0, AB = 170.5, BB = 171.0 cm; +0.5 cm per B allele, navy fit). Center: complete dominance (0–1–1) fitted with an additive regression line under equal allele frequencies (p = q = 0.5, HWE weights 1/4, 1/2, 1/4; fitted values 0.25, 0.75, 1.25, navy dashed). Right: exact residuals after subtracting the additive line (AA = −0.25, AB = +0.25, BB = −0.25, amber), isolating the heterozygote deviation captured by orthogonalized 0–1–0 dominance encoding when alleles are equally common (adjusted by allele frequency otherwise). (b) Empirical UK Biobank d-LDSC summary (361,194 participants, 13.7 million variants, 1,060 traits; Palmer et al. 2023): about 700 traits show detectable additive heritability (top), dominance effects are detected at 183 trait–locus pairs, and dominance variance averages less than 1% of additive genetic variance (~1/120 in Palmer et al. 2023, ~0.5% in earlier estimates; bottom).
 
-In other words, dominance effects are real—they exist—but they're rare and weak compared to additive effects. For the vast majority of traits, what matters is the cumulative sum of thousands of small additive variants, not a handful of dominant ones.
+In other words, dominance effects are real—they exist—but they're rare and weak compared to additive effects (Figure 15-3). For the vast majority of traits, what matters is the cumulative sum of thousands of small additive variants, not a handful of dominant ones.
 
 <iframe src="../assets/animations/sum-across-genome.html" title="Additive and dominance effects added up along the genome" loading="lazy" style="display:block;width:100%;height:582px;margin:1.5em 0 1em;border:0">
 
@@ -141,8 +133,6 @@ The animation adds up these effects along chromosomes 1 to 22 for 40 simulated p
 
 One more thing: the additive and dominance components were **orthogonal**—statistically independent. This means they captured genuinely different aspects of genetic architecture. Additive effects tell you how many effect alleles you carry. Dominance effects tell you whether being a heterozygote gives you something special.
 
----
-
 ### Why Additive Effects Dominate
 
 So why do additive alleles explain most genetic variation, while dominant effects are so rare?
@@ -151,10 +141,17 @@ There are a few reasons. First, additive effects accumulate. Even if each indivi
 
 Second, dominant effects require a very specific genetic architecture: the heterozygote has to deviate from the additive expectation. This is less common than simple additive effects, where each allele contributes independently.
 
-Third, evolution plays a role. Strongly dominant variants—especially harmful ones—tend to get weeded out by natural selection. If having one copy of a variant is enough to cause a problem, that variant won't stick around in the population for long. The exceptions are dominant disease alleles that arise frequently by new mutation (like the FGFR3 mutation causing achondroplasia) or that have late-onset effects (like Huntington's disease), which selection can't remove efficiently.
+Third, evolution plays a role. Strongly dominant variants—especially harmful ones—tend to get weeded out by natural selection. If having one copy of a variant is enough to cause a problem, that variant won't stick around in the population for long. The exceptions are dominant disease alleles that arise frequently by new mutation (like the *FGFR3* mutation causing achondroplasia) or that have late-onset effects (like Huntington's disease), which selection can't remove efficiently.
 
 What we're left with is a genome full of small-effect additive variants. These variants shape the continuous variation we see in traits like height, BMI, and disease risk. Dominant effects exist—183 trait–locus pairs were found—but they're the exception, not the rule.
 
+This study from the UK Biobank gives us a powerful confirmation: **most human traits are polygenic**, shaped by many additive alleles acting together. Dominant effects are rare and weak. When you look at someone's height, or their risk of diabetes, or their cholesterol levels, you're seeing the cumulative result of thousands of tiny genetic nudges—not one or two big switches.
+
 ---
 
-This study from the UK Biobank gives us a powerful confirmation: **most human traits are polygenic**, shaped by many additive alleles acting together. Dominant effects are rare and weak. When you look at someone's height, or their risk of diabetes, or their cholesterol levels, you're seeing the cumulative result of thousands of tiny genetic nudges—not one or two big switches.
+## Key Takeaways
+
+- Across 361,194 UK Biobank participants and 1,060 human traits, roughly 700 traits show detectable additive heritability, confirming that polygenic additive architecture is the norm across human biology.
+- Orthogonalized dominance encoding (0–1–0 under equal allele frequencies, adjusted by allele frequency otherwise) removes statistical overlap with additive dosage (0–1–2) so dominance variance can be measured independently via dominance LDSC (d-LDSC).
+- Detectable dominance effects occur at only 183 trait–locus pairs (such as *MC1R* for hair color and *APOE* for lipid and disease traits) and explain less than 1% as much phenotypic variance on average as additive effects (~1/120).
+- Natural selection efficiently removes strongly deleterious dominant alleles, leaving complex trait variation dominated by thousands of small-effect additive variants accumulating across the genome.

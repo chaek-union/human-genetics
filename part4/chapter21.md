@@ -26,7 +26,7 @@ Humans evolved in Africa and began migrating out roughly 60,000 to 100,000 years
 
 The result is that populations separated by geography and time develop distinct—but overlapping—patterns of allele frequencies. These patterns form subtle genetic gradients across the globe. There are no sharp boundaries. If you sample people along a transect from West Africa through the Middle East to Europe, you see smooth changes in allele frequencies, not sudden jumps.
 
-This is why geneticists emphasize that **population structure does not reflect biological "races."** Race is a social category based on visible traits like skin color. Genetically, human variation is continuous. Populations blend into each other. Any attempt to draw sharp lines is arbitrary.
+This is why geneticists emphasize that **population structure does not reflect biological races**. Race is a social category based on visible traits like skin color. Genetically, human variation is continuous. Populations blend into each other. Any attempt to draw sharp lines is arbitrary.
 
 ---
 
@@ -91,7 +91,7 @@ The animation below traces one pair of chromosomes through a family whose great-
 
 ### Selection and Local Adaptation
 
-Selection drives allele frequency differences when environments differ. The lactose tolerance variant (rs4988235 in *LCT*) shows one of the strongest signals of recent positive selection in Europeans. This variant maintains lactase production into adulthood and reaches frequencies of 70-90% in Northern Europe but remains under 10% in East Asian populations ([Tishkoff et al. 2007, Nature Genetics](https://www.nature.com/articles/ng1946)). The frequency gradient across Europe correlates with historical reliance on dairy farming, demonstrating how cultural practices can create selective pressures that shape genetic variation.
+Selection drives allele frequency differences when environments differ. The lactose tolerance variant (rs4988235 in *LCT*) shows one of the strongest signals of recent positive selection in Europeans. This variant maintains lactase production into adulthood and reaches frequencies of 70–90% in Northern Europe but remains under 10% in East Asian populations ([Tishkoff et al. 2007, Nature Genetics](https://www.nature.com/articles/ng1946)). The frequency gradient across Europe correlates with historical reliance on dairy farming, demonstrating how cultural practices can create selective pressures that shape genetic variation.
 
 ---
 
@@ -113,11 +113,11 @@ That's where dimensionality reduction comes in.
 
 **PCA** is a mathematical method for simplifying high-dimensional data. It finds new axes—called **principal components (PCs)**—that capture the largest sources of variation in the data.
 
-Think of it like finding the best vantage points to photograph a crowd. PCA identifies angles from which you can see the most variation. The first principal component (PC1) is the direction that shows the biggest differences. The second (PC2) is the next biggest, independent of the first.
+Think of it like finding the best vantage points to photograph a crowd. PCA identifies angles from which you can see the most variation. The first principal component (PC1) is the direction that shows the biggest differences. The second (PC2) is the next biggest, independent of the first (Figure 21-1).
 
-![PCA visualization](https://upload.wikimedia.org/wikipedia/commons/f/f5/GaussianScatterPCA.svg)
+![Bivariate Gaussian scatter plot showing first and second principal component vectors](../assets/figures/wikimedia-gaussian-scatter-pca.png)
 
-**Figure: How PCA finds new axes**. *This simple example shows data points scattered in 2D space. The original axes are horizontal (x) and vertical (y). But the data doesn't spread evenly along these axes—it follows a diagonal pattern. The red arrow shows PC1, the direction of maximum variance (where the data spreads most). The green arrow shows PC2, perpendicular to PC1, capturing the remaining variance. By rotating to these new axes, we can see the data's true structure more clearly. If we wanted to reduce this to 1D, projecting onto PC1 (red arrow) would preserve much more information than projecting onto either original axis. (Image: Wikimedia Commons, CC BY 4.0)*
+**Figure 21-1. How principal component analysis identifies axes of maximum variance.** This two-dimensional scatter plot shows data points following a diagonal trend relative to the original horizontal (x) and vertical (y) axes. The longer black arrow shows PC1, the direction of maximum variance along which the data spread most widely. The shorter black arrow shows PC2, perpendicular to PC1, capturing the remaining variance. Rotating to these new axes reveals the structure of the data more clearly, and projecting onto PC1 alone preserves far more information than projecting onto either original axis. Source: Nicoguaro, Wikimedia Commons ([GaussianScatterPCA.svg](https://commons.wikimedia.org/wiki/File:GaussianScatterPCA.svg)). License: CC BY 4.0.
 
 In genetics, PC1 might separate African from non-African ancestry because that's the biggest split in human history (the out-of-Africa migration). PC2 might separate European from East Asian ancestry. PC3 might capture finer substructure within continents.
 
@@ -139,11 +139,11 @@ PCA works well, but it's linear. It finds straight-line directions that capture 
 
 ### Mapping Human Genetic Diversity
 
-gnomAD v3.1 contains 76,156 sequenced genomes from people of diverse backgrounds. The figure below applies UMAP to these data to show the global landscape of human genetic variation. A similar plot for the earlier gnomAD v2 dataset of 141,456 people appears in [Karczewski et al. 2020, Nature](https://www.nature.com/articles/s41586-020-2308-7).
+gnomAD v3.1 contains 76,156 sequenced genomes from people of diverse backgrounds. Applying UMAP to these data reveals the global landscape of human genetic variation (Figure 21-2). A similar plot for the earlier gnomAD v2 dataset of 141,456 people appears in the flagship gnomAD study ([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)).
 
-![gnomAD UMAP](../assets/figures/gnomAD_v3.1_umap_pops.jpg)
+![UMAP projection of global human genetic ancestry clusters from gnomAD v3.1](../assets/figures/gnomAD_v3.1_umap_pops.jpg)
 
-**Figure: Global patterns of human genetic diversity**. *Each point represents one individual's genome in gnomAD v3.1, plotted in 2D space by applying UMAP to principal components of genetic ancestry. Neighboring points indicate people with similar genotypes. Major ancestral groups form visible clusters: African/African American (purple), Non-Finnish European (light blue), Finnish (dark blue), East Asian (dark green), South Asian (orange), Latino/Admixed American (red), and others. Critically, there are no sharp boundaries—populations blend into each other through continuous gradients. Some Latino/Admixed American points stretch toward the African and European clusters, as expected for people with mixed ancestry. The size of a cluster does not measure its genetic diversity, and long distances in this plot do not reflect genetic distance between populations. This visualization captures how human genetic variation is structured by history—migration, isolation, and admixture—rather than discrete categories. Source: [gnomAD official blog](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/)*
+**Figure 21-2. Global patterns of human genetic diversity in gnomAD v3.1.** Each point represents one individual's genome in gnomAD v3.1, plotted in 2D space by applying UMAP to principal components of genetic ancestry. Neighboring points indicate people with similar genotypes. Major ancestral groups form visible clusters: African/African American (purple), Non-Finnish European (light blue), Finnish (dark blue), East Asian (dark green), South Asian (orange), Latino/Admixed American (red), and others. Critically, there are no sharp boundaries—populations blend into each other through continuous gradients. Some Latino/Admixed American points stretch toward the African and European clusters, as expected for people with mixed ancestry. The size of a cluster does not measure its genetic diversity, and long distances in this plot do not reflect genetic distance between populations. This visualization captures how human genetic variation is structured by history—migration, isolation, and admixture—rather than discrete categories. Source: gnomAD, [gnomAD v3.1 New Content, Methods, Annotations, and Data Availability](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). License: Used with attribution.
 
 Look at the clusters. They're distinct but not isolated. There's overlap at the edges—people of mixed ancestry sit between clusters. But don't judge diversity from the size of a cluster, because UMAP does not preserve density. Diversity has to be measured directly, for example by counting variants in each genome. By that measure, people of African ancestry carry the most variant sites, as expected if other populations descend from smaller groups that left Africa ([1000 Genomes Project Consortium 2015, Nature](https://www.nature.com/articles/nature15393)).
 
@@ -161,11 +161,11 @@ Let's examine specific examples of how evolution has shaped allele frequency dif
 
 ### Lactose Tolerance and Dairy Farming
 
-Adult lactose tolerance represents one of the clearest examples of recent human evolution. The *LCT* gene produces lactase, which digests milk sugar. The regulatory variant rs4988235, located 14kb upstream of *LCT*, keeps lactase production active into adulthood. This variant reaches frequencies of 70-90% in Northern European populations but remains below 10% in East Asian populations, creating a stark frequency gradient ([Bersaglieri et al. 2004, American Journal of Human Genetics](https://www.cell.com/ajhg/fulltext/S0002-9297(07)62319-6)). The allele shows one of the strongest signals of recent positive selection in the human genome. Its age in Europeans is estimated at about 8,000-9,000 years, close to the time when cattle were domesticated ([Tishkoff et al. 2007, Nature Genetics](https://www.nature.com/articles/ng1946)). Interestingly, lactose tolerance evolved independently in African pastoral populations through different genetic variants, demonstrating convergent evolution in response to similar selective pressures.
+Adult lactose tolerance represents one of the clearest examples of recent human evolution. The *LCT* gene produces lactase, which digests milk sugar. The regulatory variant rs4988235, located 14 kb upstream of *LCT*, keeps lactase production active into adulthood. This variant reaches frequencies of 70–90% in Northern European populations but remains below 10% in East Asian populations, creating a stark frequency gradient ([Bersaglieri et al. 2004, American Journal of Human Genetics](https://doi.org/10.1086/421051)). The allele shows one of the strongest signals of recent positive selection in the human genome. Its age in Europeans is estimated at about 8,000–9,000 years, close to the time when cattle were domesticated ([Tishkoff et al. 2007, Nature Genetics](https://www.nature.com/articles/ng1946)). Interestingly, lactose tolerance evolved independently in African pastoral populations through different genetic variants, demonstrating convergent evolution in response to similar selective pressures.
 
 ### Malaria Resistance: Sickle Cell and Beyond
 
-The sickle cell allele (HbS) in the *HBB* gene exemplifies balanced polymorphism. In sub-Saharan Africa, allele frequencies reach 10-20% in malaria-endemic regions but are nearly absent elsewhere ([Piel et al. 2010, Nature Communications](https://www.nature.com/articles/ncomms1104)). Heterozygotes (HbAS) gain substantial protection against severe Plasmodium falciparum malaria while avoiding the severe disease seen in homozygotes (HbSS). Evidence shows that malaria continues to exert strong selective pressure maintaining HbS at high frequencies in affected regions ([Elguero et al. 2015, PNAS](https://www.pnas.org/doi/10.1073/pnas.1505665112)). The geographic distribution of HbS closely mirrors historical malaria endemicity, providing strong support for the malaria hypothesis of balanced selection. Multiple other hemoglobin variants (HbC, HbE) and G6PD deficiency alleles show similar patterns, demonstrating that malaria has been one of the strongest selective forces in recent human evolution.
+The sickle cell allele (HbS) in the *HBB* gene exemplifies balanced polymorphism. In sub-Saharan Africa, allele frequencies reach 10–20% in malaria-endemic regions but are nearly absent elsewhere ([Piel et al. 2010, Nature Communications](https://www.nature.com/articles/ncomms1104)). Heterozygotes (HbAS) gain substantial protection against severe *Plasmodium falciparum* malaria while avoiding the severe disease seen in homozygotes (HbSS). Evidence shows that malaria continues to exert strong selective pressure maintaining HbS at high frequencies in affected regions ([Elguero et al. 2015, PNAS](https://www.pnas.org/doi/10.1073/pnas.1505665112)). The geographic distribution of HbS closely mirrors historical malaria endemicity, providing strong support for the malaria hypothesis of balanced selection. Multiple other hemoglobin variants (HbC, HbE) and G6PD deficiency alleles show similar patterns, demonstrating that malaria has been one of the strongest selective forces in recent human evolution.
 
 ### High-Altitude Adaptation in Tibetans
 
@@ -177,23 +177,23 @@ Many rare variants discovered in large-scale sequencing are population-specific,
 
 ---
 
-## Quantifying Genetic Differentiation: FST
+## Quantifying Genetic Differentiation: Fixation Index (FST)
 
-How do we measure how different two populations are? One widely used statistic is **FST** (the Fixation Index). It quantifies how much allele frequencies differ between populations relative to total variation.
+How do we measure how different two populations are? One widely used statistic is the **fixation index (FST)**. It quantifies how much allele frequencies differ between populations relative to total variation.
 
 FST ranges from 0 to 1:
 - **FST = 0**: Populations have identical allele frequencies (no differentiation)
 - **FST = 1**: Populations are completely different (no shared variation)
 
-For human populations, FST typically ranges from 0.05 to 0.15 between major continental groups. This means that about **85-95% of human genetic variation exists within populations, not between them**. If you randomly pick two people from the same population, they'll differ at millions of SNPs. If you pick two people from different continents, they'll differ at only slightly more SNPs.
+For human populations, FST typically ranges from 0.05 to 0.15 between major continental groups. This means that about **85–95% of human genetic variation exists within populations, not between them**. If you randomly pick two people from the same population, they'll differ at millions of SNPs. If you pick two people from different continents, they'll differ at only slightly more SNPs.
 
 This is a striking finding. It tells us that humans are genetically very similar despite visible diversity. The differences we perceive—skin color, facial features—are controlled by a tiny fraction of the genome. The vast majority of our DNA is shared.
 
-FST also varies across the genome. Some regions have low FST (similar across populations), while others have high FST (more differentiated). High-FST regions often point to local adaptation—selection acting differently in different environments. For example, genes involved in skin pigmentation show high FST between African and European populations because skin color adapted to different levels of UV radiation.
+FST also varies across the genome. Some regions have low FST (similar across populations), while others have high FST (more differentiated). High-FST regions often point to local adaptation—selection acting differently in different environments. For example, genes involved in skin pigmentation show high FST between African and European populations because skin color adapted to different levels of UV radiation. The evolutionary drivers of population structure, continental FST partitioning, and local adaptation alleles are brought together in Figure 21-3.
 
-![Figure 21-1. Evolutionary drivers of population structure, FST partitioning, and local adaptation](../assets/figures/chapter21_fig1_population_structure_fst.png)
+![Evolutionary drivers of population structure, FST partitioning, and local adaptation](../assets/figures/chapter21_fig1_population_structure_fst.png)
 
-**Figure 21-1. Evolutionary drivers of human population structure, FST partitioning, and local adaptation.** (a) Four evolutionary processes generating allele-frequency gradients across populations: geographic isolation and drift (out-of-Africa expansion ~60–100 kya), founder effects and bottlenecks (e.g., ~4,000 founders in Finland ~4 kya, contributing to 36 Finnish Disease Heritage disorders), admixture forming mosaic chromosomes, and local selection. (b) Left: fixation index (FST = 0.05–0.15) across major continental groups indicates that 85–95% of human genetic variation occurs within populations versus 5–15% between continental groups (plotted as exact chapter ranges without choosing an arbitrary split point). Right: three local adaptation examples from this chapter—*LCT* rs4988235 lactase persistence allele (Northern Europe 70–90% vs East Asia <10%), *EPAS1* altitude-adapted variant/haplotype (Tibetans ~87% vs Han Chinese ~9%), and *HBB* HbS malaria-resistance allele (malaria-endemic sub-Saharan Africa 10–20% vs nearly absent elsewhere).
+**Figure 21-3. Evolutionary drivers of human population structure, FST partitioning, and local adaptation.** (a) Four evolutionary processes generating allele-frequency gradients across populations: geographic isolation and drift (out-of-Africa expansion ~60–100 kya), founder effects and bottlenecks (e.g., ~4,000 founders in Finland ~4 kya, contributing to 36 Finnish Disease Heritage disorders), admixture forming mosaic chromosomes, and local selection. (b) Left: fixation index (FST = 0.05–0.15) across major continental groups indicates that 85–95% of human genetic variation occurs within populations versus 5–15% between continental groups (plotted as exact chapter ranges without choosing an arbitrary split point). Right: three local adaptation examples from this chapter—*LCT* rs4988235 lactase persistence allele (Northern Europe 70–90% vs East Asia <10%), *EPAS1* altitude-adapted variant/haplotype (Tibetans ~87% vs Han Chinese ~9%), and *HBB* HbS malaria-resistance allele (malaria-endemic sub-Saharan Africa 10–20% vs nearly absent elsewhere).
 
 ---
 
@@ -229,36 +229,22 @@ Most early GWAS and sequencing studies focused on people of European ancestry. T
 
 ---
 
-## Summary
-
-Population structure—systematic differences in allele frequencies among groups—emerges from human history: migration, isolation, bottlenecks, admixture, and local adaptation over tens of thousands of years.
-
-### Core Concepts
-
-**Distinct but overlapping concepts**: Race is a social construct without biological precision. Ethnicity is cultural identity. Ancestry reflects genetic lineage probabilistically. Population describes groups with shared gene flow. Modern genetics focuses on ancestry and population, not race.
-
-**Multiple mechanisms create structure**: Geographic isolation and drift cause divergence over time. Founder effects (Finnish Disease Heritage) and bottlenecks reduce diversity. Admixture creates mosaic genomes. Natural selection drives local adaptation (lactose tolerance in Europeans, high-altitude variants in Tibetans, malaria resistance in Africans).
-
-**Dimensionality reduction reveals patterns**: PCA and UMAP compress millions of SNPs into visualizable dimensions, showing that human genetic variation forms continuous gradients, not discrete categories. The gnomAD UMAP demonstrates this—populations cluster but blend at edges.
-
-**Most variation is within, not between populations**: FST between continental groups is typically 0.05-0.15, meaning 85-95% of genetic variation exists within any population. Humans are remarkably similar genetically despite visible diversity.
-
-### Why This Matters
-
-**Study design**: PCs correct for ancestry-related confounding in GWAS, preventing false associations. Without correction, population structure creates spurious findings.
-
-**Clinical interpretation**: Population-specific allele frequencies distinguish pathogenic from benign variants. A variant common in healthy individuals of one ancestry is likely benign overall.
-
-**Historical reconstruction**: Allele frequency patterns record human migration, admixture, and adaptation—genetics as an archaeological record.
-
-**Equity in genomics**: Multi-ancestry research ensures genomic medicine benefits everyone, not just European-ancestry populations. It also improves accuracy of risk prediction across populations.
-
-### Looking Ahead
+## Looking Ahead
 
 This chapter showed *how* populations differ and *why* those differences arose. But variants don't just vary in frequency—they travel together on chromosomes. Physical proximity on a chromosome creates correlations between variants that persist until recombination breaks them apart.
 
-The next chapter, **Linkage and Recombination**, will explore how genes refuse to assort independently when they're close together, how chromosome swaps during meiosis shuffle the genetic deck, and how these processes create haplotypes—blocks of variants inherited as units. We'll see how Morgan's century-old discovery of genetic linkage scales to modern genomics, revealing recombination hotspots and explaining why some gene pairs stay together through generations while others split apart.
+The next two chapters, **From Mendel to Morgan: Discovery of Linkage** (Chapter 22) and **Recombination, Linkage, and Haplotypes** (Chapter 23), will explore how genes refuse to assort independently when they're close together, how chromosome swaps during meiosis shuffle the genetic deck, and how these processes create haplotypes—blocks of variants inherited as units. We'll see how Morgan's century-old discovery of genetic linkage scales to modern genomics, revealing recombination hotspots and explaining why some gene pairs stay together through generations while others split apart.
 
-Then we'll learn how all this information—allele frequencies, population structure, haplotypes—is encoded in the universal language of genomics: **VCF format**. Understanding VCF files is essential for working with population-scale data and interpreting genomic variation in research and medicine.
+Then we'll learn how all this information—allele frequencies, population structure, haplotypes—is encoded in the universal language of genomics: **Variant Call Format (VCF)**. Understanding VCF files is essential for working with population-scale data and interpreting genomic variation in research and medicine.
 
 Population structure connects allele frequency (Chapter 20) to the physical architecture of chromosomes (Chapter 22) and the data formats that make modern genomics possible (Chapter 24). Together, these concepts form the foundation for understanding how genetic variation is organized, inherited, and distributed across humanity.
+
+---
+
+## Key Takeaways
+
+- **Genetic variation is continuous, not racial**: Race is a social construct and ethnicity reflects cultural identity, whereas modern genetics focuses on biological ancestry (probabilistic genetic lineage) and populations defined by gene flow.
+- **Evolutionary history creates allele-frequency gradients**: Geographic isolation and drift, founder effects (such as the Finnish Disease Heritage), population bottlenecks, admixture, and local adaptation (*LCT* lactase persistence, *HBB* HbS malaria resistance, Tibetan *EPAS1* high-altitude adaptation) all shape population structure.
+- **Most human genetic variation lies within populations**: Continental fixation index values (FST = 0.05–0.15) show that 85–95% of genetic variation exists within populations rather than between them.
+- **Dimensionality reduction makes structure visible and controllable**: PCA and UMAP compress millions of SNPs into interpretable gradients (as seen in gnomAD), and including principal components as covariates prevents false positives from ancestry confounding in GWAS.
+- **Multi-ancestry genomics improves both accuracy and equity**: Knowing population-specific allele frequencies prevents false clinical interpretations and ensures polygenic scores and genomic medicine work accurately across diverse populations.

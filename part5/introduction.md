@@ -10,40 +10,37 @@ Knowing that *CFTR* mutations caused cystic fibrosis didn't explain *how*. What 
 
 These questions required a completely different toolkit. Not sequencing or statistics, but **experimental manipulation**: knocking out genes in cells, measuring what changed, testing whether restoring function rescued the disease. It took another decade of reverse genetics—creating cell lines and mouse models with precise *CFTR* mutations—before researchers understood that CFTR was a chloride channel, that its loss disrupted ion transport, and that different mutations affected protein folding, trafficking, or function in distinct ways.
 
-This pattern repeats across genetics. GWAS finds hundreds of type 2 diabetes loci—but which genes at each locus actually matter? Burden tests implicate loss-of-function mutations in *SCN2A* in epilepsy—but can you treat it by boosting the remaining gene copy? Variant discovery is just the beginning. Understanding mechanism requires **moving from variant to system**.
+This pattern repeats across genetics. Genome-wide association studies (GWAS) find hundreds of type 2 diabetes loci—but which genes at each locus actually matter? Burden tests implicate loss-of-function mutations in *SCN2A* in epilepsy—but can you treat it by boosting the remaining gene copy? Variant discovery is just the beginning. Understanding mechanism requires **moving from variant to system**.
 
-Then in 2025, Tamura and colleagues used CRISPR activation to treat *SCN2A* haploinsufficiency in mice—not by fixing the mutation, but by increasing expression of the normal copy. Action potentials and synapses recovered in cortical neurons. Seizure activity triggered by a drug fell to normal levels. The approach worked because they understood not just which gene was broken, but *how* gene regulation could be manipulated to restore normal function.
+Then in 2025, Tamura and colleagues used CRISPR activation (CRISPRa) to treat *Scn2a* haploinsufficiency in mice—not by fixing the mutation, but by increasing expression of the normal copy. Action potentials and synapses recovered in cortical neurons. Seizure activity triggered by a drug fell to normal levels. The approach worked because they understood not just which gene was broken, but *how* gene regulation could be manipulated to restore normal function.
 
-This chapter lives at the intersection of discovery and mechanism: how we find disease genes, how we test their function experimentally, how gene regulation controls which genes are active, and how genetic variants affect molecular traits.
+This part lives at the intersection of discovery and mechanism: how we find disease genes, how we test their function experimentally, how gene regulation controls which genes are active, and how genetic variants affect molecular traits.
 
 ---
 
-## What This Chapter Is About
+## What This Part Is About
 
-This chapter explores the complete path from genetic association to biological mechanism, integrating experimental manipulation with molecular measurement.
+This part explores the complete path from genetic association to biological mechanism, integrating experimental manipulation with molecular measurement across six chapters.
 
-### Five Interconnected Topics
+### Six Interconnected Chapters
 
-**1. Forward Genetics: Phenotype to Gene**  
-How do we find disease genes in human populations? You'll learn how GWAS tests millions of common variants across huge cohorts, how burden tests aggregate rare variants to find genes where loss-of-function causes disease, and why association isn't causation—understanding the crucial difference between finding a locus and identifying the causal gene.
+1. **Chapter 25**: Forward Genetics: From Phenotype to Gene. How do we find disease genes in human populations? You'll learn how GWAS tests millions of common variants across huge cohorts, how burden tests aggregate rare variants to find genes where loss-of-function causes disease, and why association isn't causation—understanding the crucial difference between finding a locus and identifying the causal gene.
 
-**2. Reverse Genetics: Gene to Function**  
-How do we test what genes actually do? We'll explore the experimental toolkit: CRISPR-based editing, knockouts, overexpression, and high-throughput screens. You'll learn how to design functional experiments, interpret phenotypic rescue, and understand why reverse genetics provides the causality that association studies can't.
+2. **Chapter 26**: Reverse Genetics: From Gene to Function. How do we test what genes actually do? We'll explore the experimental toolkit: CRISPR-based editing, knockouts, overexpression, and high-throughput screens. You'll learn how to design functional experiments, interpret phenotypic rescue, and understand why reverse genetics provides the causality that association studies can't.
 
-**3. CRISPRa Therapy for *SCN2A* Haploinsufficiency**  
-How does this work in practice? Using *SCN2A* epilepsy as a case study, you'll see how researchers moved from identifying loss-of-function mutations to developing CRISPR activation therapy. We'll trace the complete pipeline: genetic discovery → functional validation → mechanism → therapeutic strategy → preclinical testing.
+3. **Chapter 27**: CRISPRa Therapy for *SCN2A* Haploinsufficiency. How does this work in practice? Using *SCN2A* epilepsy as a case study, you'll see how researchers moved from identifying loss-of-function mutations to developing CRISPRa therapy. We'll trace the complete pipeline: genetic discovery → functional validation → mechanism → therapeutic strategy → preclinical testing.
 
-**4. Gene Regulation: The Control Layer**  
-How do cells decide which genes to express? You'll learn how promoters initiate transcription, how enhancers control it from a distance (sometimes megabases away), and how 3D chromatin looping brings regulatory elements together. We'll cover the key technologies—RNA-seq, ChIP-seq, ATAC-seq, Hi-C—that map the regulatory landscape and reveal where most disease variants actually act.
+4. **Chapter 28**: Gene Regulation: How Cells Read the Same Book Differently. How do cells decide which genes to express? You'll learn how promoters initiate transcription, how enhancers control it from a distance (sometimes megabases away), and how 3D chromatin looping brings regulatory elements together inside topologically associating domains (TADs).
 
-**5. QTLs: Connecting Genotype to Molecular Phenotype**  
-How do genetic variants affect gene expression and protein levels? We'll explore expression QTLs (eQTLs) connecting variants to RNA abundance, protein QTLs (pQTLs) connecting variants to protein levels, and how integrating QTL data with GWAS identifies causal genes and mechanisms. You'll see how the same variant can affect multiple genes in different tissues, and why this matters for disease.
+5. **Chapter 29**: Gene Regulation: Methods and Applications. How do we measure the regulatory landscape in living cells? We'll cover the key functional genomics technologies—bulk and single-cell RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, and Hi-C—that map active genes, regulatory elements, and chromatin accessibility where most disease variants act.
+
+6. **Chapter 30**: QTLs: Connecting Alleles to Molecular Traits. How do genetic variants affect gene expression and protein levels? We'll explore expression quantitative trait loci (eQTLs) connecting variants to RNA abundance, protein quantitative trait loci (pQTLs) connecting variants to protein levels, and how integrating QTL data with GWAS identifies causal genes and mechanisms. You'll see how the same variant can affect multiple genes in different tissues, and why this matters for disease.
 
 ---
 
 ## What Makes This Different
 
-| Discovery (Parts 1-4) | Mechanism (Part 5) |
+| Discovery (Parts 1–4) | Mechanism (Part 5) |
 |----------------------|-------------------|
 | Where is the disease gene? | What does the gene do? |
 | Statistical association | Experimental causation |
@@ -56,7 +53,7 @@ How do genetic variants affect gene expression and protein levels? We'll explore
 
 ---
 
-## How to Approach This Chapter
+## How to Approach This Part
 
 ### Think in Complementary Directions
 
@@ -105,7 +102,7 @@ Modern genomics requires understanding:
 
 **Precision medicine**: Two patients with *CFTR* mutations might need different therapies depending on whether the mutation affects protein folding (treat with correctors) or channel function (treat with potentiators). Mechanism determines treatment.
 
-**Therapeutic strategies**: When you find disease genes, you can: restore function (gene therapy), reduce toxic gain-of-function (antisense oligonucleotides), modulate expression (CRISPRa/i), or target downstream pathways (small molecules). Each strategy requires understanding mechanism.
+**Therapeutic strategies**: When you find disease genes, you can: restore function (gene therapy), reduce toxic gain-of-function (antisense oligonucleotides), modulate expression with CRISPRa or CRISPR interference (CRISPRi), or target downstream pathways (small molecules). Each strategy requires understanding mechanism.
 
 **Gene regulation**: Most disease variants don't change protein sequence—they affect *when* and *where* genes are expressed. Understanding enhancers, promoters, and chromatin is essential for interpreting non-coding variants, which constitute 93% of GWAS hits.
 
@@ -113,7 +110,7 @@ Modern genomics requires understanding:
 
 ## Learning Objectives
 
-By the end of this chapter, you should be able to:
+By the end of this part, you should be able to:
 
 1. **Distinguish forward and reverse genetics**, explaining when each approach is needed and how they complement each other in the discovery process
 
@@ -156,7 +153,7 @@ The scale is unimaginable compared to 1989.
 
 But you're asking the same fundamental question: how do genes cause disease, and what can we do about it?
 
-In Parts 1-3, you learned how to find variants and understand their effects. In Part 4, you learned how variants are organized and distributed. Now you'll learn how to move from genetic discovery to biological understanding—how to test mechanism, manipulate regulation, and translate findings into potential therapies.
+In Parts 1–3, you learned how to find variants and understand their effects. In Part 4, you learned how variants are organized and distributed. Now you'll learn how to move from genetic discovery to biological understanding—how to test mechanism, manipulate regulation, and translate findings into potential therapies.
 
 The tools have changed from chromosomes to CRISPR, from pedigrees to QTLs, from candidate genes to genome-wide screens.
 

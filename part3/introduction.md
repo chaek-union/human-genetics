@@ -8,9 +8,9 @@ But most traits don't work this way. Height isn't controlled by one gene. Neithe
 
 **This paradox puzzled early geneticists.** On one side were the Mendelians, who studied discrete traits like pea color that came in clear categories and followed simple ratios. On the other side were the biometricians, who measured continuous traits like height that showed smooth variation and no obvious Mendelian patterns. The two groups thought they were studying fundamentally different phenomena.
 
-![Figure: Two perspectives on inheritance](../assets/part3/pea_vs_height.png)
+![Two perspectives on inheritance: discrete Mendelian peas versus continuous human height](../assets/part3/pea_vs_height.png)
 
-*Left: Mendelian genetics explains discrete traits (green vs yellow peas) with clear ratios. Right: Continuous traits like height show smooth parent-offspring correlations without obvious categories—leaving early geneticists puzzled.*
+Left: Mendelian genetics explains discrete traits (green vs yellow peas) with clear ratios. Right: Continuous traits like height show smooth parent-offspring correlations without obvious categories—leaving early geneticists puzzled.
 
 In 1918, statistician R.A. Fisher resolved this paradox with a simple insight: **continuous variation can arise from many genes, each following Mendel's laws, each contributing a small additive effect**. If hundreds of loci affect height, and you inherit random combinations from your parents, the result is a bell curve—not because inheritance has changed, but because you're summing many independent Mendelian factors.
 
@@ -18,31 +18,31 @@ Fisher couldn't prove this directly. He worked with mathematics and trait correl
 
 Then came genome-wide association studies (GWAS). We scanned millions of variants across hundreds of thousands of people and found Fisher was right: height is influenced by **over 12,000 genetic variants** across the genome. Type 2 diabetes involves hundreds of loci. Schizophrenia has 287 associated regions. Each variant has a tiny effect—shifting phenotype by milligrams or millimeters—but together they explain substantial heritability.
 
-This chapter shows how Mendel's laws scale from single genes to genomic complexity, how we find and interpret thousands of small-effect variants, and why the same disease can arise through completely different genetic routes that converge on shared biology.
+This part shows how Mendel's laws scale from single genes to genomic complexity, how we find and interpret thousands of small-effect variants, and why the same disease can arise through completely different genetic routes that converge on shared biology.
 
 ---
 
-## What This Chapter Is About
+## What This Part Is About
 
-This chapter has six interconnected sections explaining how we interpret complex genetic architecture:
+This part has six interconnected chapters explaining how we interpret complex genetic architecture:
 
-### 1. Additive vs. Dominant Alleles
-How do alleles combine their effects? Using height as our model, we'll contrast dominant disorders (achondroplasia, Marfan syndrome) where one mutation has a large effect, with normal variation where thousands of additive variants each contribute tiny amounts. You'll understand why most traits show predominantly additive effects—and what "orthogonalized dominance" means when testing this.
+### Chapter 14. Additive and Dominant Alleles
+How do alleles combine their effects? Using height as our model, we'll contrast dominant single-gene disorders (achondroplasia caused by *FGFR3* and Marfan syndrome caused by *FBN1*) where one mutation has a large effect, with normal stature where thousands of additive variants each contribute tiny amounts.
 
-### 2. Heritability: What It Means and What It Doesn't
-What does "height is 68% heritable" actually mean? This section tackles genetics' most misunderstood concept. Using Fisher's framework and modern twin/SNP studies, you'll learn why heritability measures population variance (not individual determination), why it changes across environments, and why high heritability doesn't mean traits are fixed or that environment doesn't matter.
+### Chapter 15. Polygenic Models of Traits
+Is height unusual, or do most human traits work the same way? Drawing on UK Biobank analyses across more than 1,000 traits, you'll see why most complex traits are governed predominantly by additive effects—and what "orthogonalized dominance" means when separating additive and dominance variance.
 
-### 3. Variance Partitioning in Practice
-How does partitioning genetic and environmental variance answer biomedical questions? We'll examine two recent studies: one showing the gut microbiome doesn't cause autism (it reflects dietary preferences), another showing prenatal acetaminophen doesn't cause autism (the association was due to familial confounding). Both demonstrate why properly accounting for shared genetic and environmental factors is essential for causal inference.
+### Chapter 16. Heritability
+What does "height is 68% heritable" actually mean? Chapter 16 tackles genetics' most misunderstood concept. Using Fisher's 1918 framework and modern twin and SNP-based studies, you'll learn why heritability measures population variance (not individual determination), why it changes across environments, and why high heritability doesn't mean traits are fixed or that environment doesn't matter.
 
-### 4. Genome-Wide Association Studies (GWAS)
-How do we actually find the thousands of variants influencing complex traits? You'll learn how GWAS works, how to read Manhattan and QQ plots, what genome-wide significance (p < 5×10⁻⁸) means and why it's necessary, and how researchers translate statistical associations into biological understanding through pathway and cell-type analyses. We'll also cover polygenic scores—combining thousands of tiny effects into risk predictions.
+### Chapter 17. Partitioned Variance: Learn from Real-World Examples
+How does partitioning genetic and environmental variance answer biomedical questions? We'll examine two recent studies: one showing that dietary preferences mediate the gut microbiome–autism association, and another showing that familial confounding explains the prenatal acetaminophen–autism link. Both demonstrate why accounting for shared genetic and environmental factors is essential for causal inference.
 
-### 5. Genetic Architecture of Complex Diseases
-Why do different people develop the same disease through different genetic routes? Using dilated cardiomyopathy, Alzheimer's disease, and autism as examples, you'll see how diseases have composite genetic architecture—rare high-impact mutations in some patients, polygenic risk in others, or combinations of both. Despite genetic heterogeneity, variants often converge on shared biological pathways.
+### Chapter 18. Introduction to Genome-Wide Association Studies
+How do we actually find the thousands of variants influencing complex traits? You'll learn how GWAS tests millions of SNPs, how to read Manhattan and quantile-quantile (QQ) plots, what genome-wide significance (p < 5 × 10⁻⁸) means and why it's necessary, how pathway and cell-type analyses connect mostly non-coding GWAS loci to causal biology, and how polygenic scores (PGS) combine thousands of tiny effects into risk predictions.
 
-### 6. From Statistics to Mechanism
-How do we connect GWAS loci to causal biology? This section shows how statistical associations point to specific genes, pathways, and cell types. You'll understand the difference between a GWAS locus (a chromosomal region) and the actual causal variant, why most associations are in non-coding regions, and how functional studies validate predicted mechanisms.
+### Chapter 19. Genetic Architecture of Traits and Disorders
+Why do different people develop the same disease through different genetic routes? Using dilated cardiomyopathy, Alzheimer's disease, and autism as examples, you'll see how diseases have composite genetic architecture—rare high-impact mutations in some patients, polygenic risk in others, or combinations of both—and how genetically heterogeneous variants converge on shared biological pathways.
 
 ---
 
@@ -56,7 +56,7 @@ Consider type 2 diabetes—a complex metabolic disease. The traditional view:
 
 The modern genomic view:
 - GWAS identifies ~400 associated loci across the genome
-- Each variant increases risk by 1-10% (tiny individual effects)
+- Each variant increases risk by 1–10% (tiny individual effects)
 - Polygenic score combining all loci predicts ~5-fold risk difference between top and bottom deciles
 - Rare monogenic forms exist (MODY, neonatal diabetes) but represent <5% of cases
 - Common and rare variants affect same pathways: insulin secretion, glucose metabolism, beta-cell function
@@ -69,11 +69,11 @@ This is still Mendelian inheritance at each locus—alleles segregate according 
 - How rare and common variants interact
 - Which biological pathways matter
 
-**This chapter focuses on complexity**: moving from single-gene thinking to genomic-scale interpretation.
+**This part focuses on complexity**: moving from single-gene thinking to genomic-scale interpretation.
 
 ---
 
-## How to Approach This Chapter
+## How to Approach This Part
 
 ### Think Additively, Not Categorically
 
@@ -109,8 +109,8 @@ No single analysis suffices. Complex traits require comprehensive approaches.
 
 Traits aren't purely Mendelian or purely polygenic—they exist on a continuum:
 - Height: mostly polygenic, some monogenic cases (achondroplasia, Marfan)
-- Autism: mostly polygenic, ~10-20% monogenic (CHD8, SCN2A, fragile X)
-- Alzheimer's: mostly polygenic, rare early-onset forms (*APP*, *PSEN1/2*)
+- Autism: mostly polygenic, ~10–20% monogenic (*CHD8*, *SCN2A*, fragile X)
+- Alzheimer's: mostly polygenic, rare early-onset forms (*APP*, *PSEN1*, *PSEN2*)
 - Coronary artery disease: mostly polygenic, rare monogenic (familial hypercholesterolemia)
 
 The same trait can follow different genetic rules in different individuals.
@@ -135,7 +135,7 @@ Both frameworks are valid—they describe different ends of the genetic architec
 
 ## Learning Objectives
 
-By the end of this chapter, you should be able to:
+By the end of this part, you should be able to:
 
 1. **Explain Fisher's insight** that continuous traits arise from many genes with small additive effects, and understand how this unified Mendelian and biometric perspectives
 

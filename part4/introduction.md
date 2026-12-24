@@ -1,4 +1,4 @@
-# Part 4. Recombination, Linkage and Population: From Individual Genomes to Collective Variation
+# Part 4. Recombination, Linkage, and Population Genetics: From Individual Genomes to Collective Variation
 
 ## When Genes Refuse to Assort Independently
 
@@ -10,41 +10,38 @@ That something was **recombination**—the physical exchange of DNA between pair
 
 This shifted genetics profoundly. Genes became physical objects with locations on chromosomes that could be mapped and measured. But another shift was happening: geneticists were moving from studying individual families to studying **populations**—understanding how genetic variation distributes across groups and changes over time.
 
-Then in 2025, Palsson and colleagues sequenced 2,132 Icelandic families and discovered recombination is far more complex than realized. The dramatic chromosome swaps Morgan studied are just part of the picture. **Non-cross-overs** (gene conversion)—small DNA patches copied from one chromosome to another—are far more common and shape diversity in ways we're only beginning to understand.
+Then in 2025, Palsson et al. ([2025, Nature](https://doi.org/10.1038/s41586-024-08450-5)) sequenced 2,132 Icelandic families and discovered recombination is far more complex than realized. The dramatic chromosome swaps Morgan studied are just part of the picture. **Non-crossovers** (gene conversion)—small DNA patches copied from one chromosome to another—are far more common and shape diversity in ways we're only beginning to understand.
 
-This chapter lives at the intersection of these perspectives: how genes are physically linked, how recombination shuffles them, how variation distributes across populations, and how we encode all this as data.
+This part lives at the intersection of these perspectives: how genes are physically linked, how recombination shuffles them, how variation distributes across populations, and how we encode all this as data.
 
 ---
 
-## What This Chapter Is About
+## What This Part Is About
 
-This chapter explores genetic variation from three complementary angles: physical organization on chromosomes, distribution across populations, and representation as data.
+This part explores genetic variation from three complementary angles: physical organization on chromosomes, distribution across populations, and representation as data.
 
-### Six Interconnected Topics
+### Five Interconnected Chapters
 
-**1. Allele Frequency**  
+**Chapter 20. Allele Frequency**  
 How common or rare is a variant? You'll learn to calculate allele frequency, interpret what different frequencies mean (common, low-frequency, rare, private), and understand how frequency helps distinguish benign from pathogenic variants using the gnomAD database of 141,456 people.
 
-**2. Population Structure**  
-Why do allele frequencies differ between populations? We'll explore how human populations separated by geography and history developed detectable genetic differences. You'll learn to interpret PCA and UMAP plots, and understand the crucial distinctions: race (social construct), ethnicity (cultural identity), ancestry (genetic lineage), and population (breeding group).
+**Chapter 21. Population Structure**  
+Why do allele frequencies differ between populations? We'll explore how human populations separated by geography and history developed detectable genetic differences. You'll learn to interpret principal component analysis (PCA) and Uniform Manifold Approximation and Projection (UMAP) plots, see how population structure correction prevents false GWAS associations, and understand the crucial distinctions among race (social construct), ethnicity (cultural identity), ancestry (genetic lineage), and population (breeding group).
 
-**3. Discovery of Linkage**  
-How did we learn that genes are connected? We'll trace Morgan and Sturtevant's discoveries—from white-eyed flies to the first genetic map—understanding how recombination frequency became a molecular ruler measured in centiMorgans (cM).
+**Chapter 22. From Mendel to Morgan: Discovery of Linkage**  
+How did we learn that genes are connected? We'll trace Morgan and Sturtevant's discoveries—from white-eyed flies to the first genetic map—understanding how recombination frequency became a molecular ruler measured in centimorgans (cM) that later guided disease gene discovery.
 
-**4. Recombination, Linkage, and Haplotype**  
-How does DNA get shuffled during meiosis? Building on Palsson et al. 2025, we'll explore both cross-overs (large DNA swaps) and non-cross-overs (small gene conversions), why NCOs are far more common, how maternal and paternal recombination differ, and how haplotypes—blocks of DNA inherited together—record recombination history.
+**Chapter 23. Recombination, Linkage, and Haplotypes**  
+How does DNA get shuffled during meiosis? Building on Palsson et al. (2025), we'll explore both crossovers (large DNA swaps) and non-crossovers (small gene conversions), why non-crossovers (NCOs) are far more common, how maternal and paternal recombination differ, and how haplotypes—blocks of DNA inherited together—record recombination history and power ancestry analysis and genomic medicine.
 
-**5. Data Type for Alleles and Population**  
-How do we turn genetic variation into data? You'll learn to read VCF (Variant Call Format) files—the standard format for storing variants. We'll decode genotypes (0/0, 0/1, 1/1), understand INFO fields (AC, AN, AF), and see how multi-sample VCFs organize data from thousands of people.
-
-**6. From Statistics to Mechanism**  
-How do population genetics principles apply to real problems? We'll see how linkage maps guide disease gene discovery, how population structure correction prevents false GWAS associations, and how haplotype analysis enables everything from ancestry testing to precision medicine.
+**Chapter 24. Data Types for Alleles and Populations**  
+How do we turn genetic variation into data? You'll learn to read Variant Call Format (VCF) files—the standard format for storing variants. We'll decode genotypes (`0/0`, `0/1`, `1/1`), understand INFO fields (AC, AN, AF), and see how multi-sample VCFs and sparse storage formats organize data from thousands to millions of people.
 
 ---
 
 ## What Makes This Different
 
-| Individual Genetics (Parts 2-3) | Population Genetics (Part 4) |
+| Individual Genetics (Parts 2–3) | Population Genetics (Part 4) |
 |--------------------------------|----------------------------|
 | What does this variant do in one person? | How common is this variant across populations? |
 | Single genotype (0/0, 0/1, 1/1) | Allele frequency (5%, 50%, 95%) |
@@ -56,7 +53,7 @@ How do population genetics principles apply to real problems? We'll see how link
 
 ---
 
-## How to Approach This Chapter
+## How to Approach This Part
 
 ### Think in Three Scales
 
@@ -76,7 +73,7 @@ Every pattern in genomic data has a historical explanation:
 
 ### Master the Data Format
 
-Understanding VCF isn't just a technical detail—it's essential infrastructure. When a methods section says "we filtered variants with MAF < 0.01," you need to know what that means and why it matters.
+Understanding VCF isn't just a technical detail—it's essential infrastructure. When a methods section says "we filtered variants with minor allele frequency (MAF) < 0.01," you need to know what that means and why it matters.
 
 ### Key Principles to Watch
 
@@ -98,7 +95,7 @@ Modern genomics requires understanding:
 
 **Disease gene mapping**: Linkage analysis guided discovery of genes for cystic fibrosis, Huntington's disease, and hundreds of Mendelian disorders. Modern recombination maps make this mapping even more precise.
 
-**Evolutionary insights**: Allele frequencies and population structure reveal human migration patterns, bottlenecks, and admixture. Most genetic variation (85-95%) exists *within* populations, not between them—a finding with profound implications.
+**Evolutionary insights**: Allele frequencies and population structure reveal human migration patterns, bottlenecks, and admixture. Most genetic variation (85–95%) exists *within* populations, not between them—a finding with profound implications.
 
 **Practical applications**: From ancestry testing to forensics to HLA matching for transplantation, these principles underlie diverse applications across medicine, agriculture, and conservation.
 
@@ -106,7 +103,7 @@ Modern genomics requires understanding:
 
 ## Learning Objectives
 
-By the end of this chapter, you should be able to:
+By the end of this part, you should be able to:
 
 1. **Calculate and interpret allele frequency**, distinguishing MAF of 0.001% versus 5%, and connecting frequency to evolutionary forces
 
@@ -116,7 +113,7 @@ By the end of this chapter, you should be able to:
 
 4. **Describe linkage discovery** from Mendel through Morgan to modern recombination maps
 
-5. **Distinguish cross-overs from non-cross-overs**, explaining mechanisms, frequencies, and sex differences
+5. **Distinguish crossovers from non-crossovers**, explaining mechanisms, frequencies, and sex differences
 
 6. **Read VCF files**, decoding genotypes and INFO fields
 
@@ -130,11 +127,11 @@ By the end of this chapter, you should be able to:
 
 Key distinctions you'll encounter:
 
-- **Linkage** (physical connection on chromosome) vs. **linkage disequilibrium** (statistical association in population)
-- **Cross-over** (swaps flanking regions) vs. **non-cross-over** (copies small patch)
-- **Haplotype** (phased alleles on one chromosome) vs. **genotype** (unphased allele combination)
-- **Allele frequency** (counts chromosomes) vs. **genotype frequency** (counts individuals)
-- **Reference allele** (0, matches reference genome) vs. **alternate allele** (1, the variant)—reference doesn't mean "normal"
+- **Linkage** (physical connection on chromosome) vs **linkage disequilibrium** (statistical association in population)
+- **Crossover** (swaps flanking regions) vs **non-crossover** (copies small patch)
+- **Haplotype** (phased alleles on one chromosome) vs **genotype** (unphased allele combination)
+- **Allele frequency** (counts chromosomes) vs **genotype frequency** (counts individuals)
+- **Reference allele** (0, matches reference genome) vs **alternate allele** (1, the variant)—reference doesn't mean "normal"
 
 Context will clarify these as you read.
 

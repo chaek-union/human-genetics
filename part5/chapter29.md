@@ -6,11 +6,11 @@ This chapter covers the experimental toolkit that has revolutionized our underst
 
 ---
 
-## Measuring gene expression: RNA-seq
+## Measuring Gene Expression: RNA-seq
 
 If gene regulation determines what a cell is, then measuring gene expression tells you what's actually being produced. The workhorse method for this is **RNA sequencing (RNA-seq)**.
 
-Here's how it works:
+Here's how it works (Figure 29-1):
 
 ```
 RNA-seq Workflow
@@ -45,9 +45,9 @@ Step 5: Analysis
 └─ Pathway enrichment (GO, KEGG)
 ```
 
-![Bulk RNA-seq workflow](../assets/figures/RNAseq-workflow-bulk.png)
+![Experimental and computational workflow of bulk RNA-seq from RNA extraction to read alignment](../assets/figures/RNAseq-workflow-bulk.png)
 
-**Figure: Bulk RNA-seq workflow for measuring gene expression**. RNA is extracted from a population of cells (left)—this could be tissue, cultured cells, or sorted cell populations. The RNA is converted to complementary DNA (cDNA) through reverse transcription, then fragmented into short pieces. Sequencing adapters are added to these fragments, allowing them to bind to the flow cell for sequencing. Millions of short sequence reads (typically 50-150 base pairs) are generated and aligned back to the reference genome to identify which genes they came from. The number of reads mapping to each gene reflects its expression level—more reads mean more mRNA, indicating higher gene activity. This gives you an **average** expression profile across all cells in the sample—you can't see differences between individual cells, only the population average. This is powerful for comparing tissues (liver vs. brain) or conditions (healthy vs. diseased), but it masks cellular heterogeneity within the sample. [Source: Microbe Notes. Whole Transcriptome Sequencing](https://microbenotes.com/whole-transcriptome-sequencing-wts-total-rna-seq/).
+**Figure 29-1. Bulk RNA-seq workflow for measuring gene expression.** RNA is extracted from a population of cells (left)—such as tissue, cultured cells, or sorted cell populations—converted to complementary DNA (cDNA) through reverse transcription, and fragmented into short pieces. Sequencing adapters are added so the fragments bind to the flow cell, generating millions of short sequence reads (typically 50–150 base pairs) that align back to the reference genome to identify their genes of origin. The number of reads mapping to each gene reflects its expression level, providing an average expression profile across all cells in the sample. This approach is powerful for comparing tissues (liver vs brain) or conditions (healthy vs diseased), but it masks cellular heterogeneity within the sample. Source: Microbe Notes, [Whole Transcriptome Sequencing](https://microbenotes.com/whole-transcriptome-sequencing-wts-total-rna-seq/). License: Used with attribution.
 
 The output is a **count matrix**: for each gene, you get a number representing how many sequencing reads mapped to that gene. More reads = more mRNA = higher expression.
 
@@ -84,7 +84,7 @@ RNA-seq can also measure **alternative splicing**—the process where different 
 
 ---
 
-## Bulk vs single-cell RNA-seq
+## Bulk vs Single-Cell RNA-seq
 
 Traditional RNA-seq (bulk RNA-seq) sequences RNA from thousands or millions of cells at once. You get an average expression profile for the population. This is great for comparing tissues—liver shows high expression of metabolic genes like *ALB* (albumin) and *CYP3A4*, while skeletal muscle shows high expression of structural genes like *ACTA1* (actin).
 
@@ -126,7 +126,7 @@ Example brain tissue result:
 • Can identify 10-50+ cell types/states
 ```
 
-**Single-cell RNA-seq (scRNA-seq)** solves this by profiling individual cells. Here's the workflow:
+**Single-cell RNA-seq (scRNA-seq)** solves this by profiling individual cells (Figure 29-2). Here's the workflow:
 
 ```
 Single-Cell RNA-seq Workflow (10x Genomics Droplet Method)
@@ -171,9 +171,9 @@ Key Innovation: BARCODING
 • Can trace each sequencing read to its cell
 ```
 
-![Single-cell RNA-seq workflow](../assets/figures/RNAseq-workflow-singlecell.png)
+![Droplet-based single-cell RNA-seq workflow barcoding individual cell transcriptomes](../assets/figures/RNAseq-workflow-singlecell.png)
 
-**Figure: Single-cell RNA-seq captures individual cellular identities**. Unlike bulk RNA-seq, single-cell approaches isolate individual cells before sequencing. In droplet-based methods (like 10x Genomics, shown here), each cell is encapsulated in a tiny water-based droplet, surrounded by oil, along with a gel bead carrying a unique barcode sequence. When the cell lyses inside the droplet, its mRNA molecules are captured and tagged with that cell's specific barcode during reverse transcription. This means that even though all cells are pooled together for sequencing, every sequencing read can be traced back to its cell of origin using the barcode. The result is a **cell-by-gene matrix** where each row represents one cell's complete transcriptome. This reveals cellular heterogeneity that's completely hidden in bulk RNA-seq—you can discover rare cell types, transitional states, and cell-to-cell variability that bulk sequencing averages away. For example, in brain tissue, single-cell RNA-seq can distinguish dozens of neuronal subtypes, glial populations, and vascular cells that all look identical when bulk-sequenced. [Source: Microbe Notes. Single Cell Sequencing](https://microbenotes.com/single-cell-sequencing/).
+**Figure 29-2. Single-cell RNA-seq captures individual cellular identities.** Unlike bulk RNA-seq, single-cell approaches isolate individual cells before sequencing. In droplet-based methods (such as 10x Genomics, shown here), each cell is encapsulated in a tiny water-based droplet surrounded by oil along with a gel bead carrying a unique barcode sequence. When the cell lyses inside the droplet, its mRNA molecules are captured and tagged with that cell's specific barcode during reverse transcription, allowing pooled sequencing reads to be traced back to their cell of origin. The result is a cell-by-gene matrix where each row represents one cell's complete transcriptome, revealing rare cell types, transitional states, and cell-to-cell variability—such as dozens of neuronal subtypes, glial populations, and vascular cells in brain tissue—that bulk sequencing averages away. Source: Microbe Notes, [Single Cell Sequencing](https://microbenotes.com/single-cell-sequencing/). License: Used with attribution.
 
 The output is a **cell-by-gene matrix**: each row is a cell, each column is a gene, and each value is the expression level in that cell.
 
@@ -195,11 +195,11 @@ The takeaway: **cell identity is defined by gene expression, not by DNA sequence
 
 ---
 
-## Measuring gene regulation: chromatin profiling
+## Measuring Gene Regulation: Chromatin Profiling
 
 RNA-seq tells you *what* is expressed. But to understand *how* expression is controlled, you need to measure the regulatory landscape—where transcription factors bind, which regions of chromatin are open, and which genes are wrapped in repressive or active histone marks.
 
-### Chromatin states and histone modifications
+### Chromatin States and Histone Modifications
 
 DNA in eukaryotic cells is wrapped around histone proteins to form nucleosomes. Each nucleosome is ~147 bp of DNA wound around a protein core made of histones H2A, H2B, H3, and H4. This packaging organizes the genome but also restricts access to transcription factors and RNA polymerase.
 
@@ -269,13 +269,11 @@ Low all marks + Closed chromatin
 → Gene not expressed, no regulatory activity
 ```
 
----
-
-### ChIP-seq: mapping protein-DNA interactions
+### ChIP-seq: Mapping Protein-DNA Interactions
 
 **ChIP-seq** (Chromatin Immunoprecipitation Sequencing) identifies where specific proteins—transcription factors or modified histones—bind to the genome.
 
-Here's the protocol:
+Here's the protocol (Figure 29-3):
 
 ```
 ChIP-seq Protocol
@@ -316,9 +314,9 @@ Step 6: BIOINFORMATICS
 └─ Visualize as genome browser tracks
 ```
 
-![ChIP-seq workflow](../assets/figures/ChIPseq-workflow.png)
+![ChIP-seq workflow using formaldehyde crosslinking, antibody immunoprecipitation, and DNA sequencing](../assets/figures/ChIPseq-workflow.png)
 
-**Figure: ChIP-seq maps where proteins bind across the genome**. The technique starts with living cells, where proteins are chemically crosslinked to the DNA they're bound to using formaldehyde—this "freezes" the protein-DNA interactions so they survive the subsequent harsh extraction steps. The chromatin is then fragmented into small pieces (typically 200-500 base pairs) using sonication or enzymatic digestion. An antibody specific to your protein of interest—whether that's a transcription factor like p53, a histone modification like H3K27ac, or an architectural protein like CTCF—is added to the fragmented chromatin. The antibody binds to its target protein, and magnetic beads coated with Protein A or G are used to pull down the antibody-protein-DNA complexes. After washing away everything else, the crosslinks are reversed and the DNA is purified and sequenced. **The key step is the immunoprecipitation**: only DNA fragments that were bound by your target protein are enriched and sequenced, giving you a genome-wide map of where that protein acts. The output is a "peak profile"—genomic regions with high read counts indicate where the protein was bound. For example, H3K27ac ChIP-seq reveals all active enhancers and promoters in a cell type; CTCF ChIP-seq shows all insulator sites; transcription factor ChIP-seq maps where that factor regulates genes. [Source: Microbe Notes. ChIP Sequencing (ChIP-seq](https://microbenotes.com/chip-sequencing/).
+**Figure 29-3. ChIP-seq maps where proteins bind across the genome.** Living cells are treated with formaldehyde to chemically crosslink proteins to DNA, freezing protein-DNA interactions in place before chromatin is fragmented into 200–500 base pair pieces by sonication or enzymatic digestion. An antibody specific to the target protein—such as a transcription factor like p53, a histone modification like H3K27ac, or an architectural protein like CTCF—binds its target, and magnetic beads coated with Protein A or G pull down the antibody-protein-DNA complexes. After washing away unbound fragments, crosslinks are reversed and the enriched DNA is purified and sequenced. Immunoprecipitation enriches only DNA fragments bound by the target protein, yielding a genome-wide peak profile of active enhancers and promoters (H3K27ac), insulator sites (CTCF), or transcription factor binding sites. Source: Microbe Notes, [ChIP Sequencing (ChIP-seq)](https://microbenotes.com/chip-sequencing/). License: Used with attribution.
 
 The output is a **peak profile**—regions with high read density indicate where the protein was bound. For example:
 
@@ -329,13 +327,11 @@ The output is a **peak profile**—regions with high read density indicate where
 
 By integrating multiple ChIP-seq datasets, you can build **epigenomic maps** that annotate the function of every region in the genome—promoter, enhancer, silencer, insulator, or repressed heterochromatin.
 
----
-
-### ATAC-seq: mapping chromatin accessibility
+### ATAC-seq: Mapping Chromatin Accessibility
 
 **ATAC-seq** (Assay for Transposase-Accessible Chromatin) measures how open or closed chromatin is at each genomic position.
 
-The method uses a hyperactive transposase enzyme called **Tn5**. Tn5 cuts DNA and simultaneously inserts sequencing adapters, but it can only do this where chromatin is accessible—where nucleosomes are absent or loosely bound.
+The method uses a hyperactive transposase enzyme called **Tn5**. Tn5 cuts DNA and simultaneously inserts sequencing adapters, but it can only do this where chromatin is accessible—where nucleosomes are absent or loosely bound (Figure 29-4).
 
 ```
 ATAC-seq Protocol
@@ -388,9 +384,9 @@ Key Advantages:
 • MAPS: Promoters, enhancers, insulators
 ```
 
-![ATAC-seq workflow](../assets/figures/ATACseq-workflow.png)
+![ATAC-seq workflow using Tn5 transposase tagmentation to map accessible open chromatin](../assets/figures/ATACseq-workflow.png)
 
-**Figure: ATAC-seq reveals open chromatin regions across the genome**. The assay uses a hyperactive transposase called Tn5 that's pre-loaded with sequencing adapter sequences. When added to permeabilized nuclei, Tn5 binds to accessible (open) chromatin—regions where DNA is not tightly wrapped around nucleosomes or blocked by other proteins. In a single "tagmentation" reaction, Tn5 simultaneously cuts the DNA and inserts sequencing adapters, preparing the library in one step. Critically, **Tn5 can only access open chromatin**—it cannot cut DNA that's wrapped tightly around nucleosomes or buried in condensed heterochromatin. This selectivity is what makes ATAC-seq work: you sequence only the accessible regions, creating a genome-wide map of open vs. closed chromatin. Sharp peaks in the data indicate open promoters, active enhancers, and transcription factor binding sites. Valleys indicate closed, inaccessible chromatin. The beauty of ATAC-seq is its simplicity and speed: the entire library preparation takes about 3 hours, requires very few cells (as little as 500), and doesn't need antibodies like ChIP-seq does. This makes it ideal for profiling rare cell types or doing single-cell chromatin accessibility profiling (scATAC-seq). [Source: Microbe Notes. ATAC-Seq (Assay for Transposase-Accessible Chromatin using Sequencing](https://microbenotes.com/atac-seq/).
+**Figure 29-4. ATAC-seq reveals open chromatin regions across the genome.** The assay uses a hyperactive Tn5 transposase pre-loaded with sequencing adapters. When added to permeabilized nuclei, Tn5 binds to accessible (open) chromatin where DNA is not tightly wrapped around nucleosomes and simultaneously cuts the DNA and inserts sequencing adapters in a single tagmentation step. Because Tn5 cannot access DNA tightly wound around nucleosomes or buried in condensed heterochromatin, sequencing enriches only open regions, producing a genome-wide map of open vs closed chromatin. Sharp peaks indicate open promoters, active enhancers, and transcription factor binding sites, while valleys indicate closed chromatin. Library preparation takes about 3 hours, requires as few as 500 cells, and needs no antibodies, making it ideal for rare cell types and single-cell chromatin accessibility profiling (scATAC-seq). Source: Microbe Notes, [ATAC-Seq (Assay for Transposase-Accessible Chromatin using Sequencing)](https://microbenotes.com/atac-seq/). License: Used with attribution.
 
 The output is an **accessibility map**:
 
@@ -410,13 +406,11 @@ ATAC-seq is fast, requires very little input (as few as 500 cells), and works we
 
 By looking for enriched transcription factor motifs within ATAC-seq peaks, you can infer which TFs are likely driving gene expression in that cell type—even if you don't have ChIP-seq data for those factors.
 
----
-
-### CUT&RUN: high-resolution chromatin profiling
+### CUT&RUN: High-Resolution Chromatin Profiling
 
 **CUT&RUN** (Cleavage Under Targets and Release Using Nuclease) is a newer method that combines the best features of ChIP-seq and ATAC-seq while avoiding some of their limitations.
 
-Instead of crosslinking and fragmenting chromatin, CUT&RUN uses a different strategy:
+Instead of crosslinking and fragmenting chromatin, CUT&RUN uses a different strategy (Figure 29-5):
 
 ```
 CUT&RUN Protocol
@@ -465,9 +459,9 @@ Key Advantages over ChIP-seq:
 • WORKS FOR TFs (better than ChIP for many factors)
 ```
 
-![CUT&RUN workflow](../assets/figures/CUTandRUN-workflow.png)
+![CUT&RUN workflow using antibody-tethered pA-MNase cleavage to map protein-DNA binding at high resolution](../assets/figures/CUTandRUN-workflow.png)
 
-**Figure: CUT&RUN provides high-resolution maps of protein-DNA binding**. Unlike ChIP-seq, CUT&RUN doesn't require formaldehyde crosslinking or sonication. Instead, cells are gently permeabilized and incubated with an antibody targeting your protein of interest (for example, a histone modification like H3K27ac or a transcription factor like CTCF). A Protein A-Micrococcal Nuclease (pA-MNase) fusion protein is then added, which binds to the antibody's Fc region, positioning the nuclease right at the site where your target protein sits on the DNA. When calcium is added to activate the MNase, it cuts the DNA immediately adjacent to the binding site—typically within 50-100 base pairs. These small DNA fragments diffuse out of the nucleus into the surrounding buffer, where they're collected and sequenced. **The key innovation is targeted cleavage**: instead of fragmenting all the chromatin and then selecting bound fragments (like ChIP-seq), CUT&RUN only cuts DNA right where your protein binds, giving you extremely sharp, high-resolution peaks with very low background noise. The lack of crosslinking also means no artifacts from protein-protein crosslinks, and the method works with far fewer cells than ChIP-seq (as few as 100 cells). This makes CUT&RUN particularly powerful for studying rare cell types, difficult-to-ChIP transcription factors, and generating clean, publication-quality chromatin profiles. [Source: BioRender. CUT&RUN Procedure](https://www.biorender.com/template/cut-run-procedure).
+**Figure 29-5. CUT&RUN provides high-resolution maps of protein-DNA binding.** Unlike ChIP-seq, CUT&RUN avoids formaldehyde crosslinking and sonication. Gently permeabilized cells are incubated with an antibody targeting a protein of interest (such as H3K27ac or CTCF), followed by a Protein A–Micrococcal Nuclease (pA-MNase) fusion protein that binds the antibody Fc region and positions the nuclease right at the DNA binding site. Adding calcium activates MNase to cleave DNA immediately adjacent to the bound protein—typically within 50–100 base pairs—allowing the small cleaved fragments to diffuse out of the nucleus for collection and sequencing. Targeted cleavage produces extremely sharp, high-resolution peaks with minimal background noise, eliminates crosslinking artifacts, and works with as few as 100 cells, making CUT&RUN particularly powerful for rare cell types and difficult-to-ChIP transcription factors. Source: BioRender, [CUT&RUN Procedure](https://www.biorender.com/template/cut-run-procedure). License: Used with attribution.
 
 Because the nuclease cuts right at the binding site, CUT&RUN produces very sharp peaks with high signal-to-noise ratio. It requires less material than ChIP-seq, doesn't need crosslinking (which can introduce artifacts), and works well for both histone marks and transcription factors.
 
@@ -479,20 +473,18 @@ The animation below compares ChIP-seq and CUT&RUN at the same CTCF site. ChIP-se
 
 </iframe>
 
----
-
-### Putting it all together: integrated epigenomics
+### Putting It All Together: Integrated Epigenomics
 
 Each technique provides a different layer of regulatory information:
 
 | Method | What It Measures | Output | Best For | Input Needed |
 |--------|-----------------|--------|----------|--------------|
 | **RNA-seq** | Gene expression (mRNA levels) | Transcript counts per gene | Identifying which genes are ON/OFF | 100 ng RNA (~1M cells) |
-| **scRNA-seq** | Single-cell gene expression | Cell-by-gene matrix | Cell type identification, heterogeneity | 500-50K single cells |
-| **ChIP-seq** | Protein-DNA binding | Peak locations (where protein binds) | Mapping TF binding, histone marks | 10-50M cells |
-| **ATAC-seq** | Chromatin accessibility | Open vs. closed regions | Identifying regulatory elements | 500-50K cells |
-| **CUT&RUN** | High-res protein-DNA binding | Sharp binding peaks | Precise TF/histone localization | 100-10K cells |
-| **Hi-C** | 3D chromatin structure | Contact frequency matrix | TAD boundaries, enhancer-promoter loops | 1-25M cells |
+| **scRNA-seq** | Single-cell gene expression | Cell-by-gene matrix | Cell type identification, heterogeneity | 500–50K single cells |
+| **ChIP-seq** | Protein-DNA binding | Peak locations (where protein binds) | Mapping TF binding, histone marks | 10–50M cells |
+| **ATAC-seq** | Chromatin accessibility | Open vs closed regions | Identifying regulatory elements | 500–50K cells |
+| **CUT&RUN** | High-res protein-DNA binding | Sharp binding peaks | Precise TF/histone localization | 100–10K cells |
+| **Hi-C** | 3D chromatin structure | Contact frequency matrix | TAD boundaries, enhancer-promoter loops | 1–25M cells |
 
 - **RNA-seq**: What genes are expressed?
 - **ChIP-seq**: Where are transcription factors and histone marks located?
@@ -513,7 +505,7 @@ Data Integration:
 │ H3K27ac:     ███████ (active mark)     │
 │ H3K4me1:     ███████ (enhancer mark)   │
 │ RNA Pol II:  ███──── (often present)   │
-│ Gene 500kb:  ███████ (high expression) │
+│ Gene 500 kb: ███████ (high expression) │
 └────────────────────────────────────────┘
            ↓
     INTERPRETATION:
@@ -572,7 +564,7 @@ This integrated view reveals how the same genome produces different cell types. 
 
 ---
 
-## Why this matters for genetics
+## Why This Matters for Genetics
 
 Most disease-associated genetic variants identified by GWAS fall in non-coding regions—often in enhancers. A single nucleotide change can disrupt a transcription factor binding site, weakening or eliminating enhancer activity and reducing expression of a nearby gene.
 
@@ -613,17 +605,17 @@ Example: Type 2 Diabetes GWAS hits
 
 For example, type 2 diabetes risk variants are enriched in enhancers that are active in pancreatic islets, and some of them disrupt transcription factor binding and enhancer activity ([Pasquali et al. 2014, Nature Genetics](https://doi.org/10.1038/ng.2870)). The variants don't break the genes—they change how strongly the genes are expressed. Over time, many small changes like this contribute to disease risk.
 
-Understanding gene regulation is also essential for interpreting rare variants. If you find a de novo variant in a patient and it's in a conserved non-coding region marked by H3K27ac, there's a good chance it's disrupting an enhancer. Functional validation (using reporter assays or CRISPR deletion of the enhancer) can confirm whether the variant is causal.
+Understanding gene regulation is also essential for interpreting rare variants. If you find a *de novo* variant in a patient and it's in a conserved non-coding region marked by H3K27ac, there's a good chance it's disrupting an enhancer. Functional validation (using reporter assays or CRISPR deletion of the enhancer) can confirm whether the variant is causal.
 
-Finally, gene regulation is a therapeutic target. If a disease is caused by insufficient gene expression, maybe you can use CRISPRa to boost expression of the normal allele—as we saw with *SCN2A* in previous chapters. If a disease is caused by overexpression, maybe you can use CRISPRi to turn it down. Understanding the regulatory landscape tells you where and how to intervene.
+Finally, gene regulation is a therapeutic target. If a disease is caused by insufficient gene expression, maybe you can use CRISPRa to boost expression of the normal allele—as we saw with *SCN2A* in previous chapters. If a disease is caused by overexpression, maybe you can use CRISPRi to turn it down. Understanding the regulatory landscape tells you where and how to intervene (Figure 29-6).
 
-![Figure 29-1. Integrated epigenomic chromatin states, assay input ranges, and non-coding GWAS enhancer disruption](../assets/figures/chapter29_fig1_epigenomics_integration.png)
+![Integrated epigenomic chromatin states, assay input ranges, and non-coding GWAS enhancer disruption](../assets/figures/chapter29_fig1_epigenomics_integration.png)
 
-**Figure 29-1. Integrated epigenomic signatures of chromatin states, assay cell-input requirements, and non-coding GWAS variant mechanism.** (a) Schematic alignment of six epigenomic and transcriptomic tracks (ATAC-seq, H3K4me3, H3K27ac, H3K4me1, H3K27me3, and RNA-seq) distinguishing active promoters (navy), active enhancers (teal), poised enhancers (amber), and Polycomb-repressed chromatin (coral). (b) Typical cell-input requirements across the six profiling methods summarized in Chapter 29 on a log10 scale (neutral grey; CUT&RUN 100–10K, ATAC-seq and scRNA-seq 500–50K, bulk RNA-seq ~1M cells / 100 ng RNA, Hi-C 1M–25M, ChIP-seq 10M–50M cells). (c) Mechanism by which a non-coding GWAS single-nucleotide polymorphism (coral star) disrupts a transcription factor binding site (TF2) within an enhancer, reducing enhancer activity and target gene expression—as seen for type 2 diabetes risk variants enriched in pancreatic islet enhancers, where 100+ small-effect variants accumulate across the genome.
+**Figure 29-6. Integrated epigenomic signatures of chromatin states, assay cell-input requirements, and non-coding GWAS variant mechanism.** (a) Schematic alignment of six epigenomic and transcriptomic tracks (ATAC-seq, H3K4me3, H3K27ac, H3K4me1, H3K27me3, and RNA-seq) distinguishing active promoters (navy), active enhancers (teal), poised enhancers (amber), and Polycomb-repressed chromatin (coral). (b) Typical cell-input requirements across the six profiling methods summarized in Chapter 29 on a log₁₀ scale (neutral gray; CUT&RUN 100–10K, ATAC-seq and scRNA-seq 500–50K, bulk RNA-seq ~1M cells / 100 ng RNA, Hi-C 1M–25M, ChIP-seq 10M–50M cells). (c) Mechanism by which a non-coding GWAS single-nucleotide polymorphism (coral star) disrupts a transcription factor binding site (TF2) within an enhancer, reducing enhancer activity and target gene expression—as seen for type 2 diabetes risk variants enriched in pancreatic islet enhancers, where 100+ small-effect variants accumulate across the genome.
 
 ---
 
-## Key takeaways
+## Key Takeaways
 
 - **RNA-seq** measures gene expression genome-wide; **single-cell RNA-seq** reveals cellular heterogeneity within tissues
 - **Normalization** (CPM, TPM, FPKM) is essential for comparing expression across genes and samples
@@ -638,7 +630,7 @@ Finally, gene regulation is a therapeutic target. If a disease is caused by insu
 
 ---
 
-## Key terms
+## Key Terms
 
 - **RNA-seq**: RNA sequencing—quantifies gene expression genome-wide
 - **Single-cell RNA-seq (scRNA-seq)**: RNA-seq performed on individual cells to reveal cellular heterogeneity
