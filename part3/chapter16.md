@@ -35,7 +35,7 @@ Fisher's next move was to mathematically break down trait variation into compone
 He showed that total trait variation—what we call **phenotypic variance (VP)**—can be split into several pieces:
 
 ```
-VP = VA + VD + VE + VEnvironment
+VP = VA + VD + VI + VEnvironment
 ```
 
 Let's unpack each component:
@@ -44,7 +44,7 @@ Let's unpack each component:
 
 **VD (Dominance variance)** captures the extra variation that comes from dominance—when having one copy of an allele (AB) produces an effect that's not simply halfway between AA and BB. We saw in the last section that dominance effects are rare and weak in most traits. They contribute a bit of variance, but it's usually small.
 
-**VE (Epistatic variance)** refers to gene-gene interactions—when the effect of one gene depends on which alleles you have at another gene. Epistasis definitely exists, but at the population level, it explains very little of the variance in most traits. Fisher recognized this early on.
+**VI (Epistatic, or interaction, variance)** refers to gene-gene interactions—when the effect of one gene depends on which alleles you have at another gene. Epistasis definitely exists, but at the population level, it explains very little of the variance in most traits. Fisher recognized this early on.
 
 **VEnvironment** is everything non-genetic. Nutrition, lifestyle, chance events during development—all the factors that make you different from someone else even if you have identical genomes. For height, environment includes childhood nutrition, illnesses, and other factors that affect bone growth.
 
@@ -108,7 +108,7 @@ where VA is additive variance and VP is total phenotypic variance. Narrow-sense 
 **Broad-sense heritability (H²)** includes all genetic effects—additive, dominance, and epistatic. It's calculated as:
 
 ```
-H² = (VA + VD + VE) / VP
+H² = (VA + VD + VI) / VP
 ```
 
 Broad-sense heritability captures the total genetic influence on a trait, but it's less useful for prediction. Why? Because dominance and epistatic effects don't reliably pass from parent to offspring. When you make a baby, you're shuffling alleles and creating new combinations. Additive effects pass on predictably, but dominance and epistatic effects get scrambled.
@@ -171,11 +171,11 @@ Here's how it works. Take a large sample of unrelated individuals—say, 50,000 
 
 The animation compares every pair among 450 simulated people. Some pairs of unrelated people are slightly more similar at their SNPs than others, but a single pair tells you almost nothing. The trend appears only when a very large number of pairs are averaged, which is why real studies need tens of thousands of people. The heritability built into this simulation is 0.50, and it is not an estimate for real human height.
 
-One popular method is **LDSC (linkage disequilibrium score regression)**, which we encountered in the previous section. LDSC estimates heritability by looking at how strongly trait-associated SNPs correlate with nearby SNPs due to linkage disequilibrium.
+The method that compares pairs of people in this way is called **GREML**. Another popular method is **LDSC (linkage disequilibrium score regression)**, which we encountered in the previous section. LDSC does not compare people. It uses GWAS results and asks how much stronger the association signals are, on average, at SNPs that are in linkage disequilibrium with many other SNPs.
 
-For height, SNP-based heritability comes out to about **h² ≈ 0.68**. That's a bit lower than the twin-study estimate of 0.80, and there are a few reasons why. SNP-based heritability typically uses common SNPs (MAF > 1%), so it misses some rare variants. Also, it doesn't capture structural variants or other genetic differences that SNP chips don't detect well.
+For height, heritability based on common SNPs comes out to about **h² ≈ 0.48** ([Wainschtein et al. 2022, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC9119698/)). That's much lower than the twin-study estimate of 0.80, and there are a few reasons why. SNP-based heritability typically uses common SNPs (MAF > 1%), so it misses many rarer variants. Also, it doesn't capture structural variants or other genetic differences that SNP chips don't detect well.
 
-Interestingly, when rare variants are included, the estimate goes up. A 2022 study using whole-genome sequencing found that rare variants in low linkage disequilibrium contribute about 0.31 of the phenotypic variance in height ([Wainschtein et al. 2022, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC9119698/)). Add that to the common SNP component, and you're getting closer to the twin-study estimate.
+Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate.
 
 ---
 
@@ -217,7 +217,7 @@ More than a century after Fisher's 1918 paper, his framework is still the backbo
 
 **Thousands of common SNPs contribute small additive effects.** The 2022 GWAS on height found 12,111 SNPs spread across 7,209 genomic regions ([Yengo et al. 2022, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC9605867/)). Almost all of these effects are additive, just as Fisher predicted. Each SNP nudges height up or down by a fraction of a centimeter, and together they explain most of the genetic variance.
 
-**Dominance effects are rare and weak.** The 2023 UK Biobank study found dominance effects at 183 loci, but they explained less than 1% of the additive variance on average ([Palmer et al. 2023, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC10345642/)). Fisher was right to focus on additive variance—it's where most of the action is.
+**Dominance effects are rare and weak.** The 2023 UK Biobank study found dominance effects at 183 trait–locus pairs, but on average dominance explained less than 1% as much variance as additive effects ([Palmer et al. 2023, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC10345642/)). Fisher was right to focus on additive variance—it's where most of the action is.
 
 **Epistasis exists but contributes little to population-level variation.** A 2019 review emphasizes this point: gene-gene interactions happen, but they don't explain much of the trait variance we observe across populations ([Visscher et al. 2019, Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6456325/)). Additive effects dominate.
 
@@ -233,7 +233,7 @@ Let's recap what we've learned about heritability:
 
 Fisher unified Mendelian genetics with continuous trait variation back in 1918. He showed that many genes, each with small additive effects, could produce the smooth variation we see in traits like height. His insight gave birth to quantitative genetics.
 
-Phenotypic variance can be partitioned into components: **Additive (VA)** + **Dominance (VD)** + **Epistatic (VE)** + **Environment (VEnvironment)**. Additive variance drives most heritability and evolutionary response. Dominance and epistasis exist, but they explain little variance at the population level.
+Phenotypic variance can be partitioned into components: **Additive (VA)** + **Dominance (VD)** + **Epistatic (VI)** + **Environment (VEnvironment)**. Additive variance drives most heritability and evolutionary response. Dominance and epistasis exist, but they explain little variance at the population level.
 
 **Heritability (h²)** measures variation within a population, not genetic "determination" of individuals. An h² of 0.68 for height means 68% of the differences among people come from genetic differences, not that your height is 68% genetic. Your height is 100% the product of genes and environment working together.
 

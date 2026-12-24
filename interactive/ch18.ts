@@ -24,11 +24,11 @@ The results are displayed in a Manhattan plot. Each point is a SNP; the x-axis t
 
 But peaks in a Manhattan plot only tell you where associations live. Before trusting them, you check the QQ plot — the quantile-quantile plot. This compares the distribution of observed p-values against what random chance would produce. In a clean study, the points follow the diagonal until the very tail, where true signals lift off. If the points deviate from the diagonal early — across the whole distribution — something systematic is wrong. Population stratification, batch effects, cryptic relatedness. Any of these inflate p-values genome-wide and need correction.
 
-Once you have validated loci, you can translate them into polygenic scores. A polygenic score sums the effect of every risk allele an individual carries, weighted by the effect size estimated from the GWAS. For dilated cardiomyopathy, a study of 14,256 cases and over a million controls identified 80 independent loci. Individuals in the top ten percent of the polygenic score distribution have 2.8 times the risk compared to the population average — a clinically meaningful signal derived entirely from common variants, with no rare pathogenic mutation required.`
+Once you have validated loci, you can translate them into polygenic scores. A polygenic score sums the effect of every risk allele an individual carries, weighted by the effect size estimated from the GWAS. For dilated cardiomyopathy, a study of 14,256 cases and over a million controls identified 80 independent loci. Individuals in the top one percent of the polygenic score distribution have 3.8 times the odds of DCM compared to people in the middle of the distribution — a clinically meaningful signal derived entirely from common variants.`
 
 const PULLQUOTES = [
   '"Testing 1 million SNPs at p < 0.05 would produce 50,000 false positives. That\'s why GWAS demands p < 5 × 10⁻⁸."',
-  '"Top 10% polygenic score: 2.8-fold higher DCM risk — even without any rare pathogenic mutation."',
+  '"Top 1% polygenic score: 3.8 times the odds of DCM compared with the middle of the distribution."',
 ]
 
 // ── Types & Layout utilities ───────────────────────────────────────────────
@@ -615,13 +615,13 @@ function popSdPGS(): number {
 }
 
 function pgsToRisk(pgs: number): number {
-  // Relative risk compared to population average
+  // Relative risk compared to a person with an average score
   // Use liability threshold model approximation:
-  // RR ≈ exp(pgs - mean) for small effects, calibrated so top 10% = 2.8x
+  // RR ≈ exp(pgs - mean) for small effects, scaled by the odds ratio per SD of the DCM PGS
   const mean = popMeanPGS(), sd = popSdPGS()
   const z = (pgs - mean) / (sd || 0.01)
-  // calibrate: top decile (z ≈ 1.28) → 2.8x; use exp(1.28 * k) = 2.8 → k = ln(2.8)/1.28
-  const k = Math.log(2.8) / 1.28
+  // OR per SD = 1.76 (Zheng et al. 2024, UK Biobank) → k = ln(1.76)
+  const k = Math.log(1.76)
   return Math.exp(z * k)
 }
 
@@ -645,18 +645,18 @@ function drawPGS(cv: HTMLCanvasElement) {
   function gauss(x: number) { return Math.exp(-0.5 * ((x - mean) / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI)) }
   const peakG = gauss(mean)
 
-  // Shade top 10%
-  const top10Thresh = mean + 1.282 * sd
+  // Shade top 1%
+  const top1Thresh = mean + 2.326 * sd
   ctx.fillStyle = 'rgba(224,96,96,0.12)'
   ctx.beginPath()
   for (let px = 0; px <= cW; px++) {
     const v = xMin + (px / cW) * (xMax - xMin)
-    if (v < top10Thresh) continue
+    if (v < top1Thresh) continue
     const y = padT + gaussH - (gauss(v) / peakG) * gaussH
-    if (px === 0 || v - (xMin + ((px - 1) / cW) * (xMax - xMin)) < top10Thresh - mean) ctx.moveTo(toX(v), y)
+    if (px === 0 || v - (xMin + ((px - 1) / cW) * (xMax - xMin)) < top1Thresh - mean) ctx.moveTo(toX(v), y)
     else ctx.lineTo(toX(v), y)
   }
-  ctx.lineTo(padL + cW, padT + gaussH); ctx.lineTo(toX(top10Thresh), padT + gaussH); ctx.closePath(); ctx.fill()
+  ctx.lineTo(padL + cW, padT + gaussH); ctx.lineTo(toX(top1Thresh), padT + gaussH); ctx.closePath(); ctx.fill()
 
   // Normal curve
   const grad = ctx.createLinearGradient(padL, padT, padL + cW, padT)
@@ -676,14 +676,14 @@ function drawPGS(cv: HTMLCanvasElement) {
   ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1
   ctx.beginPath(); ctx.moveTo(padL, padT + gaussH); ctx.lineTo(padL + cW, padT + gaussH); ctx.stroke()
 
-  // Top 10% label
-  const t10X = toX(top10Thresh)
+  // Top 1% label
+  const t1X = toX(top1Thresh)
   ctx.strokeStyle = 'rgba(224,96,96,0.4)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4])
-  ctx.beginPath(); ctx.moveTo(t10X, padT); ctx.lineTo(t10X, padT + gaussH); ctx.stroke(); ctx.setLineDash([])
+  ctx.beginPath(); ctx.moveTo(t1X, padT); ctx.lineTo(t1X, padT + gaussH); ctx.stroke(); ctx.setLineDash([])
   ctx.fillStyle = 'rgba(224,96,96,0.7)'; ctx.font = '10px "Helvetica Neue", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'
-  ctx.fillText('Top 10%', t10X + 4, padT + 4)
+  ctx.fillText('Top 1%', t1X + 4, padT + 4)
   ctx.fillStyle = 'rgba(224,96,96,0.6)'; ctx.font = 'bold 11px "Helvetica Neue", sans-serif'
-  ctx.fillText('2.8× risk', t10X + 4, padT + 18)
+  ctx.fillText('OR 3.8 vs middle', t1X + 4, padT + 18)
 
   // Current PGS marker
   const clampedPGS = Math.max(xMin, Math.min(xMax, pgs))
@@ -730,17 +730,17 @@ function updatePGSExp() {
   document.getElementById('pgs-result')!.textContent = `PGS = ${pgs.toFixed(3)}`
 
   if (nActive === 0) {
-    document.getElementById('pgs-sub')!.textContent = 'No risk alleles selected — population average risk'
+    document.getElementById('pgs-sub')!.textContent = 'No risk alleles selected — below-average risk'
     el.innerHTML = `Toggle SNPs above to add risk alleles. Each one contributes a small amount to the polygenic score. The score is calculated as the <strong>sum of log(odds ratio) × copies of the risk allele</strong>. In a real clinical PGS, thousands of SNPs are included — not just 20. The DCM study identified <strong>80 independent loci</strong> using 14,256 cases and over a million controls.`
   } else if (rr > 2) {
     document.getElementById('pgs-sub')!.textContent = `${nActive} risk alleles — ${rr.toFixed(2)}× relative risk for DCM`
-    el.innerHTML = `You're carrying <strong>${nActive} risk alleles</strong> with a combined PGS placing you in the <strong>high-risk range</strong>. Individuals in the top 10% of the DCM polygenic score distribution have <em>2.8-fold higher risk</em> than the population average — without any rare pathogenic mutation. Polygenic scores identify individuals who may benefit from enhanced cardiac screening or earlier intervention.`
+    el.innerHTML = `You're carrying <strong>${nActive} risk alleles</strong> with a combined PGS placing you in the <strong>high-risk range</strong>. Individuals in the top 1% of the DCM polygenic score distribution have <em>3.8 times the odds</em> of DCM compared with people in the middle of the distribution. Polygenic scores identify individuals who may benefit from enhanced cardiac screening or earlier intervention.`
   } else if (rr > 1.3) {
     document.getElementById('pgs-sub')!.textContent = `${nActive} risk alleles — moderately elevated risk`
     el.innerHTML = `With <strong>${nActive} risk alleles</strong>, your PGS is moderately above average. Each individual SNP has a small effect (OR 1.02–1.15), but they add up. This is the fundamental principle of polygenic architecture: <em>no single common variant is deterministic</em>, but the cumulative score carries real predictive power.`
   } else {
     document.getElementById('pgs-sub')!.textContent = `${nActive} risk alleles — near-average risk`
-    el.innerHTML = `With <strong>${nActive} risk alleles</strong>, your score is near the population average. Notice how much you'd need to add to reach the 2.8× risk tier. This reflects a key property of polygenicity: risk is continuously distributed. Most people are near the middle; high-risk individuals are genuinely rare even among those with all common risk alleles.`
+    el.innerHTML = `With <strong>${nActive} risk alleles</strong>, your score is near the population average. Notice how much you'd need to add to reach the top 1%. This reflects a key property of polygenicity: risk is continuously distributed. Most people are near the middle; high-risk individuals are genuinely rare even among those with all common risk alleles.`
   }
 }
 

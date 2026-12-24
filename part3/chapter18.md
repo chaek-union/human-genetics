@@ -88,11 +88,11 @@ The horizontal dashed line at y ≈ 7.3 marks the genome-wide significance thres
 
 The animation shows why a skyscraper is made of many dots. SNPs that sit close together on a chromosome tend to be inherited together, so when one of them is more common in cases, its neighbors often are too. This correlation between nearby alleles is **linkage disequilibrium**. It means that a peak points to a region, and the highest SNP is not always the one that affects the trait. The chromosomes are simulated, and each p-value is calculated from the 160 chromosomes on screen.
 
-Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—a heart condition where the heart muscle becomes weak and enlarged—**14,256 cases** and **1,199,156 controls** were analyzed. The study identified **80 genomic loci** associated with DCM. Many of these loci clustered near genes like **MAP3K7**, **NEDD4L**, and **SSPN**, which are involved in heart muscle function ([Zheng et al. 2024, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC11631752/)).
+Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—a heart condition where the heart muscle becomes weak and enlarged—**14,256 cases** and **1,199,156 controls** were analyzed. Together with a joint analysis of related heart-imaging traits (called MTAG), the study identified **80 genomic loci** associated with DCM. Many of these loci clustered near genes like **MAP3K7**, **NEDD4L**, and **SSPN**, which are involved in heart muscle function ([Zheng et al. 2024, Nat Genet](https://pmc.ncbi.nlm.nih.gov/articles/PMC11631752/)).
 
 ![Zheng2024-NatGenet-Fig2](../assets/figures/Zheng2024-NatGenet-Fig2.png)
 
-**Figure: Manhattan plot of DCM GWAS identifying novel and previously reported genomic loci**. *Each dot represents a SNP. The y-axis shows −log₁₀(p-value)—higher dots indicate stronger associations. Red peaks mark newly discovered loci, while orange peaks show previously known loci. The significant signals cluster at specific chromosomal regions. These clusters often contain genes involved in the same biological pathways, like muscle structure or cell adhesion. This visualization immediately shows where in the genome the strongest disease associations are located. Source: Zheng, S.L. et al. (2024). Multi-ancestry genome-wide association study of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
+**Figure: Manhattan plot of DCM GWAS identifying novel and previously reported genomic loci**. *Each dot represents a SNP. This Manhattan plot is turned on its side: chromosomes run down the page, and −log₁₀(p-value) runs along the horizontal axis, so dots farther from the center indicate stronger associations. The left side shows the DCM GWAS, and the right side shows MTAG, which adds information from related heart-imaging traits. Red peaks mark newly discovered loci, while orange peaks show previously known loci. The significant signals cluster at specific chromosomal regions. These clusters often contain genes involved in the same biological pathways, like muscle structure or cell adhesion. This visualization immediately shows where in the genome the strongest disease associations are located. Source: Zheng, S.L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
 
 ### Quantile-Quantile (QQ) Plot
 
@@ -129,7 +129,7 @@ This is an example of **functional convergence**. Even though the 80 loci are sc
 
 ![Zheng2024-NatGenet-Fig5](../assets/figures/Zheng2024-NatGenet-Fig5.png)
 
-**Figure: Enrichment of prioritized DCM genes across pathways and cell types**. *This figure shows which biological pathways and cell types are enriched for DCM candidate genes. Pathways related to cardiac structure and ECM dominate, and specific cardiomyocyte and fibroblast states light up. Despite the complexity—many loci, many genes—the biological story is coherent: these genes converge on mechanisms that maintain heart muscle structure. That's how a polygenic trait produces a unified disease phenotype. Source: Zheng, S.L. et al. (2024). Multi-ancestry genome-wide association study of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
+**Figure: Tissues and cell types linked to DCM risk**. *Panel a shows that the genetic signal for DCM is enriched most strongly in heart tissue. Panel b shows the same test for heart cell types, where cardiomyocytes, mural cells (cells that wrap small blood vessels), and fibroblasts stand out. Panel c shows how strongly each prioritized gene is expressed in each cell type, and panel d shows how that expression changes in hearts with DCM. Panels e and f show signals sent between cell types. Despite the complexity—many loci, many genes—the biological story is coherent: these genes converge on mechanisms that maintain heart muscle structure. That's how a polygenic trait produces a unified disease phenotype. Source: Zheng, S.L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
 
 ---
 
@@ -139,7 +139,7 @@ We've found 80 loci associated with DCM. Each locus contributes a tiny bit to di
 
 That's where **polygenic scores (PGS)** come in. A polygenic score—also called a polygenic risk score or genomic score—quantifies your cumulative genetic risk by summing up the effects of all your risk alleles.
 
-Here's how it works. For each of the 80 DCM-associated SNPs, the GWAS tells you the effect size—how much that SNP increases risk. You check which alleles the person carries at those SNPs, multiply by the effect sizes, and add them all up. The result is a single number representing that person's genetic liability for DCM.
+Here's how it works. For each SNP in the score, the GWAS tells you the effect size—how much that SNP increases risk. You check which alleles the person carries at those SNPs, multiply by the effect sizes, and add them all up. The result is a single number representing that person's genetic liability for DCM.
 
 <iframe src="../assets/animations/polygenic-score.html" title="From risk alleles to a polygenic score, and from scores to risk" loading="lazy" style="display:block;width:100%;height:526px;margin:1.5em 0 1em;border:0">
 
@@ -153,21 +153,21 @@ Polygenic scores are especially valuable for complex traits, where no single mut
 
 ### Example: Dilated Cardiomyopathy (DCM)
 
-In the DCM study, a **PGS for DCM** was calculated using the 80 significant loci. Then the score was tested in the UK Biobank—a huge dataset of about 500,000 people with genetic and health records.
+In the DCM study, a **PGS for DCM** was calculated using **541,841 SNPs** across the genome, not just the 80 significant loci. SNPs that miss the significance threshold can still carry a little information. Then the score was tested in 347,585 people from the UK Biobank, who had been left out of the GWAS used to build it.
 
 Here's what was found:
 
-Individuals in the **top 10%** of PGS had a **2.8-fold higher risk** of developing DCM compared to those in the lowest 10%. That's nearly three times the risk, just from common genetic variants.
+Individuals in the **top 1%** of PGS had **3.8 times the odds** of having DCM compared to those in the middle of the distribution (the 40th to 60th percentiles). Compared to the lowest 1%, their odds were about 7 times as high. That's a large difference, just from common genetic variants.
 
-This elevated risk held **even in people without rare pathogenic mutations**. In other words, your polygenic background matters even if you don't carry a known disease-causing mutation.
+This association was seen **in the general population**, where only about 0.5% of people carried a rare pathogenic variant in a DCM gene. In other words, polygenic background matters well beyond the families with a known disease-causing mutation.
 
-But here's the really interesting part: among people who *do* carry pathogenic variants—like mutations in **TTN** or **LMNA**, which are known causes of cardiomyopathy—those with high PGS were **significantly more likely** to develop DCM than carriers with low PGS.
+But here's the really interesting part: among the 1,546 people who *did* carry pathogenic variants—mostly truncating variants in **TTN**, a known cause of cardiomyopathy—those with high PGS were **significantly more likely** to have DCM than carriers with low PGS. DCM was found in 7.3% of carriers in the top fifth of scores, but in only 1.7% of those in the bottom fifth.
 
 This shows that polygenic background modifies penetrance. Having a rare mutation doesn't guarantee you'll get the disease. Your polygenic score acts as a modifier, tipping you toward or away from clinical disease.
 
 ![Zheng2024-NatGenet-Fig6](../assets/figures/Zheng2024-NatGenet-Fig6.png)
 
-**Figure: DCM PGS is associated with DCM disease status in the UK Biobank**. *The prevalence of DCM increases steadily as you move from the lowest PGS decile (left) to the highest (right). People in the top 10% have about **2.8 times the risk** of those in the bottom 10%. The dark bars represent carriers of rare pathogenic variants, while lighter bars represent non-carriers. Notice that even among pathogenic variant carriers, higher PGS predicts higher disease prevalence. This demonstrates that polygenic background affects penetrance—even in what we used to think of as "monogenic" diseases. Source: Zheng, S.L. et al. (2024). Multi-ancestry genome-wide association study of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
+**Figure: DCM PGS is associated with DCM disease status in the UK Biobank**. *Panel a shows the distribution of scores. Panel b shows the odds of DCM in each score group compared with the middle group (40th to 60th percentiles). The odds rise with the score, and people in the top 1% have about **3.8 times the odds** of the middle group. Panel c follows the general population and shows that DCM accumulates faster with age in people with high scores. Panel d shows the same for carriers of rare pathogenic variants: carriers in the top fifth of scores develop DCM more often than carriers in the middle or bottom fifth. Panel e shows other traits associated with the score. This demonstrates that polygenic background affects penetrance—even in what we used to think of as "monogenic" diseases. Source: Zheng, S.L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. Nature Genetics. https://www.nature.com/articles/s41588-024-01952-y. License: Creative Commons.*
 
 ---
 

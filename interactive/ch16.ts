@@ -24,7 +24,7 @@ Heritability — h-squared — is the proportion of phenotypic variance due to a
 
 Consider two fields planted with identical seed varieties. Field A has rich soil; Field B has poor soil. Within each field, heritability is high — the plants vary mostly due to genetic differences because they share the same environment. But the difference between the two fields is entirely environmental. Heritability tells you nothing about why Field A plants are taller on average.
 
-We estimate heritability through covariance between relatives. Identical twins share 100 percent of DNA; fraternal twins share 50 percent. If identical twins are more similar in height than fraternal twins, that extra similarity reflects genetic influence. Twin studies estimate height heritability at about 0.80. SNP-based methods using LDSC give about 0.68 — lower because they miss rare variants and structural variation.
+We estimate heritability through covariance between relatives. Identical twins share 100 percent of DNA; fraternal twins share 50 percent. If identical twins are more similar in height than fraternal twins, that extra similarity reflects genetic influence. Twin studies estimate height heritability at about 0.80. Methods that use only common SNPs give about 0.48 — lower because they miss rarer variants and structural variation. Whole-genome sequencing, which adds rarer variants, gives about 0.68.
 
 Heritability is not fixed. Height has h-squared of 0.68 in well-nourished populations. BMI has 0.30 — diet and exercise dominate. Blood pressure has 0.25 — stress, medication, and lifestyle play large roles. Change the environment and heritability changes too, even though genes haven't changed at all. Fisher's model, now over a century old, still underlies everything from twin studies to GWAS to polygenic risk scores.`
 
@@ -228,7 +228,7 @@ function updateVarianceExp() {
   } else if (va / total > 0.6) {
     el.innerHTML = `Additive variance dominates — <strong>h² = ${h2.toFixed(2)}</strong>. This looks like height in well-nourished populations. Genetic differences explain most of the variation. Fisher's additive model captures nearly everything.`
   } else if (vd / total > 0.15) {
-    el.innerHTML = `Unusually high dominance contribution (<strong>${(vd / total * 100).toFixed(0)}%</strong>). In reality, the UK Biobank found dominance explains only ~0.5% of additive variance for most traits. Dominance variance this large would be exceptional.`
+    el.innerHTML = `Unusually high dominance contribution (<strong>${(vd / total * 100).toFixed(0)}%</strong>). In reality, the UK Biobank found dominance explains less than 1% as much variance as additive effects on average. Dominance variance this large would be exceptional.`
   } else {
     el.innerHTML = `A mixed picture: <strong>VA = ${(va / total * 100).toFixed(0)}%</strong>, <strong>VEnv = ${(ve / total * 100).toFixed(0)}%</strong>. Most real traits fall somewhere here. The narrow-sense h² of ${h2.toFixed(2)} means ${(h2 * 100).toFixed(0)}% of variation between individuals comes from additive genetic differences.`
   }
@@ -449,7 +449,7 @@ function updateTwinsExp() {
 // ══════════════════════════════════════════════════════════════════════════
 
 const TRAITS = [
-  { name: 'Height', h2: 0.68, snpH2: 0.68, twinH2: 0.80, envNote: 'Nutrition, childhood illness', color: '#c4a35a' },
+  { name: 'Height', h2: 0.68, snpH2: 0.48, twinH2: 0.80, envNote: 'Nutrition, childhood illness', color: '#c4a35a' },
   { name: 'BMI', h2: 0.30, snpH2: 0.25, twinH2: 0.40, envNote: 'Diet, exercise, lifestyle', color: '#6488ff' },
   { name: 'Blood Pressure', h2: 0.25, snpH2: 0.20, twinH2: 0.30, envNote: 'Stress, diet, medication', color: '#a070d0' },
   { name: 'Education years', h2: 0.20, snpH2: 0.13, twinH2: 0.40, envNote: 'Socioeconomic, access, culture', color: '#5ab89a' },

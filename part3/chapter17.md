@@ -30,9 +30,9 @@ They created a metric called the **microbiome-association index (b²)**, which w
 
 Here's what the numbers showed:
 
-The **microbiome explained almost none of the variance in ASD diagnosis**. The b² was somewhere between 0% and 9%—essentially zero. In other words, knowing someone's gut microbiome composition tells you almost nothing about whether they have autism.
+The **microbiome explained almost none of the variance in ASD diagnosis**. The b² estimates ranged from 0% to 7%, and none was statistically different from zero. In other words, knowing someone's gut microbiome composition tells you almost nothing about whether they have autism.
 
-But the microbiome *did* explain a large chunk of variance in **dietary patterns and stool consistency**. For these traits, b² was around 40–64%. That makes sense—what you eat directly affects which bacteria thrive in your gut and how your digestion works.
+But the microbiome *did* explain a large chunk of variance in **dietary patterns and stool consistency**. For these traits, the strongest b² estimates were around 40–64%. That makes sense—what you eat directly affects which bacteria thrive in your gut and how your digestion works.
 
 So what's going on? If the microbiome doesn't explain autism, why do some studies find differences in gut bacteria between autistic and non-autistic kids?
 
@@ -57,7 +57,7 @@ In the animation, each food feeds its own kind of bacteria, so a plate with only
 
 This study is a great example of how variance partitioning extends beyond just genes and environment. Yap and colleagues effectively divided up the variance into layers:
 
-**Genetic factors (A or D)** affect neurodevelopment and behavior. Some of the genes that increase autism risk also influence sensory processing and eating preferences.
+**Genetic factors (VA or VD)** affect neurodevelopment and behavior. Some of the genes that increase autism risk also influence sensory processing and eating preferences.
 
 **Behavioral factors** mediate the connection between genes and other traits. Selective eating is a behavior, shaped by both genetics and experience.
 
@@ -85,9 +85,9 @@ At first glance, this looks concerning. But here's where variance partitioning c
 
 ### The Sibling Control Analysis
 
-Ahlqvist and colleagues did something clever: they compared **siblings born to the same parents**. In some families, the mother took acetaminophen during one pregnancy but not another. By comparing those siblings, the researchers could control for all the factors that siblings share—genetic background, parental health, socioeconomic status, home environment, and so on.
+Ahlqvist and colleagues did something clever: they compared **siblings born to the same parents**. In some families, the mother took acetaminophen during one pregnancy but not another. By comparing those siblings, the researchers could control for the factors that both pregnancies share—the mother's own genetics, long-term parental health, socioeconomic status, home environment, and so on.
 
-When they ran this sibling control analysis, the association completely disappeared. The hazard ratio dropped to **1.0** for all outcomes—autism, ADHD, everything. No link at all.
+When they ran this sibling control analysis, the association completely disappeared. The hazard ratio dropped to about **1.0** for all outcomes—autism, ADHD, and intellectual disability. There was no evidence of a link.
 
 ### What This Means
 
@@ -100,9 +100,9 @@ Here's the chain of hidden causation:
 
 The acetaminophen isn't causing autism. It's just correlated with autism because both are influenced by the same underlying family-level factors.
 
-By comparing siblings, the researchers effectively controlled for **additive familial effects (A)** and shared environment. Siblings share about 50% of their DNA and grow up in the same household. When you compare siblings, you're holding constant all those shared factors. What's left is the **unique environmental effect (E)**—the things that differ between pregnancies for the same mother.
+By comparing siblings, the researchers effectively controlled for **shared family factors**: the mother's genotype, the home, and everything else the two pregnancies have in common. The control for genetics is only partial. Full siblings share about 50% of their DNA, so they still differ in the other half. What's left are the things that differ between siblings, including the **unique environment** of each pregnancy.
 
-And that unique effect of acetaminophen? Zero.
+And the effect of acetaminophen in that comparison? Close to zero.
 
 <iframe src="../assets/animations/sibling-comparison.html" title="Comparing siblings removes the effect of a shared family background" loading="lazy" style="display:block;width:100%;height:558px;margin:1.5em 0 1em;border:0">
 
@@ -116,13 +116,13 @@ The animation shows why this works, using 48 simulated families. The teal homes 
 
 This is a textbook example of variance partitioning in action. Remember Fisher's equation:
 
-**VP = A + D + E + Environment**
+**VP = VA + VD + VI + VEnvironment**
 
-In the population-level analysis, acetaminophen use was confounded with A (additive genetic factors) and shared environment. The association looked real because all these factors were tangled together.
+In the population-level analysis, acetaminophen use was confounded with additive genetic factors (part of VA) and shared environment (part of VEnvironment). The association looked real because all these factors were tangled together.
 
-In the sibling control analysis, the researchers effectively subtracted out A and shared environment. What remained was the unique environmental effect of acetaminophen during that specific pregnancy. And that effect was zero.
+In the sibling control analysis, the researchers effectively subtracted out the shared environment and the genetic background that siblings have in common. The genetic differences between siblings remained, so VA was not removed completely. Acetaminophen use during one specific pregnancy is part of the unique environment, and its estimated effect was close to zero.
 
-This demonstrates why **additive variance (A)** matters so much in real-world research. Additive effects explain why family members resemble each other, and they can create spurious associations in observational studies. If you don't account for shared familial factors, you can easily mistake correlation for causation.
+This demonstrates why **additive variance (VA)** matters so much in real-world research. Additive effects explain why family members resemble each other, and they can create spurious associations in observational studies. If you don't account for shared familial factors, you can easily mistake correlation for causation.
 
 ---
 
@@ -132,7 +132,7 @@ Let's step back and see what these two studies have in common.
 
 **Yap et al.** focused on the microbiome and behavioral mediation. They asked: Does the gut microbiome explain autism? Their approach was to partition variance using b² (the microbiome analog of heritability). They found that the apparent ASD–microbiome link was really a story about diet and behavior. The microbiome reflects dietary patterns, which in turn reflect autism-related eating behaviors. Once you account for behavior, the direct microbiome effect on autism vanishes.
 
-**Ahlqvist et al.** focused on prenatal drug exposure and familial confounding. They asked: Does acetaminophen cause autism? Their approach was a sibling control analysis, which partitions variance into shared family factors versus unique environmental effects. They found that the apparent Tylenol–ASD link was really a story about shared family characteristics. Once you compare siblings (controlling for additive familial factors), the acetaminophen effect vanishes.
+**Ahlqvist et al.** focused on prenatal drug exposure and familial confounding. They asked: Does acetaminophen cause autism? Their approach was a sibling control analysis, which partitions variance into shared family factors versus unique environmental effects. They found that the apparent Tylenol–ASD link was really a story about shared family characteristics. Once you compare siblings (controlling for shared family factors), the acetaminophen effect vanishes.
 
 Despite studying completely different questions, both studies followed the same logic:
 1. Observe an association in the population.
@@ -145,7 +145,7 @@ Here's a side-by-side comparison:
 
 **Yap et al. (Cell, 2021)**: They studied the microbiome and behavioral mediation. Their approach used variance partitioning with b² (microbiome analog of heritability). The key finding was that the ASD–microbiome link was explained by diet and behavior, not direct microbial effects. The main takeaway: environmental variation (microbiome) can reflect behavior and gene-by-environment interactions, not causation.
 
-**Ahlqvist et al. (JAMA, 2024)**: They studied prenatal drug exposure and familial confounding. Their approach used sibling control analysis (within-family adjustment). The key finding was that the Tylenol–ASD link was explained by shared family factors, not the drug itself. The main takeaway: additive familial factors must be accounted for to reveal true environmental effects.
+**Ahlqvist et al. (JAMA, 2024)**: They studied prenatal drug exposure and familial confounding. Their approach used sibling control analysis (within-family adjustment). The key finding was that the Tylenol–ASD link was explained by shared family factors, not the drug itself. The main takeaway: shared family factors must be accounted for to reveal true environmental effects.
 
 Both studies show how **partitioning variance**—into additive, dominance, environmental, and behavioral components—helps answer complex biological questions. By properly accounting for shared influences and environmental interactions, researchers can distinguish genuine causal effects from correlations shaped by family background or behavior.
 
@@ -159,14 +159,14 @@ Let's pull out the lessons that apply beyond these specific studies.
 
 **Apparent associations often disappear when you control for confounding factors.** Both studies found initial associations that looked real—microbiome differences in autistic kids, higher autism risk with Tylenol use. But once they partitioned variance properly, the associations vanished. This is a reminder to be skeptical of observational correlations, especially in complex traits.
 
-**Distinguishing between A (additive) and E (environmental) variance is essential for causal inference.** If you don't account for familial factors (A), you'll mistake shared family characteristics for environmental causes. The sibling control design is one powerful way to separate these components. Twin studies and polygenic scores are others.
+**Distinguishing shared family factors from the unique environment is essential for causal inference.** If you don't account for shared family factors, both genetic and environmental, you'll mistake them for effects of the exposure you are studying. The sibling control design is one powerful way to separate these components. Twin studies and polygenic scores are others.
 
 **Understanding how variance is distributed across biological and social layers prevents misinterpretation.** Autism research is full of claims about potential causes—vaccines, diet, pollution, microbiome, you name it. Many of these claims come from studies that found correlations but didn't partition variance properly. When you do partition variance, most of these associations either shrink dramatically or disappear.
 
-**Fisher's framework remains a universal tool.** Whether you're studying genome, microbiome, or family-level effects, the logic is the same: VP = A + D + E + Environment. Partition the variance into components, model each one separately, and see which ones actually matter. More than 100 years after Fisher introduced this approach, it's still the gold standard for analyzing complex traits.
+**Fisher's framework remains a universal tool.** Whether you're studying genome, microbiome, or family-level effects, the logic is the same: VP = VA + VD + VI + VEnvironment. Partition the variance into components, model each one separately, and see which ones actually matter. More than 100 years after Fisher introduced this approach, it's still the gold standard for analyzing complex traits.
 
 ---
 
 These real-world examples show why we spent so much time learning theory. The math and concepts aren't just abstract—they're tools for answering the questions that matter. Can we prevent autism by changing gut bacteria? Should pregnant people avoid Tylenol? These are high-stakes questions, and getting the answers right requires careful partitioning of variance.
 
-The next time you see a headline claiming "X causes Y," ask yourself: Did they account for shared familial factors? Did they consider behavioral pathways? Did they partition the variance? If not, take the claim with a grain of sal
+The next time you see a headline claiming "X causes Y," ask yourself: Did they account for shared familial factors? Did they consider behavioral pathways? Did they partition the variance? If not, take the claim with a grain of salt.

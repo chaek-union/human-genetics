@@ -15,21 +15,21 @@ const HL = 'PARTITIONED VARIANCE'
 
 const BODY = `Fisher showed us how to decompose phenotypic variance into additive, dominance, epistatic, and environmental components. But in real biomedical research, the question goes further: when you measure a trait in a population, genetic and environmental sources are tangled together. Partitioning them apart is what lets us understand what is actually driving variation.
 
-Two recent studies extend variance partitioning beyond the classical VP = VA + VD + VE + VEnvironment framework — and show how it works across multiple biological layers.
+Two recent studies extend variance partitioning beyond the classical VP = VA + VD + VI + VEnvironment framework — and show how it works across multiple biological layers.
 
-Yap and colleagues studied 247 children to ask how much variance in autism, diet, and stool consistency could be attributed to the gut microbiome. They created b-squared — the microbiome analog of heritability — which partitions trait variance into the fraction explained by microbial composition. For autism diagnosis, b-squared was 0 to 9 percent. For dietary patterns and stool consistency, it was 40 to 64 percent. The microbiome is a substantial source of variance for diet-related traits, but contributes almost nothing to neurodevelopmental variation.
+Yap and colleagues studied 247 children to ask how much variance in autism, diet, and stool consistency could be attributed to the gut microbiome. They created b-squared — the microbiome analog of heritability — which partitions trait variance into the fraction explained by microbial composition. For autism diagnosis, b-squared was 0 to 7 percent, not statistically different from zero. For dietary patterns and stool consistency, it was 40 to 64 percent. The microbiome is a substantial source of variance for diet-related traits, but contributes almost nothing to neurodevelopmental variation.
 
 This matters because it reveals a layered variance structure. Genetic factors affect neurodevelopment and behavior. Behavioral factors — including selective eating in autism — shape dietary choices. Dietary choices reshape the microbiome. Each layer partitions variance differently: genetics explains ASD, behavior mediates the connection, and the microbiome sits at the end of the chain capturing diet-related variance.
 
-Ahlqvist and colleagues used a different partitioning approach with 2.48 million Swedish children. They decomposed variance into familial components — shared genetics and shared environment between siblings — versus unique environmental exposure during each pregnancy. At the population level, acetaminophen use was associated with ASD risk at a hazard ratio of 1.05 to 1.07. But when comparing siblings — effectively subtracting out additive familial variance and shared environment — the hazard ratio dropped to 1.0.
+Ahlqvist and colleagues used a different partitioning approach with 2.48 million Swedish children. They decomposed variance into familial components — shared genetics and shared environment between siblings — versus unique environmental exposure during each pregnancy. At the population level, acetaminophen use was associated with ASD risk at a hazard ratio of 1.05 to 1.07. But when comparing siblings — effectively subtracting out the family background that siblings share — the hazard ratio dropped to about 1.0.
 
-This sibling control design is a direct application of Fisher's framework. Siblings share approximately 50 percent of additive genetic variance and nearly all shared environmental variance. By comparing within families, the study isolated the unique environmental contribution of acetaminophen — and found it was zero. The initial association was entirely attributable to shared familial factors, not the drug itself.
+This sibling control design is a direct application of Fisher's framework. Siblings share the same mother, the same home, and about half of their DNA, so genetic differences between them remain. By comparing within families, the study removed the background that both pregnancies share — and the estimated effect of acetaminophen was close to zero. The initial association was attributable to shared familial factors, not the drug itself.
 
 Both studies demonstrate the same principle: until you partition variance into its components, you cannot determine which factors genuinely contribute to trait variation. The decomposition changes the answer to high-stakes biomedical questions.`
 
 const PQS = [
-  '"b² for ASD = 0–9%. b² for diet = 40–64%. The microbiome partitions variance for diet, not neurodevelopment."',
-  '"Sibling control subtracts shared familial variance. What remains is unique environment — and for acetaminophen, it was zero."',
+  '"b² for ASD: 7% at most. b² for diet: up to 64%. The microbiome partitions variance for diet, not neurodevelopment."',
+  '"Sibling control subtracts shared familial variance. What remains differs between siblings — and the effect of acetaminophen was close to zero."',
 ]
 
 // ── Layout utilities (same pattern as ch16) ────────────────────────────────
@@ -402,12 +402,12 @@ function drawTylenol(cv: HTMLCanvasElement) {
 
     ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.font = '13px "Helvetica Neue", sans-serif'
     const lines = [
-      'Same mother, same father → shared genetics ✓',
+      'Same mother, same father → about half of DNA shared',
       'Same household → shared environment ✓',
       'Different pregnancies → one with Tylenol, one without',
       '',
-      'Result: when all shared factors are held constant,',
-      'the unique effect of acetaminophen = ZERO.',
+      'Result: when the shared factors are held constant,',
+      'the effect of acetaminophen is close to zero.',
     ]
     for (let i = 0; i < lines.length; i++) {
       ctx.fillStyle = i >= 4 ? 'rgba(80,200,140,0.6)' : 'rgba(255,255,255,0.3)'
@@ -423,13 +423,13 @@ function updateTylenolExp() {
   const stepEl = document.getElementById('tylenol-step')!
   if (tylenolStep === 1) {
     stepEl.textContent = 'Step 1 of 3 — The unpartitioned association'
-    el.innerHTML = `In September 2025, President Trump announced at a White House press conference that Tylenol taken during pregnancy causes autism, stating <em>"Don't take Tylenol."</em> The FDA was directed to add warning labels. The administration cited observational studies showing a link.<br><br>Indeed, in <strong>2,480,797 Swedish children</strong>, the population-level analysis showed HR = 1.05 (95% CI: 1.02–1.08) for autism and HR = 1.07 (1.05–1.10) for ADHD. At this level, <strong>variance is unpartitioned</strong> — genetic factors (A), shared family environment, and unique exposures are all tangled together.`
+    el.innerHTML = `In September 2025, President Trump announced at a White House press conference that Tylenol taken during pregnancy causes autism, stating <em>"Don't take Tylenol."</em> The FDA was directed to add warning labels. The administration cited observational studies showing a link.<br><br>Indeed, in <strong>2,480,797 Swedish children</strong>, the population-level analysis showed HR = 1.05 (95% CI: 1.02–1.08) for autism and HR = 1.07 (1.05–1.10) for ADHD. At this level, <strong>variance is unpartitioned</strong> — genetic factors (VA), shared family environment, and unique exposures are all tangled together.`
   } else if (tylenolStep === 2) {
     stepEl.textContent = 'Step 2 of 3 — Partition: subtract familial variance'
-    el.innerHTML = `But the very study the administration cited — <strong>Ahlqvist et al. (2024, JAMA)</strong> — went further. They compared <strong>1,773,747 siblings</strong>: same parents, same household, but different pregnancies with different acetaminophen exposure.<br><br>This sibling control subtracts shared familial variance (A + E<sub>shared</sub>). Result: Autism HR = <strong>0.98</strong> (95% CI: 0.93–1.04), ADHD HR = <strong>0.98</strong> (0.94–1.02). <strong>Both cross the null.</strong> Even at the highest dose (≥430 mg/day), the sibling HR remained null. The paper's own conclusion: <em>no causal relationship</em>.`
+    el.innerHTML = `But the very study the administration cited — <strong>Ahlqvist et al. (2024, JAMA)</strong> — went further. They compared <strong>1,773,747 siblings</strong>: same parents, same household, but different pregnancies with different acetaminophen exposure.<br><br>This sibling control subtracts the background that siblings share: the home, the mother, and about half of their DNA. Result: Autism HR = <strong>0.98</strong> (95% CI: 0.93–1.04), ADHD HR = <strong>0.98</strong> (0.94–1.02). <strong>Both cross the null.</strong> Even at the highest dose (≥430 mg/day), the sibling HR remained null. The paper's own conclusion: <em>no causal relationship</em>.`
   } else {
     stepEl.textContent = 'Step 3 of 3 — Why variance partitioning matters'
-    el.innerHTML = `The White House read the population-level HR of 1.05 and concluded causation. But that number contained <strong>unpartitioned variance</strong> — familial genetic factors (A) and shared environment were mixed into the association.<br><br>When the study partitioned VP into familial vs unique components, the unique environmental effect of acetaminophen = <strong>zero</strong>. The initial association was entirely driven by shared familial factors — the same genetics and family environment that influenced both medication use and child neurodevelopment.<br><br>This is why Fisher's framework matters beyond the classroom. <strong>Without variance partitioning, a policy decision affecting millions of pregnant people was based on a confounded association.</strong> The AAP, ACOG, APA, and Autism Science Foundation all rejected the White House claim.`
+    el.innerHTML = `The White House read the population-level HR of 1.05 and concluded causation. But that number contained <strong>unpartitioned variance</strong> — familial genetic factors (part of VA) and shared environment were mixed into the association.<br><br>When the study partitioned VP into familial vs unique components, the estimated effect of acetaminophen was <strong>close to zero</strong>. The initial association was driven by shared familial factors — the genetic background and family environment that influenced both medication use and child neurodevelopment.<br><br>This is why Fisher's framework matters beyond the classroom. <strong>Without variance partitioning, a policy decision affecting millions of pregnant people was based on a confounded association.</strong> The AAP, ACOG, APA, and Autism Science Foundation all rejected the White House claim.`
   }
 }
 
@@ -457,7 +457,7 @@ function drawPrinciple(cv: HTMLCanvasElement) {
   // Step labels
   const steps = [
     { y: 70, label: '1. OBSERVE', c1: 'Microbiome differs\nin autistic children', c2: 'Acetaminophen use\nassociated with ASD risk' },
-    { y: 170, label: '2. PARTITION', c1: 'b² for ASD = 0–9%\nb² for diet = 40–64%', c2: 'Population HR = 1.05–1.07\nSibling HR = 1.00' },
+    { y: 170, label: '2. PARTITION', c1: 'b² for ASD = 0–7%\nb² for diet = 40–64%', c2: 'Population HR = 1.05–1.07\nSibling HR = 1.00' },
     { y: 280, label: '3. CONCLUDE', c1: 'Microbiome reflects diet,\nnot cause of ASD', c2: 'Familial confounding,\nnot drug effect' },
   ]
 
@@ -487,7 +487,7 @@ function drawPrinciple(cv: HTMLCanvasElement) {
   ctx.fillStyle = 'rgba(196,163,90,0.15)'; ctx.beginPath(); ctx.roundRect(30, h - 70, w - 60, 50, 10); ctx.fill()
   ctx.strokeStyle = 'rgba(196,163,90,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(30, h - 70, w - 60, 50, 10); ctx.stroke()
   ctx.fillStyle = '#c4a35a'; ctx.font = 'bold 15px "Iowan Old Style", Palatino, serif'; ctx.textAlign = 'center'
-  ctx.fillText('VP = A + D + E + Environment — decompose across layers, then interpret.', w / 2, h - 45)
+  ctx.fillText('VP = VA + VD + VI + VEnvironment — decompose across layers, then interpret.', w / 2, h - 45)
 
   ctx.restore()
 }
@@ -523,4 +523,4 @@ renderEditorial()
 drawMicro(document.getElementById('micro-canvas') as HTMLCanvasElement); updateMicroExp()
 drawTylenol(document.getElementById('tylenol-canvas') as HTMLCanvasElement); updateTylenolExp()
 drawPrinciple(document.getElementById('principle-canvas') as HTMLCanvasElement)
-document.getElementById('principle-explain')!.innerHTML = `Both studies extend Fisher's variance framework to real biomedical questions:<br><br><strong>Yap et al.</strong> partitioned variance across <em>biological layers</em> — genome, behavior, diet, microbiome — using b² to measure each layer's contribution. The microbiome explains diet variance (b² = 40–64%) but not ASD variance (b² = 0–9%).<br><br><strong>Ahlqvist et al.</strong> partitioned variance into <em>familial vs unique</em> components — using sibling controls to subtract shared A and shared E. The unique environmental effect of acetaminophen was zero.<br><br>Fisher's framework — VP = A + D + E + Environment — is not just about genes. It extends to any source of biological variation. Whether you're measuring microbiome contribution (b²), familial contribution, or unique environmental exposure, the logic is the same: <strong>decompose, then interpret</strong>.`
+document.getElementById('principle-explain')!.innerHTML = `Both studies extend Fisher's variance framework to real biomedical questions:<br><br><strong>Yap et al.</strong> partitioned variance across <em>biological layers</em> — genome, behavior, diet, microbiome — using b² to measure each layer's contribution. The microbiome explains diet variance (b² = 40–64%) but not ASD variance (b² = 0–7%).<br><br><strong>Ahlqvist et al.</strong> partitioned variance into <em>familial vs unique</em> components — using sibling controls to subtract the background that siblings share. The estimated effect of acetaminophen was close to zero.<br><br>Fisher's framework — VP = VA + VD + VI + VEnvironment — is not just about genes. It extends to any source of biological variation. Whether you're measuring microbiome contribution (b²), familial contribution, or unique environmental exposure, the logic is the same: <strong>decompose, then interpret</strong>.`
