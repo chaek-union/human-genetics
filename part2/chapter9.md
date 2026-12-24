@@ -8,14 +8,14 @@ Where did they come from?
 
 **Two sources:**
 
-1. **Inherited variants** (~99.98%): Already in your parents' genomes, passed through sperm and egg, traveling through populations for generations
+1. **Inherited variants** (>99.99%): Already in your parents' genomes, passed through sperm and egg, traveling through populations for generations
 
-2. **De novo variants** (~0.02%): Brand new mutations—occurred for the first time in you, not present in either parent
+2. **De novo variants** (<0.01%): Brand new mutations—occurred for the first time in you, not present in either parent
 
 Understanding this distinction is crucial for genetics, medicine, and evolution. This chapter explores both.
 
 ![Figure 9-1. Two sources of genetic variants: inherited vs de novo](../assets/figures/fig9-1_v2.png)
-**Figure 9-1: Two sources of genetic variants: inherited vs *de novo*.** Pedigree symbols represent mother (circle), father (square), and unaffected child (white diamond). *(a) Inherited variants* (~99.98% of variants, ~4–5 million per genome; navy) are present in parents and transmitted across generations via Mendelian segregation. *(b) De novo variants* (~0.02%, ~50–200 per genome; coral) arise for the first time in the child during gametogenesis or early embryonic development, are absent in both parents, and are identified by trio sequencing. Coral here highlights newly arisen mutations rather than sequencing errors or pathogenicity.
+**Figure 9-1: Two sources of genetic variants: inherited vs *de novo*.** Pedigree symbols represent mother (circle), father (square), and unaffected child (white diamond). *(a) Inherited variants* (>99.99% of variants, ~4–5 million per genome; navy) are present in parents and transmitted across generations via Mendelian segregation. *(b) De novo variants* (<0.01%, ~50–200 per genome; coral) arise for the first time in the child during gametogenesis or early embryonic development, are absent in both parents, and are identified by trio sequencing. Coral here highlights newly arisen mutations rather than sequencing errors or pathogenicity.
 
 ---
 
@@ -47,7 +47,7 @@ When you inherit a DNA segment, you get an exact copy—**identity by descent (I
 | Parent-child | 50% | You got one chromosome copy from them at every position |
 | Siblings | ~50% (varies) | Each randomly got one of two parental chromosomes |
 | Grandparent-grandchild | ~25% | Two generations of 50% transmission |
-| First cousins | ~12.5% | Four generations from common ancestor |
+| First cousins | ~12.5% | Four meioses separate them through each of two shared grandparents |
 
 **Sibling variation explained:**
 
@@ -127,7 +127,7 @@ All diversity started as de novo mutations. Evolution in action.
 **2. Cause genetic diseases**  
 Many severe developmental disorders:
 - Autism (often de novo in neurodevelopmental genes)
-- Achondroplasia (almost always de novo—affected individuals rarely reproduce)
+- Achondroplasia (about 80% of affected people have a de novo variant and parents of average height)
 - Schizophrenia (increased risk with older fathers)
 
 **3. Reveal DNA replication biology**  
@@ -152,14 +152,14 @@ Studying where and when mutations occur teaches us about replication errors and 
 
 **The math:**
 - Father age 20: ~150 sperm cell divisions
-- Father age 30: ~230 divisions  
-- Father age 40: ~330 divisions
-- Father age 50: ~430 divisions
+- Father age 30: ~380 divisions  
+- Father age 40: ~610 divisions
+- Father age 50: ~840 divisions
 
 Each division = opportunity for replication errors.
 
 ![Figure 9-4. The paternal age effect on de novo mutations](../assets/figures/fig9-4_v2.png)
-**Figure 9-4: The paternal age effect on *de novo* mutations.** *(a)* Continuous spermatogenesis after puberty accumulates germline cell divisions across age (~150 at age 20 to ~430 at age 50, amber), whereas oogenesis completes a fixed ~23 divisions before birth with oocytes arrested until ovulation (navy). *(b)* Additional *de novo* mutations accumulated after parental age 20 based on Jonsson et al. (2017; 1,548 trios, 75–81% paternal origin): paternal age drives a strong increase (+1.51 mutations/year, 95% CI 1.45–1.57), whereas maternal age exerts a weaker but significant effect (+0.37 mutations/year, 95% CI 0.32–0.43). Shaded bands show slope 95% confidence intervals propagated from the age-20 baseline.
+**Figure 9-4: The paternal age effect on *de novo* mutations.** *(a)* Continuous spermatogenesis after puberty accumulates germline cell divisions across age (amber), whereas oogenesis completes a fixed ~23 divisions before birth with oocytes arrested until ovulation (navy). *(b)* Additional *de novo* mutations accumulated after parental age 20 based on Jonsson et al. (2017; 1,548 trios, ~80% paternal origin): paternal age drives a strong increase (+1.51 mutations/year, 95% CI 1.45–1.57), whereas maternal age exerts a weaker but significant effect (+0.37 mutations/year, 95% CI 0.32–0.43). Shaded bands show slope 95% confidence intervals propagated from the age-20 baseline.
 
 <iframe src="../assets/animations/parental-age.html" title="How new mutations build up in sperm and eggs between parental ages 20 and 40" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -173,7 +173,7 @@ The animation counts the mutations added after age 20. Each time a sperm stem ce
 
 ## Quantifying the Effect: Landmark Studies from Iceland
 
-### Kong et al. (2012): The First Direct Measurement
+### Kong et al. (2012): Direct Counting in 78 Trios
 
 Direct mutation counting in 78 Icelandic families revealed fundamental insights into human mutation rates ([Kong et al. 2012, Nature](https://doi.org/10.1038/nature11396)).
 
@@ -184,10 +184,10 @@ Direct mutation counting in 78 Icelandic families revealed fundamental insights 
 
 2. **Paternal age effect:** **+2 mutations per year of father's age**
    ```
-   Father age 20: ~55 mutations
-   Father age 30: ~75 mutations
-   Father age 40: ~95 mutations
-   Father age 50: ~115 mutations
+   Father age 20: ~44 mutations
+   Father age 30: ~64 mutations
+   Father age 40: ~84 mutations
+   Father age 50: ~104 mutations
    ```
 
 3. **Parent-of-origin ratio:** 4:1 (father:mother)
@@ -195,13 +195,13 @@ Direct mutation counting in 78 Icelandic families revealed fundamental insights 
    - Mother: ~14.2 mutations (appeared age-independent in this study)
 
 4. **Mutation spectrum:**
-   - CpG sites: 18× higher mutation rate
+   - CpG sites: 18× higher transition rate than non-CpG sites
    - Transitions (A->G, C->T): 67.8%
    - Transversions: 32.2%
 
 5. **Disease associations:**
-   - Schizophrenia risk ↑ with paternal age (P = 2×10â»âµ)
-   - Autism risk ↑ with paternal age (P = 5.4×10â»â´)
+   - Schizophrenia risk ↑ with paternal age (P = 2×10⁻⁵)
+   - Autism risk ↑ with paternal age (non-familial cases, P = 5.4×10⁻⁴)
 
 ### Jonsson et al. (2017): Expanded Analysis with 1,548 Families
 
@@ -210,7 +210,7 @@ A more comprehensive study from the same Icelandic research group analyzed **1,5
 **Updated findings:**
 
 1. **Paternal mutations:** +1.51 per year of father's age (95% CI 1.45–1.57)
-   - Slightly lower than Kong 2012's estimate of +2 per year, but consistent within confidence intervals
+   - Kong 2012's estimate of +2 per year counted paternal and maternal mutations together. Here the paternal and maternal effects add up to a similar 1.88 per year
 
 2. **Maternal mutations:** +0.37 per year of mother's age (95% CI 0.32–0.43)
    - **Important discovery:** Maternal age effect exists but is ~4× weaker than paternal effect
@@ -226,9 +226,9 @@ A more comprehensive study from the same Icelandic research group analyzed **1,5
    - Similar enrichment found on chromosomes 2p, 7p, 9p, 16p, and 16q
    - This regional pattern is not limited to specific genes but affects entire chromosomal regions
 
-5. **Parent-of-origin ratio:** 75-81% paternal (3-4:1 ratio, consistent with Kong 2012)
+5. **Parent-of-origin ratio:** ~80% paternal (4:1 ratio, consistent with Kong 2012)
 
-**For a visual comparison of paternal vs. maternal age effects across all mutation types, see Figure 1e in JÃ³nsson et al. (2017).**
+**For a visual comparison of paternal vs. maternal age effects, see Figure 1e (all mutations) and Figure 2c (by mutation class) in Jónsson et al. (2017).**
 
 **Key implications:**
 
@@ -242,23 +242,23 @@ Recent study measured the most accurate rate of de novo variants (including all 
 **New findings:**
 
 1. **Higher total count:** 98-206 mutations/child
-   - 74.5 SNVs in unique DNA
-   - 65.3 mutations in repetitive DNA (previously invisible)
-   - 7.4 small indels
+   - 74.5 SNVs
+   - 65.3 indels or structural variants in tandem repeats (hard to detect with short reads)
+   - 7.4 indels outside tandem repeats
    - 12.4 Y chromosome mutations (per male)
 
 2. **75-81% paternal contribution** (confirmed with more precision)
 
-3. **16% postzygotic mutations** (arose after fertilization)
+3. **16% of de novo SNVs were postzygotic** (arose after fertilization)
    - No parent-of-origin bias
    - Can cause mosaicism
 
-4. **Mutation hotspots:** 32 specific regions with recurrent mutations
-   - Tandem repeats (polymerase slippage)
+4. **Mutation hotspots:**
+   - Tandem repeats (polymerase slippage), including 32 loci that mutated more than once in this family
    - Centromeres (satellite DNA)
    - Segmental duplications
 
-5. **No recombination-mutation link** (independent processes)
+5. **No link between crossovers and de novo structural variants**
 
 ![Figure 9-5: De novo mutations in CEPH 1463 pedigree](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-025-08922-2/MediaObjects/41586_2025_8922_Fig2_HTML.png)
 
@@ -274,10 +274,10 @@ Recent study measured the most accurate rate of de novo variants (including all 
 
 | Father's Age | Additional Risk |
 |--------------|----------------|
-| <30 | Baseline mutation rate |
-| 30-40 | +20 mutations (~35% increase) |
-| 40-50 | +40 mutations (~70% increase) |
-| >50 | +60+ mutations (>100% increase) |
+| 20 | Baseline mutation rate (~44 mutations) |
+| 30 | +20 mutations (~45% increase) |
+| 40 | +40 mutations (~90% increase) |
+| 50 | +60 mutations (~140% increase) |
 
 **Most mutations are harmless**, but risk of specific conditions increases in certain disorders.
 
@@ -442,19 +442,19 @@ We've focused on de novo variants in individuals, but these mutations are also t
 
 **1. Accumulation of point mutations**
 
-The same replication errors causing your de novo variants, accumulated over millions of years, create species boundaries ([MontaÃ±Ã©s et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)). Humans and chimpanzees differ by ~35 million single-nucleotide changes, each starting as a de novo mutation in some ancestor.
+The same replication errors causing your de novo variants, accumulated over millions of years, create species boundaries ([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)). Humans and chimpanzees differ by ~35 million single-nucleotide changes, each starting as a de novo mutation in some ancestor.
 
 **2. Gene duplication creating new functions**
 
-Genes can be duplicated by unequal crossing-over or retrotransposition. Usually the duplicate copy degrades, but occasionally it evolves a new function. Classic example: the globin gene family (myoglobin, Î±-globin, Î²-globin, fetal Î³-globin) all arose from ancient duplications of a single ancestral gene. Each duplication allowed functional specialization—fetal hemoglobin has higher oxygen affinity for placental transfer, while adult hemoglobin optimizes oxygen delivery to tissues.
+Genes can be duplicated by unequal crossing-over or retrotransposition. Usually the duplicate copy degrades, but occasionally it evolves a new function. Classic example: the globin gene family (myoglobin, α-globin, β-globin, fetal γ-globin) all arose from ancient duplications of a single ancestral gene. Each duplication allowed functional specialization—fetal hemoglobin has higher oxygen affinity for placental transfer, while adult hemoglobin optimizes oxygen delivery to tissues.
 
 **3. De novo gene birth from non-coding DNA**
 
-Entirely new genes can emerge from previously non-coding sequences. Recent comparative genomics studies show many species-specific genes arose this way, though most (~80%) are rapidly lost. Survivors start small and gradually acquire function under selection (MontaÃ±Ã©s et al., 2023, Molecular Biology and Evolution).
+Entirely new genes can emerge from previously non-coding sequences. Recent comparative genomics studies show many species-specific genes arose this way, though most (~80%) are rapidly lost. Survivors start small and gradually acquire function under selection (Montañés et al., 2023, Molecular Biology and Evolution).
 
 ### Case Study: FOXP2 and Speech Evolution
 
-The **FOXP2** gene illustrates how point mutations can drive major phenotypic changes. Discovered in a British family with severe speech disorder, FOXP2 encodes a transcription factor critical for speech motor control ([Atkinson et al. 2018, Cell](ttps://doi.org/10.1016/j.cell.2018.06.048)). 
+The **FOXP2** gene illustrates how point mutations can drive major phenotypic changes. Discovered in a British family with severe speech disorder, FOXP2 encodes a transcription factor critical for speech motor control ([Atkinson et al. 2018, Cell](https://doi.org/10.1016/j.cell.2018.06.048)). 
 
 Human FOXP2 differs from chimpanzee by only two amino acids (at positions 303 and 325). Originally thought to be a recent selective sweep enabling modern human language, genomic studies revealed these changes were already present in Neanderthals, indicating an older origin (>300,000 years ago). While no evidence exists for recent selection, these ancient changes likely contributed to vocal motor learning in the human lineage (Atkinson et al., 2018, Cell).
 

@@ -58,7 +58,7 @@ The NGS molecular view:
 
 This is the same inheritance pattern Mendel described, but now we see:
 - The exact molecular lesion (3-bp deletion)
-- Why it's recessive (protein needs both copies functional)
+- Why it's recessive (one functional copy makes enough protein)
 - How it was transmitted (one allele from each parent)
 - The sequence reads proving the genotypes
 

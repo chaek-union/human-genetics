@@ -122,9 +122,9 @@ Variant:   ...ATGCAAAGATCG... (AAA inserted)
 
 **Figure 8-3. Variants by Size: SNVs, Indels, and Structural Variants**
 
-*Comparison of the three major size classes against a grey reference sequence: (a) single nucleotide variants (SNVs, 1 bp, navy; ~4–5 million per genome), (b) insertions and deletions (indels, 1–50 bp, amber; ~400,000–500,000 per genome, shown with a 3 bp deletion and 3 bp insertion), and (c) structural variants (>50 bp, teal, with a cyan partner chromosome for translocation; ~1,000–2,000 per genome, spanning deletions, duplications, inversions, and translocations).*
+*Comparison of the three major size classes against a grey reference sequence: (a) single nucleotide variants (SNVs, 1 bp, navy; ~4–5 million per genome), (b) insertions and deletions (indels, 1–50 bp, amber; ~400,000–500,000 per genome, shown with a 3 bp deletion and 3 bp insertion), and (c) structural variants (>50 bp, teal, with a cyan partner chromosome for translocation; spanning deletions, duplications, inversions, and translocations).*
 
-**Impact:** ~1,000-2,000 SVs per person, affecting more total bases than all SNVs combined
+**Impact:** ~7,400 SVs per person (median from short-read genomes in gnomAD-SV, see Chapter 13), affecting more total bases than all SNVs combined
 
 **Detection challenge:**
 
@@ -132,7 +132,7 @@ Variant:   ...ATGCAAAGATCG... (AAA inserted)
 |------------|------------------------|
 | Short-read (Illumina) | Poor—can infer but not confirm |
 | Long-read (PacBio/Nanopore) | Excellent—reads span breakpoints |
-| WES | Very poor—capture requires intact DNA |
+| WES | Very poor—most breakpoints lie outside the captured exons |
 | WGS | Good with long reads |
 
 ---
@@ -172,7 +172,7 @@ Protein: Met-His-Ala-Leu-Lys
 | Type | DNA Change | Protein Effect | Pathogenicity | Example Disease |
 |------|------------|----------------|---------------|-----------------|
 | **Synonymous** | GAA→GA**G** | Glu→Glu (same) | Usually benign | Rarely disease-causing |
-| **Missense** | GAA→G**C**A | Glu→Ala (different) | **Variable** | Sickle cell (HBB) |
+| **Missense** | GAG→G**T**G | Glu→Val (different) | **Variable** | Sickle cell (HBB) |
 | **Nonsense** | CAG→**T**AG | Gln→**Stop** | Almost always harmful | Many CFTR variants |
 | **Frameshift** | ATG\|CAT\|GCA → ATG\|CA_\|GCA | Scrambles downstream | Almost always harmful | Duchenne muscular dystrophy |
 | **In-frame indel** | ATG\|CAT\|GCA\|TTG → ATG\|CAT\|TTG | Removes/adds amino acid(s) | Variable | EGFR in lung cancer |
@@ -194,7 +194,7 @@ Protein: Met-His-Ala-Leu-Lys
 **2. Missense (Most Complex):**
 - Effect depends on amino acid properties and location
 - Conservative changes (similar amino acids) often benign
-- Radical changes (charged â†” hydrophobic) often harmful
+- Radical changes (charged ↔ hydrophobic) often harmful
 - **Challenge:** Many classified as VUS (Variant of Uncertain Significance)
 
 **3. Loss-of-Function (LoF) = Nonsense + Frameshift:**
@@ -272,7 +272,7 @@ In-frame     ATG|CAT|___|TTG|AAA  (3 bases deleted)
 
 | Element | Location | Effect | Example |
 |---------|----------|--------|---------|
-| Promoter | Near gene start | Affects transcription initiation | HFE promoter → hemochromatosis |
+| Promoter | Near gene start | Affects transcription initiation | HBB promoter → β-thalassemia |
 | Enhancer | Can be 100+ kb away | Increases gene expression | MYC enhancer → cancer |
 | 5' UTR | Before start codon | Affects translation efficiency | Various |
 | 3' UTR | After stop codon | Affects mRNA stability, miRNA binding | TP53 3'UTR → cancer risk |
@@ -335,12 +335,12 @@ Filter 5: Inheritance pattern + family data
 ### Evidence Integration Framework
 
 **Strong evidence for pathogenicity:**
-- âœ“ Nonsense or frameshift in disease-relevant gene
-- âœ“ Rare (<0.01%) or absent in population databases
-- âœ“ High constraint gene (pLI >0.9)
-- âœ“ Segregates with disease in family
-- âœ“ Matches known inheritance pattern
-- âœ“ Functional studies confirm effect
+- ✓ Nonsense or frameshift in disease-relevant gene
+- ✓ Rare (<0.01%) or absent in population databases
+- ✓ High constraint gene (pLI >0.9)
+- ✓ Segregates with disease in family
+- ✓ Matches known inheritance pattern
+- ✓ Functional studies confirm effect
 
 **Uncertain significance (VUS):**
 - ? Missense in relevant gene
@@ -350,10 +350,10 @@ Filter 5: Inheritance pattern + family data
 - ? Novel variant, no prior reports
 
 **Likely benign:**
-- âœ— Common in population (>1%)
-- âœ— Synonymous in non-splice region
-- âœ— Multiple computational predictions: benign
-- âœ— Seen in healthy individuals with same phenotype
+- ✗ Common in population (>1%)
+- ✗ Synonymous in non-splice region
+- ✗ Multiple computational predictions: benign
+- ✗ Seen in healthy individuals with same phenotype
 
 ---
 
@@ -362,22 +362,22 @@ Filter 5: Inheritance pattern + family data
 **Case:** Child with developmental delays. WES finds a novel variant in KMT2D gene:
 
 **Step 1—Check frequency:**
-- gnomAD: Absent from 140,000+ individuals âœ“ (rare)
+- gnomAD: Absent from 140,000+ individuals ✓ (rare)
 
 **Step 2—Check variant type:**
-- Nonsense variant (creates premature stop) âœ“ (loss-of-function)
+- Nonsense variant (creates premature stop) ✓ (loss-of-function)
 
 **Step 3—Check gene:**
-- KMT2D: Known Kabuki syndrome gene âœ“ (phenotype match)
-- pLI = 1.0 âœ“ (extremely intolerant to LoF)
+- KMT2D: Known Kabuki syndrome gene ✓ (phenotype match)
+- pLI = 1.0 ✓ (extremely intolerant to LoF)
 
 **Step 4—Check inheritance:**
-- De novo (not in either parent) âœ“ (consistent with dominant disease)
-- Kabuki is autosomal dominant âœ“ (fits pattern)
+- De novo (not in either parent) ✓ (consistent with dominant disease)
+- Kabuki is autosomal dominant ✓ (fits pattern)
 
 **Step 5—Check databases:**
-- ClinVar: Other LoF variants in KMT2D classified as pathogenic âœ“
-- Literature: Many de novo KMT2D LoF variants cause Kabuki âœ“
+- ClinVar: Other LoF variants in KMT2D classified as pathogenic ✓
+- Literature: Many de novo KMT2D LoF variants cause Kabuki ✓
 
 **Conclusion:** Pathogenic variant—likely explains patient's phenotype
 
