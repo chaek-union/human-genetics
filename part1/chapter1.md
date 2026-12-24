@@ -8,7 +8,7 @@ Each discovery required years of painstaking work to isolate and characterize a 
 
 The **Human Genome Project (HGP)**, launched in 1990, aimed to change this fundamentally. The goal was audacious: sequence all 3 billion DNA base pairs in the human genome and create a complete reference map that any scientist could use. This would be biology's equivalent of the periodic table in chemistry or the standard model in physics—a foundational resource that would accelerate all future research (Figure 1-1).
 
-![Comparison of gene-by-gene research before the Human Genome Project and genome-wide analysis afterward](../assets/figures/chapter1_figure1_v2.png)
+![Comparison of gene-by-gene research before the Human Genome Project and genome-wide analysis afterward](../assets/figures/ch01_fig01_gene_to_genome_biology.png)
 
 **Figure 1-1. From gene-by-gene to genome-wide biology.** The HGP fundamentally transformed the scale and approach of genetic research. Before the HGP (left), scientists studied individual genes in isolation without a comprehensive map of the genome. After the HGP (right), researchers can perform genome-wide analyses using a shared reference coordinate system, examining all genes simultaneously—analogous to moving from searching for addresses without a city map to having GPS coordinates for every location.
 
@@ -20,7 +20,7 @@ The Human Genome Project had several interconnected goals:
 
 ### Sequence the Entire Genome
 
-The primary objective was to determine the exact order of all ~3 billion nucleotides (A, T, G, C) in human DNA. This would create a reference sequence—a standard "text" that scientists could use to locate genes, compare individual genomes, and understand genetic variation.
+The primary objective was to determine the exact order of all ~3 billion nucleotides (A, T, G, C) in human DNA. This would create a **reference genome**—a standard reference sequence that scientists could use to locate genes, compare individual genomes, and understand genetic variation.
 
 Think of it like creating the first complete, accurate map of an unexplored continent. Once you have that map, every future explorer can use it to navigate, mark new discoveries, and share their findings with others.
 
@@ -42,9 +42,9 @@ Beyond the reference sequence, the HGP aimed to create genetic and physical maps
 
 This mapping laid the groundwork for understanding how humans differ genetically, which became crucial for personalized medicine (Figure 1-2).
 
-![Four interconnected goals of the Human Genome Project](../assets/figures/chapter1_figure2_v2.png)
+![Four interconnected goals of the Human Genome Project](../assets/figures/ch01_fig02_hgp_goals_reference.png)
 
-**Figure 1-2. What the Human Genome Project aimed to build.** The HGP was not just a sequencing project—it was an integrated effort to build the foundational infrastructure for modern genomics. Four interconnected goals worked together: (1) generating a complete reference sequence of 3 billion base pairs, (2) cataloging all human genes (~20,000), (3) driving technological innovation to reduce costs and increase speed, and (4) mapping genetic landmarks (SNPs) for comparative studies. Together, these created a public resource that accelerated all subsequent genetic research.
+**Figure 1-2. What the Human Genome Project aimed to build.** The HGP went beyond sequencing DNA to build the foundational infrastructure for modern genomics. Four interconnected goals worked together: (1) generating a complete reference sequence of 3 billion base pairs, (2) cataloging all human genes (~20,000), (3) driving technological innovation to reduce costs and increase speed, and (4) mapping genetic landmarks (SNPs) for comparative studies. Together, these created a public resource that accelerated all subsequent genetic research.
 
 ---
 
@@ -72,7 +72,7 @@ In 1999, researchers achieved their first major milestone: the complete sequence
 
 **The Race (2000): Two Competing Efforts**
 
-By 2000, the public HGP faced an unexpected competitor: **Celera Genomics**, a private company led by Craig Venter. Celera used a different, faster approach called "shotgun sequencing" and claimed it could complete the genome more quickly and cheaply than the public consortium.
+By 2000, the public HGP faced an unexpected competitor: **Celera Genomics**, a private company led by Craig Venter. Celera used a different, faster approach called **shotgun sequencing** and claimed it could complete the genome more quickly and cheaply than the public consortium.
 
 This created both rivalry and synergy. In June 2000, both groups announced they had completed "draft" sequences covering roughly 90% of the genome. President Bill Clinton, along with British Prime Minister Tony Blair, held a joint press conference celebrating this achievement as a historic moment for humanity.
 
@@ -99,7 +99,7 @@ One of the HGP's most striking discoveries was how few genes humans actually hav
 
 Wait—rice has more genes than humans? How can that be?
 
-This discovery forced scientists to rethink what makes organisms complex (Figure 1-3). It's not just the number of genes, but how those genes are regulated, combined, and expressed. Human genes can produce multiple proteins through processes like **alternative splicing** (where one gene can be read in different ways to make different proteins). Gene regulation—when and where genes are turned on or off—is also far more sophisticated in humans than in simpler organisms.
+This discovery forced scientists to rethink what makes organisms complex (Figure 1-3). Organismal complexity depends far less on gene count than on how those genes are regulated, combined, and expressed. Human genes can produce multiple proteins through processes like **alternative splicing** (where one gene can be read in different ways to make different proteins). Gene regulation—when and where genes are turned on or off—is also far more sophisticated in humans than in simpler organisms.
 
 The animation below follows alternative splicing in a real human gene, *CALCA*. Thyroid C cells and sensory neurons copy the same gene into RNA. The C cell joins exons 1, 2, 3 and 4 and makes calcitonin, a hormone that lowers calcium in the blood. The neuron skips exon 4, joins exons 1, 2, 3, 5 and 6, and makes calcitonin gene-related peptide (CGRP), which widens blood vessels.
 
@@ -109,9 +109,9 @@ The animation below follows alternative splicing in a real human gene, *CALCA*. 
 
 </iframe>
 
-The HGP also revealed that only about 1.5% of the human genome actually codes for proteins. The remaining ~98.5% includes regulatory sequences, structural elements, and repetitive DNA. Much of this "non-coding" DNA, once dismissed as "junk DNA," is now recognized as functionally important for controlling gene expression.
+The HGP also revealed that only about 1.5% of the human genome actually codes for proteins. The remaining ~98.5% includes regulatory sequences, structural elements, and repetitive DNA. Much of this **non-coding DNA**, once dismissed as "junk DNA," is now recognized as functionally important for controlling gene expression.
 
-![Comparison of protein-coding gene counts across humans, roundworms, fruit flies, and rice plants](../assets/figures/chapter1_figure3_v2.png)
+![Comparison of protein-coding gene counts across humans, roundworms, fruit flies, and rice plants](../assets/figures/ch01_fig03_gene_number_complexity.png)
 
 **Figure 1-3. The big surprise: gene number vs biological complexity.** One of the HGP's most striking discoveries was that humans have only ~20,000 protein-coding genes—similar to roundworms (~20,000), fewer than rice plants (~40,000), and not dramatically more than fruit flies (~14,000). This counterintuitive finding revealed that biological complexity does not arise from gene count alone, but rather from sophisticated regulatory mechanisms including alternative splicing (one gene producing multiple proteins) and intricate gene regulatory networks that control when, where, and how genes are expressed.
 
@@ -143,9 +143,9 @@ This standardization accelerated disease gene discovery. Before the HGP, finding
 
 ### Technological Revolution
 
-The HGP drove massive improvements in sequencing technology. In 1990, sequencing a single human genome would have cost billions of dollars. The draft sequence announced in 2000 cost about $300 million, and by 2003, producing a second human genome would have cost about $50 million. Today, thanks to technologies developed after the HGP, sequencing a genome costs less than $1,000 and takes just hours.
+The HGP drove massive improvements in sequencing technology. In 1990, sequencing a single human genome would have cost billions of dollars. The draft sequence announced in 2000 cost about USD 300 million, and by 2003, producing a second human genome would have cost about USD 50 million. Today, thanks to technologies developed after the HGP, sequencing a genome costs less than USD 1,000 and takes just hours.
 
-This cost reduction, far outpacing Moore's Law (which describes the exponential improvement in computer chips), made genomics practical not just for research but also for clinical medicine. Genome sequencing is now used to diagnose rare genetic diseases, guide cancer treatment, and predict drug responses.
+This cost reduction, far outpacing Moore's Law (which describes the exponential improvement in computer chips), made genomics practical for both basic research and clinical medicine. Genome sequencing is now used to diagnose rare genetic diseases, guide cancer treatment, and predict drug responses.
 
 ### Open Data Sharing: The Bermuda Principles
 
@@ -172,25 +172,17 @@ The HGP's sequencing technology—Sanger sequencing, which read DNA only several
 
 These limitations were addressed two decades later by the Telomere-to-Telomere project, which used long-read sequencing and the CHM13 cell line to finally complete these challenging regions, producing the first truly gapless human genome in 2022 (Figure 1-4).
 
-![Comparison of chromosome 22 gaps in the 2003 Human Genome Project assembly and complete resolution in T2T-CHM13](../assets/figures/chapter1_figure4_v2.png)
+![Comparison of chromosome 22 gaps in the 2003 Human Genome Project assembly and complete resolution in T2T-CHM13](../assets/figures/ch01_fig04_hgp_unfinished_gaps.png)
 
 **Figure 1-4. What the Human Genome Project left unfinished and why it mattered.** Despite its achievements, the HGP left approximately 8% (~240 Mb) of the human genome unsequenced or poorly assembled. (a) Coordinate-locked comparison of acrocentric chromosome 22 between the HGP (2003, top) and T2T-CHM13 (2022, bottom) showing the four major repetitive gap classes—telomeres, rDNA arrays, the centromere, and segmental duplications—alongside genome-wide completion (~92% assembled vs 100%). (b) Resolution of a centromeric tandem repeat array: reads from the HGP era, only several hundred bases long, anchor only in unique flanking regions and leave an unassembled gap across identical repeat units, whereas long reads from the T2T era bridge continuously from unique flank A to unique flank B. These previously missing regions are not "junk"—they play essential roles in cell division, genome stability, and genetic variation.
 
 ---
 
-## The Foundation for Everything That Followed
-
-The Human Genome Project created the infrastructure for modern genetics. Every genetic discovery since 2003—from identifying disease genes to understanding human evolution to developing personalized cancer treatments—builds on the reference genome the HGP produced.
-
-It transformed genetics from a science focused on individual genes into a data-driven discipline where researchers routinely work with billions of data points. It established that genomic data should be a public resource, freely shared to benefit all of humanity.
-
-And perhaps most importantly, it showed us that humans are far more complex than the simple sum of our genes. Those ~20,000 genes, working together in intricate regulatory networks, create all the diversity and complexity of human life.
-
-The HGP asked: What does our genome say? The projects that followed—like T2T-CHM13 and the Human Pangenome—are asking: How does it vary? What does that variation mean? These questions continue to drive genomics forward, building on the foundation the HGP laid more than two decades ago.
-
----
-
 ## Timeline at a Glance
+
+The trajectory from early model-organism pilots to the gapless T2T-CHM13 assembly spans more than three decades of coordinated technical advances (Table 1-1).
+
+**Table 1-1. Key milestones in human reference genome sequencing from 1990 to 2022.**
 
 | **Year** | **Milestone** |
 |----------|---------------|
@@ -206,10 +198,10 @@ The HGP asked: What does our genome say? The projects that followed—like T2T-C
 
 ---
 
-## Key Takeaways
+## The Foundation for Everything That Followed
 
-- The Human Genome Project (1990–2003) created a shared ~3 billion bp reference coordinate system that shifted genetics from gene-by-gene study to genome-wide analysis.
-- Humans have only ~20,000–25,000 protein-coding genes (~1.5% of the genome), showing that biological complexity relies heavily on alternative splicing and gene regulation rather than gene count alone.
-- The Bermuda Principles established rapid, open release of genomic data within 24 hours, setting a lasting standard for large-scale genomics consortia.
-- HGP-driven technological advances triggered an exponential decline in sequencing costs, enabling population-scale genome-wide association studies (GWAS) and clinical diagnostics.
-- Roughly 8% (~240 Mb) of highly repetitive DNA—centromeres, telomeres, rDNA arrays, and segmental duplications—exceeded Sanger read lengths and waited until the 2022 T2T-CHM13 assembly for gapless resolution.
+The Human Genome Project created the foundational ~3 billion bp coordinate system for modern genetics, shifting the field from studying isolated genes to performing genome-wide analyses across thousands of individuals. Every genetic discovery since 2003—from population-scale genome-wide association studies (GWAS) to clinical rare-disease diagnostics and precision oncology—builds on that shared reference and on the dramatic sequencing cost declines that HGP-era innovation set in motion.
+
+Equally lasting were its conceptual and cultural legacies. Discovering that only ~1.5% of human DNA encodes roughly 20,000–25,000 protein-coding genes demonstrated that human biological complexity stems heavily from alternative splicing and intricate regulatory networks rather than raw gene count. At the same time, the Bermuda Principles established rapid 24-hour public data release as the norm for large-scale genomics, cementing the human genome as an open resource shared worldwide.
+
+Yet the 2003 assembly left roughly 8% (~240 Mb) of highly repetitive DNA—centromeres, telomeres, ribosomal DNA arrays, and segmental duplications—beyond the reach of Sanger read lengths. Closing those final gaps required a new generation of long-read sequencing technologies and assembly strategies, which became the mission of the Telomere-to-Telomere Consortium explored in Chapter 2.

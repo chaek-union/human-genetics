@@ -4,15 +4,15 @@
 
 We've learned that GWAS can identify hundreds or even thousands of genetic variants associated with a trait. But here's a question that might be puzzling you: if we've found all these variants, why can't we fully predict who will get a disease? Why do some people with "high-risk" genes stay healthy, while others with seemingly lower genetic risk develop the condition?
 
-The answer lies in something called **genetic architecture**—the full structure of genetic influences on a trait or disorder. It's not just about counting up risk alleles. It's about understanding how different types of variants—rare and common, large-effect and small-effect—work together. It's about recognizing that genes act in specific tissues, at specific times, and in specific contexts. And it's about appreciating that the same disease can arise through many different genetic routes.
+The answer lies in **genetic architecture**—the full structure of genetic influences on a trait or disorder. Understanding genetic architecture requires looking beyond raw risk-allele counts to see how rare large-effect variants and common small-effect variants work together, how genes act in specific tissues, developmental windows, and biological contexts, and how distinct genetic routes can lead to the same clinical diagnosis.
 
-In this chapter, we'll explore the genetic architecture of three complex disorders: dilated cardiomyopathy (DCM), Alzheimer's disease, and autism spectrum disorder (ASD). Each one tells us something different about how genetics shapes disease. By the end, you'll understand why different people can develop the same disorder through completely different genetic mechanisms—and why those diverse mechanisms often converge on the same biological pathways.
+Three complex disorders—dilated cardiomyopathy (DCM), Alzheimer's disease, and autism spectrum disorder (ASD)—illustrate how composite genetic architectures operate in practice, showing why different patients can arrive at the same disorder through distinct genetic mechanisms that funnel into shared biological pathways.
 
 ---
 
 ## What Is Genetic Architecture?
 
-Think of genetic architecture like the blueprint of a city. A city isn't just buildings—it's roads, utilities, parks, neighborhoods, all interconnected in complex ways. Some structures are huge and obvious (like a downtown skyscraper). Others are small but numerous (like individual houses). And the way the city functions depends not just on the parts, but on how they interact.
+Think of genetic architecture like the layout of a city, where roads, utilities, parks, and neighborhoods interlock into a single working system. Some structures are huge and unmistakable, like a downtown skyscraper; others are small and numerous, like rows of individual houses. How the city operates depends as much on the connections among those components as on the components themselves.
 
 **Genetic architecture** is the same idea, but for traits and diseases. It encompasses all the genetic contributors to a phenotype, including:
 
@@ -26,7 +26,7 @@ Think of genetic architecture like the blueprint of a city. A city isn't just bu
 
 **Context dependencies**: When does the gene act? During fetal development? In childhood? Only in old age? Which tissues matter? Does it work differently in males versus females? All of this context shapes how genetic variants manifest.
 
-Modern genomics—whole-genome sequencing (WGS), large GWAS cohorts with hundreds of thousands of people—reveals that most traits and diseases follow a **composite architecture**. That means they're shaped by a mixture of rare and common variants, with modifiers and interactions layered on top. There's no single "disease gene" that explains everything. Instead, you have a complex landscape of genetic influences.
+Modern genomics—whole-genome sequencing (WGS) and large GWAS cohorts with hundreds of thousands of people—reveals that most traits and diseases follow a **composite genetic architecture**. That means they're shaped by a mixture of rare and common variants, with modifiers and interactions layered on top. There's no single "disease gene" that explains everything. Instead, you have a complex landscape of genetic influences.
 
 Let's look at three examples to see how this plays out.
 
@@ -48,7 +48,7 @@ But here's the thing: even among people with these pathogenic mutations, not eve
 
 A massive GWAS compared over **14,000 DCM cases** with more than **a million controls** and found **80 genomic loci** associated with DCM ([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). These are common variants with small effects—the kind we talked about in the last chapter.
 
-Individually, each of these 80 loci barely nudges your risk. But collectively, they add up. When a polygenic score (PGS) for DCM was calculated, people in the **top 1% of PGS had about 3.8 times the odds** of DCM compared to those in the middle of the distribution, and about 7 times the odds of those in the lowest 1%.
+Each of these 80 loci nudges risk by only a small margin on its own, yet together their effects accumulate. When a polygenic score (PGS) for DCM was calculated, people in the **top 1% of PGS had about 3.8 times the odds** of DCM compared to those in the middle of the distribution, and about 7 times the odds of those in the lowest 1%.
 
 ### The Plot Thickens: Modifiers and Multi-Hit Models
 
@@ -152,7 +152,7 @@ Many cases of autism—especially those classified as level 3 (requiring very su
 - *De novo* protein-truncating variants (**dnPTV**): mutations that create premature stop codons
 - *De novo* copy-number variants (**dnCNV**): large deletions or duplications
 
-These variants often hit genes involved in brain development, especially during fetal and early postnatal periods. Each individual mutation is rare, but collectively they account for a meaningful fraction of autism cases.
+These variants often hit genes involved in brain development, especially during fetal and early postnatal periods. Each individual mutation is rare, yet across cohorts these events account for a meaningful fraction of autism cases.
 
 ### Inherited Rare Variants
 
@@ -194,7 +194,7 @@ Despite involving hundreds of different genes, autism-associated variants conver
 - **Synaptic signaling** (how neurons communicate at synapses)
 - **Chromatin regulation** (how DNA is packaged and which genes are turned on or off)
 
-Many of these genes are especially active during **mid-fetal cortical development**—the period when the cortex is forming. This suggests that autism often arises from disruptions during a specific developmental window ([Willsey et al. 2013, Cell](https://pmc.ncbi.nlm.nih.gov/articles/PMC3995413/)). Together, these *de novo*, rare, and common variants combine under a liability threshold that differs between sexes (Figure 19-4) while converging onto a compact set of gene-expression and synaptic-communication pathways (Figure 19-5).
+Many of these genes are especially active during **mid-fetal cortical development**—the period when the cortex is forming. This suggests that autism often arises from disruptions during a specific developmental window ([Willsey et al. 2013, Cell](https://pmc.ncbi.nlm.nih.gov/articles/PMC3995413/)). Together, these *de novo*, rare, and common variants combine under a **liability threshold model** that differs between sexes (Figure 19-4) while converging onto a compact set of gene-expression and synaptic-communication pathways (Figure 19-5).
 
 ![Liability threshold model of multiple genetic contributors and sex differences in autism](../assets/figures/Kim2025-MolCells-Fig3.jpg)
 
@@ -208,7 +208,7 @@ Many of these genes are especially active during **mid-fetal cortical developmen
 
 ## Genetic Heterogeneity and Biological Convergence
 
-![Composite genetic architecture and biological convergence across dilated cardiomyopathy, Alzheimer's disease, and autism](../assets/figures/chapter19_fig1_heterogeneity_convergence.png)
+![Composite genetic architecture and biological convergence across dilated cardiomyopathy, Alzheimer's disease, and autism](../assets/figures/ch19_fig06_heterogeneity_convergence.png)
 
 **Figure 19-6. Diverse genetic routes converge onto shared biological pathways across three complex disorders.** (a) Composite genetic architectures of dilated cardiomyopathy (DCM; clinical testing identifies a genetic cause in ~20–35% of cases; ~19 of ~51 panel genes have definitive, strong, or moderate monogenic evidence; 80 GWAS loci where the top 1% of polygenic risk carries ~3.8× the odds of the middle 40th–60th percentiles and ~7× the lowest 1%, and among 1,546 UK Biobank carriers of rare pathogenic DCM-gene variants prevalence rises from 1.7% in the bottom PGS fifth to 7.3% in the top fifth), Alzheimer's disease (*APOE* ε4 makes up ~15% of European alleles—roughly 1 in 4 people carrying ≥1 copy—raising risk ~3× with 1 copy and ~12× with 2 copies), and autism spectrum disorder (ASD; *de novo* and inherited rare variants, syndromic genes such as *FMR1*, *MECP2*, and *TSC1*/*TSC2*, common-SNP liability estimates ranging from ~12% in Grove et al. 2019 to ~49% in Gaugler et al. 2014, and a ~4:1 male-to-female diagnosis ratio). (b) Functional convergence of heterogeneous variants onto shared biological hubs in each disorder.
 
@@ -249,11 +249,15 @@ Let's summarize the key features that make genetic architecture complex:
 
 So **genetic architecture** isn't a simple blueprint. It's a dynamic landscape where multiple factors interact. Different people reach the same disease endpoint through different paths, and the same genetic variant can have different effects depending on the context.
 
+### Mapping Convergent Gene Programs with Perturbations
+
+Standard pathway analyses check whether GWAS genes overlap curated textbook lists, which misses unannotated cellular programs and downstream *trans*-acting cascades. To map hidden regulatory convergence directly from experimental data, a 2026 framework called **Perturbscape** links single-cell CRISPR perturbation screens (Perturb-seq)—where individual genes are systematically perturbed and transcriptional responses are read out across thousands of single cells—to GWAS heritability through contrastive gene programs and Trait Relevance Scores ([Turhan et al. 2026, bioRxiv](https://doi.org/10.64898/2026.11.03.762080)). Applied across 34 complex traits—including erythrocyte traits, LDL cholesterol, type 2 diabetes, and autism—these perturbation-induced gene programs bridge fine-mapped GWAS loci directly with rare-variant burden genes and the *trans*-regulatory pathways connecting upstream regulators to downstream effectors. Even when common GWAS variants and rare coding mutations hit completely different genes, perturbation-defined programs expose the shared cellular circuitry linking them.
+
 ---
 
 ## Why This Matters
 
-Understanding genetic architecture is not just an academic exercise. It has real implications for how we interpret genetic tests, counsel patients, and develop treatments.
+Understanding genetic architecture carries direct practical consequences for how clinicians interpret genetic tests, counsel patients, and design therapies.
 
 **Interpreting genetic tests**: If a patient has DCM and you find a *TTN* mutation, you can't just say "case closed." You also need to consider their polygenic risk. A *TTN* carrier with low PGS might never develop symptoms, while one with high PGS might develop severe disease early. The mutation is one piece of the puzzle, not the whole answer.
 
@@ -267,25 +271,8 @@ Understanding genetic architecture is not just an academic exercise. It has real
 
 ## Putting It All Together
 
-Let's recap what we've learned about genetic architecture.
+Most complex traits and disorders follow **composite genetic architectures** that combine rare high-impact variants, common polygenic risk, and context dependencies including developmental timing, sex, and environmental exposures. Because of **genetic heterogeneity**—both locus heterogeneity across distinct genes and allelic heterogeneity within the same gene—patients who share a clinical diagnosis often reach it through different genetic routes.
 
-Most traits and disorders have **composite genetic architectures** that combine rare variants, common variants, and modifying factors. It's not one gene, one disease. It's many genes, many variants, interacting in complex ways.
+At the same time, risk variants act cumulatively and modify penetrance across layers of architecture: polygenic scores shift disease rates among *TTN* truncating-variant carriers in dilated cardiomyopathy, multiple genetic factors compound amyloid burden and cognitive decline in *APOE* ε4 carriers with Alzheimer's disease, and rare, *de novo*, and common alleles combine against a sex-differentiated liability threshold in autism. Yet despite this breadth of genetic causes, risk variants converge onto core biological hubs—sarcomere structure, cell adhesion, and extracellular matrix pathways in DCM; microglial efferocytosis and lipid clearance in Alzheimer's disease; chromatin regulation and synaptic signaling in autism—and perturbation-based frameworks such as Perturbscape now link fine-mapped GWAS loci, rare-variant burden genes, and *trans*-regulatory pathways across dozens of traits.
 
-The same clinical diagnosis can result from **different genetic causes**. This is genetic heterogeneity. In DCM, some patients have rare pathogenic mutations, others have high polygenic risk, and still others have multiple rare variants. Yet they all present with similar symptoms.
-
-Despite this heterogeneity, many genetic variants converge on **shared biological pathways**. In DCM, it's muscle structure and ECM. In Alzheimer's, it's microglial clearance and lipid metabolism. In autism, it's synaptic signaling and chromatin regulation. This functional convergence explains how diverse genetic routes produce similar clinical outcomes.
-
-**Effect size, allele frequency, sex, developmental timing, and environment** all influence disease expression. A variant's impact depends on context. When does it act? In which tissues? In males or females? Against what polygenic background? With what environmental exposures? All of these factors modulate genetic risk.
-
-Grasping this complexity is essential for interpreting genomic results and advancing personalized medicine. We can no longer think in simple Mendelian terms for most diseases. We need to embrace the complexity—the heterogeneity, the interactions, the context-dependence—to truly understand how genetics shapes health and disease.
-
-Genetic architecture is messy. But it's also beautiful, because it shows us how the same biological systems can be disrupted in many different ways, yet still funnel into coherent disease mechanisms. That gives us hope: if we understand the convergent pathways, we can develop therapies that work across genetically diverse patients. We don't need to fix every mutation—we just need to fix the shared pathway.
-
----
-
-## Key Takeaways
-
-- Complex disorders follow composite genetic architectures that combine rare high-impact variants, common polygenic risk, and context dependencies including developmental timing, sex, and environmental exposures.
-- Genetic heterogeneity—both locus heterogeneity across genes and allelic heterogeneity within genes—means clinically similar patients can arrive at the same diagnosis through very different genetic routes.
-- Polygenic background and multiple rare variants act cumulatively and modify penetrance, as seen in *TTN* variant carriers with dilated cardiomyopathy, *APOE* ε4 carriers with Alzheimer's disease, and the liability threshold in autism.
-- Despite broad genetic heterogeneity, risk variants converge on core biological hubs—sarcomere, cell-adhesion, and extracellular-matrix pathways in DCM; microglial efferocytosis and lipid clearance in Alzheimer's disease; and chromatin regulation and synaptic signaling in autism—creating unified targets for therapeutic intervention.
+That convergence turns genetic complexity into a clinical opportunity: rather than repairing every individual mutation, therapies can target the shared biological pathways where heterogeneous risk factors meet. Having traced how single genes scale to polygenic traits and complex disease architectures in Part 3, we turn in Part 4 to the population-genetic and recombination forces—allele frequency dynamics, ancestry structure, linkage, and crossovers—that shape human genetic variation across generations.

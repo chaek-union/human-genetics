@@ -22,7 +22,9 @@ But raw counts aren't directly comparable across genes or samples because:
 - Longer genes generate more reads (simply because there's more RNA to sequence)
 - Some samples might have been sequenced deeper than others
 
-So we normalize the data:
+To make expression estimates comparable across genes and samples, analysts apply standardized normalization methods (Table 29-1).
+
+**Table 29-1. Common RNA-seq normalization methods and the technical biases each corrects.**
 
 | Normalization Method | Formula | What It Corrects | When To Use |
 |---------------------|---------|------------------|-------------|
@@ -45,7 +47,7 @@ The animation below follows three genes from mRNA to TPM. Genes A and B have the
 
 </iframe>
 
-Once you have normalized expression values, you can compare conditions. Tools like **DESeq2** and **edgeR** perform statistical tests to identify **differentially expressed genes (DEGs)**—genes that are significantly up- or downregulated between two conditions (e.g., disease vs healthy, or cell type A vs cell type B).
+Once you have normalized expression values, you can compare conditions. Tools like **DESeq2** and **edgeR** perform **differential expression** testing to identify **differentially expressed genes (DEGs)**—genes that are significantly up- or downregulated between two conditions (e.g., disease vs healthy, or cell type A vs cell type B).
 
 RNA-seq can also measure **alternative splicing**—the process where different combinations of exons are joined together to create multiple mRNA isoforms from a single gene. Some genes produce dozens of isoforms, each potentially coding for a slightly different protein. By counting reads that span exon junctions, you can quantify which isoforms are present.
 
@@ -95,9 +97,11 @@ RNA-seq tells you *what* is expressed. But to understand *how* expression is con
 
 ### Chromatin States and Histone Modifications
 
-DNA in eukaryotic cells is wrapped around histone proteins to form nucleosomes. Each nucleosome is ~147 bp of DNA wound around a protein core made of histones H2A, H2B, H3, and H4. This packaging organizes the genome but also restricts access to transcription factors and RNA polymerase.
+DNA in eukaryotic cells is wrapped around histone proteins to form nucleosomes—the DNA–protein complex known as **chromatin**. Each nucleosome is ~147 bp of DNA wound around a protein core made of histones H2A, H2B, H3, and H4. This packaging organizes the genome but also restricts access to transcription factors and RNA polymerase.
 
-Cells control gene expression by modifying histones through chemical tags—acetylation, methylation, phosphorylation, and others. These modifications recruit different proteins that either open chromatin (making it accessible) or compact it (silencing genes).
+Cells control gene expression by adding chemical tags called **histone modifications**—acetylation, methylation, phosphorylation, and others. These modifications recruit different proteins that either open chromatin (making it accessible) or compact it (silencing genes) (Table 29-2).
+
+**Table 29-2. Major histone modifications, their genomic locations, and associated chromatin states.**
 
 | Histone Mark | Location | Function | Chromatin State | Biological Meaning |
 |--------------|----------|----------|-----------------|-------------------|
@@ -124,7 +128,9 @@ Some key histone marks explained:
 
 **H3K9me3** (histone H3, lysine 9, trimethylated): Marks constitutive heterochromatin—permanently silenced regions like centromeres and repetitive DNA. This is the most repressive chromatin state.
 
-These marks create a **histone code**—a combinatorial system where different patterns of modifications define eight major chromatin states (four core states are aligned visually as epigenomic tracks in Figure 29-6(a)):
+These marks create a **histone code**—a combinatorial system where different patterns of modifications define eight major chromatin states (Table 29-3; four core states are aligned visually as epigenomic tracks in Figure 29-6(a)).
+
+**Table 29-3. Eight core chromatin states defined by combinatorial histone marks and chromatin accessibility.**
 
 | Chromatin State | Signature Marks and Accessibility | Regulatory Outcome |
 |-----------------|-----------------------------------|--------------------|
@@ -162,7 +168,7 @@ The method uses a hyperactive transposase enzyme called **Tn5**. In permeabilize
 
 ![ATAC-seq workflow using Tn5 transposase tagmentation to map accessible open chromatin](../assets/figures/ATACseq-workflow.png)
 
-**Figure 29-4. ATAC-seq reveals open chromatin regions across the genome.** The assay uses a hyperactive Tn5 transposase pre-loaded with sequencing adapters. When added to permeabilized nuclei, Tn5 binds to accessible (open) chromatin where DNA is not tightly wrapped around nucleosomes and simultaneously cuts the DNA and inserts sequencing adapters in a single tagmentation step. Because Tn5 cannot access DNA tightly wound around nucleosomes or buried in condensed heterochromatin, sequencing enriches only open regions, producing a genome-wide map of open vs closed chromatin. Sharp peaks indicate open promoters, active enhancers, and transcription factor binding sites, while valleys indicate closed chromatin. Library preparation takes about 3 hours, requires as few as 500 cells, and needs no antibodies, making it ideal for rare cell types and single-cell chromatin accessibility profiling (scATAC-seq). Source: Microbe Notes, [ATAC-Seq (Assay for Transposase-Accessible Chromatin using Sequencing)](https://microbenotes.com/atac-seq/). License: Used with attribution.
+**Figure 29-4. ATAC-seq reveals open chromatin regions across the genome.** The assay uses a hyperactive Tn5 transposase pre-loaded with sequencing adapters. When added to permeabilized nuclei, Tn5 binds to accessible (open) chromatin where DNA is not tightly wrapped around nucleosomes and simultaneously cuts the DNA and inserts sequencing adapters in a single tagmentation step. Because Tn5 cannot access DNA tightly wound around nucleosomes or buried in condensed heterochromatin, sequencing enriches only open regions, producing a genome-wide map of open versus closed chromatin. Sharp peaks indicate open promoters, active enhancers, and transcription factor binding sites, while valleys indicate closed chromatin. Library preparation takes about 3 hours, requires as few as 500 cells, and needs no antibodies, making it ideal for rare cell types and single-cell chromatin accessibility profiling (scATAC-seq). Source: Microbe Notes, [ATAC-Seq (Assay for Transposase-Accessible Chromatin using Sequencing)](https://microbenotes.com/atac-seq/). License: Used with attribution.
 
 The output is an **accessibility map**:
 
@@ -204,7 +210,9 @@ The animation below compares ChIP-seq and CUT&RUN at the same CTCF site. ChIP-se
 
 ### Putting It All Together: Integrated Epigenomics
 
-Each technique provides a different layer of regulatory information:
+Each functional genomics technique captures a distinct layer of the regulatory architecture and requires a different number of input cells (Table 29-4).
+
+**Table 29-4. Comparison of core transcriptomic and epigenomic profiling assays.**
 
 | Method | What It Measures | Output | Best For | Input Needed |
 |--------|-----------------|--------|----------|--------------|
@@ -233,6 +241,18 @@ This integrated view reveals how the same genome produces different cell types. 
 
 ---
 
+## Predicting Regulation from DNA Sequence
+
+Wet-lab assays such as RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, and Hi-C directly measure regulatory states in living cells, yet no laboratory can run every assay in every human cell type across millions of candidate disease variants. In 2026, a new class of **sequence-to-function foundation models** emerged to bridge that gap by predicting multi-modal regulatory measurements directly from raw DNA sequence, enabling rapid *in silico* variant screening alongside experimental assays.
+
+- **AlphaGenome** ([Avsec et al. 2026, Nature](https://doi.org/10.1038/s41586-025-10014-0)) processes 1 Mb of DNA sequence context at 1-bp resolution to predict 5,930 human genomic tracks spanning 11 functional modalities—including RNA expression, chromatin accessibility, histone marks, transcription factor binding, 3D chromatin contacts, and splice junctions. Scoring a single variant in under 1 second, it matches or exceeds specialized single-modality tools on 25 of 26 variant-effect benchmarks.
+- **AlphaGenome 2** (Gayoso et al. 2026) extends this architecture with a condition-modulated U-Net that adds 3,977 single-cell pseudobulk tracks and 185 DNA methylation tracks, supports expression conditioning without task-specific fine-tuning, and builds a 640-condition genome-wide enhancer-to-gene (E2G) atlas covering 39,323 protein-coding and long non-coding RNA genes.
+- **Evo 2** ([Brixi et al. 2026, Nature](https://doi.org/10.1038/s41586-026-10176-5)) takes a complementary evolutionary route. Built on a StripedHyena 2 architecture (7B and 40B parameters) trained on 9 trillion base pairs across all domains of life with a 1 Mb single-nucleotide context, Evo 2 learns regulatory and coding constraints directly from evolutionary sequence without supervised epigenomic labels, supporting zero-shot variant scoring and yielding interpretable biological sequence features via sparse autoencoders.
+
+These computational models complement rather than replace experimental genomics. Wet-lab ChIP-seq, ATAC-seq, CUT&RUN, and RNA-seq experiments supply the empirical ground truth on which supervised models train and remain essential for validating novel regulatory mechanisms and rare disease states; conversely, sequence models allow researchers to scan millions of non-coding variants *in silico* and prioritize the most plausible regulatory hypotheses before entering the lab.
+
+---
+
 ## Why This Matters for Genetics
 
 Most disease-associated genetic variants identified by GWAS fall in non-coding regions—often in enhancers. A single nucleotide change can disrupt a transcription factor binding site (for instance, breaking one motif in a three-factor enhancer), weakening enhancer activity, reducing target gene expression, and lowering protein output (Figure 29-6(c)).
@@ -243,39 +263,8 @@ Understanding gene regulation is also essential for interpreting rare variants. 
 
 Finally, gene regulation is a therapeutic target. If a disease is caused by insufficient gene expression, maybe you can use CRISPRa to boost expression of the normal allele—as we saw with *SCN2A* in previous chapters. If a disease is caused by overexpression, maybe you can use CRISPRi to turn it down. Understanding the regulatory landscape tells you where and how to intervene (Figure 29-6).
 
-![Integrated epigenomic chromatin states, assay input ranges, and non-coding GWAS enhancer disruption](../assets/figures/chapter29_fig1_epigenomics_integration.png)
+![Integrated epigenomic chromatin states, assay input ranges, and non-coding GWAS enhancer disruption](../assets/figures/ch29_fig06_epigenomics_integration.png)
 
 **Figure 29-6. Integrated epigenomic signatures of chromatin states, assay cell-input requirements, and non-coding GWAS variant mechanism.** (a) Schematic alignment of six epigenomic and transcriptomic tracks (ATAC-seq, H3K4me3, H3K27ac, H3K4me1, H3K27me3, and RNA-seq) distinguishing active promoters (navy), active enhancers (teal), poised enhancers (amber), and Polycomb-repressed chromatin (coral). (b) Typical cell-input requirements across the six profiling methods summarized in Chapter 29 on a log₁₀ scale (neutral gray; CUT&RUN 100–10K, ATAC-seq and scRNA-seq 500–50K, bulk RNA-seq ~1M cells / 100 ng RNA, Hi-C 1M–25M, ChIP-seq 10M–50M cells). (c) Mechanism by which a non-coding GWAS single-nucleotide polymorphism (coral star) disrupts a transcription factor binding site (TF2) within an enhancer, reducing enhancer activity and target gene expression—as seen for type 2 diabetes risk variants enriched in pancreatic islet enhancers, where 100+ small-effect variants accumulate across the genome.
 
----
-
-## Key Takeaways
-- **RNA-seq** measures gene expression genome-wide; **single-cell RNA-seq** reveals cellular heterogeneity within tissues
-- **Normalization** (CPM, TPM, FPKM) is essential for comparing expression across genes and samples
-- **Bulk RNA-seq** gives average expression across millions of cells; **scRNA-seq** profiles individual cells to identify distinct cell types and states
-- **Histone modifications** create a combinatorial code that defines chromatin states (active, poised, repressed)
-- **ChIP-seq** maps where specific proteins bind to DNA using antibody-based enrichment
-- **ATAC-seq** measures chromatin accessibility using Tn5 transposase—fast, low input, no antibodies needed
-- **CUT&RUN** provides high-resolution protein-DNA binding maps with minimal background
-- **Integration of multiple epigenomic datasets** reveals the complete regulatory logic of cell types
-- Most disease-associated variants affect **gene regulation, not protein sequence**—understanding the regulatory code is essential for interpreting genetic variation
-- Cell identity is defined by **which enhancers are active**, not by DNA sequence
-
----
-
-## Key Terms
-
-- **RNA-seq**: RNA sequencing—quantifies gene expression genome-wide
-- **Single-cell RNA-seq (scRNA-seq)**: RNA-seq performed on individual cells to reveal cellular heterogeneity
-- **CPM, TPM, FPKM**: Normalization methods for RNA-seq data
-- **Differential expression**: Statistical comparison to identify genes with changed expression between conditions
-- **Chromatin**: DNA wrapped around histone proteins; can be open (accessible) or closed (repressed)
-- **Histone modifications**: Chemical marks (e.g., acetylation, methylation) that regulate chromatin state
-- **ChIP-seq**: Chromatin Immunoprecipitation Sequencing—maps where proteins bind to DNA
-- **ATAC-seq**: Assay for Transposase-Accessible Chromatin—measures chromatin accessibility
-- **CUT&RUN**: Cleavage Under Targets and Release Using Nuclease—high-resolution method to profile chromatin features
-- **H3K4me3**: Histone mark indicating active promoters
-- **H3K27ac**: Histone mark indicating active enhancers and promoters
-- **H3K4me1**: Histone mark indicating all enhancers (active or poised)
-- **H3K27me3**: Repressive histone mark deposited by Polycomb complexes
-- **Epigenomic map**: Integrated dataset showing chromatin states across the genome
+Combined across bulk and single-cell transcriptomics, normalized expression counts (CPM, FPKM, and TPM), combinatorial histone codes, chromatin accessibility (ATAC-seq), antibody-guided binding maps (ChIP-seq and CUT&RUN), and 2026 sequence-to-function foundation models, this toolkit reveals how active enhancers define cell identity and how non-coding variants perturb transcription. Knowing where regulatory elements sit in the genome leads directly to Chapter 30's central question: across human populations, which genetic variants measurably shift RNA abundance, RNA processing, and protein levels in living tissues and individual cell types?

@@ -74,7 +74,7 @@ But tall stature is just one piece of the puzzle. Marfan syndrome comes with a d
 - Lens dislocation in the eye (ectopia lentis)—the lens can slip out of place
 - A predisposition to thoracic aortic aneurysms—dangerous bulges in the body's main artery that can rupture
 
-Unlike achondroplasia, which shortens the limbs while keeping the trunk normal, Marfan syndrome elongates body proportions overall ([Sakai et al. 2016, Gene](https://pmc.ncbi.nlm.nih.gov/articles/PMC6639799/)).
+Unlike achondroplasia, which shortens the limbs while keeping the trunk normal, Marfan syndrome elongates body proportions across the skeleton ([Sakai et al. 2016, Gene](https://pmc.ncbi.nlm.nih.gov/articles/PMC6639799/)).
 
 ### The Genetic Culprit: *FBN1*
 
@@ -116,7 +116,7 @@ Instead of one mutation flipping a switch, imagine thousands of little dials all
 
 Let's look at some numbers to appreciate just how polygenic (literally "many genes") height really is.
 
-A massive genome-wide association study (GWAS) analyzed **5.4 million people** from diverse ancestries ([Yengo et al. 2022, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC9605867/)). The study identified **12,111 independent single-nucleotide polymorphisms (SNPs)**—single-letter DNA variants—associated with height. Almost all of these SNPs are **common variants**, meaning they appear in more than 1% of the population (a minor allele frequency [MAF] > 1%).
+A massive genome-wide association study (GWAS) analyzed **5.4 million people** from diverse ancestries ([Yengo et al. 2022, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC9605867/)). The study identified **12,111 independent single-nucleotide polymorphisms (SNPs)**—single-letter DNA variants—associated with height. Almost all of these SNPs are **common variants**, meaning they appear in more than 1% of the population (a **minor allele frequency [MAF]** > 1%).
 
 These 12,111 SNPs are scattered across **7,209 different genomic regions**, covering about 21% of the entire genome. Together, they explain most of the height variation we can detect using common SNPs. Interestingly, genes like *FGFR3* and *FBN1* show up in this list—but as common variants with subtle effects, not the severe mutations causing achondroplasia or Marfan syndrome. Other genes in the list regulate growth-plate function and connective-tissue development, just like the Mendelian examples.
 
@@ -140,7 +140,7 @@ Rare variants enhance this picture by capturing additional variance that common 
 
 ## Comparing Dominant and Additive Alleles
 
-![Dominant single-gene switches versus polygenic additive variation in human height](../assets/figures/chapter14_fig1_dominant_vs_additive_height.png)
+![Dominant single-gene switches versus polygenic additive variation in human height](../assets/figures/ch14_fig04_dominant_vs_additive_height.png)
 
 **Figure 14-4. Dominant single-gene effects and polygenic additive variation across the human height spectrum.** (a) Schematic adult male height distribution centered on the chapter mean of 175 cm (no standard deviation is implied; adult female mean 162 cm), contrasted with single-gene dominant extremes in *FGFR3* (achondroplasia, p.Gly380Arg, chr 4; male mean 131 cm, female 124 cm, ~1 in 15,000–25,000, ~80% *de novo*; coral triangle) and *FBN1* (Marfan syndrome, chr 15; male >190 cm, female 175–180+ cm; teal diamond with rightward arrow). The bar below the axis marks the general adult stature range across sex and ancestry (157–183 cm). (b) Mechanistic comparison linked to each regime: complete-penetrance dominant switches in *FGFR3* and *FBN1* versus polygenic additive variation documented across two separate studies—5.4M-person GWAS (12,111 SNPs, almost all common, across 7,209 regions; Yengo et al. 2022) and European WGS (n = 25,465; common and rarer variants together explain h² = 0.68, with low-LD rarer variants at MAF < 10% accounting for 0.31 and high-LD rarer variants for 0.03; Wainschtein et al. 2022).
 
@@ -150,15 +150,6 @@ Let's put everything together (Figure 14-4). We've looked at three scenarios:
 
 **Marfan syndrome (Dominant)**: Caused by over 1,000 different mutations in the *FBN1* gene on chromosome 15. These mutations disrupt fibrillin-1 microfibrils, weakening connective tissue and unleashing excessive TGF-β signaling. The result is tall stature—often above 190 cm in males—plus other features like lens dislocation and aortic aneurysms. Like achondroplasia, it's a **dominant allele**: one bad copy is enough, and penetrance is complete.
 
-**Normal height variation (Additive)**: Influenced by thousands of variants across multiple genes—including *FGFR3*, *FBN1*, and many others. The 2022 GWAS identified **12,111 common SNPs** (MAF > 1%) spread across 7,209 genomic regions. All variants together, common and rarer, explain about 68% of the phenotypic variance, and rarer variants (MAF < 10%) in low LD account for 31 of those 68 percentage points. Each variant nudges height up or down by a tiny amount—fractions of a centimeter. Your height is the cumulative sum of all these effects. Most people end up somewhere between 157 cm and 183 cm (roughly 5 feet 2 inches to 6 feet), depending on ancestry and sex. These are **additive alleles**: small effects that add up, with variable penetrance depending on how many you inherit.
+**Normal height variation (Additive)**: Influenced by thousands of variants across multiple genes—including *FGFR3*, *FBN1*, and many others. The 2022 GWAS identified **12,111 independent SNPs** (almost all common variants with MAF > 1%) spread across 7,209 genomic regions. All variants together, common and rarer, explain about 68% of the phenotypic variance, and rarer variants (MAF < 10%) in low LD account for 31 of those 68 percentage points. Each variant nudges height up or down by a tiny amount—fractions of a centimeter. Your height is the cumulative sum of all these effects. Most people end up somewhere between 157 cm and 183 cm (roughly 5 feet 2 inches to 6 feet), depending on ancestry and sex. These are **additive alleles**: small effects that add up, with variable penetrance depending on how many you inherit.
 
-The contrast is striking. Dominant alleles like those in achondroplasia and Marfan syndrome act like master switches, overpowering the normal copy and producing a predictable phenotype. Additive alleles, on the other hand, are like a committee—each member gets a tiny vote, and the outcome depends on the majority decision across thousands of votes.
-
----
-
-## Key Takeaways
-
-- Dominant single-gene alleles act like switches: a single gain-of-function p.Gly380Arg substitution in *FGFR3* causes achondroplasia by constitutively activating growth-inhibitory signaling, while over 1,000 *FBN1* mutations cause Marfan syndrome by weakening fibrillin-1 microfibrils and unleashing excessive TGF-β signaling.
-- Normal variation in human height is governed by thousands of additive alleles—each shifting stature by fractions of a centimeter—combining to generate a continuous bell-shaped distribution across populations.
-- Common variants (12,111 independent SNPs across 7,209 regions in a 5.4 million-person GWAS) and rarer low-LD variants (accounting for 0.31 of the 0.68 WGS heritability estimate) both contribute additively, including subtle alleles within *FGFR3* and *FBN1* themselves.
-- The same genes can harbor rare, completely penetrant dominant mutations and common, small-effect additive variants, linking Mendelian genetics and complex-trait variation along a single biological continuum.
+The contrast is striking. Dominant single-gene alleles act like master switches: a single gain-of-function p.Gly380Arg substitution in *FGFR3* keeps growth-inhibitory signaling permanently active in achondroplasia, while over 1,000 *FBN1* mutations destabilize fibrillin-1 microfibrils and unleash excess TGF-β signaling in Marfan syndrome, overpowering the normal copy to produce a predictable phenotype. Additive alleles behave more like a committee, where thousands of common SNPs and rarer low-LD variants each cast a tiny vote that sums into a smooth bell-shaped distribution across populations. Crucially, the exact same genes—including *FGFR3* and *FBN1* themselves—can harbor both rare, completely penetrant dominant mutations and common, small-effect additive variants, linking Mendelian disorders and normal complex-trait variation along a single biological continuum. In Chapter 15, we ask whether this additive polygenic pattern is unique to human height or governs the broad landscape of human traits.

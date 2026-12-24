@@ -2,7 +2,7 @@
 
 You've done a burden test and found that *SCN2A* is enriched for loss-of-function mutations in individuals with epilepsy. You're pretty confident this gene matters. But *how* does it matter? What does *SCN2A* actually do in neurons? What happens when you lose it? Can you fix the problem by restoring its function?
 
-These are the questions that reverse genetics answers. Instead of starting from a phenotype and hunting for genes, you start from a known gene—or even a specific variant—and deliberately manipulate it to see what happens.
+These are the questions that **reverse genetics** answers. Instead of starting from a phenotype and hunting for genes, you start from a known gene—or even a specific variant—and deliberately manipulate it to see what happens.
 
 Forward genetics got us from disease to gene. Reverse genetics takes us from gene to mechanism.
 
@@ -64,7 +64,7 @@ CRISPR changed everything. Instead of needing different tools for different task
 
 The core mechanism is simple: a guide RNA directs a Cas protein to a specific DNA sequence. What happens next depends on which version of Cas you use (Figure 26-1).
 
-![Overview of CRISPR-Cas base editing, prime editing, epigenome editing, CRISPRa/CRISPRi, and Cas13 transcriptome editing](../assets/figures/Zhang2025-GenProtBio-Figure2.jpeg.jpg)
+![Overview of CRISPR-Cas base editing, prime editing, epigenome editing, CRISPRa/CRISPRi, and Cas13 transcriptome editing](../assets/figures/Zhang2025-GenProtBio-Figure2.jpg)
 
 **Figure 26-1. Overview of CRISPR–Cas system technological innovations.** The CRISPR toolkit has expanded dramatically beyond simple DNA cutting. (A) Base editors use a Cas9 nickase (nCas9), which cuts only one of the two DNA strands, fused to deaminase enzymes to directly convert specific nucleotide bases without creating double-strand breaks. (B) Prime editors combine nCas9 with reverse transcriptase (RT) to enable precise insertions, deletions, or base substitutions using a specialized prime editing guide RNA (pegRNA) template. (C) For epigenome editing, catalytically dead Cas9 (dCas9) is fused to DNA methylases or histone-modifying enzymes to alter gene expression without changing the DNA sequence itself—enabling both gene silencing (CRISPRoff) and activation (CRISPRon). (D) CRISPR interference (CRISPRi) and CRISPR activation (CRISPRa) systems use dCas9 fused to transcriptional repressors (such as KRAB) or activators (such as VP64) to reversibly control gene expression. (E) Finally, RNA-targeting Cas13 systems enable direct degradation or base editing of RNA sequences, providing transient modifications without permanent genomic changes. Source: Zhang, X. et al. (2025). CRISPR Technology and Its Emerging Applications. *Genomics, Proteomics & Bioinformatics*, 23(3):qzaf034 ([DOI](https://doi.org/10.1093/gpbjnl/qzaf034)). License: CC BY 4.0.
 
@@ -125,7 +125,7 @@ Traditional reverse genetics tests one gene at a time. But what if you want to k
 
 ### Pooled CRISPR Screens
 
-The idea is simple but powerful: create a library of guide RNAs that target every gene in the genome (or every gene in a pathway). Deliver this library to a large population of cells so that each cell gets one guide RNA and knocks out one gene. Then apply a selective pressure—maybe you treat the cells with a drug, or you sort them for a specific marker—and sequence which guide RNAs are enriched or depleted.
+The idea behind a **pooled CRISPR screen** is simple but powerful: create a library of guide RNAs that target every gene in the genome (or every gene in a pathway). Deliver this library to a large population of cells so that each cell gets one guide RNA and knocks out one gene. Then apply a selective pressure—maybe you treat the cells with a drug, or you sort them for a specific marker—and sequence which guide RNAs are enriched or depleted.
 
 For example, you might screen for genes required for cancer cell survival. Knock out 20,000 genes across millions of cells, then grow them for a few weeks. Guides targeting essential genes will disappear (those cells died), while guides targeting non-essential genes will persist. Sequence the surviving guides, and you have a ranked list of genes required for cell survival.
 
@@ -153,7 +153,7 @@ Here's the workflow: knock out thousands of genes using a pooled CRISPR library,
 
 **Figure 26-2. *In vivo* AAV-Perturb-seq experimental design.** AAV-Perturb-seq enables direct *in vivo* CRISPR screening by combining adeno-associated virus (AAV) delivery with single-nucleus RNA sequencing. (a) Systemic injection of AAV particles carrying pooled gRNA libraries into mice expressing Cas9 or dCas9-KRAB is followed by brain-region dissection, nuclear isolation, and single-nucleus RNA-seq using a specialized 5′ capture method that simultaneously sequences both the cellular transcriptome and the gRNA identity. (b–e) Viral reporter expression in cortex, the targeted locus, UMAP clustering of brain cell classes, and perturbation recovery across cell types demonstrate multiplexed genetic screening directly in complex tissues like the adult brain, avoiding limitations of *in vitro* systems or developmental-stage restrictions of lentiviral methods. Source: Santinha, A. J. et al. (2023). Transcriptional linkage analysis with in vivo AAV-Perturb-seq. *Nature*, 622(7982):367–375 ([DOI](https://doi.org/10.1038/s41586-023-06570-y)). License: CC BY 4.0.
 
-This is reverse genetics at scale. You can see not just whether knocking out a gene affects a phenotype, but which downstream genes and pathways are affected. For instance, if knocking out a transcription factor causes 500 genes to change expression, you've just mapped its regulatory network ([Santinha et al. 2023, Nature](https://doi.org/10.1038/s41586-023-06570-y)).
+This is reverse genetics at scale: a single pooled experiment reveals both whether knocking out a gene alters cellular state and which downstream genes and pathways mediate that change. For instance, if knocking out a transcription factor causes 500 genes to change expression, you've just mapped its regulatory network ([Santinha et al. 2023, Nature](https://doi.org/10.1038/s41586-023-06570-y)).
 
 ### MPRA: Testing Regulatory Sequences
 
@@ -224,7 +224,7 @@ Here's the full workflow:
 
 At each step, you're moving from association to causation, from correlation to mechanism (Figure 26-4).
 
-![Reverse genetics CRISPR perturbation toolkit, high-throughput formats, and functional rescue workflow](../assets/figures/chapter26_fig1_reverse_genetics_rescue.png)
+![Reverse genetics CRISPR perturbation toolkit, high-throughput formats, and functional rescue workflow](../assets/figures/ch26_fig04_reverse_genetics_rescue.png)
 
 **Figure 26-4. Reverse genetics perturbation toolkit, high-throughput functional formats, and causal rescue workflow.** (a) Top: four single-gene CRISPR perturbation modalities—Cas9 double-strand break (DSB) knockout (coral), precision base and prime editing (C → T / A → G or targeted replacement without DSBs, amber), reversible transcriptional activation (CRISPRa +) or repression (CRISPRi −) via dCas9 (teal), and transient Cas13 mRNA knockdown (cyan). Bottom: three high-throughput functional formats summarized in this chapter—pooled CRISPR screens (~20,000 genes) and Perturb-seq (pooled gRNAs plus single-cell RNA-seq), alongside massively parallel reporter assays (MPRA, gray), a non-CRISPR synthetic reporter format measuring non-coding regulatory sequences. (b) Top: three rescue strategies that establish causality (gene complementation, e.g., *SCN2A* mRNA in zebrafish or safe-harbor expression; direct gene correction; and CRISPRa allelic activation for haploinsufficiency). Bottom: the chapter's four-step *CHD8* autism validation cascade, highlighting how Step 3 (wild-type *CHD8* restoration) exemplifies gene complementation.
 
@@ -245,15 +245,5 @@ We've come a long way from Mendel's pea plants. Forward genetics now operates at
 
 Imagine a future where every GWAS hit is immediately followed by a CRISPR screen to test which genes in the locus actually matter. Or where every rare variant discovered in a patient triggers an automated base-editing experiment in iPSC-derived cells to confirm its pathogenicity.
 
-We're not there yet, but we're close. The tools are ready. The challenge now is integration—building pipelines that seamlessly connect variant discovery to functional validation at scale.
+We're not there yet, but we're close. Starting from a known gene or variant, reverse genetics now pairs classical loss-of-function, gain-of-function, and conditional logic with unified CRISPR–Cas platforms—spanning Cas9 knockouts, base and prime editors, reversible dCas9 transcriptional regulators (CRISPRa and CRISPRi), and RNA-targeting Cas13—alongside genome-scale pooled screens, Perturb-seq, and MPRA. When functional rescue through complementation, direct base correction, or allelic activation reverses the mutant defect, statistical association becomes causal mechanism. In Chapter 27, we follow that complete arc in a clinical case study: using CRISPRa dosage restoration to rescue neuronal excitability and seizure susceptibility in *SCN2A* haploinsufficiency.
 
-That's the promise of modern human genetics: not just finding genes, but understanding what they do and how to fix them when they break.
-
----
-
-## Key Takeaways
-
-- **Reverse genetics** starts from a known gene or variant and perturbs it experimentally—via loss-of-function (knockout, knockdown), gain-of-function (overexpression, ectopic expression), or conditional control—to establish causality.
-- **CRISPR–Cas platforms** unify single-gene perturbation across DNA cutting (Cas9 knockouts), precise base and prime editing, reversible transcriptional control (CRISPRa/CRISPRi via dCas9), and RNA targeting (Cas13).
-- **High-throughput functional assays** scale reverse genetics across thousands of targets: pooled CRISPR screens identify genes affecting cellular phenotypes, Perturb-seq links perturbations to single-cell transcriptomes, and MPRA measures the activity of non-coding regulatory sequences.
-- **Functional rescue experiments**—through gene complementation, direct gene correction, or allelic activation—provide the gold-standard causal proof that a specific gene or variant drives a phenotype.

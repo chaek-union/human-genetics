@@ -4,7 +4,7 @@ Your liver cells and your neurons have exactly the same DNA. So do your immune c
 
 How is this possible? The answer is **gene regulation**—the process that controls which genes are turned on or off in each cell type. Think of the genome as a massive library. Every cell has access to the same collection of books, but each cell type reads a different subset. Neurons read the synapse chapter. Liver cells read the metabolism chapter. Immune cells read the defense chapter.
 
-Gene regulation determines what a cell is and what it does. It's not just about whether a gene is on or off—it's about how much, when, and where. And understanding gene regulation is the key to understanding how genetic variants affect biology, because most disease-associated variants don't change protein sequences—they change *when* and *how much* genes are expressed.
+Gene regulation determines what a cell is and what it does, governing how much, when, and where every gene is expressed rather than merely toggling genes on or off. Understanding gene regulation is essential for interpreting human genetic variation, because most disease-associated variants alter *when* and *how much* genes are expressed rather than changing protein sequences.
 
 ---
 
@@ -28,7 +28,9 @@ The first step—transcriptional regulation—is the most fundamental. If a gene
 
 A **promoter** is the DNA region immediately upstream of a gene where RNA polymerase II and its associated transcription factors assemble to begin transcription. Think of it as the on-ramp to the gene.
 
-Promoters contain short DNA sequences (motifs) that serve as binding sites for the transcriptional machinery:
+Promoters contain short DNA sequence motifs that anchor and orient the transcriptional machinery (Table 28-1).
+
+**Table 28-1. Core eukaryotic promoter motifs and their roles in transcription initiation.**
 
 | Promoter Element | Location | Sequence | Function | Notes |
 |-----------------|----------|----------|----------|-------|
@@ -40,7 +42,7 @@ Promoters contain short DNA sequences (motifs) that serve as binding sites for t
 
 For transcription to start, RNA polymerase II doesn't just land on the DNA and start copying. It needs help from a set of **general transcription factors (GTFs)**—proteins like TFIIA, TFIIB, TFIID, TFIIE, TFIIF, and TFIIH. Together, they form the **pre-initiation complex (PIC)** at the promoter and proceed through promoter-proximal pausing and pause release (Figure 28-1).
 
-![Sequential assembly of the pre-initiation complex on promoter DNA and P-TEFb release of promoter-proximal pausing](../assets/figures/chapter28_fig2_pic_assembly.png)
+![Sequential assembly of the pre-initiation complex on promoter DNA and P-TEFb release of promoter-proximal pausing](../assets/figures/ch28_fig01_pic_assembly.png)
 
 **Figure 28-1. Sequential assembly of the pre-initiation complex (PIC) and promoter-proximal pause release.** (a) Six-step assembly at a core promoter containing a TFIIB recognition element (BRE), TATA box (~30 bp upstream), and transcription start site (TSS, +1): TFIID (containing TATA-binding protein, TBP; navy) binds the TATA box and TFIIB (light navy) binds BRE (Steps 1–2), recruiting RNA polymerase II (Pol II, cyan) with TFIIF followed by TFIIE (light navy; Steps 3–4), after which TFIIH (navy) joins and uses helicase activity to unwind the DNA double helix into an open transcription bubble (Steps 5–6). (b) After initiating RNA synthesis, Pol II (cyan) typically halts at the promoter-proximal pausing checkpoint ~20–60 bp downstream of the TSS with a short nascent RNA (amber pause bar, Steps 7–8a); recruitment of positive transcription elongation factor b (P-TEFb, teal) phosphorylates the Pol II C-terminal domain (CTD), releasing the pause for productive elongation into the gene body (Step 8b), enabling rapid induction of stress and immune response genes such as *FOS* and *JUN*.
 
@@ -63,6 +65,10 @@ Promoters are local regulators—they sit right next to the gene. But most of th
 Enhancers are short (50–1,500 bp) sequences that serve as binding platforms for transcription factors (TFs). When multiple TFs bind to an enhancer, they recruit co-activator proteins—like the **Mediator complex** and histone acetyltransferases like **p300/CBP**—that physically loop through space to contact the promoter and boost transcription.
 
 ### Key Properties of Enhancers
+
+Enhancers share a distinct set of spatial, chromatin, and evolutionary properties that separate them from core promoters (Table 28-2).
+
+**Table 28-2. Defining molecular, spatial, and evolutionary properties of transcriptional enhancers.**
 
 | Property | Description | Example |
 |----------|-------------|---------|
@@ -134,7 +140,7 @@ This structure prevents enhancers from accidentally activating the wrong genes. 
 
 But sometimes things go wrong. **Enhancer hijacking** occurs when a chromosomal rearrangement (like a translocation or deletion) breaks a TAD boundary and brings an enhancer into contact with a new target gene. A classic example is T-cell acute lymphoblastic leukemia (T-ALL), where a t(8;14) translocation places a potent T-cell receptor super-enhancer near the *MYC* oncogene, silencing the original developmental target while driving massive *MYC* overexpression and cancer (Figure 28-3).
 
-![Multi-level gene regulation, combinatorial enhancer logic, and TAD enhancer hijacking](../assets/figures/chapter28_fig1_regulation_3d_architecture.png)
+![Multi-level gene regulation, combinatorial enhancer logic, and TAD enhancer hijacking](../assets/figures/ch28_fig03_regulation_3d_architecture.png)
 
 **Figure 28-3. Multi-level gene regulation, combinatorial enhancer logic, and enhancer hijacking across TAD boundaries.** (a) Left: five control points from DNA to functional protein, highlighting transcriptional regulation (navy) as the primary gate. Right: combinatorial enhancer logic on identical genomic DNA—muscle cells expressing MYOD, MEF2, and SRF recruit Mediator and p300 so the active enhancer (marked by H3K4me1 and H3K27ac, teal arc) loops to transcribe the target gene, whereas liver cells lack MYOD (making the transcription factor set incomplete even though SRF is widespread) and leave the enhancer inactive and the gene silent (gray). (b) Top: normal topologically associating domains (TAD A and TAD B, typically 100 kb to a few Mb, bordered by convergent CTCF sites shown as opposing black triangles; >90% of chromatin loops occur at convergent sites) keep a developmental enhancer insulated from *MYC*. Bottom: in T-cell acute lymphoblastic leukemia (T-ALL), a t(8;14) chromosomal rearrangement disrupts TAD insulation, bringing a T-cell receptor enhancer (acting as a potent super-enhancer) to hijack and overexpress *MYC* (coral arc) while the developmental gene is silenced.
 
@@ -173,31 +179,5 @@ Chromatin loops are dynamic. They form and dissolve in response to developmental
 
 **Figure 28-4. 3D chromatin architecture brings distant regulatory elements together at the *IGF2*/*H19* locus.** The imprinted *IGF2*/*H19* locus illustrates how chromatin loops create functional regulatory neighborhoods. In the linear genome (box at bottom left), the *IGF2* and *H19* promoters (green arrows) are separated by a differentially methylated region (DMR, red insulator), and the distal enhancer they share (blue box) lies beyond *H19*. On the paternal allele (left loop), the DMR is methylated and CTCF cannot bind, inactivating the insulator and allowing the enhancer to loop to and activate the *IGF2* promoter through contacts held by Mediator, Nipbl, and cohesin (yellow circles indicate transcription factors). On the maternal allele (right loop), the unmethylated DMR binds CTCF, creating an insulated boundary that blocks enhancer–*IGF2* communication and redirects the enhancer to activate *H19*, silencing *IGF2*. Cohesin helps hold enhancers and promoters together in 3D space, and gray circles represent nucleosomes carrying chromatin-mark flags. Source: Merkenschlager, M. & Odom, D. T. (2013). CTCF and Cohesin: Linking Gene Regulatory Elements with Their Targets. *Cell*, 152(6):1285–1297 ([DOI](https://doi.org/10.1016/j.cell.2013.02.029)). License: Used with attribution.
 
----
+Cell identity therefore emerges from regulatory architecture rather than DNA sequence differences alone. Core promoters assemble the pre-initiation complex to start transcription locally, while enhancers marked by H3K27ac and H3K4me1 apply combinatorial transcription factor logic across megabases through cohesin-driven chromatin looping inside CTCF-bounded TADs—an organization whose disruption through enhancer hijacking can drive cancer. Knowing how promoters, enhancers, and 3D chromatin neighborhoods operate raises the next practical question addressed in Chapter 29: how do scientists map gene expression, histone marks, chromatin accessibility, and protein binding in living cells, and how do modern sequence-to-function models predict those regulatory layers directly from DNA?
 
-## Key Takeaways
-
-- **Cell identity is defined by gene expression, not DNA sequence**—every cell has the same genome, but different cells express different genes
-- **Promoters** control local transcription initiation, while **enhancers** provide long-range, combinatorial regulation
-- Enhancers work through **chromatin looping**, bringing distant regulatory elements into physical contact with promoters
-- **TADs** (topologically associating domains) create genomic neighborhoods that constrain enhancer-promoter interactions
-- **Histone modifications** mark active enhancers (H3K27ac + H3K4me1) and distinguish them from promoters
-- Enhancers use **combinatorial logic**—requiring multiple transcription factors to bind simultaneously for activation
-- **Enhancer hijacking** through chromosomal rearrangements can cause cancer by activating oncogenes
-
----
-
-## Key Terms
-
-- **Gene regulation**: Control of gene expression in response to developmental, environmental, or cellular cues
-- **Promoter**: DNA region upstream of a gene where transcription initiates
-- **Enhancer**: Distal regulatory element that increases gene expression, often from great distances
-- **Chromatin looping**: 3D folding that brings distant DNA elements into physical contact
-- **CTCF**: CCCTC-binding factor—architectural protein that creates chromatin loop anchors
-- **Cohesin**: Ring-shaped protein complex that holds chromatin loops together
-- **TAD (topologically associating domain)**: Genomic neighborhood where chromatin interactions are frequent
-- **H3K27ac**: Histone modification marking active enhancers and promoters
-- **H3K4me1**: Histone modification marking all enhancers (active and poised)
-- **eRNA**: Enhancer RNA—short transcripts produced from active enhancers
-- **Combinatorial logic**: Requirement for multiple transcription factors to activate an enhancer
-- **Pre-initiation complex (PIC)**: Assembly of RNA polymerase II and general transcription factors at promoters

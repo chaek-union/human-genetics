@@ -16,7 +16,7 @@ Understanding population structure matters for both scientific and ethical reaso
 
 How did these differences arise? The answer is history.
 
-Humans evolved in Africa and began migrating out roughly 60,000 to 100,000 years ago. As groups moved to different continents, they became partially isolated from each other. Geographic distance, mountains, oceans, and deserts limited gene flow—the exchange of genetic material through reproduction. When gene flow is restricted, populations accumulate differences over time through several mechanisms:
+Humans evolved in Africa and began migrating out roughly 60,000 to 100,000 years ago. As groups moved to different continents, they became partially isolated from each other. Geographic distance, mountains, oceans, and deserts limited **gene flow**—the exchange of genetic material through reproduction. When gene flow is restricted, populations accumulate differences over time through several mechanisms:
 
 **Genetic drift**: Random fluctuations in allele frequency from generation to generation. In small populations, drift can be strong. An allele might increase or decrease in frequency just by chance—who happens to have more children, who survives, who doesn't. Over many generations, drift causes populations to diverge even if they start out identical.
 
@@ -32,7 +32,9 @@ This is why geneticists emphasize that **population structure does not reflect b
 
 ## Race, Ethnicity, Ancestry, and Population—Different Concepts
 
-In everyday conversation, people use words like "race," "ethnicity," and "ancestry" interchangeably. But in genetics, these terms have distinct meanings, and it's essential to keep them separate.
+In everyday conversation, people use words like "race," "ethnicity," and "ancestry" interchangeably, but in genetics these terms have distinct meanings that must be kept separate (Table 21-1).
+
+**Table 21-1. Distinctions among race, ethnicity, ancestry, and population in human genetics.**
 
 | Concept | Definition | Nature | Example |
 |---------|------------|--------|---------|
@@ -41,7 +43,7 @@ In everyday conversation, people use words like "race," "ethnicity," and "ancest
 | **Ancestry** | Genetic lineage reflecting where ancestors lived | Biological and historical; probabilistic | "50% European, 50% East Asian ancestry" |
 | **Population** | Group interbreeding more with each other than outsiders | Biological; defined by gene flow patterns | "European population," "East Asian population" |
 
-**Race** has no precise biological definition. There's no set of genes that cleanly separates humans into racial groups. Skin color, for example, is controlled by a handful of genes that vary continuously across populations. Two people classified as "White" might be more genetically different from each other than either is from someone classified as "Black." Because of this imprecision—and because racial categories have been misused historically to justify discrimination—geneticists avoid using race as a biological concept.
+**Race** has no precise biological definition. There's no set of genes that cleanly separates humans into racial groups. Skin color, for example, is controlled by a handful of genes that vary continuously across populations. Two people classified as "White" might be more genetically different from each other than either is from someone classified as "Black." Because of this imprecision—and because racial categories have been misused historically to justify discrimination—geneticists do not treat race as a biological concept.
 
 **Ethnicity** is primarily about culture, not DNA. You can be ethnically French without having French ancestry, or vice versa.
 
@@ -61,7 +63,7 @@ When populations live far apart—separated by oceans, deserts, or mountain rang
 
 ### Founder Effects
 
-Founder effects happen when a new population is established by a small number of individuals who carry only a fraction of the genetic diversity from their original population. Some alleles might be overrepresented by chance, others might be missing entirely. As the new population grows, it retains this reduced diversity.
+A **founder effect** happens when a new population is established by a small number of individuals who carry only a fraction of the genetic diversity from their original population. Some alleles might be overrepresented by chance, others might be missing entirely. As the new population grows, it retains this reduced diversity.
 
 The Finnish population exemplifies founder effects and bottlenecks. The population descended from approximately 4,000 founders about 4,000 years ago, followed by a major bottleneck in the 17th century when one-third of the population perished during famine ([Peltonen et al. 1999, Human Molecular Genetics](https://academic.oup.com/hmg/article/8/10/1913/619654)). These events created the Finnish Disease Heritage—36 mostly recessive genetic disorders that are far more common in Finland than elsewhere ([Norio 2003, Human Genetics](https://link.springer.com/article/10.1007/s00439-002-0875-3)). Each disease is typically caused by a single founder mutation that drifted to high frequency during population expansion. This demonstrates how founder effects combined with isolation can dramatically reshape a population's genetic landscape.
 
@@ -75,11 +77,11 @@ The animation below follows this process on a small scale. Six people leave a so
 
 ### Population Bottlenecks
 
-Population bottlenecks occur when a population's size drops sharply—due to disease, famine, or migration—and then recovers. During the bottleneck, rare alleles are lost just by chance, because only a few individuals survive to reproduce. The recovered population has less genetic diversity than before. Bottlenecks leave signatures in the genome: fewer rare variants, longer stretches of linkage disequilibrium, and reduced overall diversity.
+A **population bottleneck** occurs when a population's size drops sharply—due to disease, famine, or migration—and then recovers. During the bottleneck, rare alleles are lost just by chance, because only a few individuals survive to reproduce. The recovered population has less genetic diversity than before. Bottlenecks leave signatures in the genome: fewer rare variants, longer stretches of linkage disequilibrium, and reduced total diversity.
 
 ### Admixture
 
-Admixture is the mixing of previously separated populations. When two groups that have been isolated for thousands of years start interbreeding, their offspring inherit a mosaic of alleles from both ancestries. For example, many African Americans have both West African and European ancestry due to historical admixture. Latino populations often show a mix of Indigenous American, European, and African ancestries.
+**Admixture** is the mixing of previously separated populations. When two groups that have been isolated for thousands of years start interbreeding, their offspring inherit a mosaic of alleles from both ancestries. For example, many African Americans have both West African and European ancestry due to historical admixture. Latino populations often show a mix of Indigenous American, European, and African ancestries.
 
 The animation below traces one pair of chromosomes through a family whose great-grandparents came from two populations. A child of parents from different populations has one whole copy from each. From the next generation on, crossovers join pieces of both ancestries into a single copy, and the pieces get shorter over time. The four siblings at the bottom have the same great-grandparents, yet each carries a different mosaic and a different ancestry percentage.
 
@@ -101,7 +103,7 @@ We know populations differ in allele frequencies, but how do we actually measure
 
 ### The Idea of Distance and Similarity
 
-Start by imagining we're comparing two people's genomes. We look at millions of SNPs across their chromosomes and count how many alleles they share. If they share most of their alleles, they're genetically close. If they differ at many positions, they're genetically distant.
+Start by imagining we're comparing two people's genomes. We look at millions of single-nucleotide polymorphisms (SNPs) across their chromosomes and count how many alleles they share. If they share most of their alleles, they're genetically close. If they differ at many positions, they're genetically distant.
 
 Now scale this up. In a dataset with over 140,000 people and millions of SNPs, you can calculate the genetic distance between every pair of people. People from the same population will be close together. People from different continents will be farther apart.
 
@@ -111,7 +113,7 @@ That's where dimensionality reduction comes in.
 
 ### Principal Component Analysis (PCA)
 
-**PCA** is a mathematical method for simplifying high-dimensional data. It finds new axes—called **principal components (PCs)**—that capture the largest sources of variation in the data.
+**Principal component analysis (PCA)** is a mathematical method for simplifying high-dimensional data. It finds new axes—called **principal components (PCs)**—that capture the largest sources of variation in the data.
 
 Think of it like finding the best vantage points to photograph a crowd. PCA identifies angles from which you can see the most variation. The first principal component (PC1) is the direction that shows the biggest differences. The second (PC2) is the next biggest, independent of the first (Figure 21-1).
 
@@ -121,7 +123,7 @@ Think of it like finding the best vantage points to photograph a crowd. PCA iden
 
 In genetics, PC1 might separate African from non-African ancestry because that's the biggest split in human history (the out-of-Africa migration). PC2 might separate European from East Asian ancestry. PC3 might capture finer substructure within continents.
 
-When you plot individuals on PC1 vs PC2, you get a scatterplot. Each dot is a person. People with similar ancestry cluster together. People with different ancestry are far apart.
+When you plot individuals on PC1 versus PC2, you get a scatterplot. Each dot is a person. People with similar ancestry cluster together. People with different ancestry are far apart.
 
 The animation below runs a real PCA on simulated genotypes. Every SNP gets a weight, and a person's position on an axis is the sum of genotype times weight over all SNPs. With random weights, everyone lands in nearly the same place. PC1 is the set of weights that spreads people out the most, and PC2 is the next widest spread that is uncorrelated with PC1. The group labels are added only at the end, because PCA never uses them.
 
@@ -135,7 +137,7 @@ The animation below runs a real PCA on simulated genotypes. Every SNP gets a wei
 
 PCA works well, but it's linear. It finds straight-line directions that capture variance. Sometimes the structure in your data isn't linear—it might have curves or complex shapes.
 
-**UMAP** is a more flexible method. It is especially good at showing local structure (fine-scale patterns, like subpopulations within continents), and it often separates large-scale groups as well. UMAP maps your high-dimensional data into 2D or 3D space in a way that keeps nearby points close. It is less reliable for long distances: how far apart two clusters sit, and how large each cluster looks, should not be read as measurements ([UMAP documentation](https://umap-learn.readthedocs.io/en/latest/faq.html)).
+**Uniform Manifold Approximation and Projection (UMAP)** is a more flexible method. It is especially good at showing local structure (fine-scale patterns, like subpopulations within continents), and it often separates large-scale groups as well. UMAP maps your high-dimensional data into 2D or 3D space in a way that keeps nearby points close. It is less reliable for long distances: how far apart two clusters sit, and how large each cluster looks, should not be read as measurements ([UMAP documentation](https://umap-learn.readthedocs.io/en/latest/faq.html)).
 
 ### Mapping Human Genetic Diversity
 
@@ -149,7 +151,7 @@ Look at the clusters. They're distinct but not isolated. There's overlap at the 
 
 ### Why Dimensionality Reduction Matters
 
-PCA and UMAP make genetic relationships visible. These tools also let researchers correct for population structure in genetic studies. If you're doing a GWAS and you don't account for ancestry differences between cases and controls, you'll get false positives. By including PCs as covariates in your analysis, you adjust for ancestry-related allele frequency differences and focus on true disease associations.
+PCA and UMAP make genetic relationships visible. These tools also let researchers correct for population structure in genetic studies. If you're doing a genome-wide association study (GWAS) and you don't account for ancestry differences between cases and controls, you'll get false positives. By including PCs as covariates in your analysis, you adjust for ancestry-related allele frequency differences and focus on true disease associations.
 
 They also demonstrate something philosophically important: **human genetic variation is continuous, not categorical**. The clusters aren't rigid boxes. They're fuzzy regions that blend into each other.
 
@@ -165,11 +167,11 @@ Adult lactose tolerance represents one of the clearest examples of recent human 
 
 ### Malaria Resistance: Sickle Cell and Beyond
 
-The sickle cell allele (HbS) in the *HBB* gene exemplifies balanced polymorphism. In sub-Saharan Africa, allele frequencies reach 10–20% in malaria-endemic regions but are nearly absent elsewhere ([Piel et al. 2010, Nature Communications](https://www.nature.com/articles/ncomms1104)). Heterozygotes (HbAS) gain substantial protection against severe *Plasmodium falciparum* malaria while avoiding the severe disease seen in homozygotes (HbSS). Evidence shows that malaria continues to exert strong selective pressure maintaining HbS at high frequencies in affected regions ([Elguero et al. 2015, PNAS](https://www.pnas.org/doi/10.1073/pnas.1505665112)). The geographic distribution of HbS closely mirrors historical malaria endemicity, providing strong support for the malaria hypothesis of balanced selection. Multiple other hemoglobin variants (HbC, HbE) and G6PD deficiency alleles show similar patterns, demonstrating that malaria has been one of the strongest selective forces in recent human evolution.
+The sickle cell allele (HbS) in the *HBB* gene exemplifies **balanced polymorphism**. In sub-Saharan Africa, allele frequencies reach 10–20% in malaria-endemic regions but are nearly absent elsewhere ([Piel et al. 2010, Nature Communications](https://www.nature.com/articles/ncomms1104)). Heterozygotes (HbAS) gain substantial protection against severe *Plasmodium falciparum* malaria while avoiding the severe disease seen in homozygotes (HbSS). Evidence shows that malaria continues to exert strong selective pressure maintaining HbS at high frequencies in affected regions ([Elguero et al. 2015, PNAS](https://www.pnas.org/doi/10.1073/pnas.1505665112)). The geographic distribution of HbS closely mirrors historical malaria endemicity, providing strong support for the malaria hypothesis of balanced selection. Multiple other hemoglobin variants (HbC, HbE) and G6PD deficiency alleles show similar patterns, demonstrating that malaria has been one of the strongest selective forces in recent human evolution.
 
 ### High-Altitude Adaptation in Tibetans
 
-Tibetan highlanders living above 4,000 meters face severe oxygen scarcity. Variants in *EPAS1* (endothelial PAS domain protein 1, also called HIF-2α) and *EGLN1* (involved in oxygen sensing) show the strongest selection signals in the Tibetan genome ([Beall et al. 2010, PNAS](https://www.pnas.org/doi/10.1073/pnas.1002443107); [Simonson et al. 2010, Science](https://www.science.org/doi/10.1126/science.1189406); [Yi et al. 2010, Science](https://www.science.org/doi/10.1126/science.1190371)). These variants are associated with lower hemoglobin concentrations in Tibetans, avoiding the polycythemia (excess red blood cells) that causes altitude sickness in lowlanders. One *EPAS1* variant has an allele frequency of ~87% in Tibetans but only ~9% in Han Chinese. Remarkably, the Tibetan *EPAS1* haplotype was likely inherited from Denisovans (archaic hominins) through ancient admixture, representing adaptive introgression—the acquisition of beneficial alleles from another hominin species ([Huerta-Sánchez et al. 2014, Nature](https://www.nature.com/articles/nature13408)). This demonstrates how population structure, admixture, and selection can interact to facilitate rapid adaptation.
+Tibetan highlanders living above 4,000 meters face severe oxygen scarcity. Variants in *EPAS1* (endothelial PAS domain protein 1, also called HIF-2α) and *EGLN1* (involved in oxygen sensing) show the strongest selection signals in the Tibetan genome ([Beall et al. 2010, PNAS](https://www.pnas.org/doi/10.1073/pnas.1002443107); [Simonson et al. 2010, Science](https://www.science.org/doi/10.1126/science.1189406); [Yi et al. 2010, Science](https://www.science.org/doi/10.1126/science.1190371)). These variants are associated with lower hemoglobin concentrations in Tibetans, avoiding the polycythemia (excess red blood cells) that causes altitude sickness in lowlanders. One *EPAS1* variant has an allele frequency of ~87% in Tibetans but only ~9% in Han Chinese. Remarkably, the Tibetan *EPAS1* haplotype was likely inherited from Denisovans (archaic hominins) through ancient admixture, representing **adaptive introgression**—the acquisition of beneficial alleles from another hominin species ([Huerta-Sánchez et al. 2014, Nature](https://www.nature.com/articles/nature13408)). This demonstrates how population structure, admixture, and selection can interact to facilitate rapid adaptation.
 
 ### Population-Specific Rare Variants
 
@@ -191,7 +193,7 @@ This is a striking finding. It tells us that humans are genetically very similar
 
 FST also varies across the genome. Some regions have low FST (similar across populations), while others have high FST (more differentiated). High-FST regions often point to local adaptation—selection acting differently in different environments. For example, genes involved in skin pigmentation show high FST between African and European populations because skin color adapted to different levels of UV radiation. The evolutionary drivers of population structure, continental FST partitioning, and local adaptation alleles are brought together in Figure 21-3.
 
-![Evolutionary drivers of population structure, FST partitioning, and local adaptation](../assets/figures/chapter21_fig1_population_structure_fst.png)
+![Evolutionary drivers of population structure, FST partitioning, and local adaptation](../assets/figures/ch21_fig03_population_structure_fst.png)
 
 **Figure 21-3. Evolutionary drivers of human population structure, FST partitioning, and local adaptation.** (a) Four evolutionary processes generating allele-frequency gradients across populations: geographic isolation and drift (out-of-Africa expansion ~60–100 kya), founder effects and bottlenecks (e.g., ~4,000 founders in Finland ~4 kya, contributing to 36 Finnish Disease Heritage disorders), admixture forming mosaic chromosomes, and local selection. (b) Left: fixation index (FST = 0.05–0.15) across major continental groups indicates that 85–95% of human genetic variation occurs within populations versus 5–15% between continental groups (plotted as exact chapter ranges without choosing an arbitrary split point). Right: three local adaptation examples from this chapter—*LCT* rs4988235 lactase persistence allele (Northern Europe 70–90% vs East Asia <10%), *EPAS1* altitude-adapted variant/haplotype (Tibetans ~87% vs Han Chinese ~9%), and *HBB* HbS malaria-resistance allele (malaria-endemic sub-Saharan Africa 10–20% vs nearly absent elsewhere).
 
@@ -199,11 +201,11 @@ FST also varies across the genome. Some regions have low FST (similar across pop
 
 ## Why Population Structure Matters
 
-Understanding population structure isn't just academic. It has real implications for genetics research and medicine.
+Understanding population structure carries direct practical consequences for genetics research and clinical medicine.
 
 ### Correcting Confounding in Association Studies
 
-This is the biggest practical concern. Imagine you're running a GWAS to find variants associated with type 2 diabetes. If your cases include more people of one ancestry than your controls, any variant that differs in frequency between ancestries will appear "associated" with diabetes—even if it has nothing to do with the disease. It's a false positive caused by population structure. 
+This is the biggest practical concern. Imagine you're running a GWAS to find variants associated with type 2 diabetes. If your cases include more people of one ancestry than your controls, any variant that differs in frequency between ancestries will appear "associated" with diabetes—even if it has nothing to do with the disease. It's a false positive caused by **population stratification**—ancestry-driven confounding between cases and controls. 
 
 Researchers include principal components (PCs) as covariates in their analysis to adjust for ancestry-related allele frequency differences. Without this correction, GWAS results would be full of spurious findings.
 
@@ -221,7 +223,7 @@ Genetic patterns reveal migration routes, admixture events, and ancient populati
 
 ### Improving Medical Genetics
 
-Allele frequencies determine which variants are likely pathogenic versus benign. A variant that's common in healthy individuals of one ancestry is probably benign, even if it's rare overall. Knowing population-specific background frequencies prevents false clinical interpretations.
+Allele frequencies determine which variants are likely pathogenic versus benign. A variant that's common in healthy individuals of one ancestry is probably benign, even if it is rare globally. Knowing population-specific background frequencies prevents false clinical interpretations.
 
 ### Ensuring Diversity in Research
 
@@ -231,20 +233,7 @@ Most early GWAS and sequencing studies focused on people of European ancestry. T
 
 ## Looking Ahead
 
-This chapter showed *how* populations differ and *why* those differences arose. But variants don't just vary in frequency—they travel together on chromosomes. Physical proximity on a chromosome creates correlations between variants that persist until recombination breaks them apart.
+Human genetic variation forms continuous geographic gradients shaped by evolutionary history rather than discrete biological races. Race is a social construct and ethnicity reflects cultural identity, whereas modern genetics analyzes probabilistic ancestry and populations defined by gene flow. Geographic isolation and drift, founder effects such as the Finnish Disease Heritage, population bottlenecks, admixture, and local adaptation—seen at *LCT*, *HBB* (HbS), and Tibetan *EPAS1*—all generate frequency differences across groups, yet continental fixation index values (FST = 0.05–0.15) confirm that 85–95% of human genetic variation resides within populations rather than between them. Dimensionality reduction with PCA and UMAP makes these gradients visible across millions of SNPs, lets researchers control population stratification in GWAS by including principal components as covariates, and underscores why multi-ancestry reference cohorts are essential for accurate clinical interpretation and equitable polygenic risk prediction.
 
-The next two chapters, **From Mendel to Morgan: Discovery of Linkage** (Chapter 22) and **Recombination, Linkage, and Haplotypes** (Chapter 23), will explore how genes refuse to assort independently when they're close together, how chromosome swaps during meiosis shuffle the genetic deck, and how these processes create haplotypes—blocks of variants inherited as units. We'll see how Morgan's century-old discovery of genetic linkage scales to modern genomics, revealing recombination hotspots and explaining why some gene pairs stay together through generations while others split apart.
+Beyond varying in frequency across populations, genetic variants also travel together physically along chromosomes until recombination separates them. The next two chapters—**From Mendel to Morgan: Discovery of Linkage** (Chapter 22) and **Recombination, Linkage, and Haplotypes** (Chapter 23)—trace how linked genes depart from independent assortment, how meiotic recombination shuffles alleles into haplotype blocks, and how Morgan's century-old insight scales to modern high-resolution recombination maps. Finally, **Data Types for Alleles and Populations** (Chapter 24) introduces **Variant Call Format (VCF)**, the standard digital structure that encodes genotypes, allele frequencies, and population summaries across biobank-scale cohorts.
 
-Then we'll learn how all this information—allele frequencies, population structure, haplotypes—is encoded in the universal language of genomics: **Variant Call Format (VCF)**. Understanding VCF files is essential for working with population-scale data and interpreting genomic variation in research and medicine.
-
-Population structure connects allele frequency (Chapter 20) to the physical architecture of chromosomes (Chapter 22) and the data formats that make modern genomics possible (Chapter 24). Together, these concepts form the foundation for understanding how genetic variation is organized, inherited, and distributed across humanity.
-
----
-
-## Key Takeaways
-
-- **Genetic variation is continuous, not racial**: Race is a social construct and ethnicity reflects cultural identity, whereas modern genetics focuses on biological ancestry (probabilistic genetic lineage) and populations defined by gene flow.
-- **Evolutionary history creates allele-frequency gradients**: Geographic isolation and drift, founder effects (such as the Finnish Disease Heritage), population bottlenecks, admixture, and local adaptation (*LCT* lactase persistence, *HBB* HbS malaria resistance, Tibetan *EPAS1* high-altitude adaptation) all shape population structure.
-- **Most human genetic variation lies within populations**: Continental fixation index values (FST = 0.05–0.15) show that 85–95% of genetic variation exists within populations rather than between them.
-- **Dimensionality reduction makes structure visible and controllable**: PCA and UMAP compress millions of SNPs into interpretable gradients (as seen in gnomAD), and including principal components as covariates prevents false positives from ancestry confounding in GWAS.
-- **Multi-ancestry genomics improves both accuracy and equity**: Knowing population-specific allele frequencies prevents false clinical interpretations and ensures polygenic scores and genomic medicine work accurately across diverse populations.

@@ -4,7 +4,7 @@ So far, we have been talking mainly about small changes in DNA—single-nucleoti
 
 Think of the genome as a book. SNVs are like single-letter typos: "cat" becomes "bat." But SVs? They are entire paragraphs being cut out, duplicated, flipped upside down, or moved to a different chapter. These large-scale changes can have dramatic effects on gene function, human genetic diversity, and disease risk.
 
-This chapter introduces SVs using insights from a massive study that analyzed 14,891 human genomes to create the gnomAD-SV reference—the most comprehensive catalog of structural variation to date ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)). We walk through what SVs are, how they are classified, where they occur in the genome, how they form, and what impact they have on health and evolution.
+This chapter introduces SVs using insights from a landmark short-read reference study that analyzed 14,891 human genomes to build gnomAD-SV ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)), complemented by newer long-read pedigree, tandem-repeat, and comparative great-ape pangenome studies. We examine what SVs are, how they are classified, where they occur in the genome, how they form, and what impact they have on health and evolution.
 
 ---
 
@@ -22,7 +22,7 @@ SVs can be grouped based on whether they change the total amount of DNA in the g
 
 ### Copy-Number-Altering SVs
 
-These variants change how much DNA you have:
+These variants—termed **copy-number variants (CNVs)** when they delete or duplicate genomic segments—change how much DNA you have:
 
 **Deletions (DEL)** remove a segment of DNA. If you delete part of a gene, you lose that genetic information, reducing gene dosage—the amount of protein that gene can make. For example, if a deletion removes one copy of a gene in a heterozygous individual, you are left with only one functional copy instead of two.
 
@@ -43,7 +43,7 @@ These variants rearrange DNA without changing the total amount:
 
 **Inversions (INV)** flip a DNA segment 180 degrees. The same bases are there, but they are now in reverse orientation. Imagine reading a sentence backwards—the letters are all present, but the meaning changes.
 
-**Translocations (CTX)** swap DNA segments between different chromosomes. You are not losing or gaining DNA overall; it is just being moved around. You may also see the abbreviation BND, which stands for "breakend." In gnomAD-SV it marks a single breakpoint whose full rearrangement could not be worked out, and these were left out of the analysis.
+**Translocations (CTX)** swap DNA segments between different chromosomes. You are not losing or gaining total DNA; it is just being moved around. You may also see the abbreviation BND, which stands for "breakend." In gnomAD-SV it marks a single breakpoint whose full rearrangement could not be worked out, and these were left out of the analysis.
 
 **Complex SVs** involve multiple types of rearrangements happening together. For example, you might have an inversion flanked by copy-number changes, or **chromothripsis**—a catastrophic event where a chromosome shatters and gets pieced back together in a chaotic way. Depending on how the pieces reassemble, these can be copy-number-neutral or copy-number-altering (Figure 13-1).
 
@@ -89,7 +89,7 @@ When a **principal component analysis (PCA)** was performed on 15,395 common SVs
 
 How do these large-scale rearrangements actually happen? Five major molecular mechanisms—**non-allelic homologous recombination (NAHR)**, **non-homologous end joining (NHEJ)**, **mobile element insertion (MEI)**, **fork stalling and template switching (FoSTeS)**, and **chromothripsis**—generate SVs, each leaving characteristic signatures in the genome (Figure 13-2).
 
-![Five major molecular mechanisms generating structural variants in human genomes](../assets/figures/chapter13_sv_mechanisms_v2.png)
+![Five major molecular mechanisms generating structural variants in human genomes](../assets/figures/ch13_fig02_sv_mechanisms.png)
 
 **Figure 13-2. Five major mechanisms generate structural variants in human genomes.** Panel colors identify each mechanism only and carry no quantitative scale. (a) Non-allelic homologous recombination (NAHR; teal) occurs when similar repeats flanking a region misalign during meiosis, producing a duplication (2×) on one chromosome and a deletion (0×) on the other. (b) Non-homologous end joining (NHEJ; amber) directly ligates double-strand breaks without a homologous template (blunt or 1–10 bp microhomology junctions), introducing small indels or joining different chromosomes into translocations. (c) Mobile element insertion (MEI; cyan) uses copy-and-paste retrotransposition (DNA → RNA → reverse-transcribed DNA inserted at a new locus), generating flanking target-site duplications (TSD, 2–20 bp) and characteristic size peaks for Alu (~300 bp), SVA (~2,100 bp), and LINE1 (~6,000 bp). (d) Fork stalling and template switching (FoSTeS; navy) occurs when a stalled replication fork switches to another fork or template via microhomology and back, producing complex rearrangements. (e) Chromothripsis (coral) shatters a chromosome into fragments followed by chaotic reassembly with lost pieces and clustered breakpoints—rare in healthy individuals but common in cancer.
 
@@ -99,9 +99,9 @@ During meiosis—the cell division that produces sperm and eggs—chromosomes pa
 
 But sometimes things go wrong. If two repetitive sequences that aren't actually at the same position—say, two Alu elements separated by thousands of base pairs—mistakenly pair up, recombination between them produces a deletion on one chromosome and a duplication on the other. This is **non-allelic homologous recombination (NAHR)**: homologous sequences that shouldn't recombine do anyway, because they are similar enough to trick the cellular machinery.
 
-NAHR happens most often in regions with **segmental duplications**—large blocks of highly similar sequence scattered throughout the genome. The breakpoints (where the DNA breaks and rejoins) fall within these homologous regions, and the resulting SVs are typically deletions, duplications, or inversions.
+NAHR happens most often in regions with **segmental duplications**—large blocks of highly similar sequence scattered throughout the genome. The breakpoints (where the DNA breaks and rejoins) fall within these homologous regions, and the resulting SVs are typically deletions, duplications, or inversions. For example, phased long-read assemblies across the CEPH 1463 pedigree directly captured an ectopic NAHR exchange between acrocentric chromosomes 13 and 21 across a shared 630 kb segmental duplication ([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)). Yet the same four-generation pedigree delivered an important surprise for single-copy regions of the genome: **none of the 27 euchromatic *de novo* structural variants (0 of 27) coincided with meiotic crossovers** ([Porubsky et al. 2025, Nature](https://doi.org/10.1038/s41586-025-08922-2)). While NAHR remains a central mechanism inside segmental duplications, many newly arising euchromatic structural variants instead originate through non-crossover repair, mobile elements, or replication-based mechanisms.
 
-The animation below follows one such event. Two nearly identical repeats lie on either side of gene A. When the chromosomes slip, repeat 2 of one chromosome pairs with repeat 1 of the other, and a crossover takes place inside the paired repeats. One chromosome ends up with two copies of gene A, and the other has none.
+This animation follows one misaligned crossover event. Two nearly identical repeats lie on either side of gene A. When the chromosomes slip, repeat 2 of one chromosome pairs with repeat 1 of the other, and a crossover takes place inside the paired repeats. One chromosome ends up with two copies of gene A, and the other has none.
 
 <iframe src="../assets/animations/misaligned-crossover.html" title="How a misaligned crossover makes a deletion and a duplication" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
 
@@ -129,7 +129,7 @@ The result is a copy-number gain—you have inserted new DNA that wasn't there b
 
 Mobile element insertions are common—we each carry hundreds of them—and they are constantly creating new genetic variation. The distinctive size peaks in the SV distribution we saw earlier come directly from these insertions.
 
-The animation below shows how an Alu element copies itself and where the target-site duplication comes from. The original Alu stays in place, and only its RNA copy travels. At the new site, the two DNA strands are cut a few bases apart. Reverse transcriptase builds the new DNA on the cut end, and when the single-stranded gaps are filled, the bases between the two cuts appear on both sides of the insertion.
+This animation shows how an Alu element copies itself and where the target-site duplication comes from. The original Alu stays in place, and only its RNA copy travels. At the new site, the two DNA strands are cut a few bases apart. Reverse transcriptase builds the new DNA on the cut end, and when the single-stranded gaps are filled, the bases between the two cuts appear on both sides of the insertion.
 
 <iframe src="../assets/animations/retrotransposon-insertion.html" title="How an Alu element copies itself into a new place" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
 
@@ -143,7 +143,7 @@ DNA replication isn't always smooth. Sometimes the replication fork—the Y-shap
 
 If the machinery switches to the wrong template or switches multiple times, the result is a complex SV with multiple breakpoints and rearrangements. These can be copy-number-neutral (like inversions) or copy-number-altering (like duplications), and they tend to occur in **fragile sites**—regions of the genome that are prone to replication stress.
 
-The animation below follows the end of one new strand. Copying stops at damage in segment 4. The free end moves to another fork, where a few matching bases are enough to hold it, and copies segment 11. It then switches back and continues from segment 5. The finished strand reads 1, 2, 3, 11, 5, 6, so a single event has produced both a deletion and a duplication.
+This animation follows the end of one new strand. Copying stops at damage in segment 4. The free end moves to another fork, where a few matching bases are enough to hold it, and copies segment 11. It then switches back and continues from segment 5. The finished strand reads 1, 2, 3, 11, 5, 6, so a single event has produced both a deletion and a duplication.
 
 <iframe src="../assets/animations/template-switching.html" title="How a stalled replication fork switches templates" loading="lazy" style="display:block;width:100%;height:579px;margin:1.5em 0 1em;border:0">
 
@@ -157,7 +157,7 @@ The animation below follows the end of one new strand. Copying stops at damage i
 
 Chromothripsis is rare in healthy individuals but more common in cancer, where it can drive tumor evolution by disrupting multiple genes at once. When it does occur, it leaves a distinctive signature: many breakpoints concentrated in a small genomic region, with evidence of chaotic reassembly.
 
-The animation below shows one region of a chromosome breaking into 24 pieces. The pieces are joined end to end in a scrambled order. Some are flipped, and six are never rejoined and are lost. The ribbons at the end trace each piece from its old position to its new one: the breakpoints crowd into one region, while the rest of the chromosome is unchanged.
+This animation shows one region of a chromosome breaking into 24 pieces. The pieces are joined end to end in a scrambled order. Some are flipped, and six are never rejoined and are lost. The ribbons at the end trace each piece from its old position to its new one: the breakpoints crowd into one region, while the rest of the chromosome is unchanged.
 
 <iframe src="../assets/animations/chromosome-shattering.html" title="Chromothripsis: a chromosome shatters and is rejoined in the wrong order" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
 
@@ -195,9 +195,16 @@ Interestingly, the pattern mirrors what we see with SNVs: genes that are intoler
 
 ---
 
-## Key Takeaways
-- **Structural variants span large genomic rearrangements**: Defined as changes ≥50 bp (extending to megabases), SVs encompass copy-number-altering events (deletions, duplications, insertions, multiallelic copy-number variants) and copy-number-neutral rearrangements (inversions, translocations, complex SVs).
-- **Every genome carries thousands of SVs, mostly rare**: Across 14,237 diverse genomes in gnomAD-SV (433,371 sites), each individual carries a median of 7,439 SVs; 49.8% are singletons, ancestry structure separates populations in PCA, and size peaks at ~300 bp, ~2,100 bp, and ~6,000 bp reflect Alu, SVA, and LINE1 mobile element insertions.
-- **Five molecular mechanisms generate SVs**: Non-allelic homologous recombination (NAHR) between flanking repeats, non-homologous end joining (NHEJ) at double-strand breaks, copy-and-paste mobile element insertion (MEI) creating target-site duplications, replication fork stalling and template switching (FoSTeS), and catastrophic chromosome shattering (chromothripsis).
-- **SVs drive a major share of functional disruption**: SVs account for 25–29% of rare protein-truncating events per genome, altering gene dosage through deletions and duplications or disrupting coding and regulatory context through inversions and translocations.
-- **Purifying selection mirrors SNV constraint**: Protein-truncating SVs face the strongest purifying selection (highest adjusted proportion of singletons), non-coding SVs experience milder selection, and genes constrained against SNVs (high pLI / low LOEUF) are also depleted for rare deletions and whole-gene duplications.
+## Long-Read Frontiers: Tandem Repeats and Great-Ape Pangenomes
+
+Short-read catalogs such as gnomAD-SV revealed the global scale and selective constraints of structural variation across 14,237 genomes, yet short reads break down inside repetitive loci where structural mutations occur most rapidly. Long-read pangenome assemblies now illuminate both rapidly mutating repeats within human populations and the deep evolutionary contrast between human SVs and those of our closest primate relatives.
+
+### Population-Scale Tandem Repeat Dynamics (TRCompDB)
+
+A **tandem repeat** is a stretch of DNA in which a short sequence motif repeats head-to-tail—spanning simple microsatellites to kilobase-scale variable-number tandem repeats. Using population-scale long-read assemblies from the Human Pangenome Reference Consortium (HPRC) and the Human Genome Structural Variation Consortium (HGSVC), [Gu et al. 2026, bioRxiv](https://doi.org/10.1101/2024.08.07.607105) assembled **TRCompDB**, cataloging **4.42 million non-centromeric tandem repeats** on GRCh38 (covering 4.2% of the human genome, and 4.16 million loci on T2T-CHM13). Earlier methods scored tandem repeats solely by total allele length, treating two alleles of identical length as identical variants. By resolving the exact **motif composition** inside every repeat tract, TRCompDB lifted observed heterozygosity **2.4-fold** over length-only calls and estimated locus-specific mutation rates across 4.04 million autosomal repeat loci.
+
+### Evolutionary Impact in the Great-Ape Pan-Pangenome
+
+Comparing human structural variation directly against our closest evolutionary relatives shows why large rearrangements carry disproportionate functional weight. By uniting 58 haplotype-resolved assemblies from 24 chimpanzees and 5 bonobos alongside 47 HPRC human genomes into a comparative **Pan-pangenome**, [Rocha et al. 2026, bioRxiv](https://doi.org/10.64898/2026.06.06.730619) found that structural variants are **170–260-fold more likely than SNVs** to cause high-impact functional changes. Equally revealing, human disease-associated tandem repeat loci are uniquely expanded in humans compared with chimpanzees. Because longer repeat tracts become increasingly prone to replication slippage across generations, this human-specific expansion helps explain the molecular basis of clinical **anticipation**—the phenomenon in which repeat-expansion disorders appear at earlier ages or with greater severity in successive generations.
+
+Across copy-number-altering events (deletions, duplications, insertions, and multiallelic CNVs), copy-number-neutral rearrangements (inversions, translocations, and complex SVs), and millions of polymorphic tandem repeats, large-scale variation shapes a major share of human genetic architecture. Each human genome carries thousands of mostly rare structural rearrangements generated by NAHR, NHEJ, mobile element insertion, FoSTeS, and chromothripsis; SVs account for 25–29% of rare protein-truncating events per genome, face purifying selection closely tracking SNV gene constraint (pLI and LOEUF), and exhibit dramatically higher per-variant functional impact than point mutations. With Part 2 complete, we have traced how single-gene Mendelian variants—from one-letter SNVs to megabase deletions—arise, segregate, and disrupt biology. Most common human traits and diseases, however, are not governed by a single broken gene; Part 3 turns to polygenic genetics and the complex traits shaped by thousands of variants acting together.

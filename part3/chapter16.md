@@ -42,7 +42,7 @@ Let's unpack each component:
 
 **VD (Dominance variance)** captures the extra variation that comes from dominance—when having one copy of an allele (AB) produces an effect that's not simply halfway between AA and BB. We saw in the last section that dominance effects are rare and weak in most traits. They contribute a bit of variance, but it's usually small.
 
-**VI (Epistatic, or interaction, variance)** refers to gene-gene interactions—when the effect of one gene depends on which alleles you have at another gene. Epistasis definitely exists, but at the population level, it explains very little of the variance in most traits. Fisher recognized this early on.
+**VI (Epistatic, or interaction, variance)** refers to gene–gene interactions (**epistasis**)—when the effect of one gene depends on which alleles you have at another gene. Epistasis definitely exists, but at the population level, it explains very little of the variance in most traits. Fisher recognized this early on.
 
 **VEnvironment** is everything non-genetic. Nutrition, lifestyle, chance events during development—all the factors that make you different from someone else even if you have identical genomes. For height, environment includes childhood nutrition, illnesses, and other factors that affect bone growth.
 
@@ -61,7 +61,7 @@ Let's use height again. Imagine you have an allele called B that increases heigh
 
 Notice that the effect is linear. Each B allele adds exactly 0.5 cm, regardless of how many you already have. There's no dominance—AB is exactly halfway between AA and BB.
 
-Fisher knew this was a simplification. Dominance and epistasis do exist. But at the population level, their contributions to overall variance are small. The no-dominance assumption captures most of what's going on, which is why it's still used in many genetic models today.
+Fisher knew this was a simplification. Dominance and epistasis do exist. But at the population level, their contributions to total population variance are small. The no-dominance assumption captures most of what's going on, which is why it's still used in many genetic models today.
 
 ---
 
@@ -79,7 +79,7 @@ Let me illustrate with an example. Imagine you plant 100 seeds from the same pla
 
 In Field A, the plants grow to different heights—some are 150 cm, others are 180 cm. Because all the plants get the same excellent conditions, most of that variation is due to genetic differences between seeds. You'd calculate a high heritability—say, h² = 0.80.
 
-In Field B, the plants also vary in height, but they're all shorter overall—maybe 100 to 130 cm. Again, because they all experience the same poor conditions, most of the variation within Field B is genetic. You'd calculate a similar h² = 0.80.
+In Field B, the plants also vary in height, but they're all shorter on average—maybe 100 to 130 cm. Again, because they all experience the same poor conditions, most of the variation within Field B is genetic. You'd calculate a similar h² = 0.80.
 
 Now here's the key insight: even though heritability is high in both fields, the **difference between the two fields is entirely environmental** (Figure 16-1(a)). The plants in Field A aren't genetically superior—they just had better soil. Heritability tells you nothing about why Field A plants are taller on average. It only tells you why plants within each field differ from each other.
 
@@ -171,7 +171,7 @@ For height, heritability based on common SNPs comes out to about **h² ≈ 0.48*
 
 Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate (Figure 16-1(b)).
 
-![Environmental dependence of heritability and methods for estimating it](../assets/figures/chapter16_fig1_two_fields_and_estimation.png)
+![Environmental dependence of heritability and methods for estimating it](../assets/figures/ch16_fig01_two_fields_and_estimation.png)
 
 **Figure 16-1. Environmental dependence of heritability and kinship versus SNP-based estimation.** (a) Schematic two-fields thought experiment: planting identical seed varieties (100 seeds per field) in poor soil (Field B, 100–130 cm, navy) versus rich soil (Field A, 150–180 cm, teal) can yield high within-field heritability (h² = 0.80) in both fields even though the height difference between the two fields is entirely environmental. (b) Top: kinship-based estimation compares phenotypic covariance across relatives sharing different proportions of DNA (MZ twins ~100%, DZ twins and full siblings ~50%, first cousins ~12.5%; height twin h² ≈ 0.80, which also requires accounting for shared household environment). Bottom: unrelated-sample methods (GREML comparing pairwise SNP similarity across tens of thousands of people, or LDSC using GWAS summary statistics) estimate common-SNP height heritability at h² ≈ 0.48, rising to h² ≈ 0.68 when rarer variants from whole-genome sequencing are included (Wainschtein et al. 2022).
 
@@ -205,9 +205,9 @@ Let's look at a few examples:
 
 **Blood pressure** has an h² of about 0.25, also relatively low. Diet, stress, physical activity, and medication all have large effects. Genetic differences contribute, but environment is a major player.
 
-Here's the key takeaway: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (Figure 16-2).
+This points to a central principle: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (Figure 16-2).
 
-![Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/chapter16_fig2_variance_heritability.png)
+![Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/ch16_fig02_variance_heritability.png)
 
 **Figure 16-2. Fisher's polygenic model, variance partitioning, and heritability across human traits.** (a) Top: Fisher (1918) unified Mendelian inheritance with continuous variation by showing that combining many discrete additive loci (illustrated with a single locus adding +0.5 cm per B allele across thousands of variants such as the 12,111 height SNPs) produces a smooth bell-shaped phenotype distribution. Bottom: schematic partitioning of total phenotypic variance (VP = VA + VD + VI + VEnvironment, where VI denotes epistatic interaction variance) into narrow-sense heritability (h² = VA / VP) and broad-sense heritability (H² = [VA + VD + VI] / VP). (b) Chapter heritability estimates across traits: height from twin studies (0.80), whole-genome sequencing including rarer variants (0.68, with low-LD variants at MAF < 10% contributing ~0.31), and common SNPs (0.48), compared with BMI (~0.30) and blood pressure (~0.25).
 
@@ -231,25 +231,8 @@ As noted in a 2019 review, Fisher's 1918 framework still guides how we study gen
 
 ## Putting It All Together
 
-Let's recap what we've learned about heritability:
+Fisher unified Mendelian genetics with continuous trait variation back in 1918, showing that many genes with small additive effects can generate the smooth distributions observed in traits like height and founding quantitative genetics. By partitioning total phenotypic variance into additive (VA), dominance (VD), epistatic (VI), and environmental (VEnvironment) components, his framework separates **narrow-sense heritability** (h² = VA / VP)—the additive fraction driving parent–offspring resemblance and evolutionary response—from **broad-sense heritability** (H² = [VA + VD + VI] / VP), which combines all genetic variance components.
 
-Fisher unified Mendelian genetics with continuous trait variation back in 1918. He showed that many genes, each with small additive effects, could produce the smooth variation we see in traits like height. His insight gave birth to quantitative genetics.
+Across all of these formulations, **heritability (h²)** remains a population-specific and environment-specific statistic, never a measure of individual genetic destiny. An h² of 0.68 for height means 68% of the differences among people in a given population stem from genetic differences, not that 68% of one person's height is genetic. Every individual's stature is 100% the product of genes and environment acting together, and shifting environmental variance—such as widening or narrowing access to childhood nutrition—changes h² markedly even when the underlying genotypes remain unchanged.
 
-Phenotypic variance can be partitioned into components: **Additive (VA)** + **Dominance (VD)** + **Epistatic (VI)** + **Environment (VEnvironment)**. Additive variance drives most heritability and evolutionary response. Dominance and epistasis exist, but they explain little variance at the population level.
-
-**Heritability (h²)** measures variation within a population, not genetic "determination" of individuals. An h² of 0.68 for height means 68% of the differences among people come from genetic differences, not that your height is 68% genetic. Your height is 100% the product of genes and environment working together.
-
-Heritability depends on environmental conditions and can change over time. If nutrition improves and everyone gets adequate food, environmental variance shrinks, and heritability can appear to increase—even though genes haven't changed. Heritability is a snapshot of a specific population in a specific environment.
-
-We estimate heritability through **covariance** between relatives. Twin studies compare identical and fraternal twins. SNP-based studies measure genetic similarity directly. Both approaches confirm that traits like height have substantial genetic influence, while traits like BMI and blood pressure show stronger environmental effects.
-
-Fisher's model still underlies modern GWAS and polygenic prediction. More than 100 years later, his framework remains the foundation for understanding complex traits. The details have gotten more sophisticated—we can now identify specific SNPs and measure their effects—but the basic model is Fisher's.
-
----
-
-## Key Takeaways
-
-- Fisher's 1918 polygenic model reconciled Mendelian inheritance with continuous variation by partitioning total phenotypic variance into additive (VA), dominance (VD), epistatic (VI), and environmental (VEnvironment) components.
-- Narrow-sense heritability (h² = VA / VP) captures the additive fraction that drives parent–offspring resemblance and evolutionary response, whereas broad-sense heritability (H² = [VA + VD + VI] / VP) includes all genetic variance components.
-- Heritability is a population-specific and environment-specific statistic—not a measure of individual genetic destiny—and can change markedly when environmental variance changes even if genes stay identical.
-- Kinship designs (such as twin studies) and unrelated-sample genomic methods (GREML and LDSC) estimate heritability from genetic similarity; for human height, common SNPs capture h² ≈ 0.48, rising to h² ≈ 0.68 when rarer variants from whole-genome sequencing are included.
+Kinship designs such as twin studies and unrelated-sample genomic methods (GREML and LDSC) estimate these variance components from genetic similarity. For human height, common SNPs capture h² ≈ 0.48, rising to h² ≈ 0.68 when rarer variants from whole-genome sequencing are included, while traits such as BMI (~0.30) and blood pressure (~0.25) reflect larger environmental contributions. More than a century later, Fisher's variance-partitioning logic still anchors GWAS, polygenic prediction, and causal inference in observational studies—the focus of Chapter 17, where partitioning variance across biological and familial layers separates true environmental causes from hidden confounding.

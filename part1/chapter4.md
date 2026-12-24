@@ -12,7 +12,7 @@ Here's why a single reference is problematic:
 
 The solution? Don't use just one reference genome—use many (Figure 4-1).
 
-![Alignment of diverse genomes to a single linear reference versus a multi-haplotype pangenome](../assets/figures/figure4-1_single_vs_multiple_reference_v2.png)
+![Alignment of diverse genomes to a single linear reference versus a multi-haplotype pangenome](../assets/figures/ch04_fig01_single_vs_multiple_reference.png)
 
 **Figure 4-1. Why a single reference genome is not enough.** (a) When genomes from diverse individuals are aligned to a single linear reference (GRCh38), population variants appear as mismatches, unmapped deletion gaps, or unplaced insertions. (b) When a pangenome provides multiple ancestry-diverse reference haplotypes (4 representative haplotypes A–D of 94 HPRC haplotypes shown schematically), each individual aligns closely to a matching reference with only minor private variant ticks remaining.
 
@@ -24,7 +24,7 @@ A **pangenome** is a collection of multiple complete, high-quality genome sequen
 
 **The textbook analogy**: If a single reference genome is like having one textbook, a pangenome is like having a library. Different books might explain the same concept in different ways, include different examples, or contain chapters the others don't have. By consulting multiple books, you get a more complete understanding (Figure 4-2).
 
-![Single linear reference backbone compared with a branching pangenome variation graph](../assets/figures/figure4-2_linear_vs_pangenome_graph_v2.png)
+![Single linear reference backbone compared with a branching pangenome variation graph](../assets/figures/ch04_fig02_linear_vs_pangenome_graph.png)
 
 **Figure 4-2. Linear reference vs pangenome graph.** (a) A single linear reference (GRCh38, corresponding to Haplotype 1) forces SNPs, insertions, and deletions to be encoded as deviations outside one backbone. (b) A pangenome variation graph aligns identical regions into shared sequence nodes and branches cleanly at each variant coordinate (SNP bubble, insertion loop, and deletion bypass) while preserving continuous paths for all three haplotypes.
 
@@ -45,7 +45,7 @@ In 2023, the **Human Pangenome Reference Consortium (HPRC)** released the first 
 - **Asian populations**: 13% (Chinese, Vietnamese, Punjabi)
 - **European ancestry**: 2% (one Ashkenazi Jewish individual)
 
-Because humans are diploid (we have two copies of each chromosome—one from each parent), these 47 individuals provide **94 haplotypes**—94 distinct chromosome sequences (Figure 4-3(a)).
+Because humans are diploid (we have two copies of each chromosome—one from each parent), these 47 individuals provide 94 **haplotypes**—94 distinct chromosome sequences (Figure 4-3(a)).
 
 ![Genetic diversity and ancestry composition of the 47 individuals in the HPRC draft pangenome](../assets/figures/Liao2023-Nature-Figure1.png)
 
@@ -57,20 +57,20 @@ Because humans are diploid (we have two copies of each chromosome—one from eac
 
 The draft human pangenome expanded our view across four major classes of human genetic variation (Figure 4-4).
 
-![Four classes of human genetic variation captured more accurately by the HPRC draft pangenome](../assets/figures/figure4-4_pangenome_variation_types_v2.png)
+![Four classes of human genetic variation captured more accurately by the HPRC draft pangenome](../assets/figures/ch04_fig04_pangenome_variation_types.png)
 
 **Figure 4-4. Types of variation revealed by the pangenome.** The HPRC draft pangenome (94 haplotypes) improves detection across four major classes of human genetic variation: (a) single-nucleotide variants (SNPs; 34% fewer small-variant errors); (b) structural variants including insertions, deletions, and inversions (~90 Mb of new structural-variant sequence and 104% more structural variants detected per haplotype); (c) gene copy-number variation (1,115 variable gene duplications such as *AMY1*, shown with 2, 3, and 4 copies); and (d) population-specific sequences (shared blocks B1–B2 alongside group-specific blocks B3–B5). Structural variants account for ~90 Mb of the ~119 Mb of sequence beyond GRCh38.
 
 ### We Were Missing a Lot of DNA
 
-When the HPRC team assembled these 47 genomes, they made a striking discovery: collectively, these genomes contain about **119 million base pairs** of DNA sequence that isn't in the GRCh38 reference genome at all. That's roughly **4% more DNA** than the single reference showed us.
+When the HPRC team assembled these 47 genomes, they uncovered a major gap: collectively, these genomes contain about **119 million base pairs** of DNA sequence that isn't in the GRCh38 reference genome at all. That's roughly **4% more DNA** than the single reference showed us.
 
 This "missing" DNA isn't junk—it includes:
 - **Gene sequences**: Complete genes that were missing from GRCh38
 - **Regulatory regions**: DNA that controls when and where genes are turned on
 - **Structural variants**: Large insertions, deletions, or rearrangements
 
-About **90 million base pairs** of this new sequence comes from structural variants—regions where different people have different DNA structures, not just different letters in the same sequence.
+About **90 million base pairs** of this new sequence comes from structural variants—regions where different people differ in DNA structure rather than solely in single letters along the same sequence.
 
 ### Genes Come in Different Copy Numbers
 
@@ -84,7 +84,7 @@ One of the most important findings was the discovery of **1,115 gene duplication
 
 **Starch digestion**: The *AMY1* gene makes an enzyme that breaks down starch. People whose ancestors ate starch-rich diets tend to have more *AMY1* copies (up to 15+), helping them digest starches more efficiently. People from populations that historically ate less starch might have only 2–4 copies.
 
-**Immune response**: Many immune system genes show copy-number variation. Having more copies might provide better protection against certain infections, while having fewer copies might reduce the risk of autoimmune diseases.
+**Immune response**: Many immune system genes show **copy-number variation**. Having more copies might provide better protection against certain infections, while having fewer copies might reduce the risk of autoimmune diseases.
 
 **Drug metabolism**: Genes that break down medications can vary in copy number. This affects how quickly drugs are cleared from your body—crucial for determining the right dose.
 
@@ -99,7 +99,7 @@ Structural variants are large changes in DNA structure:
 - **Inversions**: A DNA segment is flipped backwards
 
 These are important because:
-- **Many diseases are caused by structural variants**, not just single-letter changes
+- **Many diseases arise from structural variants** alongside single-letter changes
 - **Structural variants affect more DNA** than all SNPs combined
 - **They're harder to detect** with a single reference
 
@@ -156,9 +156,9 @@ The animation below shows the idea behind phasing. Long reads from the two copie
 
 **Before (single reference)**: A patient of African ancestry is found to have a 50 kb deletion in a gene. The clinical report flags it as "likely pathogenic" because it differs from GRCh38.
 
-**With pangenome**: The same deletion is found in 30% of the African haplotypes in the pangenome. It's reclassified as "benign variant, common in African populations." The patient is spared unnecessary worry and invasive testing (Figure 4-6).
+**With pangenome**: The same deletion is found in 30% of the African haplotypes in the pangenome. It's reclassified as "benign variant, common in African populations," illustrating how diverse references directly counter **reference bias** and spare the patient unnecessary worry and invasive testing (Figure 4-6).
 
-![Clinical reclassification of a 50 kb deletion using the HPRC pangenome compared with GRCh38](../assets/figures/figure4-6_reference_bias_reduction_v2.png)
+![Clinical reclassification of a 50 kb deletion using the HPRC pangenome compared with GRCh38](../assets/figures/ch04_fig06_reference_bias_reduction.png)
 
 **Figure 4-6. From reference bias to equitable genomics.** Clinical interpretation of a 50 kb deletion carried by an African-ancestry patient. (a) Compared only against a single linear reference (GRCh38), the absent segment is flagged as "likely pathogenic" due to reference bias. (b) Compared against the 94-haplotype HPRC pangenome (51% African, 34% American, 13% Asian, 2% European ancestry), the same deletion is observed in 30% of African haplotypes and reclassified as a benign population variant.
 
@@ -208,16 +208,37 @@ Additionally, other species are getting pangenomes:
 
 ---
 
+## Scaling Up in 2026: Population-Scale and Cross-Species Pangenomes
+
+By 2026, human pangenomics moved beyond its 47-individual proof of concept along three complementary fronts: scaling assembly breadth to more than a thousand individuals, lifting assembly completeness across clinically challenging loci, and extending variation graphs across our closest primate relatives.
+
+### Population-Scale Breadth: The 1000 Chinese Pangenome
+
+One central question after the 2023 HPRC draft was how much human sequence diversity remained hidden once sample sizes climbed past a few dozen genomes. The **1000 Chinese Pangenome (1KCP)** answered that question by scaling diploid-assembly pangenomics to **1,116 diploid assemblies** (2,232 haploid genomes) using **pangenome-informed genome assembly (PIGA)** ([Wang et al. 2026, Nature](https://doi.org/10.1038/s41586-026-10315-y)). Together, these assemblies form a **3.74 Gb** pangenome graph containing **405.3 Mb** of non-reference sequence absent from both GRCh38 and T2T-CHM13—including 277.5 Mb absent from the earlier HPRC and Chinese Pangenome Consortium graphs. Even more importantly for functional genomics, 1KCP uncovered **0.86 million nested variants** embedded directly inside those non-reference segments and demonstrated pan-variant *cis*-expression quantitative trait locus (*cis*-eQTL) colocalization with BioBank Japan genome-wide association studies (GWAS), linking previously invisible population sequence directly to gene expression and complex-trait biology.
+
+### Near-Complete Clinical Resolution: The Japanese Pangenome
+
+Alongside broader population sampling, long-read assembly quality in medically complex regions advanced sharply. A **Japanese near-complete pangenome** assembled **20 near-complete Japanese haplotypes** by combining PacBio HiFi reads, ultra-long Oxford Nanopore reads (>100 kb), and Omni-C chromatin conformation data, reaching contig NG50 values above 100 Mb and base accuracy exceeding QV 60 ([Suzuki et al. 2026, Nature Communications](https://doi.org/10.1038/s41467-026-73461-x)). That jump in contiguity lifted complete reconstruction across **30 medically important complex regions** from **52.8%** in HPRC Year-1 assemblies to **91.2%**. Clinically, this level of completion resolved novel immune-receptor *KIR* haplotypes, three-copy *SMN1*/*SMN2* haplotypes relevant to spinal muscular atrophy, and interlocus gene conversion events that routinely confound short-read diagnostic pipelines.
+
+### Evolutionary Context: A Great-Ape Pan-Pangenome
+
+Pangenome graphs have also begun bridging human diversity with primate evolution. A comparative **great-ape pan-pangenome** combined **58 haplotype-resolved assemblies** from 24 chimpanzees and 5 bonobos alongside the 47 HPRC human genomes ([Rocha et al. 2026, bioRxiv](https://doi.org/10.64898/2026.06.06.730619)). Placed in a shared variation graph, structural variants proved **170–260-fold more likely** than single-nucleotide variants (SNVs) to carry high functional impact, and tandem repeat loci linked to human neurological and developmental diseases stood out as uniquely expanded in humans relative to chimpanzees. Comparing multi-haplotype graphs across species thus pinpoints which structural differences reflect benign polymorphism and which represent lineage-specific genomic innovations or vulnerabilities.
+
+---
+
 ## Comparing Genome References: The Evolution
 
-Let's see how genome references have evolved:
+The progression from a single mosaic linear reference to population-scale pangenome graphs reflects an expanding effort to capture both complete chromosome architecture and global diversity (Table 4-1).
+
+**Table 4-1. Evolution of human reference genomes from single linear assemblies to population-scale pangenomes.**
 
 | **Reference** | **Year** | **Coverage** | **Key Achievement** | **Main Limitation** |
 |---------------|----------|--------------|---------------------|---------------------|
 | **GRCh38** | 2013 | ~95% | Most widely used; established standard for clinical and research genomics | ~151 Mb of gaps; represents a mosaic of several individuals, with about 73% from one person of African American ancestry; reference bias in diverse populations |
 | **T2T-CHM13** | 2022 | 100% | First complete genome; no gaps; resolved all centromeres, telomeres, and rDNA arrays | Single genome source; doesn't capture human diversity |
 | **HPRC Pangenome (draft)** | 2023 | >99% per haplotype | 94 haplotypes from diverse populations; captures structural variants; reduces reference bias | Some gaps in most repetitive regions; 47 individuals (goal: 350) |
-| **HPRC Pangenome (future)** | ~2026–2027 | >99% per haplotype | 700 haplotypes; comprehensive diversity; improved tools for clinical use | Most repetitive regions may remain challenging to compare |
+| **Population-scale pangenomes (1KCP; Japanese near-complete)** | 2026 | >99% per haplotype; 91.2% across 30 complex medical loci | Scaled to 1,116 diploid assemblies (3.74 Gb, 405.3 Mb non-reference sequence, 0.86 million nested variants) and resolved complex *KIR* and *SMN1*/*SMN2* haplotypes | Cross-graph coordinate harmonization and clinical pipeline adoption remain ongoing |
+| **HPRC Pangenome (expanded)** | ~2026–2027 | >99% per haplotype | 700 haplotypes; comprehensive global diversity; improved tools for clinical use | Most repetitive regions may remain challenging to compare |
 
 ---
 
@@ -246,36 +267,16 @@ If you pursue research or medicine involving genetics, understanding these refer
 
 **For researchers**: The pangenome enables more accurate studies of genetic variation, disease associations, and trait evolution across diverse populations.
 
-**For clinicians**: As genome sequencing becomes routine in medicine, using references that capture diversity ensures accurate diagnoses and personalized treatments for all patients, not just those of European ancestry.
+**For clinicians**: As genome sequencing becomes routine in medicine, using references that capture diversity ensures accurate diagnoses and personalized treatments across all ancestries rather than favoring European-ancestry cohorts.
 
 **For equity**: Using diverse references helps ensure that genomic medicine benefits everyone. Historically, genetic research has focused on populations of European ancestry, creating disparities in the quality of genetic medicine available to other populations. The pangenome is a step toward fixing this inequity.
 
-**For understanding humanity**: The pangenome shows us how humans are similar and different at the most fundamental level—our DNA. It's not just about medicine; it's about understanding what makes us human and how we adapt to different environments.
+**For understanding humanity**: Beyond clinical medicine, pangenomes reveal how humans share a common genomic blueprint while differing across environments and evolutionary history.
 
 ---
 
 ## Putting It All Together: One Map to Many Maps
 
-The journey from single reference to pangenome represents a fundamental shift in how we think about genomes:
+The shift from a single linear reference to pangenome variation graphs marks a lasting change in how genetics represents human genomes. GRCh38 established a shared coordinate backbone despite ~151 Mb of gaps and ancestry-driven reference bias; T2T-CHM13 delivered the first gapless structural map of all human chromosomes, yet still represented a single genome source. The 2023 HPRC draft pangenome demonstrated the practical payoff of multi-haplotype alignment—integrating 94 phased haplotypes across 47 diverse individuals, recovering ~119 Mb of sequence beyond GRCh38 (~90 Mb from structural variants) and 1,115 variable gene duplications, cutting small-variant calling errors by 34%, and detecting 104% more structural variants per haplotype while preventing common ancestry-specific variants from being misclassified as pathogenic.
 
-**GRCh38**: One map with gaps—useful, but incomplete and biased toward certain populations
-
-**T2T-CHM13**: One complete map with no gaps—shows the full structure, but only one genome
-
-**HPRC Pangenome**: Many complete maps—captures human diversity and reduces bias
-
-The pangenome doesn't replace these earlier references; it complements them. T2T-CHM13 showed us what a complete human genome looks like. The pangenome shows us how humans differ.
-
-Together, they provide the foundation for precision medicine, equitable healthcare, and a deeper understanding of human biology. As the pangenome expands to 700 haplotypes and beyond, it will become an increasingly essential resource for genomics research and clinical practice.
-
-**The future isn't one reference genome—it's a rich, diverse collection that reflects the genetic reality of humanity.**
-
----
-
-## Key Takeaways
-
-- No single linear reference genome—even gapless T2T-CHM13—can capture the full spectrum of global human genetic variation.
-- The 2023 HPRC draft pangenome integrates 94 phased haplotypes from 47 diverse individuals into a variation graph, adding ~119 Mb of sequence beyond GRCh38 (~90 Mb from structural variants) and 1,115 variable gene duplications.
-- Aligning sequencing reads against a pangenome graph reduces small-variant calling errors by 34% and detects 104% more structural variants per haplotype than GRCh38 alone.
-- Diverse pangenome references directly reduce reference bias in clinical diagnostics and pharmacogenomics, preventing benign ancestry-specific variants from being misclassified as pathogenic.
-- Expanding the HPRC pangenome toward 350 individuals (700 haplotypes) complements T2T-CHM13's complete structural map to build an equitable genomic reference for all populations.
+With 2026 population-scale resources such as the 1,116-assembly 1000 Chinese Pangenome, near-complete Japanese haplotypes, and comparative great-ape pan-pangenomes joining the expanding HPRC catalog toward 350 individuals (700 haplotypes), reference genomics now complements complete chromosome structure with true global diversity. Reading and assembling so many haplotypes, however, was only possible because DNA sequencing instruments themselves underwent a million-fold transformation in speed and cost—the technological revolution we examine in Chapter 5.

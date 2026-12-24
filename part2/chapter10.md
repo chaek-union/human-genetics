@@ -14,7 +14,7 @@ So how does a single mutant copy—in what we call a **heterozygous** genotype (
 
 **Protein-Truncating Variants (PTVs)**: These are mutations that chop proteins short. **Nonsense mutations** introduce a premature stop sign in the genetic code, while **frameshift mutations** shift the reading frame, scrambling everything downstream. Both produce incomplete, usually nonfunctional proteins. The result is often **haploinsufficiency**—one good copy can't make enough protein to keep things running smoothly. Think of a developmental gene: if you don't have enough of its product, critical processes during embryonic development can go wrong, leading to birth defects.
 
-**Missense Variants**: These swap out a single amino acid in the protein. Depending on where and what gets swapped, this can have dramatic effects. Some missense mutations create a protein with a new, harmful function—a **gain-of-function**. Others produce a defective protein that gums up the works by interfering with the normal version—a **dominant-negative effect**. For instance, a missense mutation in an ion channel gene might disrupt the channel's ability to open and close properly, throwing off cellular signaling in neurons and causing neurological problems.
+**Missense Variants**: These swap out a single amino acid in the protein. Depending on where and what gets swapped, this can have dramatic effects. Some missense mutations create a protein with a new, harmful function—a **gain-of-function (GoF)** mechanism. Others produce a defective protein that gums up the works by interfering with the normal version—a **dominant-negative effect**. For instance, a missense mutation in an ion channel gene might disrupt the channel's ability to open and close properly, throwing off cellular signaling in neurons and causing neurological problems.
 
 These mechanisms explain why dominant alleles are, well, dominant: one mutant copy can overpower the normal one, affecting everything from embryonic development to brain function to heart formation. Let's see how this plays out in specific diseases.
 
@@ -44,7 +44,7 @@ The mechanism here is **haploinsufficiency**. *KMT2D* encodes a histone methyltr
 
 When you have a PTV in one copy of *KMT2D*, you lose about half of the enzyme. That doesn't sound too bad, but development is incredibly sensitive to gene dosage. One good copy just can't make enough enzyme to maintain normal gene expression patterns. The result? Abnormal development, particularly affecting the face, skeleton, heart, and brain—the hallmarks of Kabuki syndrome.
 
-As mapped across the *KMT2D* protein ([Ng et al. 2010, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC2930028/), Figure 1), most PTVs hit before the SET domain, meaning the truncated protein is missing the key part that performs methylation. Even if the cell tries to make protein from the mutant allele, it is useless. You are left with just the output from one functioning allele, and that is not enough.
+As mapped across the KMT2D protein ([Ng et al. 2010, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC2930028/), Figure 1), most PTVs hit before the SET domain, meaning the truncated protein is missing the key part that performs methylation. Even if the cell tries to make protein from the mutant allele, it is useless. You are left with just the output from one functioning allele, and that is not enough.
 
 <iframe src="../assets/animations/kmt2d-set-domain.html" title="Why a truncated KMT2D protein cannot methylate histones" loading="lazy" style="display:block;width:100%;height:593px;margin:1.5em 0 1em;border:0">
 
@@ -52,7 +52,7 @@ As mapped across the *KMT2D* protein ([Ng et al. 2010, Nature Genetics](https://
 
 </iframe>
 
-The animation above follows one nonsense mutation from the study, K4527X, which was passed from an affected parent to a child in one family. Protein lengths and domain positions are drawn to scale. The ribosome stops at codon 4,527 of 5,537, and the SET domain begins only at about codon 5,400, so even a truncated protein that survives cannot methylate histones. The numbers of enzymes and marked histone tails are illustrative.
+This animation follows one nonsense mutation from the study, K4527X, which was passed from an affected parent to a child in one family. Protein lengths and domain positions are drawn to scale. The ribosome stops at codon 4,527 of 5,537, and the SET domain begins only at about codon 5,400, so even a truncated protein that survives cannot methylate histones. The numbers of enzymes and marked histone tails are illustrative.
 
 This is textbook dominant inheritance: one mutant copy is sufficient to cause disease. The prevalence of *de novo* mutations explains why most cases are sporadic (parents are unaffected, but the child has the disorder). When mutations are inherited, it is from an affected parent, confirming the dominant pattern. WES, combined with careful filtering and validation, made it possible to nail down *KMT2D* as the culprit gene, showing how dominant PTVs can derail development by disrupting critical molecular processes.
 
@@ -96,7 +96,7 @@ Figure 10-2 shows the loss-of-function side of this story. ASD variants were exp
 
 </iframe>
 
-The animation above gives three model neurons the same input current. C959X leaves half the usual number of channels, so the neuron fires less. R379H ends in a similar loss by another route: the channel is made but carries no current. I1473M, one of the EE variants mapped in Figure 10-1(A), makes a channel that opens at a more negative voltage, so the neuron fires more. The voltage traces and spike counts come from a simplified simulation, not from recordings of patient neurons.
+This animation gives three model neurons the same input current. C959X leaves half the usual number of channels, so the neuron fires less. R379H ends in a similar loss by another route: the channel is made but carries no current. I1473M, one of the EE variants mapped in Figure 10-1(A), makes a channel that opens at a more negative voltage, so the neuron fires more. The voltage traces and spike counts come from a simplified simulation, not from recordings of patient neurons.
 
 Why are these dominant alleles? Because one mutant copy is enough to cause disease. In ASD, you lose about half your channel function, either because a PTV makes no working channel or because a missense variant makes a channel that does not work properly. The study found no sign that channels carrying no current interfere with the normal channels, so the problem is the missing half. In BIFS and EE, the hyperactive mutant channels throw off the balance even though you still have normal channels from the other allele. The mutant allele dominates the cellular phenotype.
 
@@ -136,7 +136,7 @@ This study demonstrates the power of large-scale sequencing: by analyzing over 1
 
 ## Neurodevelopmental Disorders: Non-Coding Variants in *RNU4-2*, *RNU5B-1*, and *RNU5A-1*
 
-All the examples so far have been in protein-coding genes. But what about mutations outside of exons? A striking example comes from neurodevelopmental disorders caused by mutations in small nuclear RNA (snRNA) genes like *RNU4-2*, *RNU5B-1*, and *RNU5A-1*. These genes don't encode proteins—they encode RNA molecules that are part of the spliceosome, the cellular machine that cuts and pastes pre-mRNA to make mature mRNA. Whole-genome sequencing (WGS)—not WES, since these genes are non-coding—was used to identify these mutations in 23,649 people with rare disorders ([Nava et al. 2025, Nature Genetics](https://doi.org/10.1038/s41588-025-02184-4)).
+All the examples so far have been in protein-coding genes. But what about mutations outside of exons? A striking example comes from neurodevelopmental disorders caused by mutations in **small nuclear RNA (snRNA)** genes like *RNU4-2*, *RNU5B-1*, and *RNU5A-1*. These genes don't encode proteins—they encode RNA molecules that are part of the spliceosome, the cellular machine that cuts and pastes pre-mRNA to make mature mRNA. Whole-genome sequencing (WGS)—not WES, since these genes are non-coding—was used to identify these mutations in 23,649 people with rare disorders ([Nava et al. 2025, Nature Genetics](https://doi.org/10.1038/s41588-025-02184-4)).
 
 ### Finding snRNA Variants with Whole-Genome Sequencing
 
@@ -158,7 +158,7 @@ These variants disrupt RNA structure and function directly. The mutant snRNA is 
 
 </iframe>
 
-The animation above shows real U4, U6, and *MAP4K4* sequences. *MAP4K4* is one of the genes whose 5′ splice site choice shifts in people with *RNU4-2* variants; the alternative site lies 24 bases downstream, so the exon becomes 24 bases longer. The loop shape is simplified, and the way the extra base loosens the U6 ACAGAGA sequence is a proposed mechanism rather than an observed one. The numbers of mRNAs are illustrative.
+This animation shows real U4, U6, and *MAP4K4* sequences. *MAP4K4* is one of the genes whose 5′ splice-site choice shifts in people with *RNU4-2* variants; the alternative site lies 24 bases downstream, so the exon becomes 24 bases longer. The loop shape is simplified, and the way the extra base loosens the U6 ACAGAGA sequence is a proposed mechanism rather than an observed one. The numbers of mRNAs are illustrative.
 
 RNA sequencing of lymphocytes from 19 people with *RNU4-2* variants found altered splicing patterns, particularly at 5′ splice sites, where 111 events differed from controls. *RNU5B-1* and *RNU5A-1* variants lie in the loop of U5 that helps align exons during splicing. The six people tested did not share one splicing pattern; the effects seemed to differ from variant to variant. Unlike the haploinsufficiency we saw with *KMT2D* or the gain-of-function in *SCN2A*, this is more like throwing a wrench into a complex machine. The mutant snRNA acts as a dominant allele not because there isn't enough functional RNA (there is still one good copy), but because the defective RNA seems to disturb spliceosome function. The result is a widespread but mild shift in splicing. Several of the affected genes are already linked to neurodevelopmental disorders, which may help explain disorders like ReNU syndrome, although splicing was measured in blood cells and not in neurons.
 
@@ -182,7 +182,7 @@ When a variant occurs in an exon (protein-coding region), it changes the **codon
 
 **Missense Variants**: One codon is changed to another, swapping one amino acid for a different one (like GAA for glutamic acid to GCA for alanine). Depending on where this happens and which amino acids are involved, the effect can range from harmless to devastating. In CHD, *NOTCH1* missense variants often alter cysteines in EGF-like domains. These cysteines form disulfide bonds that stabilize the protein's structure. Adding or removing one leaves a cysteine without a partner, which can disturb the shape of the domain. One altered copy is enough to raise the risk of heart defects, even though cells still make normal protein from the other allele.
 
-**Frameshift Variants**: Insertions or deletions that aren't multiples of three nucleotides shift the reading frame downstream of the mutation. This scrambles the amino acid sequence and usually introduces a premature stop codon shortly after. In ASD, *SCN2A* frameshift variants produce mRNAs encoding aberrant NaV1.2 proteins that are non-functional. This reduces the number of working sodium channels in developing neurons, decreasing excitability and contributing to neurodevelopmental abnormalities.
+**Frameshift Variants**: Insertions or deletions that aren't multiples of three nucleotides shift the reading frame downstream of the mutation. This scrambles the amino acid sequence and usually introduces a premature stop codon shortly after. In ASD, *SCN2A* frameshift variants produce mRNAs encoding aberrant NaV1.2 proteins that are nonfunctional. This reduces the number of working sodium channels in developing neurons, decreasing excitability and contributing to neurodevelopmental abnormalities.
 
 ### Non-Coding Variants and Splicing Disruption
 
@@ -194,7 +194,9 @@ In neurodevelopmental disorders, variants in *RNU4-2* alter the DNA sequence of 
 
 ## Dominant Alleles Shape Phenotypes
 
-![Molecular mechanisms of dominant alleles and central-dogma disease cascades across four human disorders](../assets/figures/chapter10_fig1_dominant_mechanisms.png)
+Across all four clinical stories, a single heterozygous variant drives dominant disease by redirecting the central-dogma cascade from DNA sequence to tissue phenotype (Figure 10-5).
+
+![Molecular mechanisms of dominant alleles and central-dogma disease cascades across four human disorders](../assets/figures/ch10_fig05_dominant_mechanisms.png)
 
 **Figure 10-5. How a single mutant allele causes dominant disease across four human disorders.** (a) Comparison of a diploid wild-type baseline (normal dosage) with dominant molecular mechanisms in heterozygotes: haploinsufficiency (navy; one truncated allele leaves reduced dosage from a single intact copy), altered protein structure and RNA-level dominant-negative-like interference (amber: *NOTCH1* EGF-like cysteine variants alter domain structure, with mechanism alongside normal protein unsettled; teal: mutant U4 snRNA from *RNU4-2* disturbs spliceosome function), and gain-of-function (coral; a hyperactive NaV1.2 channel increases Na⁺ influx). (b) Central-dogma cascades linking DNA variants to phenotypes across the chapter examples: *KMT2D* PTVs in Kabuki syndrome (~50% enzyme), opposing *SCN2A* loss-of-function (ASD) and gain-of-function (BIFS/EE) routes, *NOTCH1* EGF-Cys missense variants in congenital heart disease, and non-coding *RNU4-2* n.64_65insT (106 of 150 *RNU4-2* cases, 71%) causing mild 5′ splicing shifts in ReNU syndrome.
 
@@ -234,14 +236,4 @@ RNU4-2 variants → defective snRNA →
    	neurodevelopmental disorder
 ```
 
-These examples show how dominant alleles—whether PTVs, missense variants, or non-coding variants—cause disease by disrupting the molecular cascade from DNA to phenotype. One mutant copy is sufficient because the mutation either prevents adequate protein production (haploinsufficiency), creates a harmful new function (gain-of-function), or actively interferes with normal cellular processes (dominant-negative). Understanding this molecular path helps us connect genetic variants to disease and explains why sequencing technologies like WES and whole-genome sequencing are so powerful for diagnosis and research.
-
----
-
-## Key Takeaways
-
-- **One mutant copy causes dominant disease**: Heterozygous variants drive dominant disorders through distinct molecular mechanisms—haploinsufficiency, gain-of-function, dominant-negative or structural interference, and non-coding RNA disruption.
-- **PTVs often act via haploinsufficiency**: Nonsense and frameshift variants in *KMT2D* truncate the histone methyltransferase before its SET domain, leaving half the normal dosage and causing Kabuki syndrome.
-- **The same gene can cause opposite phenotypes**: Loss-of-function *SCN2A* PTVs and pore-loop missense variants reduce NaV1.2 sodium currents and cause autism spectrum disorder, whereas voltage-sensor missense variants hyperactivate the channel (gain-of-function) and cause infantile seizures.
-- **Large cohorts reveal domain-specific mechanisms**: Sequencing 11,555 congenital heart disease probands identified 60 dominant genes—including cysteine-altering *NOTCH1* EGF-like domain variants in tetralogy of Fallot, *KMT2D* PTVs, and *MYH6* missense variants.
-- **Dominant alleles extend beyond protein-coding exons**: *De novo* variants in non-coding spliceosomal snRNA genes such as *RNU4-2*, *RNU5B-1*, and *RNU5A-1* perturb 5′ splice-site selection across many genes and require whole-genome sequencing for detection.
+These four clinical examples demonstrate how heterozygous variants cause dominant disorders through distinct molecular routes: truncating *KMT2D* before its SET domain halves enzyme dosage (haploinsufficiency in Kabuki syndrome); opposing *SCN2A* variants either reduce NaV1.2 sodium currents (PTVs and pore-loop missense changes causing ASD) or hyperactivate the voltage sensor (gain-of-function causing infantile seizures); domain-specific variants across 60 genes in 11,555 congenital heart disease probands—including cysteine-altering *NOTCH1* EGF-like domain substitutions in tetralogy of Fallot, *KMT2D* PTVs, and *MYH6* missense alleles—disrupt cardiac development; and *de novo* variants in non-coding spliceosomal snRNA genes (*RNU4-2*, *RNU5B-1*, and *RNU5A-1*) perturb 5′ splice-site selection across hundreds of transcripts, requiring whole-genome sequencing for detection. In every case, one mutant copy is sufficient because it either starves the cell of required dosage, creates excessive activity, or interferes with a normal molecular machine. That raises an immediate genome-wide question: why are genes such as *KMT2D* and *SCN2A* acutely sensitive to losing one copy while thousands of other human genes tolerate truncating mutations without harm? Chapter 11 examines how population sequencing measures haploinsufficiency and mutational constraint across the entire human genome.

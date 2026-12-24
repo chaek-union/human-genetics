@@ -45,7 +45,7 @@ An explanation emerged based on sex chromosomes. Females have two X chromosomes 
 
 **Figure 22-1. X-linked inheritance of white eyes in *Drosophila* males.** The cross between white-eyed males (Xʷ Y) and red-eyed females (Xʷ⁺ Xʷ⁺) demonstrates sex-linked inheritance. In the P generation, white-eyed males are crossed with red-eyed females. The F₁ generation produces all red-eyed offspring (both females Xʷ⁺ Xʷ and males Xʷ⁺ Y), since red is dominant. When F₁ individuals are crossed, the F₂ generation shows a characteristic sex-linked pattern: red-eyed females (½ Xʷ⁺ Xʷ⁺ and ½ Xʷ⁺ Xʷ), red-eyed males (½ Xʷ⁺ Y), and white-eyed males (½ Xʷ Y). Notice that white eyes appear only in males in the F₂ generation, revealing that the eye color gene resides on the X chromosome. Source: Morgan, T. H. (1910). Sex-limited inheritance in *Drosophila*. *Science*, 32:120–122 ([DOI](https://doi.org/10.1126/science.32.812.120)). License: Public domain (pre-1923).
 
-This experiment showed that a specific gene resides on a specific chromosome—the X. This was the first time anyone had connected Mendel's abstract "factors" to actual physical structures you could see under a microscope. Genes weren't just mathematical entities. They were real things, located on chromosomes ([Morgan 1910, Science](https://doi.org/10.1126/science.32.812.120)).
+This experiment showed that a specific gene resides on a specific chromosome—the X—establishing **X-linked inheritance**. This was the first time anyone had connected Mendel's abstract "factors" to actual physical structures you could see under a microscope. Genes were not abstract mathematical entities; they were physical structures located on chromosomes ([Morgan 1910, Science](https://doi.org/10.1126/science.32.812.120)).
 
 This discovery kicked off the era of **chromosomal genetics**. Genes had addresses. They lived on chromosomes. And if you knew which chromosome a gene was on, you could predict inheritance patterns based on how that chromosome behaved during meiosis.
 
@@ -61,7 +61,7 @@ For example, suppose you cross flies that differ in both eye color and wing shap
 
 But that's not what happened. Instead, **parental combinations appeared far more often**. If the original parents were "red eyes, normal wings" and "white eyes, miniature wings," then those same combinations dominated the offspring. Red with normal stayed together. White with miniature stayed together. Recombinant types—red with miniature, or white with normal—were rare.
 
-The explanation was elegant. Genes on the same chromosome are **physically linked**—they're part of the same DNA molecule. During meiosis, when chromosomes line up and segregate, linked genes travel together. They're like passengers on the same bus. If two genes are on the same chromosome, they generally arrive at the same destination.
+The explanation was elegant. Genes on the same chromosome show **genetic linkage**—they are physically connected as part of the same DNA molecule. During meiosis, when chromosomes line up and segregate, linked genes travel together. They're like passengers on the same bus. If two genes are on the same chromosome, they generally arrive at the same destination.
 
 But occasionally—and here's the key insight—**crossing over** happens. During meiosis, homologous chromosomes pair up and can exchange DNA segments. It's like two trains running parallel, briefly touching, and swapping a few cars. When a crossover occurs between two linked genes, it breaks the linkage and creates recombinant offspring.
 
@@ -123,7 +123,7 @@ Each chromosome acts as a **linkage group**—a set of genes physically connecte
 
 ### Double Crossing Over
 
-Here's a complication: sometimes two crossovers occur in the same chromosome region. When this happens between three genes in a row (say A, B, and C), a crossover between A and B plus another between B and C can make it look like A and C never recombined at all—even though two exchanges actually happened (Figure 22-4).
+Here's a complication: sometimes two crossovers—a **double crossover**—occur in the same chromosome region. When this happens between three genes in a row (say A, B, and C), a crossover between A and B plus another between B and C can make it look like A and C never recombined at all—even though two exchanges actually happened (Figure 22-4).
 
 ![Sturtevant 1913 tables showing parental, single-crossover, and double-crossover offspring counts](../assets/figures/Sturtevant1913-JExpZool-Tables4-7.png)
 
@@ -137,9 +137,9 @@ Here's a complication: sometimes two crossovers occur in the same chromosome reg
 
 The animation shows why the middle gene matters. One crossover moves B away from M, so the fly counts as a recombinant. A second crossover brings B back, and only the piece between the two crossovers, which carries P, stays swapped. If you look only at B and M, that fly looks as if nothing happened. Adding up short distances avoids most of this loss, because a short stretch leaves little room for two crossovers. On Sturtevant's map, B and M are 57.6 units apart, but counting B and M directly in Table 6 gives 161 recombinants among 439 flies, or 36.7%. The positions of the two crossovers are illustrative.
 
-The data revealed something else important: one crossover makes another nearby crossover less likely. This is called **interference**. It's as if the chromosome has a memory—once it's been cut and repaired at one spot, it resists being cut again nearby. For genes far apart on a chromosome, the observed recombination frequency is actually less than you'd predict by adding up the distances between intermediate genes—but that shortfall comes from double crossovers, which restore the outer markers' parental arrangement and go uncounted, not from interference. Interference works in the opposite direction: by suppressing nearby double crossovers, it keeps the observed frequency closer to the additive sum, as summarized in Figure 22-5 ([Sturtevant 1913, Journal of Experimental Zoology](https://doi.org/10.1002/jez.1400140104)).
+The data revealed something else important: one crossover makes another nearby crossover less likely. This is called **crossover interference** (or simply **interference**). It's as if the chromosome has a memory—once it's been cut and repaired at one spot, it resists being cut again nearby. For genes far apart on a chromosome, the observed recombination frequency is actually less than you'd predict by adding up the distances between intermediate genes—but that shortfall comes from double crossovers, which restore the outer markers' parental arrangement and go uncounted, not from interference. Interference works in the opposite direction: by suppressing nearby double crossovers, it keeps the observed frequency closer to the additive sum, as summarized in Figure 22-5 ([Sturtevant 1913, Journal of Experimental Zoology](https://doi.org/10.1002/jez.1400140104)).
 
-![Single versus double crossovers and Sturtevant's map distance versus observed recombination](../assets/figures/chapter22_fig1_crossover_and_mapping.png)
+![Single versus double crossovers and Sturtevant's map distance versus observed recombination](../assets/figures/ch22_fig05_crossover_and_mapping.png)
 
 **Figure 22-5. Single versus double crossing over and why long map intervals underestimate recombination.** (a) Left: a single crossover between non-sister chromatids carrying loci A and D yields two parental (Ad, aD) and two recombinant (AD, ad) gametes. Right: two crossovers across three linked loci (B–P–M) swap the middle locus P while restoring the parental outer configuration of B and M, hiding both exchanges if only B and M are scored. (b) Left: Sturtevant's (1913) linear *Drosophila* X-chromosome map (B 0.0, C/O 1.0, P 30.7, R 33.7, M 57.6 cM). Right: empirical recombination percentages from Sturtevant's Table 5 (gray circles, n = 308: P–R 3.9% vs 3.0 cM, O–P 33.4% vs 29.7 cM, O–R 36.7% vs 32.7 cM; intervals computed from map positions, sitting slightly above the 1% = 1 cM line owing to sample variation across crosses) and Table 6 (coral diamond, n = 439: B–M 36.7% vs 57.6 cM). Over the long B–M interval, uncounted double crossovers depress observed recombination far below the additive map distance and beneath the 50% independent-assortment ceiling, whereas interference only partially counters double crossovers.
 
@@ -155,7 +155,7 @@ As more genetic markers became available—first blood groups, then protein vari
 
 Here's how it works. Suppose a disease runs in a family. You don't know which gene causes it, but you have genetic markers scattered across the genome. You check whether any marker is inherited along with the disease more often than expected. If so, the disease gene is probably on the same chromosome, close to that marker. You've narrowed the search from the whole genome (3 billion base pairs) to a chromosomal region (maybe 10 million base pairs).
 
-This approach led to the discovery of genes for **cystic fibrosis** (chromosome 7), **Huntington's disease** (chromosome 4), and many other disorders. Before the Human Genome Project, linkage mapping was one of the few ways to find disease genes.
+This approach—family-based **linkage mapping**—led to the discovery of genes for **cystic fibrosis** (chromosome 7), **Huntington's disease** (chromosome 4), and many other disorders. Before the Human Genome Project, linkage mapping was one of the few ways to find disease genes.
 
 The logic is always the same: **genes that are close together are rarely separated**. If a disease gene and a marker show low recombination (say, 1–5%), they're close. If they show high recombination (approaching 50%), they're far apart or on different chromosomes.
 
@@ -193,20 +193,9 @@ The work in the Fly Room laid the groundwork for everything that came after. The
 - Recombination frequency measures genetic distance
 - You can build maps showing gene order and spacing
 
-Today, we don't rely on crossing flies and counting recombinants. We sequence entire genomes and directly measure recombination by tracking which DNA segments are inherited together across thousands of people. But the underlying logic is exactly the same.
+Today, we don't rely on crossing flies and counting recombinants. We sequence entire genomes and directly measure recombination by tracking which DNA segments are inherited together across families and populations—yet the underlying logic remains identical to Sturtevant's genetic ruler.
 
-Modern recombination maps are built from millions of SNPs genotyped in large populations. We can see which alleles at different loci are inherited together (low recombination) versus independently (high recombination). We can build haplotype maps showing common blocks of linked variants. We can study **linkage disequilibrium**—the statistical association between alleles at different loci—which reflects both recombination history and population history.
+Modern recombination maps build on millions of single-nucleotide polymorphisms (SNPs) genotyped in large cohorts and, more recently, phased multi-generation pedigrees assembled with long-read sequencing. In a 2025 four-generation long-read pedigree study, for example, researchers mapped 1,503 meiotic crossover breakpoints across 22 parent-to-child transmissions to a median resolution of ~2.5 kb, alongside 78 short haplotype switches representing double crossovers or allelic gene conversion ([Porubsky et al. 2025, Nature](https://doi.org/10.1038/s41586-025-08922-2)). Across larger populations, SNP-based maps reveal common blocks of linked variants and **linkage disequilibrium (LD)**—the statistical association between alleles at different loci that records both recombination history and population history.
 
-All of this traces back to the white-eyed fly and the late-night insight about using recombination as a genetic ruler. What started as a curiosity—why don't these traits follow Mendel's law?—became the foundation for genetic mapping, genome assembly, and our understanding of how DNA is organized and transmitted.
+All of this traces back to Morgan's white-eyed *Drosophila* cross, which anchored Mendel's abstract hereditary factors onto physical chromosomes, and Sturtevant's realization that 1% recombination defines 1 cM along a linear linkage group (23 in humans). Understanding how physical proximity creates linkage, how double crossovers depress observed recombination over long intervals while interference curbs nearby exchanges, and how family-based mapping located human disease genes such as those for nail-patella syndrome, cystic fibrosis, and Huntington's disease set the stage for modern genomics. In the next chapter, we move inside meiosis itself to examine how crossovers, far more abundant non-crossover gene conversions, and recombination hotspots carve human chromosomes into haplotypes.
 
-Mendel gave us the laws of inheritance. The early 1900s showed us where those laws break down—and in doing so, revealed something even more interesting: the physical reality of genes and the dynamic reshuffling of genetic material through recombination.
-
----
-
-## Key Takeaways
-
-- **Genes reside physically on chromosomes**: Morgan's white-eyed *Drosophila* crosses demonstrated X-linked inheritance, connecting Mendel's abstract hereditary factors to physical chromosomes.
-- **Physical proximity creates genetic linkage**: Genes located on the same chromosome tend to travel together during meiosis rather than assorting independently, forming linkage groups (23 in humans).
-- **Recombination frequency measures linear gene order and distance**: Crossing over exchanges segments between non-sister chromatids during meiosis I; Sturtevant turned recombination frequency into a genetic ruler where 1% recombination equals 1 centimorgan (cM).
-- **Double crossovers hide exchanges over long intervals**: Two crossovers between outer markers restore the parental outer arrangement and depress observed recombination below additive map distances, while interference partially suppresses nearby double crossovers.
-- **Linkage mapping scales from fruit flies to human disease genomes**: Family-based linkage analysis mapped genes for nail-patella syndrome, cystic fibrosis, and Huntington's disease, laying the foundation for modern recombination maps and linkage disequilibrium studies.

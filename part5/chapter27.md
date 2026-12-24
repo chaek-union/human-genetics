@@ -2,9 +2,9 @@
 
 Imagine you're a neuron trying to fire an action potential, but you only have half the sodium channels you need. You can still work, but you're sluggish—your signals are weak, your timing is off, and the whole circuit struggles to function normally. That's what happens in *SCN2A* haploinsufficiency, where losing one functional copy of the gene leaves neurons unable to generate normal electrical activity.
 
-For decades, the standard approach to this kind of genetic problem was either gene replacement therapy (add a new working copy) or gene editing (fix the broken copy). But a 2025 study took a different approach: instead of fixing or replacing the mutant gene, the study simply turned up the expression of the remaining normal copy using **CRISPR activation (CRISPRa)** ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w)).
+For decades, the standard approach to this kind of genetic problem was either gene replacement therapy (add a new working copy) or gene editing (fix the broken copy). Yet gene replacement faces a major physical barrier: 117 of 227 haploinsufficient neurodevelopmental disorder (NDD) genes—including *SCN2A* at roughly 6 kb—exceed the ~4.7 kb packaging capacity of recombinant adeno-associated virus (rAAV) vectors. A landmark study published in *Nature* took a different approach: instead of fixing or replacing the mutant gene, Tamura and colleagues turned up expression of the remaining normal copy using **CRISPR activation (CRISPRa)** ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w)).
 
-The results were striking. Raise *Scn2a* expression about 1.5-fold, and mouse neurons regain normal action potentials and synapses. Treated mice show less seizure activity when given a seizure-inducing drug, and human neurons grown in a dish fire repeatedly again. It's a proof-of-concept that sometimes the best therapy isn't to rewrite the genome—it's just to adjust the volume.
+The results were striking. Raise *Scn2a* expression about 1.5-fold with a compact 3.3 kb sadCas9-VP64 activator, and mouse neurons regain normal action potentials and synapses. Treated adolescent mice are protected against drug-evoked seizures without elevating seizure risk in wild-type controls, and human *SCN2A*⁺/⁻ neurons regain both repeated firing and axon initial segment (AIS) plasticity. It is a proof-of-concept that sometimes the best therapy is adjusting the volume of the intact endogenous allele rather than rewriting the genome.
 
 ---
 
@@ -12,7 +12,9 @@ The results were striking. Raise *Scn2a* expression about 1.5-fold, and mouse ne
 
 *SCN2A* encodes NaV1.2, a voltage-gated sodium channel that's critical for neuronal excitability. When an action potential starts, sodium channels open and let Na⁺ ions rush into the cell, depolarizing the membrane and propagating the electrical signal. NaV1.2 is especially important in early brain development and in certain types of excitatory neurons.
 
-When you lose one working copy of *SCN2A*—through a nonsense mutation, a frameshift, or a splice-site variant—you're left with only 50% of the normal amount of NaV1.2 protein. This is called **haploinsufficiency**: one copy isn't enough to maintain normal function.
+When you lose one working copy of *SCN2A*—through a nonsense mutation, a frameshift, or a splice-site variant—you're left with only 50% of the normal amount of NaV1.2 protein. This is called **haploinsufficiency**: one copy isn't enough to maintain normal neuronal firing (Table 27-1).
+
+**Table 27-1. Comparison of diploid *SCN2A* expression and haploinsufficiency.**
 
 | State | Allele 1 | Allele 2 | Total NaV1.2 Protein and Neuronal Effect |
 |-------|----------|----------|------------------------------------------|
@@ -27,7 +29,9 @@ But here's the key point: the remaining *SCN2A* allele is perfectly normal. It's
 
 ## Not All *SCN2A* Variants Are the Same
 
-Before we dive into CRISPRa, it's worth clarifying that *SCN2A* variants come in different flavors, and they cause very different problems.
+Before we dive into CRISPRa, it's worth clarifying that *SCN2A* variants come in different flavors, and they cause very different electrophysiological and clinical problems (Table 27-2).
+
+**Table 27-2. Functional classes of *SCN2A* variants and their opposing electrophysiological and clinical effects.**
 
 | Variant Class | Mechanism | Channel Activity | Neuronal Effect | Clinical Phenotype | Examples |
 |---------------|-----------|------------------|-----------------|-------------------|----------|
@@ -61,11 +65,11 @@ In standard genome editing, Cas9 is a molecular scissor. You give it a guide RNA
 
 But Cas9 doesn't *have* to cut. If you mutate the catalytic residues in Cas9, you get **dCas9** (dead Cas9)—a protein that can still bind to DNA at the guide RNA's target site, but it can't cut. By itself, dCas9 is useless. But if you fuse it to other proteins, it becomes a programmable platform for manipulating gene activity without editing the DNA sequence (Figure 27-2).
 
-![Mechanistic comparison of standard CRISPR-Cas9 double-strand break editing, CRISPRa dCas9-VP64 activation, and CRISPRi dCas9-KRAB repression](../assets/figures/chapter27_fig2_crispr_systems_comparison.png)
+![Mechanistic comparison of standard CRISPR-Cas9 double-strand break editing, CRISPRa dCas9-VP64 activation, and CRISPRi dCas9-KRAB repression](../assets/figures/ch27_fig02_crispr_systems_comparison.png)
 
 **Figure 27-2. Mechanistic comparison of standard CRISPR–Cas9, CRISPRa, and CRISPRi.** (a) Standard CRISPR–Cas9 (coral) uses catalytically active Cas9 guided by a guide RNA (gRNA) to cut both DNA strands (double-strand break, DSB); cellular DNA repair introduces mutations, creating a permanent DNA sequence change. (b) CRISPR activation (CRISPRa, teal) fuses catalytically dead Cas9 (dCas9) to a transcriptional activator such as VP64 at the promoter, recruiting transcription factors (TFs) and RNA polymerase II (Pol II) to increase mRNA and protein output without altering the DNA sequence. (c) CRISPR interference (CRISPRi, navy) fuses dCas9 to a repressor such as KRAB at the promoter, creating a steric roadblock that blocks Pol II access and decreases transcription reversibly while leaving DNA unchanged.
 
-**CRISPRa** uses dCas9 fused to transcriptional activators—proteins like VP64, p65, or VPR (a combination of VP64, p65, and Rta). When you guide this complex to a gene's promoter, it recruits the transcriptional machinery and boosts RNA polymerase activity. The result? More mRNA gets made from that gene, and protein levels go up.
+**CRISPRa** uses dCas9 fused to transcriptional activator domains—compact, modest activators such as **VP64**, p65, or stronger multipart fusions such as **VPR** (a combination of VP64, p65, and Rta). When you guide this complex to a gene's promoter, it recruits the transcriptional machinery and boosts RNA polymerase activity. The result? More mRNA gets made from that gene, and protein levels go up.
 
 Think of it as a volume knob. The DNA sequence doesn't change, but the gene's output increases. You're essentially amplifying the signal from the normal allele.
 
@@ -77,7 +81,7 @@ The knob, however, turns both alleles at once. A guide RNA recognizes the promot
 
 </iframe>
 
-**CRISPRi** (CRISPR interference) does the opposite. It uses dCas9 fused to repressor proteins (like KRAB) to block transcription. The dCas9 complex sits on the promoter like a roadblock, preventing RNA polymerase from accessing the gene. Expression goes down.
+**CRISPR interference (CRISPRi)** does the opposite. It uses dCas9 fused to repressor proteins (like KRAB) to block transcription. The dCas9 complex sits on the promoter like a roadblock, preventing RNA polymerase from accessing the gene. Expression goes down.
 
 Both CRISPRa and CRISPRi are **epigenetic tools**. They don't rewrite the genetic code—they just tune how much it's read.
 
@@ -92,16 +96,20 @@ The study used mice with one wild-type *Scn2a* allele and one nonfunctional alle
 The five-step experimental design spanned mouse brain, circuit, and human stem cell-derived neuron tests (Figures 27-1, 27-3, and 27-4):
 
 1. **Study haploinsufficient mice**: Establish baseline electrophysiology and EEG in *Scn2a*⁺/⁻ mice (slower action potentials, weaker synapses, and increased seizure activity after 4-AP).
-2. **Design the CRISPRa system**: Pair dCas9–VP64 with a guide RNA targeting the *Scn2a* promoter in two adeno-associated viruses (AAVs).
-3. **Administer therapy**: Inject into the prefrontal cortex or systemically (tail vein or retro-orbital) in adolescent mice (P30–P40), then wait at least 4 weeks for expression.
-4. **Measure outcomes**: Quantify *Scn2a* mRNA (molecular), action potential shape and dendritic calcium signals (cellular), AMPA:NMDA ratio (synaptic), and EEG after 4-AP (circuit).
-5. **Test in human cells**: Validate repeated action potential firing in neurons differentiated from human embryonic stem cells carrying one working *SCN2A* allele.
+2. **Design the CRISPRa system**: Pair a compact 3.3 kb sadCas9-VP64 activator with a guide RNA targeting the *Scn2a* promoter in two recombinant adeno-associated viruses (rAAVs).
+3. **Administer therapy**: Inject intracranially into the prefrontal cortex or systemically via the blood-brain-barrier-crossing AAV capsid PHP.eB (tail vein or retro-orbital) in adolescent mice (~P30, spanning P30–P40), then wait at least 4 weeks for expression.
+4. **Measure outcomes**: Quantify *Scn2a* mRNA and chromatin-domain specificity (molecular), action potential shape and dendritic calcium signals (cellular), AMPA:NMDA ratio (synaptic), and EEG after 4-AP (circuit).
+5. **Test in human cells**: Validate repeated action potential firing and axon initial segment (AIS) plasticity in neurons differentiated from human embryonic stem cells carrying one working *SCN2A* allele.
 
-A guide RNA targeting the promoter region of *Scn2a* was designed. This guide RNA and dCas9–VP64 were packaged into two separate adeno-associated viruses (AAVs), a common gene therapy delivery vehicle. VP64 is a modest activator, chosen to avoid making too much NaV1.2.
+A guide RNA targeting the promoter region of *Scn2a* was designed and packaged alongside the compact 3.3 kb sadCas9-VP64 fusion into two separate rAAVs. VP64 is a modest activator, chosen to avoid making too much NaV1.2, and transcriptional profiling confirmed that upregulation remained highly specific to *Scn2a* within its topologically associating domain (TAD).
 
-The AAVs were given to adolescent mutant mice, either by injection into the prefrontal cortex or systemically (via tail vein or retro-orbital injection). At least four weeks later, the effects were measured.
+The rAAVs were delivered to adolescent (~P30) *Scn2a*⁺/⁻ mice, either intracranially into the prefrontal cortex or systemically via PHP.eB. At least four weeks later, the molecular, cellular, and circuit effects were measured.
 
 ### Results in Mouse Neurons
+
+Molecular and electrophysiological recordings confirmed substantial rescue across cellular and synaptic endpoints in treated *Scn2a*⁺/⁻ neurons (Table 27-3).
+
+**Table 27-3. Molecular, electrophysiological, and synaptic recovery in *Scn2a*⁺/⁻ mouse cortical neurons after CRISPRa.**
 
 | Measurement | Haploinsufficient (untreated) | After CRISPRa | Recovery |
 |-------------|------------------------------|---------------|----------|
@@ -121,6 +129,10 @@ The AAVs were given to adolescent mutant mice, either by injection into the pref
 
 ### Results at the Circuit Level
 
+Systemic PHP.eB delivery also protected intact neural circuits from 4-AP-evoked seizures without triggering excess seizure burden in wild-type controls (Table 27-4).
+
+**Table 27-4. Circuit-level seizure protection and wild-type safety outcomes after systemic CRISPRa in *Scn2a*⁺/⁻ mice.**
+
 | Measurement | Haploinsufficient (untreated) | After CRISPRa | Outcome |
 |-------------|------------------------------|---------------|---------|
 | **Seizure activity after 4-AP** | More ictal spikes than WT | Same as untreated WT | ✓ Protected |
@@ -129,12 +141,12 @@ The AAVs were given to adolescent mutant mice, either by injection into the pref
 
 - 4-AP blocks potassium channels and triggers ictal spikes, which are seizure-like bursts in the EEG. *Scn2a*⁺/⁻ mice had more of them than wild-type mice
 - Mice treated with CRISPRa at P30 and given 4-AP 42–65 days later had ictal spikes at the same low level as untreated wild-type mice
-- Wild-type mice given CRISPRa did not have more ictal spikes, so raising *Scn2a* mRNA above normal did not make seizures more likely in this test
+- Wild-type mice given CRISPRa did not experience additional 4-AP-evoked seizures, pointing to an apparent membrane ceiling on functional NaV1.2 channels that buffers modest mRNA overexpression
 - All of these effects were seen even though treatment started in adolescence
 
 ### Results in Human Cells
 
-The study also tested CRISPRa in human neurons differentiated from embryonic stem cells with only one working *SCN2A* allele. Without treatment, these neurons fired few action potentials, and each one rose slowly. After transduction with the CRISPRa system, *SCN2A* mRNA increased and the neurons fired as many action potentials as normal ones (Figure 27-4).
+The study also tested CRISPRa in human neurons differentiated from embryonic stem cells with only one working *SCN2A* allele. Without treatment, these neurons fired few action potentials, each action potential rose slowly, and axon initial segment (AIS) plasticity was impaired. After transduction with the CRISPRa system, *SCN2A* mRNA increased, the neurons fired as many action potentials as normal cells, and AIS plasticity was reversed toward wild-type behavior ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); Figure 27-4).
 
 ![CRISPRa restores repeated action potential firing in human embryonic stem cell-derived SCN2A haploinsufficient neurons](../assets/figures/Tamura2022-bioRxiv-Fig4.jpg)
 
@@ -156,7 +168,9 @@ Why would a 1.5-fold increase be enough? The animation below injects the same cu
 
 This study demonstrates a new therapeutic concept: **dosage restoration therapy**. Instead of adding a new gene or fixing the mutant allele, you upregulate the endogenous normal allele to compensate for the loss.
 
-Here's why that's powerful:
+Boosting the intact endogenous allele offers six mechanistic and clinical advantages over conventional replacement or DNA-cutting strategies (Table 27-5).
+
+**Table 27-5. Mechanistic and clinical advantages of CRISPRa dosage restoration therapy.**
 
 | Advantage | Explanation | Clinical Benefit |
 |-----------|-------------|------------------|
@@ -186,11 +200,13 @@ Remarkably, the study showed that CRISPRa treatment works even when started in a
 
 ## How Does This Compare to Other Approaches?
 
-Let's put CRISPRa in context by comparing it to alternative strategies for treating *SCN2A* haploinsufficiency.
+Let's put CRISPRa in context by comparing it with alternative strategies for treating *SCN2A* haploinsufficiency (Table 27-6).
+
+**Table 27-6. Comparison of therapeutic strategies for *SCN2A* haploinsufficiency and related channelopathies.**
 
 | Strategy | Mechanism | Advantages | Disadvantages | Best For |
 |----------|-----------|------------|---------------|----------|
-| **Gene replacement therapy** | AAV delivers functional *SCN2A* transgene | Well-established method, no need for precise targeting | Loss of endogenous regulation, AAV size limits (~4.7 kb; *SCN2A* is ~6 kb), potential overexpression | Diseases with small genes |
+| **Gene replacement therapy** | AAV delivers functional *SCN2A* transgene | Well-established method, no need for precise targeting | Loss of endogenous regulation, rAAV size limits (~4.7 kb; 117 of 227 haploinsufficient NDD genes—including *SCN2A* at ~6 kb—exceed capacity), potential overexpression | Diseases with small genes |
 | **Base editing** | Direct correction of point mutation | Fixes root cause, restores mutant allele to WT | Requires delivery to all cells, off-target editing risk, works only for specific mutation types | Single-nucleotide mutations |
 | **Prime editing** | Corrects small indels or point mutations | More flexible than base editing | Large editor size, delivery challenges, efficiency varies | Small insertions/deletions |
 | **Small molecule drugs** | Pharmacological modulation of channel activity | Non-invasive, reversible, can cross BBB | Non-specific (affects all sodium channels), dosing challenges, limited efficacy | Gain-of-function variants (e.g., NBI-921352 for *SCN8A*) |
@@ -224,7 +240,7 @@ Some sodium channelopathies can be treated with drugs that modulate channel acti
 
 Each approach has trade-offs. CRISPRa shines when you have a haploinsufficiency disorder with an intact second allele and you want to avoid permanent genome edits (Figure 27-5).
 
-![CRISPRa dosage restoration cascade for SCN2A haploinsufficiency and therapeutic trade-offs](../assets/figures/chapter27_fig1_crispra_dosage_therapy.png)
+![CRISPRa dosage restoration cascade for SCN2A haploinsufficiency and therapeutic trade-offs](../assets/figures/ch27_fig05_crispra_dosage_therapy.png)
 
 **Figure 27-5. CRISPRa dosage restoration for *SCN2A* haploinsufficiency and stated trade-offs across therapeutic approaches.** (a) Left: four-step summary of CRISPRa therapy in adolescent (P30–P40) *Scn2a*⁺/⁻ mice (Tamura et al. 2022/2025): packaging a compact dCas9-VP64 activator (~3.3 kb) and *Scn2a* promoter guide RNA into two AAVs (delivered to prefrontal cortex or systemically) boosts expression from the intact allele without cutting DNA. Top right: *Scn2a* mRNA rises ~1.5-fold from ~50% of wild-type (untreated, gray) to ~75% of wild-type (CRISPRa, teal) relative to the 100% WT dashed line (book-wide gray/teal palette used here rather than the cyan/purple colors of the adjacent reproduced Tamura figures). Bottom right: four endpoints rescued to wild-type levels—action potential rise (peak dV/dt) and dendritic calcium signals, excitatory synapse strength (AMPA:NMDA ratio), 4-AP EEG ictal spikes (without increasing seizure activity in treated WT mice), and repeated firing in human hESC-derived *SCN2A*⁺/⁻ neurons. (b) Left: chapter-stated advantages of CRISPRa (DNA sequence unchanged, preserved native promoter and enhancer regulation, applicable across complete LoF variants when one allele is intact) alongside a proportional payload-size comparison (compact dCas9-VP64 ~3.3 kb, standard dCas9 ~4 kb, AAV capacity ~4.7 kb, *SCN2A* ~6 kb). Right: primary limitations noted in the chapter for gene replacement (split AAV needed), base editing, prime editing, and small molecules.
 
@@ -250,9 +266,9 @@ So "rescue" isn't just a metaphor—it's experimental proof that boosting *SCN2A
 
 ## Looking Ahead: *Cis*-Regulatory Gene Therapy
 
-The study by Tamura and colleagues is part of a broader trend toward *cis*-regulatory gene therapy—treatments that work by modulating the activity of a patient's own genes rather than adding a new copy of the gene ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); Figure 27-6(b)).
+The study by Tamura and colleagues is part of a broader movement toward **_cis_-regulatory therapy**—treatments that modulate the activity of a patient's own genes by targeting regulatory DNA sequences rather than inserting a new copy of the gene ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); Figure 27-6(b)).
 
-![Causal logic of rescue experiments and the cis-regulatory gene therapy landscape](../assets/figures/chapter27_fig3_rescue_and_cis_therapy.png)
+![Causal logic of rescue experiments and the cis-regulatory gene therapy landscape](../assets/figures/ch27_fig06_rescue_and_cis_therapy.png)
 
 **Figure 27-6. Causal logic of rescue experiments and the *cis*-regulatory gene therapy landscape.** (a) General three-step rescue framework contrasting causal rescue (heavy solid outline: phenotype reverses after restoring function) against non-rescue (dashed outline: phenotype persists), aligned with the *Scn2a*⁺/⁻ mouse study in which CRISPRa upregulation of the intact allele returned action potential rise velocity, excitatory synapse strength, and 4-aminopyridine (4-AP) seizure susceptibility to wild-type (WT) levels. (b) *Cis*-regulatory gene therapy spectrum modulating endogenous gene expression without adding a new gene copy: CRISPRa (teal) elevates underexpressed genes (including *SCN2A*, *SCN1A* in Dravet syndrome, *MECP2* in Rett syndrome, *SIM1* in obesity, and silenced tumor suppressors), CRISPRi (navy, matching Figure 27-2(c)) suppresses excess or toxic expression (such as *HTT* repeats in Huntington's disease, toxic gain-of-function alleles, and oncogenes), and epigenetic editors (amber) correct aberrant DNA methylation, histone marks, or chromatin states.
 
@@ -263,35 +279,7 @@ Other examples include:
 - Using CRISPRi to silence toxic repeat expansions in Huntington's disease
 - Using epigenetic editors to reactivate silenced tumor suppressor genes in cancer
 
-The unifying principle is: *adjust gene expression to restore balance*. Sometimes that means turning a gene up (CRISPRa). Sometimes it means turning a gene down (CRISPRi). Either way, you're fine-tuning the system rather than rewriting it.
+Scaling *cis*-regulation therapy from single proof-of-concept promoters to hundreds of neurodevelopmental disorders also requires knowing which cell-type-specific enhancers control each dosage-sensitive gene. To map those targets systematically, McDiarmid and colleagues cataloged 5,425 distal candidate neuronal enhancers across 337 haploinsufficient NDD genes, tested 44,312 lentiMPRA tiles (identifying 2,422 active candidate *cis*-regulatory elements) alongside 15,643 CRISPRa guide RNAs in human neurons, and discovered 509 activating guide RNAs spanning 200 NDD genes—including an endogenous *SCN2A* enhancer active in human cerebral organoids ([McDiarmid et al. 2025, bioRxiv](https://doi.org/10.1101/2025.11.04.686611)). Targeting tissue-restricted enhancers rather than ubiquitous promoters opens a route to tuning gene dosage exclusively in the vulnerable cell types that need it.
 
-CRISPRa for *SCN2A* haploinsufficiency is a proof-of-concept that this strategy can work for neurological disorders caused by gene dosage imbalance. The next steps—moving toward clinical trials, optimizing delivery, ensuring long-term safety—are already underway.
+The unifying principle across these strategies is restoring expression balance without cutting DNA: turning an intact allele up with CRISPRa in haploinsufficiency, turning a toxic allele down with CRISPRi, and preserving native regulatory architecture even when treatment begins in adolescence. To design and target those promoters and enhancers across the genome with precision, however, we first need a deeper understanding of how cells read the same DNA differently through promoters, enhancers, and 3D chromatin domains—the subject of Chapter 28.
 
-And if it works for *SCN2A*, it might work for dozens of other haploinsufficiency disorders too.
-
----
-
-## Key Takeaways
-
-- **Haploinsufficiency** means one gene copy isn't enough—neurons need more protein than a single allele can provide
-- **CRISPRa** uses dead Cas9 fused to activators to boost gene expression without cutting DNA
-- Boosting *SCN2A* expression restores action potentials and synapses and protects against drug-induced seizure activity in mice, and it restores repeated firing in human neurons ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w))
-- This approach is **tunable, reversible, and preserves endogenous regulation**—advantages over traditional gene therapy
-- **Treatment works even when started in adolescence**, suggesting a broad therapeutic window
-- *Cis*-regulatory therapy represents a new paradigm: instead of replacing or editing genes, adjust their expression to restore balance
-
----
-
-## Key Terms
-
-- **Loss-of-function (LoF)**: A mutation that reduces or eliminates protein activity
-- **Gain-of-function (GoF)**: A mutation that increases or alters protein activity inappropriately
-- **Haploinsufficiency**: A condition where one functional gene copy is not enough for normal function
-- **CRISPRa (CRISPR activation)**: A system using dead Cas9 to increase gene transcription
-- **CRISPRi (CRISPR interference)**: A system using dead Cas9 to decrease gene transcription
-- **dCas9 (dead Cas9)**: Catalytically inactive Cas9 that binds DNA but doesn't cut
-- **Rescue**: An experiment showing that a mutant phenotype can be reversed by restoring the missing function
-- *Cis*-regulatory therapy: Treatment that modulates gene expression by targeting regulatory sequences
-- **Dosage restoration therapy**: Therapeutic strategy that upregulates the normal allele to compensate for haploinsufficiency
-- **VP64**: A compact, modest transcriptional activator domain, used with dCas9 in the *SCN2A* study
-- **VPR**: A transcriptional activator domain (VP64-p65-Rta fusion) used in CRISPRa

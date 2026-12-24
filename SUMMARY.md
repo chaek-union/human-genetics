@@ -47,3 +47,7 @@
 * [Chapter 28. Gene Regulation: How Cells Read the Same Book Differently](part5/chapter28.md)
 * [Chapter 29. Gene Regulation: Methods and Applications](part5/chapter29.md)
 * [Chapter 30. QTLs: Connecting Alleles to Molecular Traits](part5/chapter30.md)
+* [Chapter 31. Evolutionary Foundation Models and AI Virtual Cells](part5/chapter31.md)
+
+## Back Matter
+* [Glossary](glossary.md)

@@ -1,5 +1,9 @@
 # Chapter 6. NGS Applications in Genomics
 
+Once massively parallel and single-molecule sequencers made genome-scale data affordable, clinicians and researchers confronted a practical experimental design question: should you read all 3.2 billion base pairs through **whole-genome sequencing (WGS)**, or focus sequencing capacity on the ~1–2% of DNA that encodes proteins through **whole-exome sequencing (WES)**? That choice shapes everything from laboratory library preparation and data storage to which disease-causing mutations are detected or missed, and it determines how raw reads flow through the computational variant-calling pipeline into clinical interpretation.
+
+---
+
 ## The Fundamental Question: Why Not Always Sequence Everything?
 
 If sequencing technology can read all 3.2 billion base pairs of the human genome, why would we choose to sequence only part of it? It's a bit like asking: if you're looking for a lost key in your house, why not search every room, every drawer, every pocket? The answer is simple: time, cost, and practicality.
@@ -36,18 +40,20 @@ This high concentration of disease variants in exons created an opportunity: if 
 
 ## Head-to-Head Comparison: WES vs WGS
 
-Before diving into details, let's see how these approaches compare (Figure 6-1):
+Before diving into details, let's compare the scope, data footprint, cost, and variant sensitivity of both approaches (Figure 6-1; Table 6-1).
 
-![Side-by-side comparison of whole-exome sequencing and whole-genome sequencing coverage and depth](../assets/figures/chapter6_fig1_wes_vs_wgs_v2.png)
+![Side-by-side comparison of whole-exome sequencing and whole-genome sequencing coverage and depth](../assets/figures/ch06_fig01_wes_vs_wgs.png)
 
 **Figure 6-1. WES vs WGS: What do you see?** (a) Whole-exome sequencing (WES, navy reads) captures coding exons (~1–2% of the genome, 30–50 Mb, ~6 GB per sample) at high depth (100–150×), leaving non-coding and regulatory regions uncaptured. (b) Whole-genome sequencing (WGS, teal reads) covers 100% of the 3.2 Gb genome (~90–100 GB per sample) uniformly at 30–40× depth, capturing coding, non-coding, regulatory, and structural variants. Double slashes (`//`) indicate scale breaks (not to scale).
+
+**Table 6-1. Head-to-head comparison of whole-exome sequencing (WES) and whole-genome sequencing (WGS).**
 
 | Feature | Whole-Exome Sequencing (WES) | Whole-Genome Sequencing (WGS) |
 |---------|------------------------------|--------------------------------|
 | **Coverage** | ~1–2% of genome (exons only) | 100% of genome |
 | **Target size** | 30–50 million bases | 3.2 billion bases |
 | **Data per sample** | ~6 GB | ~90–100 GB |
-| **Cost (2024)** | ~$400–$500 | ~$600–$1,000 |
+| **Cost (2024)** | ~USD 400–500 | ~USD 600–1,000 |
 | **Typical depth** | 100–150× | 30–40× |
 | **SNVs/indels in exons** | ✓ Excellent | ✓ Excellent |
 | **Structural variants** | ✗ Mostly missed | ✓ Detected |
@@ -89,7 +95,7 @@ The animation below follows DNA pieces from one stretch of the *DHODH* gene thro
 
 **Figure 6-2. WES process with target capture.** After DNA extraction and fragmentation, biotinylated probes (baits) bind specifically to exonic sequences. Streptavidin-coated magnetic beads capture these probe-bound fragments, physically separating exons from introns and intergenic regions so sequencing effort concentrates on protein-coding regions. Source: Microbe Notes, [Whole Exome Sequencing](https://microbenotes.com/whole-exome-sequencing/). License: Used with attribution.
 
-![Intact exon hybridization versus zero-read dropout caused by a multi-exon deletion in WES](../assets/figures/chapter6_fig3_target_capture_v2.png)
+![Intact exon hybridization versus zero-read dropout caused by a multi-exon deletion in WES](../assets/figures/ch06_fig03_target_capture.png)
 
 **Figure 6-3. Why target capture works and why it fails.** (a) When exons are intact, biotinylated capture probes hybridize cleanly and produce high-depth WES read coverage across all targeted exons. (b) When a structural deletion removes Exons 2–3, probes cannot bind and yield zero reads—an absence indistinguishable from poor capture in WES alone. This limitation explains why WES misses 5–10% of pathogenic variants that WGS can detect.
 
@@ -187,7 +193,7 @@ WGS opens up the study of non-coding variants, which make up 98% of the genome. 
 
 Whether you're sequencing a whole genome or just the exome, the basic workflow is similar with one key difference for WES: target capture to isolate exons. This section walks through the laboratory and computational steps that transform a blood sample into a list of genetic variants (Figure 6-5).
 
-![Six-step computational pipeline transforming raw sequencing reads into annotated genetic variants](../assets/figures/chapter6_fig5_pipeline_v2.png)
+![Six-step computational pipeline transforming raw sequencing reads into annotated genetic variants](../assets/figures/ch06_fig05_variant_calling_pipeline.png)
 
 **Figure 6-5. From reads to variants: the computational pipeline.** Six sequential computational steps transform millions to billions of raw sequencing reads into annotated clinical variants: (1) quality control (FastQC, adapter trimming, Q20–Q40), (2) alignment to the reference genome (BWA / Minimap2 → BAM), (3) PCR duplicate marking (Picard), (4) variant calling (GATK, FreeBayes, DeepVariant → VCF), (5) quality filtering (depth ≥10–20×, Q ≥20–30, allele balance), and (6) functional and clinical annotation (VEP, ANNOVAR, SnpEff, ClinVar, gnomAD, CADD).
 
@@ -324,6 +330,10 @@ Nanopore library prep is the simplest and fastest, enabling ultra-long reads and
 
 #### Comparison: Which Platform for Which Application?
 
+Library preparation steps, read length, accuracy, and amplification requirements differ substantially across sequencing platforms (Table 6-2).
+
+**Table 6-2. Library preparation and performance comparison across Illumina, PacBio HiFi, and Oxford Nanopore platforms.**
+
 | Feature | Illumina | PacBio HiFi | Oxford Nanopore |
 |---------|----------|-------------|-----------------|
 | **Library Prep Time** | 4–8 hours | 3–6 hours | 10 min–2 hours |
@@ -354,7 +364,7 @@ The library is loaded onto a **flow cell**—a glass slide with millions of tiny
 4. The fluorescent tag and terminator are chemically removed
 5. Repeat for 150–300 cycles
 
-This produces millions of short reads simultaneously—typically 2×150 bp (paired-end sequencing, reading both ends of each fragment).
+This produces millions of short reads simultaneously—typically 2×150 bp (**paired-end sequencing**, reading both ends of each fragment).
 
 **Typical output**:
 - WES: ~50–100 million reads (~6–10 GB of data)
@@ -403,7 +413,7 @@ The aligner compares each read to the reference genome (e.g., GRCh38 or T2T-CHM1
 
 #### Removing PCR Duplicates
 
-PCR created many identical copies of some original DNA molecules. Tools like **Picard MarkDuplicates** identify and mark duplicates based on identical mapping positions and sequences. Duplicates inflate coverage artificially and can bias variant calling.
+PCR created many identical copies of some original DNA molecules, known as **PCR duplicates**. Tools like **Picard MarkDuplicates** identify and mark duplicates based on identical mapping positions and sequences. Duplicates inflate coverage artificially and can bias variant calling.
 
 #### Variant Detection
 
@@ -472,7 +482,7 @@ Initial variant calls contain false positives. Filtering removes artifacts based
 
 Choosing between WES and WGS depends on the clinical presentation, suspected variant class, and prior testing history (Figure 6-6).
 
-![Clinical decision tree guiding test selection between whole-exome and whole-genome sequencing](../assets/figures/chapter6_fig6_decision_tree_v2.png)
+![Clinical decision tree guiding test selection between whole-exome and whole-genome sequencing](../assets/figures/ch06_fig06_clinical_decision_tree.png)
 
 **Figure 6-6. Clinical decision tree: WES or WGS?** Clinical testing pathways comparing WES (navy dot) and WGS (teal dot). Start with WES (25–50% diagnostic yield) for suspected Mendelian coding disorders; transition to WGS (+10–30% additional yield among WES-negative cases) when WES is negative, or start directly with WGS (30–55% rare-disease yield overall) when the phenotype is complex or atypical or when structural variants are suspected.
 
@@ -508,14 +518,16 @@ This deletion was missed by WES (no exons to capture) and too small for microarr
 
 ### The Cost Trajectory
 
-The cost gap between WES and WGS is shrinking rapidly:
+The cost gap between WES and WGS narrowed sharply between 2010 and 2024 (Table 6-3).
+
+**Table 6-3. Historical cost convergence between whole-exome sequencing (WES) and whole-genome sequencing (WGS) from 2010 to 2024.**
 
 | Year | WES Cost | WGS Cost | Difference |
 |------|----------|----------|------------|
-| 2010 | ~$5,000 | ~$50,000 | 10× |
-| 2015 | ~$1,000 | ~$5,000 | 5× |
-| 2020 | ~$500 | ~$1,000 | 2× |
-| 2024 | ~$400–$500 | ~$600–$1,000 | 1.5× |
+| 2010 | ~USD 5,000 | ~USD 50,000 | 10× |
+| 2015 | ~USD 1,000 | ~USD 5,000 | 5× |
+| 2020 | ~USD 500 | ~USD 1,000 | 2× |
+| 2024 | ~USD 400–500 | ~USD 600–1,000 | 1.5× |
 
 As costs converge, the argument for WES weakens. Soon, WGS may cost the same as WES.
 
@@ -581,25 +593,7 @@ The T2T-CHM13 genome (the first complete human genome) was built using long read
 ---
 
 ## Putting It All Together: The Bottom Line
-**Whole-Exome Sequencing**:
-- Focused, cost-effective approach targeting disease-rich coding regions
-- Ideal for known Mendelian disorders
-- Misses structural and regulatory variants
-- Widely used clinically but likely a transitional technology
 
-**Whole-Genome Sequencing**:
-- Comprehensive, unbiased approach detecting all variant types
-- More expensive and complex but increasingly favored as costs decline
-- The future of clinical and research sequencing
+WES and WGS are not simply smaller and larger versions of the same test—they are distinct experimental designs built around different trade-offs. Whole-exome sequencing uses biotinylated probe capture to sequence the ~1–2% protein-coding exome (30–50 Mb) at 100–150× depth (~6 GB per sample), capturing ~85% of known Mendelian disease variants and solving 25–50% of rare-disease cases at lower cost and storage overhead. Whole-genome sequencing reads all 3.2 Gb uniformly at 30–40× depth (~90–100 GB per sample) without target enrichment, reaching a 30–55% rare-disease diagnostic yield overall and resolving an additional 10–30% of WES-negative cases—especially multi-exon deletions where probes have nothing to bind, deep intronic splice variants, and regulatory mutations.
 
-**The trend is clear**: We're moving toward universal WGS. For now, both approaches have their place, and the choice depends on your question, resources, and clinical context. The key insight: WES isn't simply a subset of WGS—in practice, it's a different experimental design with distinct strengths and limitations. Understanding when to use each approach is essential for modern geneticists and clinicians.
-
----
-
-## Key Takeaways
-
-- Whole-exome sequencing (WES) uses biotinylated probe capture to sequence the ~1–2% protein-coding exome (30–50 Mb) at 100–150× depth, capturing ~85% of known Mendelian disease variants at lower cost and storage (~6 GB per sample).
-- Whole-genome sequencing (WGS) sequences all 3.2 Gb uniformly at 30–40× depth (~90–100 GB per sample) without target enrichment, detecting structural variants, deep intronic splice variants, and regulatory variants that WES misses.
-- Turning a DNA sample into clinical calls follows a standardized pipeline: platform-specific library preparation, sequencing, read QC (FastQC), reference alignment (BWA or Minimap2), duplicate marking (Picard), variant calling (GATK, FreeBayes, DeepVariant), filtering, and annotation.
-- Clinically, WES solves 25–50% of rare-disease cases, whereas WGS yields 30–55% overall and resolves 10–30% of WES-negative cases—especially multi-exon deletions where probes have nothing to bind.
-- As WGS and WES prices converge, "WGS now, interpret exome first" and emerging long-read WGS platforms are positioning universal genome sequencing as the future clinical standard.
+Regardless of target scope, turning a DNA sample into high-confidence calls relies on the same end-to-end workflow: platform-specific library preparation, sequencing, read quality control (FastQC), reference alignment (BWA or Minimap2), duplicate marking (Picard), variant calling (GATK, FreeBayes, or DeepVariant), filtering, and annotation. As WES and WGS prices converge, "WGS now, interpret exome first" workflows and long-read WGS are steadily positioning comprehensive genome sequencing as the future clinical standard. Yet producing a filtered VCF file containing tens of thousands to millions of variants is only halfway to a diagnosis—determining which single change actually explains a patient's biology requires systematic variant annotation, population databases, and computational prediction, the subject of Chapter 7.

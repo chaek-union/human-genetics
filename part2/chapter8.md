@@ -1,12 +1,16 @@
 # Chapter 8. Genetic Variants
 
+Every human genome differs from the reference sequence at roughly four to five million positions, yet the vast majority of those differences are harmless marks of normal human diversity. Clinical and population genetics begin with a single practical problem: sorting through millions of DNA changes—from one-letter substitutions to massive chromosomal rearrangements—to recognize the rare variants that alter protein function, disturb gene regulation, and cause disease.
+
+---
+
 ## The Molecular Basis of "Different"
 
 When Mendel crossed purple and white pea plants, he observed predictable patterns but didn't know what caused the difference. Today, we can answer his question at the molecular level: the difference is a change in DNA sequence—a **genetic variant**.
 
 When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You get *millions of differences* from the reference genome (Figure 8-1). Understanding these differences is the foundation of modern genetics. This chapter explains what variants are, how we classify them, and what effects they have.
 
-![Single-base DNA variant compared against a gray reference genome and taxonomy of variants, mutations, and polymorphisms](../assets/figures/figure-8-1-genetic-variant_v2.png)
+![Single-base DNA variant compared against a gray reference genome and taxonomy of variants, mutations, and polymorphisms](../assets/figures/ch08_fig01_genetic_variant_definition.png)
 
 **Figure 8-1. A genetic variant is a DNA sequence difference from the reference genome.** (a) A genetic variant is a difference in DNA sequence between an individual's genome and the reference genome (gray), shown here as a single-base change (G > T, highlighted in navy). Every human genome contains approximately 4–5 million variants (~1 every 600–800 bases). (b) Relationship among neutral terminology: all variants include rare or new mutations (often disease-causing, e.g., *CFTR*) and common polymorphisms (>1% frequency, usually benign, e.g., *ABO*, including single-nucleotide polymorphisms, SNPs).
 
@@ -14,7 +18,9 @@ When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You 
 
 ## Terminology: Quick Reference
 
-The terms **mutation**, **variant**, and **polymorphism** are often used inconsistently. Here is a practical guide:
+The terms **mutation**, **variant**, and **polymorphism** are often used inconsistently in the literature, so clinical genomics adopts clear practical boundaries among them (Table 8-1).
+
+**Table 8-1. Practical distinctions among variant, mutation, polymorphism, and SNP.**
 
 | Term | Definition | Connotation | When to Use |
 |------|------------|-------------|-------------|
@@ -38,13 +44,15 @@ In this chapter, we use "variant" as the default neutral term.
 
 Understanding variants requires multiple perspectives. The same variant can be described simultaneously by its size—such as a **single-nucleotide variant (SNV)**, an **insertion or deletion (indel)**, or a **structural variant (SV)**—as well as its genomic location, functional effect—including **loss-of-function (LoF)**, missense, or synonymous changes—and population frequency (Figure 8-2).
 
-![Four-lens classification framework for genetic variants by size, genomic location, functional effect, and population frequency](../assets/figures/figure-8-2-classification-framework_v2.png)
+![Four-lens classification framework for genetic variants by size, genomic location, functional effect, and population frequency](../assets/figures/ch08_fig02_classification_framework.png)
 
 **Figure 8-2. The variant classification framework.** The same genetic variant can be described simultaneously across four lenses: (a) by size (SNV 1 bp in navy, indel 1–50 bp in amber, structural variant >50 bp in teal), (b) by genomic location (2% coding exons versus 98% non-coding and regulatory regions), (c) by functional effect (synonymous, missense, or loss-of-function), and (d) by population frequency across the 1% threshold (rare <1% versus common >1%). Panels (b)–(d) use neutral monochrome diagrams so color identifies variant size exclusively.
 
-### Quick Overview Table
+### Comparing the Four Classification Lenses
 
-Detecting these classes also depends on assay choice, particularly **whole-exome sequencing (WES)** versus **whole-genome sequencing (WGS)**:
+Detecting and interpreting these variant classes depends on assay choice—particularly **whole-exome sequencing (WES)** versus **whole-genome sequencing (WGS)**—as summarized across all four lenses (Table 8-2).
+
+**Table 8-2. Four classification lenses for genetic variants across detection methods and clinical interpretation.**
 
 | Classification | Types | Detection | Clinical Importance |
 |----------------|-------|-----------|---------------------|
@@ -111,13 +119,15 @@ Variant:   ...ATGCAAAGATCG... (AAA inserted)
 
 These three size classes—SNVs, indels, and SVs—span from a single base to entire chromosomal segments (Figure 8-3).
 
-![Comparison of genetic variants by size across single-nucleotide variants, indels, and structural variants](../assets/figures/variant-type_v2.png)
+![Comparison of genetic variants by size across single-nucleotide variants, indels, and structural variants](../assets/figures/ch08_fig03_variants_by_size.png)
 
 **Figure 8-3. Variants by size: SNVs, indels, and structural variants.** Comparison of the three major size classes against a gray reference sequence: (a) single-nucleotide variants (SNVs, 1 bp, navy; ~4–5 million per genome), (b) insertions and deletions (indels, 1–50 bp, amber; ~400,000–500,000 per genome, shown with a 3 bp deletion and 3 bp insertion), and (c) structural variants (>50 bp, teal, with a cyan partner chromosome for translocation; spanning deletions, duplications, inversions, and translocations).
 
-**Impact**: ~7,400 SVs per person (median from short-read genomes in gnomAD-SV, see Chapter 13), affecting more total bases than all SNVs combined
+**Impact**: ~7,400 SVs per person (median from short-read genomes in gnomAD-SV, see Chapter 13), affecting more total bases than all SNVs combined.
 
-**Detection challenge**:
+Detecting structural variants depends strongly on sequencing read length and genomic coverage (Table 8-3).
+
+**Table 8-3. Structural variant detection capabilities across sequencing technologies and strategies.**
 
 | Technology | SV Detection Capability |
 |------------|------------------------|
@@ -158,7 +168,11 @@ DNA:     ATG CAT GCA TTG AAA
 Protein: Met-His-Ala-Leu-Lys
 ```
 
-### Coding Variant Comparison Table
+### Comparing Coding Variant Classes
+
+Depending on how a DNA change alters the codon sequence or reading frame, coding variants fall into five principal classes—**synonymous variants**, **missense variants**, **nonsense variants**, **frameshift variants**, and **in-frame indels**—with distinct protein and clinical consequences (Table 8-4).
+
+**Table 8-4. Five major classes of protein-coding variants and their typical clinical impact.**
 
 | Type | DNA Change | Protein Effect | Pathogenicity | Example Disease |
 |------|------------|----------------|---------------|-----------------|
@@ -174,7 +188,7 @@ Protein: Met-His-Ala-Leu-Lys
 
 </iframe>
 
-The animation follows one codon of *HBB*, the gene for β-globin. Four ribosomes read four copies of the mRNA, and three copies differ from the reference by a single base in the same GAG codon. GAA still brings in glutamate (synonymous). GUG brings in valine instead (missense), which is the change that causes sickle cell disease. UAG is a stop codon, so the chain is released before the protein is finished (nonsense). In a cell, an mRNA with such an early stop codon is often destroyed by nonsense-mediated decay as well.
+The animation follows one codon of *HBB*, the gene for β-globin. Four ribosomes read four copies of the mRNA, and three copies differ from the reference by a single base in the same GAG codon. GAA still brings in glutamate (synonymous). GUG brings in valine instead (missense), which is the change that causes sickle cell disease. UAG is a stop codon, so the chain is released before the protein is finished (nonsense). In a cell, an mRNA with such an early stop codon is often destroyed by **nonsense-mediated decay** as well.
 
 ### Key Insights
 
@@ -186,7 +200,7 @@ The animation follows one codon of *HBB*, the gene for β-globin. Four ribosomes
 - Effect depends on amino acid properties and location
 - Conservative changes (similar amino acids) are often benign
 - Radical changes (charged ↔ hydrophobic) are often harmful
-- **Challenge**: Many are classified as VUS (variant of uncertain significance)
+- **Challenge**: Many remain classified as a **variant of uncertain significance (VUS)**
 
 **3. Loss-of-Function (LoF) = Nonsense + Frameshift**:
 - Both produce truncated or absent proteins
@@ -201,7 +215,7 @@ The animation follows one codon of *HBB*, the gene for β-globin. Four ribosomes
 
 Whether an indel length is divisible by three determines whether the downstream reading frame stays intact or scrambles into a premature stop codon (Figure 8-4).
 
-![Reading-frame comparison between a 1 bp frameshift deletion and a 3 bp in-frame deletion](../assets/figures/figure-8-4-frameshift-vs-inframe_v2.png)
+![Reading-frame comparison between a 1 bp frameshift deletion and a 3 bp in-frame deletion](../assets/figures/ch08_fig04_frameshift_vs_inframe.png)
 
 **Figure 8-4. Frameshift vs in-frame indels have contrasting protein consequences.** Comparison from the shared normal reading frame (`ATG|CAT|GCA|TTG|AAA`, gray, encoding Met-His-Ala-Leu-Lys): (a) a 1 bp deletion (`T` of `CAT`) shifts the downstream reading frame (coral), generating altered amino acids and a premature `TGA` stop codon that yields a truncated, non-functional protein (e.g., Duchenne muscular dystrophy); (b) a 3 bp deletion (`GCA`) preserves the downstream reading frame (teal), removing a single alanine residue while keeping the rest of the protein intact (e.g., *EGFR* deletions in lung cancer).
 
@@ -224,7 +238,7 @@ In-frame     ATG|CAT|___|TTG|AAA  (3 bases deleted)
 
 </iframe>
 
-The animation removes bases one at a time from the sequence above. The white boxes are the reading frame, which starts at ATG and does not move, and the bars mark the original codons. After one or two bases are lost, every later base sits in a different box, so the codons and amino acids change. After the third, the sequence has moved by exactly one codon and the original codons fit the boxes again. Only alanine is missing. The deleted base here is the G of GCA, while the 1-base example above deletes the T of CAT. Both shift the frame and create the same TGA stop codon.
+The animation removes bases one at a time from the normal reading frame. The white boxes are the reading frame, which starts at ATG and does not move, and the bars mark the original codons. After one or two bases are lost, every later base sits in a different box, so the codons and amino acids change. After the third, the sequence has moved by exactly one codon and the original codons fit the boxes again. Only alanine is missing. The deleted base here is the G of GCA, while the 1-base example deletes the T of CAT. Both shift the frame and create the same TGA stop codon.
 
 ---
 
@@ -232,7 +246,7 @@ The animation removes bases one at a time from the sequence above. The white box
 
 ### Splice-Site Variants: Breaking the Cut-and-Paste
 
-**Background**: Genes have introns (removed) and exons (kept). Splicing happens at precise sequences:
+**Background**: Genes have introns (removed) and exons (kept). Splicing happens at precise **canonical splice sites**:
 - 5′ splice site (donor): GT
 - 3′ splice site (acceptor): AG
 
@@ -241,7 +255,7 @@ The animation removes bases one at a time from the sequence above. The white box
 - Intron retained, exon skipped, or cryptic sites used
 - Usually causes loss of function
 
-**Example**: *BRCA2* splice-site mutations → non-functional protein → hereditary breast cancer
+**Example**: *BRCA2* splice-site mutations → nonfunctional protein → hereditary breast cancer
 
 <iframe src="../assets/animations/broken-splice-site.html" title="Splicing before and after the donor site of intron 2 changes from GT to AT" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -258,7 +272,9 @@ The animation splices a schematic gene with three exons. In normal splicing, the
 
 ### Regulatory Variants: Affecting Gene Expression
 
-**Types and locations**:
+Regulatory variants act through distinct non-coding elements positioned near or far from their target genes (Table 8-5).
+
+**Table 8-5. Non-coding regulatory elements affected by genetic variants.**
 
 | Element | Location | Effect | Example |
 |---------|----------|--------|---------|
@@ -276,7 +292,7 @@ The animation splices a schematic gene with three exons. In normal splicing, the
 ### Deep Intronic and Intergenic Variants
 
 **Most are neutral**, but exceptions exist:
-- Cryptic splice site creation
+- Cryptic splice-site creation
 - Hidden regulatory elements
 - Long-range chromatin interactions
 
@@ -292,7 +308,7 @@ When you sequence a genome and find millions of variants, you need a systematic 
 
 Sequential filters narrow ~4–5 million detected whole-genome variants down to a handful of likely causal candidates (Figure 8-5).
 
-![Five-step clinical variant filtering funnel narrowing millions of whole-genome variants to candidate causal variants](../assets/figures/figure-8-5-filtering-funnel_v2.png)
+![Five-step clinical variant filtering funnel narrowing millions of whole-genome variants to candidate causal variants](../assets/figures/ch08_fig05_filtering_funnel.png)
 
 **Figure 8-5. The clinical variant filtering funnel.** (a) Log₁₀-scale approximate candidate variant count ranges across sequential whole-genome filtering steps, narrowing from ~4–5 million detected variants (gray range bars) to 1–3 likely causal variants (coral). (b) Row-aligned filtering criteria: population frequency (>1% removed), genomic location (coding plus splice sites), gene relevance (phenotype match), effect prediction (LoF or pathogenic missense), and inheritance with family data.
 
@@ -323,31 +339,23 @@ Sequential filters narrow ~4–5 million detected whole-genome variants down to 
 
 ## Practical Example: Interpreting a Novel Variant
 
-**Case**: Child with developmental delays. WES finds a novel variant in the *KMT2D* gene:
+Consider a child with developmental delays in whom WES detects a novel variant in the *KMT2D* gene. Clinical interpretation evaluates five complementary lines of evidence in sequence:
 
-**Step 1—Check frequency**:
-- gnomAD: Absent from 140,000+ individuals ✓ (rare)
+- **Population frequency**: The variant is absent from hundreds of thousands of reference individuals in gnomAD, supporting extreme rarity.
+- **Variant consequence**: The DNA change introduces a premature stop codon (a nonsense variant), predicting loss of function.
+- **Gene relevance and constraint**: *KMT2D* is the established Kabuki syndrome gene matching the child's phenotype and exhibits extreme intolerance to loss of function (pLI = 1.0).
+- **Inheritance pattern**: Parental testing confirms the variant arose *de novo*—absent in both unaffected parents—fitting autosomal dominant inheritance for Kabuki syndrome.
+- **Clinical databases and literature**: ClinVar and published cohorts classify numerous *de novo* *KMT2D* loss-of-function variants as pathogenic for Kabuki syndrome.
 
-**Step 2—Check variant type**:
-- Nonsense variant (creates premature stop) ✓ (loss-of-function)
-
-**Step 3—Check gene**:
-- *KMT2D*: Known Kabuki syndrome gene ✓ (phenotype match)
-- pLI = 1.0 ✓ (extremely intolerant to LoF)
-
-**Step 4—Check inheritance**:
-- *De novo* (not in either parent) ✓ (consistent with dominant disease)
-- Kabuki is autosomal dominant ✓ (fits pattern)
-
-**Step 5—Check databases**:
-- ClinVar: Other LoF variants in *KMT2D* classified as pathogenic ✓
-- Literature: Many *de novo* *KMT2D* LoF variants cause Kabuki syndrome ✓
-
-**Conclusion**: Pathogenic variant—likely explains the patient's phenotype
+Together, these five lines of evidence classify the variant as pathogenic and establish a molecular diagnosis explaining the patient's phenotype.
 
 ---
 
 ## WGS vs WES: What Can You Detect?
+
+Choosing between WES and WGS depends on which classes of genomic variation are most likely to explain a patient's phenotype (Table 8-6).
+
+**Table 8-6. Variant classes detectable by whole-genome sequencing versus whole-exome sequencing.**
 
 | Variant Type | WGS | WES | Notes |
 |--------------|-----|-----|-------|
@@ -357,17 +365,6 @@ Sequential filters narrow ~4–5 million detected whole-genome variants down to 
 | Regulatory (promoter/enhancer) | Yes | No | WES misses non-coding |
 | Structural variants | Limited | Poor | WES poor; WGS with long reads best |
 
-**Clinical decision**:
-- **Start with WES** for suspected Mendelian diseases (coding variants)
-- **Use WGS** if WES is negative or if regulatory or structural causes are suspected
+In clinical diagnostics, testing often starts with WES when a Mendelian coding disorder is suspected because protein-coding exons and canonical splice sites make up roughly 2% of the genome yet account for most well-characterized pathogenic alleles. When WES is negative—or when deep intronic, regulatory, or large structural causes are suspected—WGS (ideally paired with long-read sequencing) provides the breadth needed to inspect the remaining 98% of the genome.
 
----
-
-## Key Takeaways
-
-- **Variants exist at multiple scales**: SNVs (1 bp), indels (1–50 bp), and structural variants (>50 bp) each require different detection strategies.
-- **Location determines interpretability**: Coding exons make up ~2% of the genome and have predictable protein effects, whereas the remaining 98% non-coding genome—including splice sites, promoters, enhancers, and UTRs—is much harder to interpret.
-- **Protein effect guides pathogenicity**: Loss-of-function variants (nonsense and frameshift) are usually harmful, missense variants vary widely and frequently remain variants of uncertain significance (VUS), and synonymous variants are usually benign.
-- **Frequency filters benign variation**: Common variants (>1%) rarely cause severe Mendelian disease because purifying selection removes strongly deleterious alleles.
-- **Interpretation integrates multiple evidence types**: No single criterion suffices—clinical pipelines combine allele frequency, predicted effect, gene constraint (such as pLI), inheritance pattern, and functional or database evidence.
-- **Sequencing strategy matches the question**: WES efficiently captures coding and canonical splice-site variants, whereas WGS (especially with long reads) is needed for non-coding regulatory and structural variants.
+Every variant call ultimately sits at the intersection of scale (SNV, indel, or structural variant), genomic location, predicted molecular consequence, and population frequency. Loss-of-function changes such as nonsense, frameshift, and canonical splice-site variants typically disrupt protein production, synonymous variants are usually neutral, and missense variants span a wide spectrum that frequently leaves novel changes as variants of uncertain significance until population frequency, gene constraint, family segregation, and functional evidence converge. Knowing what kinds of variants exist raises the next question: where do these four to five million differences come from, and how do they pass from parents to children? That transmission story is the subject of Chapter 9.

@@ -1,14 +1,18 @@
 # Chapter 5. The Emergence of Next-Generation Sequencing Technologies
 
+Building the reference assemblies in Chapters 1–4—from the first Human Genome Project draft to gapless T2T-CHM13 and population-scale pangenomes—depended on an equally dramatic shift in the machines that actually read DNA. In 2003, reading a single human genome required hundreds of instruments running for years; two decades later, laboratories routinely sequence thousands of genomes a week at a fraction of a thousandth of the original cost. Understanding how **next-generation sequencing (NGS)** platforms achieve that scale—and how short-read and long-read technologies trade off read length, accuracy, throughput, and portability—is essential for designing and interpreting any modern genetics study.
+
+---
+
 ## The Bottleneck of Sanger Sequencing
 
-When the Human Genome Project finished in 2003, it was an extraordinary achievement. But let's be honest about what it took: over a decade of work, contributions from sequencing centers around the world, and approximately $300 million for the draft sequence alone. All of that effort produced one reference genome.
+When the Human Genome Project finished in 2003, it was an extraordinary achievement. But let's be honest about what it took: over a decade of work, contributions from sequencing centers around the world, and approximately USD 300 million for the draft sequence alone. All of that effort produced one reference genome.
 
 The method used was **Sanger sequencing**, developed in the 1970s by Frederick Sanger (who won his second Nobel Prize for it). Sanger sequencing is remarkably accurate—error rates of less than 0.1%—but it has a fundamental limitation: it reads one DNA fragment at a time (Figures 5-1 and 5-2).
 
-![Serial processing bottleneck of Sanger sequencing compared with genome-scale demand](../assets/figures/ch5_fig1_v2.png)
+![Serial processing bottleneck of Sanger sequencing compared with genome-scale demand](../assets/figures/ch05_fig01_sanger_bottleneck.png)
 
-**Figure 5-1. The bottleneck of Sanger sequencing.** (a) Sanger sequencing processes DNA fragments sequentially, one fragment per reaction (<0.1% error per read). (b) Scaling this serial workflow to a 3 billion bp human genome required >10 years in the Human Genome Project (completed in 2003), with ~$300 million spent on the draft sequence alone.
+**Figure 5-1. The bottleneck of Sanger sequencing.** (a) Sanger sequencing processes DNA fragments sequentially, one fragment per reaction (<0.1% error per read). (b) Scaling this serial workflow to a 3 billion bp human genome required >10 years in the Human Genome Project (completed in 2003), with ~USD 300 million spent on the draft sequence alone.
 
 ![Step-by-step workflow of Sanger dideoxy chain-termination sequencing](../assets/figures/microbenotes-sanger-sequencing.jpg)
 
@@ -16,9 +20,9 @@ The method used was **Sanger sequencing**, developed in the 1970s by Frederick S
 
 Imagine you're trying to transcribe a million books, but you can only read and copy one sentence at a time before moving to the next. That's what Sanger sequencing does. For the Human Genome Project, this meant reading 3 billion letters of DNA code one fragment at a time. Even with hundreds of sequencing machines running 24/7, it took years.
 
-After the HGP, it became clear that genomics couldn't progress at this pace. Scientists wanted to sequence not just one genome, but thousands—comparing genomes from healthy and sick individuals, studying genetic variation across populations, and identifying disease-causing mutations in patients. Even in 2003, sequencing a second human genome would have cost about $50 million, so this wasn't feasible.
+After the HGP, it became clear that genomics couldn't progress at this pace. Scientists wanted to sequence thousands of genomes rather than a single reference—comparing healthy and sick individuals, studying genetic variation across populations, and identifying disease-causing mutations in patients. Even in 2003, sequencing a second human genome would have cost about USD 50 million, so this wasn't feasible.
 
-The field needed a revolution: faster sequencing, cheaper sequencing, more sequencing. The answer came with **next-generation sequencing (NGS)**.
+The field needed a revolution: faster sequencing, cheaper sequencing, more sequencing. The answer came with NGS.
 
 ---
 
@@ -26,13 +30,13 @@ The field needed a revolution: faster sequencing, cheaper sequencing, more seque
 
 The key innovation of NGS is simple but powerful: **parallelization**. Instead of reading one DNA fragment at a time, NGS reads millions of fragments simultaneously (Figure 5-3).
 
-![Comparison of serial Sanger sequencing and massively parallel next-generation sequencing](../assets/figures/ch5_fig3_v2.png)
+![Comparison of serial Sanger sequencing and massively parallel next-generation sequencing](../assets/figures/ch05_fig03_ngs_parallelization.png)
 
-**Figure 5-3. The core innovation of NGS: massive parallelization.** Comparison of (a) serial Sanger sequencing and (b) massively parallel next-generation sequencing (NGS). Processing millions of fragments simultaneously reduced human genome sequencing from >10 years and ~$300 million (the HGP draft) to ~$1,000 by 2014 (a 300,000-fold reduction) and $600–$1,000 in hours to days today.
+**Figure 5-3. The core innovation of NGS: massive parallelization.** Comparison of (a) serial Sanger sequencing and (b) massively parallel next-generation sequencing (NGS). Processing millions of fragments simultaneously reduced human genome sequencing from >10 years and ~USD 300 million (the HGP draft) to ~USD 1,000 by 2014 (a 300,000-fold reduction) and USD 600–1,000 in hours to days today.
 
 Let's return to our book transcription analogy. Instead of one person copying sentences sequentially, imagine you have a million people, each transcribing a different sentence at the same time. Suddenly, what took years can be done in days.
 
-That's NGS. By 2007, the first NGS platforms were commercially available, and by 2014, the cost of sequencing a human genome had dropped to around $1,000—a 300,000-fold reduction from the HGP draft in just over a decade. Today, you can sequence a genome for about $600–$1,000 in a matter of hours or days.
+That's NGS. By 2007, the first NGS platforms were commercially available, and by 2014, the cost of sequencing a human genome had dropped to around USD 1,000—a 300,000-fold reduction from the HGP draft in just over a decade. Today, you can sequence a genome for about USD 600–1,000 in a matter of hours or days.
 
 This dramatic cost reduction, which has outpaced even Moore's Law (the exponential improvement in computer technology), made genomics practical for large-scale research and clinical medicine.
 
@@ -59,7 +63,7 @@ Two related but distinct concepts measure how thoroughly we've sequenced a genom
 
 **Depth** (or coverage depth) tells us how many times, on average, each base was sequenced. If we sequence a genome at 30× depth (pronounced "30-times depth"), each base position is covered by an average of 30 different reads (Figure 5-4).
 
-![Illustration of genome coverage versus sequencing read depth at 2x and 30x](../assets/figures/ch5_fig4_v2.png)
+![Illustration of genome coverage versus sequencing read depth at 2x and 30x](../assets/figures/ch05_fig04_reads_coverage_depth.png)
 
 **Figure 5-4. Reads, coverage, and depth explained.** (a) Coverage measures the fraction of the reference genome sequenced at least once (≥1×) versus uncovered gaps. (b) Depth indicates how many overlapping reads cover each base: at 2× depth a single differing base (1 of 2 reads) is ambiguous, whereas at 30× depth a sequencing error (1 of 30 reads) is cleanly distinguished from a real variant (20 of 30 reads).
 
@@ -104,7 +108,7 @@ After alignment, you can identify **variants**—positions where the sequenced D
 
 NGS platforms fall into two main categories: **second-generation** (short-read, high-throughput) and **third-generation** (long-read, single-molecule). Each has distinct strengths and uses, driven in large part by read length (Figure 5-5).
 
-![Comparison of Illumina short reads, PacBio HiFi long reads, and Oxford Nanopore ultra-long reads spanning a repeat](../assets/figures/ch5_fig5_v2.png)
+![Comparison of Illumina short reads, PacBio HiFi long reads, and Oxford Nanopore ultra-long reads spanning a repeat](../assets/figures/ch05_fig05_read_length_matters.png)
 
 **Figure 5-5. Why read length matters.** (a) Short reads (Illumina, 150–300 bp) cannot span long repetitive arrays, leaving ambiguous repeat reads and assembly gaps. (b) PacBio HiFi reads (15–20 kb) and (c) Oxford Nanopore ultra-long reads (up to >1 Mb) bridge repeats into both unique flanking regions, enabling continuous assembly of complex loci.
 
@@ -136,7 +140,7 @@ The animation below shows one cluster from the side and the whole surface from a
 
 **Strengths**:
 - **High throughput**: Can generate hundreds of billions of bases per run
-- **Low cost**: About $600–$1,000 for a complete human genome at 30× coverage
+- **Low cost**: About USD 600–1,000 for a complete human genome at 30× coverage
 - **High accuracy**: Error rates around 0.1%, comparable to Sanger sequencing
 - **Well-established**: Widely used with mature analytical tools
 
@@ -184,7 +188,7 @@ The animation below follows one circular molecule through ten passes. Each pass 
 - **No PCR amplification**: Sequences native DNA molecules, avoiding amplification biases
 
 **Limitations**:
-- **Higher cost**: In 2024, PacBio's list price was just under $500 per genome, compared with about $200 for the sequencing reagents on Illumina's largest instrument
+- **Higher cost**: In 2024, PacBio's list price was just under USD 500 per genome, compared with about USD 200 for the sequencing reagents on Illumina's largest instrument
 - **Lower throughput**: Can't sequence as many genomes simultaneously as Illumina
 - **More DNA required**: Library preparation typically needs more starting material
 
@@ -236,10 +240,14 @@ Nanopore excels in situations requiring rapid results, ultra-long reads, or fiel
 
 ## Comparing the Technologies
 
+Selecting a sequencing platform requires balancing read length, per-base accuracy, throughput, and cost against the biological question (Table 5-1).
+
+**Table 5-1. Comparison of major next-generation sequencing platforms by read length, accuracy, cost, and primary applications.**
+
 | **Platform** | **Read Length** | **Accuracy** | **Cost per Genome** | **Key Strength** | **Best For** |
 |--------------|-----------------|--------------|---------------------|------------------|--------------|
-| **Illumina** | 150–300 bp | ~99.9% (Q30) | $600–$1,000 | High throughput, low cost, proven reliability | Routine WGS/WES, variant calling, most clinical applications |
-| **PacBio Revio** | 15,000–20,000 bp | ~99.9% (Q30) HiFi | ~$500 (list price) | Long reads + high accuracy | Genome assembly, structural variants, repetitive regions |
+| **Illumina** | 150–300 bp | ~99.9% (Q30) | USD 600–1,000 | High throughput, low cost, proven reliability | Routine WGS/WES, variant calling, most clinical applications |
+| **PacBio Revio** | 15,000–20,000 bp | ~99.9% (Q30) HiFi | ~USD 500 (list price) | Long reads + high accuracy | Genome assembly, structural variants, repetitive regions |
 | **Oxford Nanopore** | Up to >1 million bp | ~95–99% (improving) | Variable | Ultra-long reads, real-time, portable | Complex regions, rapid diagnostics, field sequencing |
 
 ---
@@ -274,11 +282,11 @@ Perhaps most dramatically, NGS—specifically long-read sequencing from PacBio a
 
 One way to appreciate NGS's impact is through the steep decline in sequencing cost over two decades (Figure 5-9):
 
-- **2001** (HGP draft): ~$300 million per genome
-- **2007** (first NGS platforms): ~$10 million per genome
-- **2010**: ~$50,000 per genome
-- **2014**: ~$1,000 per genome
-- **2024**: ~$500 per genome (Illumina or PacBio)
+- **2001** (HGP draft): ~USD 300 million per genome
+- **2007** (first NGS platforms): ~USD 10 million per genome
+- **2010**: ~USD 50,000 per genome
+- **2014**: ~USD 1,000 per genome
+- **2024**: ~USD 500 per genome (Illumina or PacBio)
 
 ![Log-scale NHGRI graph of human genome sequencing cost per genome from 2001 to 2022 compared with Moore's Law](../assets/figures/nhgri-sequencing-cost-2022.jpg)
 
@@ -300,15 +308,7 @@ When you encounter NGS data in research or the clinic, consider:
 
 **What reference genome was used for alignment?** Results aligned to GRCh38 might differ from those using T2T-CHM13 or the pangenome, especially in complex regions.
 
-Understanding these details will make you a more sophisticated consumer and producer of genomic data—critical skills as NGS becomes ubiquitous in modern biology and medicine.
+Understanding these four fundamentals—sequencing platform, coverage depth (typically ≥30× for human WGS with Q30 bases at 99.9% accuracy), target strategy, and reference assembly—turns raw sequencing outputs into interpretable evidence. By replacing serial Sanger reactions with massive parallelization, NGS cut human genome costs from ~USD 300 million to ~USD 500–1,000 while branching into complementary ecosystems: high-throughput Illumina short reads (150–300 bp) for routine clinical and population variant calling, alongside single-molecule PacBio HiFi (~15–20 kb, >99.9% accuracy) and Oxford Nanopore (up to >1 Mb, real-time and portable) long reads that bridge repeats, resolve structural variants, and read native DNA methylation directly.
 
----
-
-## Key Takeaways
-
-- Next-generation sequencing (NGS) replaced serial Sanger sequencing with massive parallelization, reading millions of fragments simultaneously and cutting genome sequencing costs from ~$300 million (HGP draft) to ~$500–$1,000.
-- Reliable variant detection depends on both coverage (percentage of target sequenced) and depth (typically ≥30× for human WGS), alongside base quality scores (Q30 = 99.9% accuracy).
-- Second-generation Illumina sequencing provides high-throughput, low-cost, high-accuracy short reads (150–300 bp) suited for routine WGS, WES, and clinical testing, though repeats and structural variants remain challenging.
-- Third-generation single-molecule platforms—PacBio HiFi (~15–20 kb, >99.9% accuracy) and Oxford Nanopore (up to >1 Mb, real-time and portable)—bridge repeats, resolve structural variants, and detect native DNA methylation.
-- Evaluating any sequencing study requires checking four fundamentals: platform, coverage depth, target strategy, and reference genome assembly.
+Once a sequencing platform is chosen, the next strategic decision is how much of the genome to sequence—all 3.2 billion bases or only the protein-coding exons—and how to transform raw reads into a filtered variant call set, which we examine in Chapter 6.
 

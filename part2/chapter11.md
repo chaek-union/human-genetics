@@ -14,7 +14,7 @@ Let's start with definitions. **Haploinsufficiency** happens when one copy of a 
 
 Think of it like baking a cake that requires two cups of sugar. If you only have one cup, you might still get something cake-like, but it won't taste right and the texture will be off. Haploinsufficient genes are like that recipe—they really need both copies to work.
 
-In contrast, **haplosufficient** genes are fine with one functional copy. It is like a recipe that works perfectly well with one cup of sugar because it is more forgiving. Some genes go even further—they are **loss-of-function (LoF) tolerant**, meaning you can completely inactivate one or both copies without causing health problems. These genes often have backup copies elsewhere in the genome, or they are simply not critical for survival and reproduction.
+In contrast, **haplosufficiency** describes genes that function normally with a single intact copy—so-called **haplosufficient** genes. It is like a recipe that works perfectly well with one cup of sugar because it is more forgiving. Some genes go even further—they are **loss-of-function (LoF) tolerant**, meaning you can completely inactivate one or both copies without causing health problems. These genes often have backup copies elsewhere in the genome, or they are simply not critical for survival and reproduction.
 
 <iframe src="../assets/animations/gene-dosage.html" title="One working copy is too little for a neuron but enough for an airway cell" loading="lazy" style="display:block;width:100%;height:550px;margin:1.5em 0 1em;border:0">
 
@@ -60,7 +60,7 @@ Two massive datasets—the **Exome Aggregation Consortium (ExAC)** and the **Gen
 
 ### The ExAC Study and pLI
 
-Exome sequences from 60,706 adults were analyzed to identify patterns of loss-of-function intolerance ([Lek et al. 2016, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018207/)). Crucially, these were adults without severe developmental disorders—essentially a healthy population baseline. The exome covers the protein-coding parts of the genome, where most disease-causing mutations hide.
+Whole-exome sequencing data from 60,706 adults were analyzed to identify patterns of loss-of-function intolerance ([Lek et al. 2016, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018207/)). Crucially, these were adults without severe developmental disorders—essentially a healthy population baseline. The exome covers the protein-coding parts of the genome, where most disease-causing mutations hide.
 
 #### What Is pLI?
 
@@ -120,7 +120,7 @@ pLI is essentially a yes/no test: a gene either meets the threshold for intolera
 
 The animation counts PTVs in three genes drawn to the same scale, using expected and observed numbers from gnomAD v4.1. *SCN2A* has the same values as in Figure 11-1. *ELN*, which encodes elastin, shows what a continuous score adds. Its pLI is 0.00, the same as for *CFTR*, but its LOEUF of 0.70 shows that a large share of the expected PTVs is missing. The placement of the variants along each gene is partly simulated.
 
-![Derivation and comparison of pLI and LOEUF mutational constraint metrics across SCN2A, ELN, and CFTR](../assets/figures/chapter11_fig1_constraint_pli_loeuf.png)
+![Derivation and comparison of pLI and LOEUF mutational constraint metrics across SCN2A, ELN, and CFTR](../assets/figures/ch11_fig04_constraint_pli_loeuf.png)
 
 **Figure 11-4. How population PTV counts yield pLI and LOEUF constraint scores.** (a) Workflow linking sequence-based expected PTV counts and observed PTVs in healthy adult cohorts (ExAC, n = 60,706; gnomAD, n = 141,456 with LOFTEE filtering yielding 443,769 high-confidence PTVs) to the observed/expected (o/e) ratio, pLI (probability 0–1; ≥0.9 indicates intolerance, 3,230 genes in ExAC), and continuous LOEUF (90% upper bound of o/e; typically <0.35 for strongly constrained genes). (b) Exact gnomAD v4.1 metrics from this chapter. Top: *SCN2A* shows two-sided 90% confidence intervals across synonymous (753/809.1, o/e 0.93 [0.88–0.99], gray), missense (1,179/2,333.3, o/e 0.51 [0.48–0.53], Z = 8.73, navy), and pLoF variants (18/165.8, o/e 0.11 [0.07–0.16], coral). Bottom: gene-level pLoF comparison plots each exact o/e point (circle) linked rightward to its LOEUF upper bound (diamond): *SCN2A* (LOEUF 0.16, pLI 1.00), *ELN* (60/106.8, o/e 0.56, LOEUF 0.70, pLI 0.00), and *CFTR* (116/117.5, o/e 0.99, LOEUF 1.15, pLI 0.00). Dashed lines mark the typical LOEUF <0.35 cutoff (pLoF block only) and neutral o/e = 1.0.
 
@@ -132,9 +132,18 @@ Independent biological evidence—including human haploinsufficient disease gene
 
 ---
 
-## Key Takeaways
-- **Dosage sensitivity varies sharply across genes**: Haploinsufficient genes—often encoding transcription factors, chromatin modifiers, ion channels, or structural proteins—require both functional copies, whereas haplosufficient and LoF-tolerant genes absorb PTVs without causing disease (healthy adults carry ~100 PTVs each).
-- **Purifying selection leaves a measurable genomic footprint**: Because harmful PTVs in haploinsufficient genes reduce survival or reproduction, purifying selection removes them from healthy adult populations, creating strong depletion relative to neutral mutation-rate expectations.
-- **pLI flags strongly intolerant genes**: Developed from 60,706 ExAC exomes, probability of loss-of-function intolerance (pLI ≥ 0.9, identifying 3,230 genes such as *SCN2A* with pLI = 1.0) distinguishes severely constrained genes from LoF-tolerant ones.
-- **LOEUF provides continuous constraint resolution**: Built from 141,456 gnomAD individuals and LOFTEE-filtered predicted loss-of-function (pLoF) variants, the loss-of-function observed/expected upper bound fraction (LOEUF; typically <0.35 for strongly constrained genes) captures intermediate intolerance (such as *ELN*) and correlates tightly with mouse knockout lethality and cellular essentiality.
-- **Constraint metrics guide diagnosis and therapeutics**: In clinical whole-exome sequencing, rare PTVs in low-LOEUF / high-pLI genes are prioritized as likely pathogenic, while beneficial natural knockouts—such as *PCSK9* PTVs that lower cholesterol and inspired PCSK9 inhibitor drugs—illustrate how LoF tolerance informs drug development.
+## Constraint at Biobank Scale and Across the Proteome
+
+ExAC (60,706 exomes) and gnomAD v2 (141,456 individuals) established population depletion as a quantitative lens on haploinsufficiency, yet both cohorts left two stubborn gaps: short genes had too few expected PTV sites for narrow confidence intervals, and dominant diseases caused by missense gain-of-function or dominant-negative variants often escaped PTV-only metrics. Recent biobank-scale sequencing and proteome-wide machine learning have begun closing both gaps.
+
+### gnomAD v4, LOFTEE-2, and LOEUF-MIS
+
+Jointly calling **730,947 unrelated exomes** on GRCh38 in **gnomAD v4** expanded reference exome scale more than fivefold over gnomAD v2, producing a near-complete catalog of coding variants above 0.01% allele frequency across five major ancestry groups ([Guez et al. 2026, medRxiv](https://doi.org/10.64898/2026.03.23.26349081)). Importantly, statistical power to resolve constrained genes with LOEUF has not reached a ceiling—power continues to rise with cohort size and is projected to keep improving through 10 million sequenced individuals. At this scale, filtering out benign annotation artifacts becomes even more critical, motivating **LOFTEE-2**, which calibrates predicted loss-of-function filtering using a neutral-probability estimate (`p_neutral`).
+
+To overcome the blind spots of PTV-only scoring, Guez et al. (2026) introduced **LOEUF-MIS**, a combined constraint metric that integrates pLoF variants with the top 1% most deleterious missense variants in each gene, alongside Bayesian discovery scores (OMELET and DisPo). By pooling truncating changes with the most damaging amino acid substitutions, LOEUF-MIS sharpens constraint estimates for short genes that harbor few possible stop codons and captures dominant disease genes acting through gain-of-function or dominant-negative mechanisms rather than simple haploinsufficiency.
+
+### Proteome-Wide Missense Constraint with popEVE
+
+Constraint metrics tell us how intolerant an entire gene is, yet clinical geneticists still must judge whether a specific missense substitution in a patient is benign or pathogenic—and compare candidate missense variants located in completely different genes. Most earlier missense predictors scored amino acid changes relative to a single protein's evolutionary alignment, leaving scores poorly calibrated across different genes. **popEVE** addresses this limitation by combining deep evolutionary fitness models (EVE and ESM-1v) with human population variation inside a Gaussian process, placing missense severity on a single scale directly comparable across the entire human proteome ([Orenbuch et al. 2025, Nature Genetics](https://doi.org/10.1038/s41588-025-02400-1)). Across clinical cohorts, popEVE cleanly separates severe childhood-onset disorders from adult-onset conditions (p < 0.001), nominates 123 novel developmental-disorder candidate genes, and ranks the causal *de novo* missense variant first in 98% of 513 severe-variant patients using proband-only whole-exome sequencing without requiring parental DNA.
+
+Dosage sensitivity thus varies sharply across the genome: haploinsufficient genes—frequently encoding transcription factors, chromatin modifiers, ion channels, or structural proteins—require both intact copies, so purifying selection removes their PTVs from healthy adult cohorts and leaves a deep depletion signal captured by pLI, LOEUF, LOEUF-MIS, and proteome-wide models like popEVE. By contrast, haplosufficient and LoF-tolerant genes absorb the roughly 100 PTVs carried by every healthy adult without causing dominant disease—and in some cases natural knockouts are actively beneficial, as illustrated by *PCSK9* PTVs that lower blood cholesterol and guided the development of PCSK9 inhibitor therapies. Yet tolerating one broken copy does not mean a gene can safely lose both; Chapter 12 turns to what happens when both alleles are disrupted in recessive human disorders.

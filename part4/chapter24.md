@@ -2,7 +2,7 @@
 
 Here's a question that might not seem obvious at first: how do you turn a genome into data?
 
-When you sequence someone's DNA, you get billions of short reads—fragments of sequence, each maybe 100–150 bases long. Those reads need to be assembled, aligned to a reference genome, and compared to figure out where this person's DNA differs from the reference. Once you've identified all those differences—the SNPs, the small insertions and deletions, maybe some larger variants—how do you write them down? How do you store them in a file that computers can read, that other scientists can use, that databases can search?
+When you sequence someone's DNA, you get billions of short reads—fragments of sequence, each maybe 100–150 bases long. Those reads need to be assembled, aligned to a reference genome, and compared to figure out where this person's DNA differs from the reference. Once you've identified all those differences—the single-nucleotide polymorphisms (SNPs), the small insertions and deletions, maybe some larger variants—how do you write them down? How do you store them in a file that computers can read, that other scientists can use, that databases can search?
 
 The answer is a standardized file format called **Variant Call Format (VCF)**. It's the universal language for describing genetic variation. Every variant caller—the software that finds differences between your sequence and the reference—outputs VCF files. Every genetic database stores data in VCF or a closely related format. Every analysis tool that works with variants expects VCF as input.
 
@@ -79,6 +79,10 @@ After the INFO field comes FORMAT, which defines what information appears for ea
 
 ### Genotype Codes
 
+Standard unphased genotype codes distinguish reference homozygotes, heterozygotes, alternate homozygotes, and missing calls (Table 24-1).
+
+**Table 24-1. Standard unphased VCF genotype (GT) codes and biological meanings.**
+
 | Genotype | Type | Phasing | Meaning |
 |----------|------|---------|---------|
 | `0/0` | Homozygous reference | Unphased | Both alleles match the reference—you don't have the variant |
@@ -88,8 +92,8 @@ After the INFO field comes FORMAT, which defines what information appears for ea
 | `./.` | Missing | Unphased | The genotype couldn't be determined, usually because sequencing coverage was too low or read quality was poor |
 
 You may also see genotypes written with a pipe, such as `0|1`, `0|0`, or `1|1`. The separator tells you about phasing:
-- **/** (slash) = unphased genotypes. We know which alleles are present but not which came from mom versus dad
-- **|** (pipe) = phased genotypes. We know which allele came from which parent (or at least which alleles are on the same chromosome)
+- **/** (slash) = **unphased genotypes**. We know which alleles are present but not which came from mom versus dad
+- **|** (pipe) = **phased genotypes**. We know which allele came from which parent (or at least which alleles are on the same chromosome)
 
 If there are multiple alternate alleles (e.g., REF=A, ALT=T,G), you might see 0/2 (reference + second alternate), 1/2 (first alternate + second alternate), or 2/2 (both second alternate).
 
@@ -172,6 +176,10 @@ Most of those genotypes are 0/0—homozygous reference. For rare variants (which
 
 ### Dense vs Sparse VCF Comparison
 
+Comparing dense and sparse VCF layouts highlights why omitting redundant homozygous-reference entries is essential at biobank scale (Table 24-2).
+
+**Table 24-2. Comparison of dense and sparse VCF storage strategies across cohort scales.**
+
 | Feature | Dense VCF | Sparse VCF |
 |---------|-----------|------------|
 | **Storage approach** | Stores every genotype for every sample at every site | Stores only non-reference genotypes (0/1, 1/1, etc.) |
@@ -187,9 +195,9 @@ Sparse formats drastically reduce file size. A variant present in 10 people out 
 
 But there is a catch. If a file simply leaves out both 0/0 and ./., you can't tell a person who matches the reference from a person with no data, and the read depth of the 0/0 samples is gone too. Practical sparse formats solve this with **reference blocks**. Each block records a stretch where a person was covered and matched the reference, along with the depth and quality ([Poterba et al. 2024, Bioinformatics](https://doi.org/10.1093/bioinformatics/btae746)).
 
-Reference blocks come from the gVCF (genomic VCF). GATK's HaplotypeCaller can write one gVCF per person, which stores variant sites and blocks of non-variant sites. The gVCFs are then combined and passed to [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java), which outputs a jointly genotyped VCF. That final file is an ordinary dense VCF. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) can also write and merge gVCF blocks. For large cohorts, sparse storage comes from formats such as spVCF and Hail's VDS. gnomAD v3, for example, was stored in a [sparse Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). These formats make large-scale genomics computationally feasible (Figure 24-1(b)).
+Reference blocks come from the **genomic VCF (gVCF)**. GATK's HaplotypeCaller can write one gVCF per person, which stores variant sites and blocks of non-variant sites. The gVCFs are then combined and passed to [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java), which outputs a jointly genotyped VCF. That final file is an ordinary dense VCF. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) can also write and merge gVCF blocks. For large cohorts, sparse storage comes from formats such as Sparse Project VCF (spVCF) and Hail's VDS. gnomAD v3, for example, was stored in a [sparse Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). These formats make large-scale genomics computationally feasible (Figure 24-1(b)).
 
-![Multi-sample VCF structure, joint genotyping, and dense versus sparse biobank storage](../assets/figures/chapter24_fig1_vcf_anatomy_scaling.png)
+![Multi-sample VCF structure, joint genotyping, and dense versus sparse biobank storage](../assets/figures/ch24_fig01_vcf_anatomy_scaling.png)
 
 **Figure 24-1. Anatomy of a multi-sample VCF row, joint genotyping, and dense versus sparse biobank storage.** (a) Breakdown of the chapter multi-sample VCF row (`chr1:1234567 A>T` across Alice, Bob, and Carol) into variant-site columns (1–7, gray), population INFO statistics (column 8, light navy: AC = 3, AN = 6, AF = 0.50), and per-sample FORMAT/GT genotypes (columns 9+, light amber), with key genotype codes (`0/0`, `0/1`, `1/1`, `./.`); additional VCF fields such as phased genotypes (`|`), read depth (DP), and allelic depth (AD) are detailed in the chapter text. (b) Left: joint genotyping inspects aligned reads (or per-sample gVCF reference blocks) at uncalled sites to distinguish confirmed homozygous-reference calls (`0/0`, counted in AN) from missing data (`./.`, excluded from AN). Right: genotype entries stored for one rare variant carried by 10 individuals in a 500,000-person biobank (log₁₀ scale)—dense VCF writes all 500,000 entries including 499,990 homozygous-reference cells (coral), whereas sparse formats (SAV, SVCR, spVCF; along with reference-block formats such as Hail VDS) avoid repeating 499,990 `0/0` cells by storing the 10 non-reference genotypes (teal; ~10–100 typical for rare variants) while keeping exact AC/AN/AF summaries in INFO.
 
@@ -201,7 +209,7 @@ The explosive growth of genetic variation data has created unprecedented challen
 
 ### The Scaling Challenge
 
-VCF faces a fundamental scaling problem: when new samples are added to a multi-sample VCF, you need to add rows for newly-observed variants, but you also need to update all existing rows to indicate that old samples did not contain the new variants. These updates expand the data held by all other samples, making file size grow superlinearly—faster than just linearly with sample count.
+VCF faces a fundamental scaling problem: when new samples are added to a multi-sample VCF, you need to add rows for newly observed variants, but you also need to update all existing rows to indicate that old samples did not contain the new variants. These updates expand the data held by all other samples, making file size grow superlinearly—faster than just linearly with sample count.
 
 The animation below adds simulated people one at a time to a dense and a sparse file. Each new person brings a column and a few rows for variants not seen before. In every new row, the dense file must also write 0/0 for everyone who was already there, so it grows in two directions at once. The sparse file writes only the genotypes that differ from the reference.
 
@@ -211,7 +219,7 @@ The animation below adds simulated people one at a time to a dense and a sparse 
 
 </iframe>
 
-For example, exporting data from gnomAD (the Genome Aggregation Database) to VCF is in the petabyte range. Doubling the size of gnomAD would make export and interchange in VCF format completely infeasible. This isn't just an inconvenience—it makes workflows slower and sharing files more time-consuming and resource-expensive.
+For example, exporting data from gnomAD (the Genome Aggregation Database) to VCF is in the petabyte range. Doubling the size of gnomAD would make export and interchange in VCF format completely infeasible. Beyond inconvenience, petabyte-scale interchange slows analysis workflows and drives up storage and transfer costs.
 
 ### GA4GH's Approach to Scaling
 
@@ -244,25 +252,7 @@ The GA4GH Future of VCF Working Group offers an ideal collaborative setup to tac
 
 ## Why VCF Matters
 
-VCF is more than just a file format—it's the data structure that makes modern genomics possible.
+VCF is the shared data structure that makes modern population genomics interoperable. Before VCF, every lab and every tool represented variants differently, making cross-study comparisons cumbersome and reproducibility difficult. By turning aligned reads into standardized rows—each pairing variant-site coordinates (`CHROM`, `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`) with population-level `INFO` summaries (`AC`, `AN`, `AF`) and per-sample `FORMAT` metrics (`GT`, `DP`, `AD`)—VCF separates individual genotypes (`0/0`, `0/1`, `1/1`, `./.`, whether unphased `/` or phased `|`) from population-level variant records. Combined with joint genotyping to keep confirmed homozygous-reference calls (`0/0`) distinct from uncovered missing sites (`./.`), this structure ensures accurate allele numbers and frequencies across cohorts of any size.
 
-Before VCF, every lab and every tool had its own way of representing variants. Comparing data across studies was a nightmare. Sharing data required custom converters. Reproducibility was hard.
+Databases such as gnomAD and ClinVar distribute millions of variants worldwide in VCF, clinical laboratories report diagnostic calls through VCF, and nearly every genome-wide association study (GWAS) or variant-annotation tool reads VCF directly. As biobanks expand from hundreds of thousands to millions of genomes—where dense multi-sample VCFs grow superlinearly with redundant `0/0` entries—reference-block sparse representations (gVCF, SVCR, spVCF, Hail VDS), compact binary vectors (SAV), and GA4GH API protocols preserve exact variant and coverage summaries at scale. Whether encoding a single A→T substitution or a million-genome biobank, VCF turns human genetic diversity into a compact digital language of **0/0**, **0/1**, and **1/1**—ready for Part 5, where we move from cataloging population variation to testing biological mechanisms experimentally.
 
-VCF standardized variant representation. Now, a variant called in one lab can be directly compared to variants from another lab, even if they used different sequencing technologies or variant callers. Databases like gnomAD and ClinVar use VCF to distribute millions of variants worldwide. Clinical labs use VCF to report results. Every major analysis tool accepts VCF as input.
-
-VCF also scales—though with the challenges outlined above. The same format that works for one person's exome can work for a million people's whole genomes with appropriate scaling solutions. The logic remains identical—just more lines, more columns, and sophisticated storage strategies.
-
-When you read a paper that says "a rare variant in gene X was identified," that variant came from a VCF file. When you see allele frequencies in gnomAD, those came from VCF INFO fields. When you run a GWAS or do variant annotation, you're manipulating VCF files.
-
-The VCF file is how genomes become data—how biological molecules become numbers that computers can process, compare, and analyze. From a single A→T change to biobank-scale datasets with millions of variants across hundreds of thousands of people, VCF is the language we use to describe variation.
-
-It's a simple text file. But it encodes something profound: the genetic diversity of our species, written in a compact digital language of **0/0**, **0/1**, and **1/1**.
-
----
-
-## Key Takeaways
-- **Variant Call Format (VCF) turns aligned reads into structured variation data**: Each row records a variant site (`CHROM`, `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`), population-level `INFO` statistics (`AC`, `AN`, `AF`), and per-sample `FORMAT` genotypes (`GT`, `DP`, `AD`).
-- **Genotypes separate individual calls from population-level variants**: Unphased (`/`) and phased (`|`) genotype codes (`0/0`, `0/1`, `1/1`, `./.`) distinguish allele combinations in each person while `AC`, `AN`, and `AF` summarize frequencies across all samples.
-- **Joint genotyping separates confirmed reference calls from missing data**: Analyzing all samples together ensures homozygous-reference sites (`0/0`) are distinguished from uncovered missing sites (`./.`) so allele numbers (`AN`) and allele frequencies (`AF`) remain accurate.
-- **Dense multi-sample VCF files grow superlinearly at biobank scale**: Adding new cohorts adds both columns and newly discovered rare-variant rows filled mostly with redundant `0/0` entries, making dense storage impractical for hundreds of thousands to millions of genomes.
-- **Sparse representations and GA4GH standards enable population-scale genomics**: Reference-block formats (gVCF, SVCR, spVCF, Hail VDS), compact binary vectors (SAV), and API-based query protocols preserve exact variant and coverage summaries while scaling to million-genome cohorts.

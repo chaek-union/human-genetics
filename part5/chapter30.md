@@ -72,9 +72,9 @@ The animation follows the *APOE* example from genotype to effect size. Three peo
 
 QTLs come in two flavors:
 
-*Cis*-QTLs are variants located near the gene they regulate—usually within ±1 megabase. These are the easiest to detect and interpret. If a SNP is 50 kb upstream of a gene and affects its expression, it's probably in a promoter or enhancer.
+**_Cis_-QTLs** are variants located near the gene they regulate—usually within ±1 megabase. These are the easiest to detect and interpret. If a SNP is 50 kb upstream of a gene and affects its expression, it's probably in a promoter or enhancer.
 
-*Trans*-QTLs are variants that affect genes far away—on different chromosomes or many megabases distant. These are much weaker and harder to find. *Trans*-QTLs often work through intermediate factors, like transcription factors or signaling molecules. For example, a variant in a transcription factor gene might affect the expression of hundreds of downstream target genes.
+**_Trans_-QTLs** are variants that affect genes far away—on different chromosomes or many megabases distant. These are much weaker and harder to find. *Trans*-QTLs often work through intermediate factors, like transcription factors or signaling molecules. For example, a variant in a transcription factor gene might affect the expression of hundreds of downstream target genes.
 
 <iframe src="../assets/animations/cis-trans-map.html" title="Where cis and trans QTLs fall on a genome-by-genome map" loading="lazy" style="display:block;width:100%;height:558px;margin:1.5em 0 1em;border:0">
 
@@ -130,7 +130,7 @@ The pQTLs mapped to key biological pathways:
 - **Inflammation**: Variants affecting CRP, complement proteins, and coagulation factors
 - **Metabolism**: Variants affecting ANGPTL3, APOE, and LBP (lipopolysaccharide-binding protein)
 
-Using Mendelian randomization—a statistical method that uses genetic variants as natural experiments—the study linked **41 causal genes** to **33 cardiometabolic traits** like cholesterol, blood sugar, and inflammatory markers.
+Using **Mendelian randomization**—a statistical method that uses genetic variants as natural experiments—the study linked **41 causal genes** to **33 cardiometabolic traits** like cholesterol, blood sugar, and inflammatory markers.
 
 The key finding? Genetic control of protein levels is established early in life and persists into adulthood. When the analysis was replicated in adults, the same pQTLs were still active. This means that genetic variants shaping metabolism and immunity in childhood continue to influence lifelong health (Figure 30-1).
 
@@ -192,6 +192,18 @@ Predictive models trained on one ancestry generally worked well in others, but n
 
 ---
 
+## Example 4: Single-Nucleus, Interaction, and 3′ Polyadenylation QTLs in the Human Brain
+
+Bulk tissue QTL maps blend dozens of distinct cell types together, concealing variants whose regulatory effects act only in one cellular lineage, shift with age, or alter RNA processing rather than total transcript count. Three 2026 human brain atlases expanded QTL mapping to single-cell and post-transcriptional resolution.
+
+First, Zeng and colleagues built a multi-ancestry single-nucleus eQTL atlas of the human prefrontal cortex across 5.6 million nuclei from 1,384 donors, resolving 8 major cell classes and 27 subclasses ([Zeng et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02733-5)). Using a composite cell-type specificity test, they separated broadly shared effects from lineage-restricted eQTLs, uncovered dynamic aging eQTLs whose effects change across adulthood, and mapped *trans*-eQTL hubs—such as an astrocyte *RERE*–*AUTS2* regulatory axis—that colocalize with brain-trait GWAS signals invisible in bulk cortex RNA.
+
+Second, Jia and colleagues scaled cellular-context **interaction eQTLs (ieQTLs)** across 2,443 human brain donors, testing where a variant's expression effect varies with cell-type composition or cellular state ([Jia et al. 2026, Nature Communications](https://doi.org/10.1038/s41467-026-77304-7)). They identified 9,306 interaction eGenes (ieGenes), including 3,763 interaction long non-coding RNAs (ieLncRNAs)—74% of which were previously unannotated in GENCODE—and linked these context-specific transcriptional effects across 36 brain phenotypes.
+
+Third, genetic variants also act after transcription begins by altering where an mRNA terminates and receives its poly(A) tail. Profiling 2 million cells from 379 human brains, Nan and colleagues mapped more than 30,000 polyadenylation sites and identified cell-type-resolved **3′ alternative polyadenylation QTLs (3′aQTLs)** affecting 4,288 genes ([Nan et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02758-w)). They confirmed causal 3′aQTL variants at *DHX34* and *DNAJA1* directly using prime editing and connected 168 brain-trait GWAS loci missed by bulk expression studies—including a variant shifting *SNCA* 3′ UTR isoform choice and transcript localization in Parkinson disease. Together, these single-nucleus and post-transcriptional maps show that many non-coding GWAS associations act in narrow cellular windows or through RNA processing layers that bulk eQTL catalogs overlook.
+
+---
+
 ## Interpreting QTLs: What They Tell You (and What They Don't)
 
 QTLs are powerful, but they come with caveats.
@@ -247,7 +259,7 @@ Here's the workflow:
 
 1. **Identify a GWAS locus**: GWAS identifies a disease-associated locus—let's say a region on chromosome 8 linked to Alzheimer's disease
 2. **Map molecular QTLs**: eQTL/pQTL mapping shows that the same variants affect *CLU* expression in astrocytes
-3. **Test colocalization**: Colocalization analysis tests whether the GWAS signal and the QTL signal are driven by the same causal variant
+3. **Test colocalization**: **Colocalization** analysis tests whether the GWAS signal and the QTL signal are driven by the same causal variant
 4. **Prioritize the causal gene**: If they colocalize, you have strong evidence that dysregulation of *CLU* mediates Alzheimer's risk
 
 This approach has identified causal genes for hundreds of GWAS loci. Without QTL data, GWAS can only point to a genomic region—it can't tell you which gene in that region actually matters.
@@ -260,7 +272,7 @@ This approach has identified causal genes for hundreds of GWAS loci. Without QTL
 
 The animation compares one GWAS peak with the eQTL signals of two nearby genes. Both genes have an eQTL in the region, so overlap alone cannot separate them. Comparing the signals SNP by SNP does: for gene A the same variant is strongest in both, and for gene B the GWAS and the eQTL point to different variants in linkage disequilibrium. The genotypes and p-values are simulated, so the causal variants are known. In real data they are not known, and a colocalization test instead estimates the probability that the two signals share one. Even a high probability does not prove that the gene causes the disease, because one variant can affect several traits independently.
 
-**Mendelian randomization** takes this further. It uses genetic variants as instrumental variables to test whether changing a molecular trait causally affects disease risk. For example, if raising APOE protein levels reduces Alzheimer's risk, that suggests APOE is a therapeutic target.
+Mendelian randomization takes this further. It uses genetic variants as instrumental variables to test whether changing a molecular trait causally affects disease risk. For example, if raising APOE protein levels reduces Alzheimer's risk, that suggests APOE is a therapeutic target.
 
 ---
 
@@ -281,16 +293,11 @@ This systems view reveals:
 
 For example, variants in immune genes often form *trans*-eQTL hotspots—single loci affecting dozens of immune response genes. This suggests they regulate a shared immune pathway rather than acting on each gene independently (Figure 30-3).
 
-![Multi-layer variant-to-disease QTL cascade and GWAS-QTL causal interpretation](../assets/figures/chapter30_fig1_qtl_gwas_cascade.png)
+![Multi-layer variant-to-disease QTL cascade and GWAS-QTL causal interpretation](../assets/figures/ch30_fig03_qtl_gwas_cascade.png)
 
 **Figure 30-3. Multi-layer QTL propagation from DNA variants to disease risk and causal interpretation of GWAS loci.** (a) Systems-biology cascade from additive genotypes (0, 1, 2; mostly non-coding) through mRNA eQTLs (navy; *cis* ±1 Mb explaining 5–20% of expression variance, *trans* <1%; GTEx across 49 human tissues, where 43% of GWAS associations colocalized with a *cis*-eQTL) and post-transcriptional filtering (amber; only 40–60% of eQTLs produce a matching pQTL owing to translation efficiency, protein half-life, and post-translational regulation) to plasma and brain pQTLs (teal; typically 1–5% variance explained, with individual effects up to 30-fold; among >30 total parent-of-origin effects across 59 complex traits and 14,000+ pQTLs in Hofmeister et al. 2025, 4 known pQTLs showed significant POEs) and downstream disease links (coral; 41 plasma genes across 33 traits in Niu et al. 2025; 119 brain triads in Wingo et al. 2025). (b) Synthesis of the chapter's causal-interpretation sections: left, integrating an Alzheimer's GWAS locus (e.g., chr 8) with tissue-matched astrocyte eQTL/pQTLs (e.g., *CLU*) via colocalization and Mendelian randomization (testing whether changing a protein level such as APOE alters disease risk) prioritizes candidate causal genes; right, association does not prove causation—obesity GWAS tag SNPs at the *FTO* locus mark a distant enhancer that regulates *IRX3* (energy metabolism) rather than *FTO* itself.
 
----
+Viewed across all of these layers—bulk and single-nucleus eQTLs, cellular-context ieQTLs, post-transcriptional 3′aQTLs, and developmental, imprinted, and multi-ancestry pQTLs—molecular QTL mapping replaces a static "gene → disease" picture with a mechanistic "variant → regulation → molecular trait → disease" cascade. Although individual *cis*- and *trans*-QTLs typically explain modest fractions of variance and RNA changes translate imperfectly into protein abundance, colocalization and Mendelian randomization convert statistical GWAS signals into prioritized causal genes and drug targets.
 
-## Key Takeaways
+Yet even million-nucleus QTL atlases, epigenomic profiles, and genome-wide Perturb-seq screens sample only a tiny slice of all possible genetic variants, cell states, and chemical or genetic perturbations. Can we unify everything we have studied across this book—evolutionary DNA and protein sequence conservation, regulatory chromatin grammar, single-cell transcriptomic atlases, and experimental perturbations—inside predictive computational models of living cells? Chapter 31 closes the book by examining that frontier: evolutionary foundation models and AI virtual cells.
 
-- **QTLs bridge DNA variation and molecular traits**: eQTLs link genetic variants to RNA expression and pQTLs link variants to protein levels, shifting genetics from a static "gene → disease" view to a "variant → regulation → molecular trait → disease" framework.
-- **RNA and protein regulation operate as distinct layers**: QTL effects are often tissue-specific and context-dependent, and only 40–60% of eQTLs produce a matching pQTL because of post-transcriptional control, translation efficiency, and protein stability.
-- **Small effects accumulate across regulatory networks**: individual QTLs typically explain 1–20% of variance in molecular traits (with *cis* effects much stronger than *trans* effects), yet thousands of variants propagate through pathways and master regulators to shape complex disease risk.
-- **Specialized QTL designs reveal hidden biology**: developmental pQTLs persist from childhood into adulthood, parent-of-origin analyses uncover imprinted loci where maternal and paternal alleles act differently or in opposite directions, and multi-ancestry cohorts capture population-specific regulatory variants.
-- **Integrating QTLs with GWAS identifies causal genes and drug targets**: colocalization tests whether disease and molecular signals share a causal variant, while Mendelian randomization tests whether altering a protein level causally shifts disease risk—guiding both target discovery and precision medicine.

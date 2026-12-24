@@ -4,11 +4,9 @@
 
 We've been building up the theory of complex traits for several sections now. We know that most traits are polygenic—shaped by thousands of genetic variants, each with a small additive effect. We know how to partition variance into genetic and environmental components. But here's the practical question: how do we actually *find* those thousands of variants?
 
-That's where **Genome-Wide Association Studies (GWAS)** come in. GWAS is the workhorse method for discovering genetic variants associated with complex traits. Whether you're studying height, heart disease, autism, or anything else, GWAS is usually the first step. It's like a genome-wide search, scanning millions of positions in the DNA to find which ones correlate with the trait you care about.
+That's where **genome-wide association studies (GWAS)** come in. GWAS is the workhorse method for discovering genetic variants associated with complex traits. Whether you're studying height, heart disease, autism, or anything else, GWAS is usually the first step. It's like a genome-wide search, scanning millions of positions in the DNA to find which ones correlate with the trait you care about.
 
-In this chapter, we'll learn how GWAS works, how to read its results using **Manhattan plots** and **QQ plots**, and how to translate statistical associations into biological understanding through **pathway and cell-type analyses**. We'll also explore **polygenic scores**—a way to combine all those small genetic effects into a single number that predicts an individual's risk. Finally, we'll discuss the ethical challenges that come with using genetic information in medicine.
-
-Let's dive in.
+To see how GWAS turns millions of genotype comparisons into biological understanding, we walk through how association testing works, how **Manhattan plots** and **quantile-quantile (QQ) plots** separate genuine peaks from confounding, how **pathway enrichment** and **cell type analyses**—including modern single-nucleus regulatory atlases and deep-learning variant scorers—link non-coding variants to target genes, and how **polygenic scores** combine small effects into risk predictions alongside the ethical challenges of bringing those scores into medicine.
 
 ---
 
@@ -36,7 +34,7 @@ Let's unpack what that means, because p-values confuse a lot of people.
 
 In statistics, we start by assuming there's no effect—this is called the **null hypothesis (H₀)**. For a GWAS, the null hypothesis says: "This SNP has no true effect on the trait. Any difference between cases and controls is just random noise."
 
-The **alternative hypothesis (H₁)** is the opposite: "This SNP is associated with the trait. The difference we see is real, not just chance."
+The **alternative hypothesis (H₁)** is the opposite: "This SNP is associated with the trait. The difference we see is real, rather than random chance."
 
 Now here's the key: we can't prove H₁ is true. All we can do is calculate how unlikely the data would be if H₀ were true. That's what the p-value tells us.
 
@@ -56,7 +54,7 @@ But here's the catch: "rejecting H₀" does **not** prove causation. It just mea
 
 Now imagine you're doing a GWAS that tests 1 million SNPs. If you use the standard significance threshold of p < 0.05 (which is common in many sciences), you'd expect about **50,000 false positives** just by chance. That's a disaster—you'd have no idea which findings are real.
 
-To prevent this, GWAS uses a much more stringent threshold: 
+To prevent this, GWAS uses a much more stringent **genome-wide significance threshold**: 
 
 ```
 p < 5 × 10⁻⁸
@@ -64,7 +62,7 @@ p < 5 × 10⁻⁸
 
 (that's 0.00000005, or 5 in 100 million). This is roughly equivalent to a Bonferroni correction for one million independent tests. It's conservative, but it keeps the false positive rate low.
 
-So when you see a GWAS result with p < 5 × 10⁻⁸, you can be fairly confident it's a real association, not just noise.
+So when you see a GWAS result with p < 5 × 10⁻⁸, you can be fairly confident it reflects a real association rather than sampling noise.
 
 ---
 
@@ -96,21 +94,21 @@ Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—
 
 ### Quantile-Quantile (QQ) Plot
 
-The **QQ plot** is a quality-control tool. It checks whether the distribution of observed p-values matches what you'd expect under the null hypothesis.
+The **quantile-quantile (QQ) plot** is a quality-control tool. It checks whether the distribution of observed p-values matches what you'd expect under the null hypothesis.
 
 Here's how it works. If none of the SNPs had real effects, all the p-values would follow a uniform distribution—equal numbers of p-values at every level from 0 to 1. On a QQ plot, you plot the **expected −log₁₀(p)** (what you'd see if all SNPs were null) on the x-axis and the **observed −log₁₀(p)** (what you actually see) on the y-axis.
 
 If everything is null, the points fall on a diagonal line (y = x). If there are true associations, you'll see upward deviation at the right tail—the most significant SNPs are more significant than you'd expect by chance. That's good. It means you found real signals.
 
-But if the *entire* distribution is shifted upward—not just the tail—that's a problem. It suggests **confounding**, often from something called **population stratification**. This happens when your cases and controls come from different ancestral backgrounds, and the genetic differences between populations create false associations. Modern GWAS methods correct for this using principal components or linear mixed models.
+But if the *entire* distribution is shifted upward—across the full curve rather than only in the upper tail—that's a problem. It suggests **confounding**, often from something called **population stratification**. This happens when your cases and controls come from different ancestral backgrounds, and the genetic differences between populations create false associations. Modern GWAS methods correct for this using principal components or linear mixed models.
 
 In the DCM study, the QQ plot looked good. Most points fell on the diagonal, with upward deviation only at the tail where the 80 significant loci lived. This confirms the associations are real, not artifacts of confounding.
 
 Together, the Manhattan plot tells you *where* the associations are, and the QQ plot tells you *whether* they're trustworthy (Figure 18-2).
 
-![GWAS workflow and visual guide to reading Manhattan and QQ plots](../assets/figures/chapter18_fig1_gwas_manhattan_qq_guide.png)
+![GWAS workflow and visual guide to reading Manhattan and QQ plots](../assets/figures/ch18_fig02_gwas_manhattan_qq_guide.png)
 
-**Figure 18-2. GWAS workflow and simulated guide to interpreting Manhattan and QQ plots.** (a) Four-stage GWAS workflow from case-control genotyping (500,000–1 million SNPs directly genotyped plus millions imputed) and multiple-testing correction (p < 5 × 10⁻⁸, −log₁₀ p ≈ 7.3, roughly a Bonferroni correction for 1 million independent tests, whereas p < 0.05 would produce ~50,000 false positives among 1 million tests) to pathway/cell-type convergence and polygenic scores (PGS). In this chapter's dilated cardiomyopathy (DCM) example (Zheng et al. 2024: 14,256 cases and 1,199,156 controls), 80 loci (including MTAG) prioritized 62 genes converging on muscle structure, cell adhesion, and ECM, and a 541,841-SNP PGS gave the top 1% ~3.8-fold higher odds than the middle 40th–60th percentiles (~7-fold vs lowest 1%) while modifying penetrance in 1,546 rare-variant carriers (7.3% in the top fifth vs 1.7% in the bottom fifth). (b) Simulated pedagogical guide to core GWAS plots: a Chr 1–22 Manhattan plot (left) showing correlated LD peaks rising above the dashed p = 5 × 10⁻⁸ line, paired with a QQ plot (right) contrasting the null diagonal (y = x, gray), a well-calibrated GWAS with upward deviation only in the upper tail (navy), and global inflation from population stratification (coral).
+**Figure 18-2. GWAS workflow and simulated guide to interpreting Manhattan and QQ plots.** (a) Four-stage GWAS workflow from case-control genotyping (500,000–1 million SNPs directly genotyped plus millions imputed) and multiple-testing correction (p < 5 × 10⁻⁸, −log₁₀ p ≈ 7.3, roughly a Bonferroni correction for 1 million independent tests, whereas p < 0.05 would produce ~50,000 false positives among 1 million tests) to pathway and cell type convergence and polygenic scores (PGS). In this chapter's dilated cardiomyopathy (DCM) example (Zheng et al. 2024: 14,256 cases and 1,199,156 controls), 80 loci (including MTAG) prioritized 62 genes converging on muscle structure, cell adhesion, and ECM, and a 541,841-SNP PGS gave the top 1% ~3.8-fold higher odds than the middle 40th–60th percentiles (~7-fold vs lowest 1%) while modifying penetrance in 1,546 rare-variant carriers (7.3% in the top fifth vs 1.7% in the bottom fifth). (b) Simulated pedagogical guide to core GWAS plots: a Chr 1–22 Manhattan plot (left) showing correlated LD peaks rising above the dashed p = 5 × 10⁻⁸ line, paired with a QQ plot (right) contrasting the null diagonal (y = x, gray), a well-calibrated GWAS with upward deviation only in the upper tail (navy), and global inflation from population stratification (coral).
 
 ---
 
@@ -118,7 +116,7 @@ Together, the Manhattan plot tells you *where* the associations are, and the QQ 
 
 Finding 80 associated loci is exciting, but what does it mean biologically? How do all these scattered SNPs across the genome contribute to heart disease?
 
-This is where **pathway enrichment analysis** and **cell-type analysis** come in. The DCM study prioritized **62 candidate genes** near the 80 DCM-associated loci and asked: Do these genes share common functions?
+This is where **pathway enrichment analysis** and **cell type analysis** come in. The DCM study prioritized **62 candidate genes** near the 80 DCM-associated loci and asked: Do these genes share common functions?
 
 The answer was yes. The 62 genes were enriched in pathways related to:
 - **Muscle structure** (sarcomeres, the contractile units of muscle cells)
@@ -127,13 +125,21 @@ The answer was yes. The 62 genes were enriched in pathways related to:
 
 All of these are core components of heart muscle integrity. If the ECM is weak, or if cells can't adhere properly, the heart can't contract efficiently—leading to DCM.
 
-Single-nucleus RNA sequencing was also used to see which cell types express these genes. The analysis found that several risk genes are highly expressed in specific **cardiomyocyte states** (the muscle cells of the heart) and **fibroblasts** (cells that produce ECM). This cell-type specificity tells you *where* in the heart the genetic risk plays out.
+Single-nucleus RNA sequencing was also used to see which cell types express these genes. The analysis found that several risk genes are highly expressed in specific **cardiomyocyte states** (the muscle cells of the heart) and **fibroblasts** (cells that produce ECM). This specificity across cell types tells you *where* in the heart the genetic risk plays out.
 
 This is an example of **functional convergence**. Even though the 80 loci are scattered across the genome, they participate in shared biological pathways. It's like having 80 different entry points into the same building—they all lead to the same place (Figure 18-3).
 
-![Tissue, cell-type, and gene-expression enrichment of dilated cardiomyopathy risk loci](../assets/figures/Zheng2024-NatGenet-Fig5.png)
+![Tissue, cell type, and gene-expression enrichment of dilated cardiomyopathy risk loci](../assets/figures/Zheng2024-NatGenet-Fig5.png)
 
 **Figure 18-3. Tissues and cardiac cell types linked to dilated cardiomyopathy risk.** (a) Enrichment of DCM genetic signals across human tissues, peaking most strongly in heart tissue. (b) Enrichment across cardiac cell types, highlighting cardiomyocytes, mural cells (cells wrapping small blood vessels), and fibroblasts. (c) Expression strength of each prioritized gene across cardiac cell types. (d) Differential expression of prioritized genes in hearts with DCM. (e, f) Intercellular signaling interactions between fibroblasts, endocardium, and cardiomyocytes. Despite involving many loci and genes, the signals converge coherently on mechanisms that maintain heart muscle structure. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
+
+### Bridging Non-Coding Loci to Target Genes and Cell Types
+
+Most GWAS peaks do not alter protein-coding exons directly; instead, they fall in non-coding regulatory DNA, where linkage disequilibrium obscures which variant is causal, which target gene it regulates, and in which cell type it acts. Traditional bulk tissue expression studies often miss these links when a regulatory variant acts only inside a rare cell population or alters mRNA processing rather than total transcript level.
+
+Recent single-nucleus genetic atlases address both blind spots through **colocalization**—testing whether a GWAS peak and a molecular regulatory variant share the same underlying causal signal. Mapping **expression quantitative trait loci (eQTLs)**—variants that alter a gene's mRNA abundance—across 5.6 million single nuclei from 1,384 multi-ancestry human prefrontal cortex donors uncovered dynamic aging eQTLs and *trans*-eQTL hubs (such as astrocyte *RERE*–*AUTS2*) that colocalize with disease signals invisible in bulk tissue ([Zeng et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02733-5)). Looking beyond transcript abundance alone, a single-nucleus atlas of 2 million cells across 379 brains mapped **3′ alternative polyadenylation quantitative trait loci (3′aQTLs)**—variants that shift where an mRNA ends inside its **3′ untranslated region (3′ UTR)**—for 4,288 genes and connected 168 brain-trait GWAS loci missed by bulk eQTL studies, including variants governing *SNCA* 3′ UTR isoform choice and localization in Parkinson disease ([Nan et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02758-w)).
+
+Alongside experimental QTL atlases, sequence-to-function deep-learning models now scale non-coding variant interpretation genome-wide. **AlphaGenome 2** (Gayoso et al. 2026, Google DeepMind preprint) scores 6,825,839 single-nucleotide variants (SNVs) across 510 single-cell and bulk conditions with predicted directions of effect and attributions to specific cell types, paired with a 640-condition genome-wide enhancer-to-gene (E2G) atlas covering 39,323 protein-coding and long non-coding RNA (lncRNA) genes. Combining single-nucleus eQTL and 3′aQTL colocalization with condition-aware regulatory models turns statistical GWAS peaks into testable regulatory hypotheses—a molecular toolkit we examine in depth in Part 5.
 
 ---
 
@@ -157,7 +163,7 @@ Polygenic scores are especially valuable for complex traits, where no single mut
 
 ### Example: Dilated Cardiomyopathy (DCM)
 
-In the DCM study, a **PGS for DCM** was calculated using **541,841 SNPs** across the genome, not just the 80 significant loci. SNPs that miss the significance threshold can still carry a little information. Then the score was tested in 347,585 people from the UK Biobank, who had been left out of the GWAS used to build it.
+In the DCM study, a **PGS for DCM** was calculated using **541,841 SNPs** across the genome, incorporating sub-threshold variants alongside the 80 genome-wide significant loci. SNPs that miss the significance threshold can still carry a little information. Then the score was tested in 347,585 people from the UK Biobank, who had been left out of the GWAS used to build it.
 
 Here's what was found:
 
@@ -211,25 +217,8 @@ These considerations remind us that science doesn't exist in a vacuum. Polygenic
 
 ## Putting It All Together
 
-Let's recap what we've learned about GWAS and polygenic scores.
+Genome-wide association studies test millions of common single-nucleotide polymorphisms across large cohorts, comparing allele frequencies between cases and controls while enforcing a stringent significance threshold (p < 5 × 10⁻⁸) to control false positives across roughly one million independent tests. Manhattan plots pinpoint chromosomal regions with association peaks shaped by linkage disequilibrium, while quantile-quantile (QQ) plots distinguish genuine upper-tail signals from global inflation caused by population stratification.
 
-GWAS identifies common genetic variants associated with traits by testing millions of SNPs across the genome. It compares allele frequencies between cases and controls and uses stringent statistical thresholds to avoid false positives. The result is a list of genomic loci that contribute to the trait.
+Translating statistical peaks into biological mechanisms requires connecting dispersed, mostly non-coding loci to their target genes and causal cell types. In dilated cardiomyopathy, 80 loci prioritized 62 genes converging on muscle structure, cell adhesion, and extracellular matrix pathways in cardiomyocytes and fibroblasts. At the regulatory level, single-nucleus brain eQTL and 3′aQTL colocalization atlases and deep-learning models such as AlphaGenome 2 now bridge non-coding variants directly to enhancers, transcript isoforms, and specific cell types that bulk tissue analyses overlook.
 
-We visualize GWAS results using Manhattan plots (showing where the associations are) and QQ plots (validating that they're real). These plots help us make sense of millions of data points and catch potential confounding.
-
-Pathway and cell-type analyses reveal functional convergence—showing that dispersed loci often act through shared biological mechanisms. For DCM, 80 scattered loci converged on pathways related to muscle structure, cell adhesion, and ECM. This tells us *how* genetic variation leads to disease.
-
-Polygenic scores quantify additive genetic risk by combining the effects of many variants into a single number. They enable practical applications in risk prediction, precision medicine, and drug discovery. The DCM example showed that PGS can identify high-risk individuals and modify penetrance even in carriers of rare pathogenic mutations.
-
-But with great power comes great responsibility. Ethical challenges—ancestry bias, privacy, interpretation, psychological impacts, and regulatory oversight—must be addressed as genomics moves from research to real-world implementation. We need to ensure that genomic medicine is not only scientifically valid but also socially fair.
-
-GWAS has transformed our understanding of complex traits. It confirmed Fisher's century-old polygenic model and revealed the genetic architecture of thousands of traits and diseases. As datasets grow and methods improve, GWAS will continue to drive discoveries—but we must remain vigilant about how we apply those discoveries in society.
-
----
-
-## Key Takeaways
-
-- Genome-wide association studies (GWAS) test millions of common single-nucleotide polymorphisms (SNPs) across large cohorts and enforce a stringent significance threshold (p < 5 × 10⁻⁸) to control false positives across roughly one million independent tests.
-- Manhattan plots pinpoint chromosomal regions with strong association peaks shaped by linkage disequilibrium, while quantile-quantile (QQ) plots distinguish true tail signals from global inflation caused by population stratification.
-- Pathway and single-cell enrichment analyses translate dispersed GWAS loci into coherent biology, as in dilated cardiomyopathy where 80 loci prioritize 62 genes converging on muscle structure, cell adhesion, and extracellular matrix pathways in cardiomyocytes and fibroblasts.
-- Polygenic scores (PGS) sum effect alleles across the genome to stratify disease risk and modify the penetrance of rare pathogenic variants, but equitable clinical translation requires addressing ancestry bias, privacy, probabilistic communication, and regulatory oversight.
+Polygenic scores (PGS) sum effect alleles across the genome to quantify cumulative additive liability, stratify disease risk, and modify the penetrance of rare pathogenic mutations—as seen among *TTN* variant carriers in dilated cardiomyopathy. Translating these scores responsibly into clinical care requires addressing ancestry bias, privacy, probabilistic communication, psychological impacts, and regulatory oversight so genomic medicine is both scientifically rigorous and socially equitable. In Chapter 19, we zoom out from individual GWAS findings to examine how common polygenic risk, rare high-impact mutations, and modifying contexts combine into the full genetic architecture of complex disorders.

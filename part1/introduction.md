@@ -29,7 +29,7 @@ Across seven chapters (Chapters 1–7), you'll learn about the technological and
 
 ### The Technology: Sequencing Platforms (Chapter 5)
 
-- **Chapter 5. The Emergence of Next-Generation Sequencing Technologies**: How **next-generation sequencing (NGS)** dropped sequencing costs from ~$300 million for the HGP draft (and ~$100 million per genome in 2001) to under $1,000 in two decades—far exceeding Moore's Law.
+- **Chapter 5. The Emergence of Next-Generation Sequencing Technologies**: How **next-generation sequencing (NGS)** dropped sequencing costs from ~USD 300 million for the HGP draft (and ~USD 100 million per genome in 2001) to under USD 1,000 in two decades—far exceeding Moore's Law.
 
 **Platform comparison**:
 - **Illumina**: Short reads (150–300 bp), high accuracy, dominates clinical applications
@@ -38,7 +38,7 @@ Across seven chapters (Chapters 1–7), you'll learn about the technological and
 
 ### The Strategy: What to Sequence (Chapter 6)
 
-- **Chapter 6. NGS Applications in Genomics**: Comparing **whole-genome sequencing (WGS) vs whole-exome sequencing (WES)**—should you sequence the entire genome or focus on protein-coding exons? Each approach has distinct advantages:
+- **Chapter 6. NGS Applications in Genomics**: Comparing **whole-genome sequencing (WGS)** versus **whole-exome sequencing (WES)**—should you sequence the entire genome or focus on protein-coding exons? Each approach has distinct advantages:
 
 | Approach | Coverage | Cost | Best For |
 |----------|----------|------|----------|
@@ -69,10 +69,7 @@ The patterns Mendel discovered remain valid. We've just moved from observing eff
 
 ## The Democratization of Genomics
 
-![NGS Price Drop](../assets/part1/cheap-ngs.png)
-
-**2001**: Sequencing one human genome cost ~$100 million, took months  
-**2024**: Genome sequencing costs ~$600–$1,000, takes days
+In 2001, sequencing a single human genome cost roughly USD 100 million and took months of coordinated effort across major sequencing centers. By 2024, sequencing a complete human genome cost ~USD 600–1,000 and finished in days.
 
 This 100,000-fold cost reduction has transformed genomics from elite research into a clinical tool:
 
@@ -105,7 +102,7 @@ Once sequencing became affordable, impossible questions became routine. This pat
 The same sequencing data yields more accurate results with improved reference genomes (GRCh37 → GRCh38 → T2T-CHM13 → Pangenome).
 
 **3. No single "right" approach**  
-WGS vs WES? Short reads vs long reads? It depends on your question, budget, and sample. Modern genetics requires choosing the right tool for the job.
+WGS versus WES? Short reads versus long reads? It depends on your question, budget, and sample. Modern genetics requires choosing the right tool for the job.
 
 **4. We're still learning**  
 Even with complete genomes, we don't fully understand what most DNA does. Interpreting non-coding variants remains challenging. The field evolves rapidly.

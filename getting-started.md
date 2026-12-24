@@ -16,7 +16,7 @@ Consider what Mendel himself wrote in 1866. In his original German paper, he nev
 
 Mendel never saw these *Factoren*. He inferred their existence purely from mathematical ratios—3:1, 9:3:3:1—in pea plants. He proposed that hybrids must produce different types of reproductive cells, each carrying different combinations of these invisible factors. This was radical: reducing inheritance to countable, combinable units that followed predictable laws, like equations in physics. 
 
-What Mendel called *Factoren* became the conceptual ancestor of both "gene" and "allele"—but these two descendants now mean very different things. The table below traces how scientific understanding evolved, and how what began as a single abstract concept gradually split into distinct ideas.
+What Mendel called *Factoren* became the conceptual ancestor of both "gene" and "allele"—but these two descendants now mean very different things. Tracing genetics from the 1860s through the NGS era shows how scientific understanding evolved and how a single abstract concept gradually split into distinct ideas:
 
 | Era | Conceptual View | Key Idea |
 |------|-----------------|-----------|
@@ -32,7 +32,7 @@ This journey—from invisible *Factoren* to molecular information, and now to me
 
 To study genetics is not simply to learn definitions, but to follow how scientists have *redefined what it means to inherit information*. Many students arrive at university after years of exam preparation, where memorization often dominated science education. But modern biology evolves rapidly as new data emerge daily. Because biology interprets natural phenomena, our understanding shifts as new evidence accumulates. What matters most is not remembering every term, but learning to interpret data and think about the principles that best explain life *right now*—and recognizing that those principles will themselves evolve as new technologies and discoveries emerge.
 
-In this textbook, we'll examine essential concepts through key scientific papers and explore how they're applied in real research today. By connecting historical discoveries like Mendel's *Factoren* to current genomic approaches like variant calling and population genetics, you'll see how biological understanding grows through evidence and reinterpretation. You'll learn not just what scientists currently think, but *why* they think it—and how new data might change that thinking tomorrow.
+In this textbook, we'll examine essential concepts through key scientific papers and explore how they're applied in real research today. By connecting historical discoveries like Mendel's *Factoren* to current genomic approaches like variant calling and population genetics, you'll see how biological understanding grows through evidence and reinterpretation. You'll learn what scientists currently think, *why* they think it, and how new data might reshape that thinking tomorrow.
 
 Science advances when perspectives evolve—and your own research may one day become part of that evolution.
 
@@ -40,9 +40,9 @@ Science advances when perspectives evolve—and your own research may one day be
 
 ## From Consuming Knowledge to Creating It
 
-The confusion between "gene" and "allele" isn't just a translation problem—it reflects something deeper about how biological knowledge evolves. Every generation of scientists inherits not only data, but also a **paradigm**: a shared framework for interpreting the world. A paradigm defines what counts as a meaningful question, what methods are trusted, and what kinds of explanations make sense.
+The confusion between "gene" and "allele" goes beyond translation—it reflects how biological knowledge evolves. Every generation of scientists inherits both empirical data and a **paradigm**, a shared framework for interpreting the world. A paradigm defines what counts as a meaningful question, what methods are trusted, and what kinds of explanations make sense.
 
-Consider the historical shifts we traced earlier. When Mendel's invisible *Factoren* became visible as chromosomes under the microscope, biologists didn't just gain new facts—they gained a **new way of asking questions**. Before chromosomes were seen, the question "Where in the cell are hereditary factors located?" seemed almost philosophical. After chromosomes, it became an experimental question with testable answers. When Watson and Crick revealed DNA's structure, the paradigm shifted again: genes became **information** encoded in sequence, not just physical substances. The Human Genome Project shifted it once more: suddenly, biology became a data science where computational analysis mattered as much as laboratory experiments. These weren't just discoveries—they were **changes in how we recognize and organize knowledge itself**. Each technological advance didn't simply add information; it transformed what "understanding genetics" actually meant.
+Consider the historical shifts we traced earlier. When Mendel's invisible *Factoren* became visible as chromosomes under the microscope, biologists gained more than new facts—they gained a **new way of asking questions**. Before chromosomes were seen, the question "Where in the cell are hereditary factors located?" seemed almost philosophical. After chromosomes, it became an experimental question with testable answers. When Watson and Crick revealed DNA's structure, the paradigm shifted again: genes became **information** encoded in sequence alongside physical molecules. The Human Genome Project shifted it once more: suddenly, biology became a data science where computational analysis mattered as much as laboratory experiments. Each breakthrough changed **how we recognize and organize knowledge itself**, transforming what "understanding genetics" actually meant.
 
 
 In Korean education, success has traditionally meant absorbing established knowledge and reproducing it accurately. This approach works well when knowledge is stable and well-defined. But as you transition into research, your role fundamentally changes—from *knowledge consumer* to *knowledge producer*. Most research questions have **no predefined answers**. More importantly, they often don't even have predefined *language* yet.
@@ -51,7 +51,7 @@ When researchers first encountered millions of DNA sequence variants from the 10
 
 This is why learning to express ideas **in your own language** becomes crucial. Science advances not through repetition, but through reinterpretation. Someone must look at familiar data through a new lens, articulate what they see differently, and convince others that this new perspective reveals something important. That "someone" could be you.
 
-In this book, we'll focus on the **logic of discovery**, not just conclusions. You'll read historical milestones and modern papers not to memorize their results, but to understand **how ideas shift when technology lets us see differently**. Recognizing these patterns will help you navigate future paradigm shifts—and perhaps contribute to them.
+In this book, we'll focus on the **logic of discovery** alongside key conclusions. You'll read historical milestones and modern papers to see **how ideas shift when technology lets us observe biology differently**, rather than to memorize isolated results. Recognizing these patterns will help you navigate future paradigm shifts—and perhaps contribute to them.
 
 Your scientific journey begins not with knowing all the answers, but with learning to ask: *What do we believe today, and why? What might the next generation see differently?*
 
@@ -59,11 +59,11 @@ Your scientific journey begins not with knowing all the answers, but with learni
 
 ## Why This Course Feels Different
 
-Some students tell me this course feels too computational or mathematical for biology. They're right—and that reflects how genetics itself has transformed. When I was a student in the early 2000s, understanding genetics meant knowing key mechanisms: how transcription works, how proteins fold, how genes regulate cell behavior. Today, the questions have fundamentally changed. We don't ask "What does this gene do?" but "How do thousands of genetic variants collectively influence disease risk?" We don't just describe what genes are expressed, but build models to predict expression patterns from DNA sequence using machine learning.
+Some students tell me this course feels too computational or mathematical for biology. They're right—and that reflects how genetics itself has transformed. When I was a student in the early 2000s, understanding genetics meant knowing key mechanisms: how transcription works, how proteins fold, how genes regulate cell behavior. Today, the questions have fundamentally changed. We ask how thousands of genetic variants collectively influence disease risk, and beyond describing which genes are expressed, researchers build machine-learning models to predict expression patterns directly from DNA sequence.
 
 This shift happened because our ability to measure life exploded. We went from studying individual genes to analyzing millions of variants simultaneously. From microscope observations to computational predictions. Biology became a data science. That's why this textbook looks different. When we discuss alleles, we'll also examine allele frequencies and Hardy-Weinberg equilibrium—not as abstract formulas, but as tools for interpreting real population genomic data. When we explore gene expression, we'll see how RNA-seq data are quantified, because understanding data generation shapes interpretation.
 
-You're entering biology at a remarkable moment: the boundary between wet-lab experiments, computation, and theory has never been thinner. Some concepts from earlier courses may look different here—not because your previous education was wrong, but because you're now seeing genetics through the lens contemporary researchers actually use. This course prepares you not just to understand today's genetics, but to help create tomorrow's.
+You're entering biology at a remarkable moment: the boundary between wet-lab experiments, computation, and theory has never been thinner. Some concepts from earlier courses may look different here—not because your previous education was wrong, but because you're now seeing genetics through the lens contemporary researchers actually use. This course prepares you to understand today's genetics and to help shape tomorrow's.
 
 ---
 
@@ -99,7 +99,7 @@ Not all papers serve the same purpose. Recognizing the type helps you approach i
 
 7. **Annotate as you read.** Write short notes in the margins or keep a glossary of terms. Over time, you'll build your own understanding of the field's language.
 
-8. **Check citation formats.** *et al.* means "and others." It's used to cite studies with multiple authors, e.g., Kim et al. (2024). When you write, always include the year and keep the format consistent.
+8. **Check citation formats.** The Latin abbreviation "et al." means "and others." Keep it upright with a period when citing studies with multiple authors, e.g., Kim et al. (2024). When you write, always include the year and keep the format consistent.
 
 Reading scientific papers is like learning a new language—you start by recognizing patterns, then understanding meaning, and finally gaining fluency. It's less about decoding every word and more about **joining an ongoing conversation**: learning how scientists reason, argue, and refine their understanding through shared curiosity and a willingness to keep interpreting.
 
@@ -143,20 +143,20 @@ either low recombination OR recent selection? How would I tell the difference?
 
 *[Conversation continues, building understanding beyond what a simple summary provides]*
 
-This kind of dialogue helps you think *with* the material, not just consume it passively.
+This kind of dialogue turns reading into active inquiry rather than passive consumption.
 
 ### Using AI to Read Scientific Papers
 
 When you encounter a difficult paper, you can use AI to:
 - **Summarize** sections in simpler language and check if you understood them correctly.
-- **Ask "why" and "how" questions**, not just "what." For example: *"Why did the authors use RNA-seq instead of microarrays?"* or *"How does this figure support their main claim?"*
+- **Ask "why" and "how" questions** alongside "what." For example: *"Why did the authors use RNA-seq instead of microarrays?"* or *"How does this figure support their main claim?"*
 - **Compare interpretations.** You can ask the AI how two papers differ in their conclusions or methods—a skill essential for critical reading.
 - **Translate specialized language.** If a term or phrase feels confusing, let AI explain it in everyday language, then return to the paper and see how that meaning fits in context.
 
 However, remember these rules:
 
 1. **AI cannot replace your judgment.** It can explain what something means, but not decide whether it makes sense. Always verify claims by checking the data and figures in the paper itself.
-2. **Avoid using AI-generated summaries as your only source.** Summaries are interpretations, not neutral facts. Always read the original paper—especially the figures and key results—to see what nuances were lost.
+2. **Never rely on AI summaries as your sole source.** Summaries are interpretations, not neutral facts. Always read the original paper—especially the figures and key results—to see what nuances were lost.
 3. **Be critical of citations.** When AI mentions a reference, check whether that study really exists and whether it supports the point being made. This practice trains you to validate information—a core scientific skill.
 4. **Use AI to practice paraphrasing.** Try explaining a result in your own words, then ask the AI to review whether your version keeps the meaning. This is how real understanding develops.
 
@@ -228,7 +228,7 @@ Therefore:
 - Do not rely on AI to do your thinking—use it to accelerate your own.
 - Remember that AI is a **tool to make your work smoother**, not a shortcut to reduce your study time by a hundredfold.
 
-### The Real Goal: Learning to Think, Not Just to Know
+### Learning to Think Like a Geneticist
 
 Here's the truth: you can use AI to pass this course without deeply learning the material. You can ask it to summarize every chapter, answer practice questions, even explain concepts just well enough to get through exams.
 

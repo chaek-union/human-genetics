@@ -12,17 +12,17 @@ These questions required a completely different toolkit. Not sequencing or stati
 
 This pattern repeats across genetics. Genome-wide association studies (GWAS) find hundreds of type 2 diabetes loci—but which genes at each locus actually matter? Burden tests implicate loss-of-function mutations in *SCN2A* in epilepsy—but can you treat it by boosting the remaining gene copy? Variant discovery is just the beginning. Understanding mechanism requires **moving from variant to system**.
 
-Then in 2025, Tamura and colleagues used CRISPR activation (CRISPRa) to treat *Scn2a* haploinsufficiency in mice—not by fixing the mutation, but by increasing expression of the normal copy. Action potentials and synapses recovered in cortical neurons. Seizure activity triggered by a drug fell to normal levels. The approach worked because they understood not just which gene was broken, but *how* gene regulation could be manipulated to restore normal function.
+Then in 2025, Tamura and colleagues used CRISPR activation (CRISPRa) to treat *Scn2a* haploinsufficiency in mice—boosting expression of the intact copy rather than rewriting the mutant allele ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w)). Action potentials and synapses recovered in cortical neurons, and drug-evoked seizure activity fell to normal levels. The approach worked because researchers combined gene discovery with mechanistic knowledge of *how* endogenous gene regulation can restore cellular balance.
 
-This part lives at the intersection of discovery and mechanism: how we find disease genes, how we test their function experimentally, how gene regulation controls which genes are active, and how genetic variants affect molecular traits.
+This part lives at the intersection of discovery, mechanism, and predictive modeling: how we find disease genes, how we test their function experimentally, how gene regulation controls which genes are active, how genetic variants shift molecular traits, and how modern foundation models assemble these layers inside virtual cells.
 
 ---
 
 ## What This Part Is About
 
-This part explores the complete path from genetic association to biological mechanism, integrating experimental manipulation with molecular measurement across six chapters.
+This part explores the complete path from genetic association to biological mechanism and predictive modeling, integrating experimental manipulation, molecular measurement, and evolutionary AI across seven chapters.
 
-### Six Interconnected Chapters
+### Seven Interconnected Chapters
 
 1. **Chapter 25**: Forward Genetics: From Phenotype to Gene. How do we find disease genes in human populations? You'll learn how GWAS tests millions of common variants across huge cohorts, how burden tests aggregate rare variants to find genes where loss-of-function causes disease, and why association isn't causation—understanding the crucial difference between finding a locus and identifying the causal gene.
 
@@ -32,9 +32,11 @@ This part explores the complete path from genetic association to biological mech
 
 4. **Chapter 28**: Gene Regulation: How Cells Read the Same Book Differently. How do cells decide which genes to express? You'll learn how promoters initiate transcription, how enhancers control it from a distance (sometimes megabases away), and how 3D chromatin looping brings regulatory elements together inside topologically associating domains (TADs).
 
-5. **Chapter 29**: Gene Regulation: Methods and Applications. How do we measure the regulatory landscape in living cells? We'll cover the key functional genomics technologies—bulk and single-cell RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, and Hi-C—that map active genes, regulatory elements, and chromatin accessibility where most disease variants act.
+5. **Chapter 29**: Gene Regulation: Methods and Applications. How do we measure the regulatory landscape in living cells? We'll cover the key functional genomics technologies—bulk and single-cell RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, and Hi-C—alongside 2026 sequence-to-function foundation models that predict regulatory tracks directly from DNA where most disease variants act.
 
-6. **Chapter 30**: QTLs: Connecting Alleles to Molecular Traits. How do genetic variants affect gene expression and protein levels? We'll explore expression quantitative trait loci (eQTLs) connecting variants to RNA abundance, protein quantitative trait loci (pQTLs) connecting variants to protein levels, and how integrating QTL data with GWAS identifies causal genes and mechanisms. You'll see how the same variant can affect multiple genes in different tissues, and why this matters for disease.
+6. **Chapter 30**: QTLs: Connecting Alleles to Molecular Traits. How do genetic variants affect gene expression, RNA processing, and protein levels? We'll explore expression quantitative trait loci (eQTLs), single-nucleus and 3′ polyadenylation QTLs, and protein quantitative trait loci (pQTLs), showing how integrating molecular QTLs with GWAS pinpoints causal genes across tissues, cell types, and ancestries.
+
+7. **Chapter 31**: Evolutionary Foundation Models and AI Virtual Cells. How do modern computational models bring sequence, gene regulation, and single-cell atlases together? You'll see how evolutionary DNA and protein foundation models combine with massive single-cell perturbation datasets to align cell types across species and simulate variant and drug responses inside predictive virtual cells—alongside benchmarks revealing where wet-lab experiments remain indispensable.
 
 ---
 
@@ -54,6 +56,7 @@ This part explores the complete path from genetic association to biological mech
 ---
 
 ## How to Approach This Part
+
 ### Think in Complementary Directions
 **Forward genetics** (phenotype → gene) and **reverse genetics** (gene → phenotype) aren't competing approaches—they're two halves of the discovery loop. GWAS finds candidates. Knockouts test them. QTLs connect them to molecular changes. Each method has blind spots that the others cover.
 
@@ -85,6 +88,7 @@ Modern genetics combines multiple layers:
 - **Proteomic**: How do RNA changes translate to protein?
 - **Functional**: What happens in cells when you manipulate the gene?
 - **Organismal**: Does the cellular phenotype cause disease?
+- **Predictive**: Can evolutionary and single-cell foundation models forecast how an unseen variant or perturbation reshapes cellular state?
 
 Integration across these layers reveals mechanism.
 
@@ -108,7 +112,7 @@ Modern genomics requires understanding:
 
 ## Learning Objectives
 
-By the end of this part, you should be able to:
+Across these seven chapters, you will develop the skills to:
 
 1. **Distinguish forward and reverse genetics**, explaining when each approach is needed and how they complement each other in the discovery process
 
@@ -120,11 +124,13 @@ By the end of this part, you should be able to:
 
 5. **Describe gene regulation mechanisms**, distinguishing promoters from enhancers, and explaining how 3D chromatin structure brings distant elements together
 
-6. **Interpret regulatory genomics data** from RNA-seq, ChIP-seq, and ATAC-seq experiments
+6. **Interpret regulatory genomics data** from RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, and sequence-to-function foundation models
 
-7. **Explain QTL analysis**, distinguishing eQTLs from pQTLs, and describing how QTL integration with GWAS identifies causal genes
+7. **Explain QTL analysis**, distinguishing bulk, single-nucleus, interaction, 3′ polyadenylation, and protein QTLs, and describing how QTL integration with GWAS identifies causal genes
 
 8. **Connect variants to mechanisms** by integrating genetic association, gene regulation, and functional data
+
+9. **Evaluate evolutionary foundation models and AI virtual cells**, explaining how sequence, protein, and single-cell representations predict cellular states and perturbations—and where direct experimental validation remains essential
 
 ---
 
@@ -153,8 +159,8 @@ But you're asking the same fundamental question: how do genes cause disease, and
 
 In Parts 1–3, you learned how to find variants and understand their effects. In Part 4, you learned how variants are organized and distributed. Now you'll learn how to move from genetic discovery to biological understanding—how to test mechanism, manipulate regulation, and translate findings into potential therapies.
 
-The tools have changed from chromosomes to CRISPR, from pedigrees to QTLs, from candidate genes to genome-wide screens.
+The tools have changed from chromosomes to CRISPR, from pedigrees to single-nucleus QTLs, and from single-gene assays to genome-wide screens and AI virtual cells.
 
 But the goal remains: understand how genetic variation shapes biology, and use that understanding to treat disease.
 
-Let's see how modern experimental genetics bridges the gap between finding variants and understanding systems.
+Let's see how modern experimental and computational genetics bridge the gap between finding variants and understanding living systems.

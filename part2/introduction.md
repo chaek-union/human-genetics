@@ -1,7 +1,5 @@
 # Part 2. Mendelian Genetics in Next-Generation Sequencing: From Peas to Patients
 
-## Introduction: The Same Laws, New Tools
-
 In Part 1, you learned how the Human Genome Project and next-generation sequencing (NGS) made it possible to read entire genomes—transforming genetics from an observational science into a data science. We can now directly see the DNA sequences that Mendel could only infer from breeding patterns.
 
 But having sequencing data raises new questions: **Which variants cause disease? How are they inherited? Why does one mutant copy sometimes cause disease while two copies are needed for others?**
@@ -22,7 +20,7 @@ What types of DNA changes exist—single-nucleotide variants (SNVs), insertions 
 
 ### Chapter 9. Transmission: How Variants Pass Through Generations
 
-How do we track variants from parents to children in sequencing data? What do Mendel's laws look like when observed directly in sequence reads? How do we identify *de novo* variants that were not inherited from either parent, and how do parental age and mutational processes shape them?
+How do we track variants from parents to children in sequencing data? What do Mendel's laws look like when observed directly in sequence reads? How do we identify *de novo* variants that were not inherited from either parent, and how do parental age, postzygotic mosaicism, and long-read pedigree studies reshape our view of mutation rates across the genome?
 
 ### Chapter 10. Dominant Alleles in Human Disorders
 
@@ -33,7 +31,7 @@ Why does one mutant copy cause disease in some cases? We explore dominant molecu
 
 ### Chapter 11. Haploinsufficiency
 
-Why are some genes sensitive to losing one copy while others tolerate it? How do probability of loss-of-function intolerance (pLI) and loss-of-function observed/expected upper bound fraction (LOEUF) scores measure constraint using population-scale data? Why does natural selection eliminate loss-of-function variants in critical genes?
+Why are some genes sensitive to losing one copy while others tolerate it? How do probability of loss-of-function intolerance (pLI), loss-of-function observed/expected upper bound fraction (LOEUF), biobank-scale missense-integrated metrics (LOEUF-MIS), and proteome-wide models (popEVE) quantify constraint using population data? Why does natural selection eliminate loss-of-function variants in critical genes?
 
 ### Chapter 12. Recessive Alleles in Human Disorders
 
@@ -41,7 +39,7 @@ What happens when both gene copies are disrupted? How does marriage between rela
 
 ### Chapter 13. Structural Variation in Human Genomes
 
-What about large DNA rearrangements—deletions of entire genes, duplications causing dosage imbalance, and inversions or translocations rearranging chromosomes? How do they form, how are they distributed across populations, and why are they harder to detect than SNVs?
+What about large DNA rearrangements—deletions of entire genes, duplications causing dosage imbalance, inversions or translocations rearranging chromosomes, and unstable tandem repeats? How do they form, how are they distributed across human and great-ape pangenomes, and why are they harder to detect than SNVs?
 
 Across these six chapters, you will learn how to combine variant type, inheritance pattern, gene constraint, population frequency, and functional prediction to move from raw variant calls to a molecular diagnosis.
 
@@ -72,6 +70,7 @@ This is the same inheritance pattern Mendel described, but now we see:
 ---
 
 ## How to Approach This Part
+
 ### Focus on Mechanisms, Not Memorization
 Don't memorize that "*KMT2D* causes Kabuki syndrome." Instead, understand:
 - *Why* it is dominant (haploinsufficiency)
@@ -82,7 +81,7 @@ Don't memorize that "*KMT2D* causes Kabuki syndrome." Instead, understand:
 
 Interpreting variants requires integrating:
 - **Frequency**: Rare in gnomAD? (Yes → possibly pathogenic)
-- **Gene constraint**: High pLI? (Yes → intolerant to loss-of-function)
+- **Gene constraint**: High pLI? (Yes → intolerant to loss of function)
 - **Inheritance**: *De novo* in affected child? (Yes → strong evidence)
 - **Function**: Predicted damaging? (Yes → CADD >30, REVEL >0.5)
 - **Clinical match**: Phenotype fits known gene function? (Yes → diagnosis likely)
@@ -102,6 +101,8 @@ The field is evolving rapidly. What is uncertain today may be resolved tomorrow 
 
 ## What Makes This Different From Classical Genetics
 
+Classical genetics inferred invisible hereditary factors from phenotype ratios, whereas NGS-era genetics inspects sequence alleles directly across entire families and cohorts:
+
 | Classical Approach | NGS-Era Approach |
 |-------------------|------------------|
 | Observe phenotype ratios in crosses | Read actual DNA sequences in families |
@@ -115,32 +116,10 @@ Mendel's laws remain valid—we have just moved from observing their effects to 
 
 ---
 
-## Learning Objectives
-
-By the end of this part, you should be able to:
-
-1. **Classify genetic variants** by type (SNV, indel, structural variant) and explain detection and annotation approaches for each
-
-2. **Trace variant transmission** through families using NGS data, identifying inherited vs *de novo* patterns
-
-3. **Explain dominant mechanisms** (haploinsufficiency, gain-of-function, dominant-negative, and non-coding RNA disruption) with disease examples and predict pathogenicity based on mechanism
-
-4. **Interpret gene constraint metrics** (pLI, LOEUF) and understand how natural selection shapes allele frequencies
-
-5. **Recognize recessive inheritance patterns** in sequencing data, explain how consanguinity reveals recessive alleles, and understand biallelic requirements
-
-6. **Describe structural variant mechanisms** (NAHR, NHEJ, mobile elements, template switching, and chromothripsis) and explain their phenotypic impacts
-
-7. **Integrate evidence** (frequency, constraint, inheritance, function, phenotype) to assess variant pathogenicity
-
-8. **Apply Mendelian principles to genomic data**, connecting abstract genetic rules to concrete molecular observations
-
----
-
 ## Let's Begin
 
-Part 1 showed you how to read genomes. Part 2 shows you how to interpret them—how to look at millions of variants and determine which ones explain disease, how they were inherited, and why they have the effects they do.
+Part 1 showed you how to read genomes. Part 2 shows you how to interpret them—how to classify variants by scale and function, trace inherited versus *de novo* transmission through family trios, distinguish dominant mechanisms from recessive biallelic requirements, interpret population constraint metrics, and recognize structural rearrangements that escape single-base callers.
 
-Mendel discovered the rules by counting pea plants. We validate those same rules by reading DNA sequences. The principles have not changed. The resolution has.
+Mendel discovered the rules by counting pea plants. We validate those same rules by reading DNA sequences and integrating frequency, constraint, inheritance, functional prediction, and clinical phenotype into molecular diagnoses. The principles have not changed. The resolution has.
 
 Let's see how Mendel's laws manifest in modern genomic data.

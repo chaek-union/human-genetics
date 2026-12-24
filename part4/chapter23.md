@@ -8,7 +8,7 @@ But there's more to the story. Your mom doesn't pass on her mother's chromosome 
 
 This process is called **recombination**, and it's one of nature's most elegant mechanisms for generating diversity. Without recombination, you'd inherit entire chromosomes intact from each grandparent. With recombination, you inherit *pieces* from all four grandparents, shuffled into novel combinations. That's why you might have your maternal grandfather's nose but your maternal grandmother's eye color, even though those traits are on the same chromosome.
 
-Recombination is also why genetic mapping works, why GWAS can find disease genes, and why we can trace ancestry. Understanding recombination is essential for understanding modern genomics.
+Recombination is also why genetic mapping works, why genome-wide association studies (GWAS) can find disease genes, and why we can trace ancestry. Understanding recombination is essential for understanding modern genomics.
 
 ---
 
@@ -20,7 +20,7 @@ Think of crossovers like this: imagine two ropes, one red and one blue, lying si
 
 But in 2025, something remarkable was published. By analyzing whole-genome sequences from **2,132 Icelandic families** with **5,420 parent-child trios**, researchers mapped more than crossovers. They also mapped another type of recombination that earlier maps had left out: **non-crossovers (NCOs)**, also called **gene conversion** ([Palsson et al. 2025, Nature](https://doi.org/10.1038/s41586-024-08450-5)).
 
-Non-crossovers work differently. Instead of swapping large segments, a small stretch of DNA—typically around 100 base pairs, though a few reach several thousand—gets copied from one chromosome to the other. It's like patching a small section of the red rope with blue thread, but leaving everything else red. The overall structure doesn't change much, but locally, you've altered the sequence.
+Non-crossovers work differently. Instead of swapping large segments, a small stretch of DNA—typically around 100 base pairs, though a few reach several thousand—gets copied from one chromosome to the other. It's like patching a small section of the red rope with blue thread, while leaving everything else red. The surrounding chromosome structure stays intact, while the sequence changes locally.
 
 Here's what makes NCOs fascinating: **they're more common than crossovers**. For every crossover a child inherits, there are about four non-crossovers from the father and about two from the mother. Earlier recombination maps left NCOs out because they are small and hard to detect.
 
@@ -42,7 +42,7 @@ The findings are striking:
 
 **Centromeres suppress crossovers but allow non-crossovers.** Near the **centromere**—the pinched region in the middle of a chromosome where spindle fibers attach during cell division—crossovers are rare. That makes sense: a CO near the centromere could disrupt chromosome segregation and cause errors. But NCOs happen readily in these regions. They might help chromosomes recognize each other and pair correctly without the risks of a full crossover.
 
-These patterns tell us that recombination isn't just random DNA shuffling. It's carefully regulated, with different mechanisms operating in different regions and at different life stages.
+These patterns show that recombination is carefully regulated rather than random DNA shuffling, with distinct mechanisms operating across chromosomal regions and life stages.
 
 ---
 
@@ -54,9 +54,9 @@ The broken DNA end is processed to create a 3′ overhang—a single-stranded ta
 
 Now the cell has a choice. How does it resolve this structure?
 
-**Path 1: Synthesis-Dependent Strand Annealing (SDSA)** leads to a non-crossover. The invading strand copies some information from the blue chromosome, then pulls back and re-anneals to its original partner. The result? A small patch of DNA has been converted from the red sequence to the blue sequence, but the chromosomes don't swap large segments. It's a local, short-range change.
+**Path 1: synthesis-dependent strand annealing (SDSA)** leads to a non-crossover. The invading strand copies some information from the blue chromosome, then pulls back and re-anneals to its original partner. The result? A small patch of DNA has been converted from the red sequence to the blue sequence, but the chromosomes don't swap large segments. It's a local, short-range change.
 
-**Path 2: Double Holliday Junction (dHJ)** formation is the main source of crossovers. Instead of pulling back, the invading strand stays attached, and DNA synthesis extends the connection. This creates two junctions where the chromosomes are physically joined. When these junctions are resolved—cut and rejoined—the result can be a crossover, in which large flanking regions get swapped. Depending on how the junctions are cut, it can also be a non-crossover.
+**Path 2: double Holliday junction (dHJ)** formation is the main source of crossovers. Instead of pulling back, the invading strand stays attached, and DNA synthesis extends the connection. This creates two junctions where the chromosomes are physically joined. When these junctions are resolved—cut and rejoined—the result can be a crossover, in which large flanking regions get swapped. Depending on how the junctions are cut, it can also be a non-crossover.
 
 Why does the cell sometimes choose one path and sometimes the other? That's one of the big mysteries in meiosis research. There seem to be proteins that promote one outcome versus the other, and the local chromatin context (how tightly the DNA is packaged) probably matters too. These repair pathways and the family-based pipeline used to map them are outlined in Figure 23-1.
 
@@ -86,9 +86,9 @@ We quantify linkage using the **recombination fraction (r)**. This is the probab
 - **r = 0.5** means the loci are unlinked. They recombine half the time, which is what you'd expect for loci on different chromosomes or very far apart on the same chromosome. This is independent assortment—Mendel's second law.
 - **r = 0.1** means the loci recombine 10% of the time. They're close enough to show linkage, but far enough apart that occasional recombination separates them. This corresponds to about 10 cM of genetic distance.
 
-The smaller the recombination rate, the stronger the linkage. The genome-wide average is roughly 1 cM per million base pairs. At that rate, two SNPs that are only 1 kb apart have r of about 0.00001—they're almost never separated. Two SNPs that are 10 Mb apart have r of about 0.1—they're separated fairly often.
+The smaller the recombination rate, the stronger the linkage. The genome-wide average is roughly 1 cM per million base pairs. At that rate, two single-nucleotide polymorphisms (SNPs) that are only 1 kb apart have r of about 0.00001—they're almost never separated. Two SNPs that are 10 Mb apart have r of about 0.1—they're separated fairly often.
 
-Linkage is why genetic mapping works. If a disease gene is located near a particular DNA marker, that marker will often be inherited along with the disease allele. By tracking which markers co-segregate with the disease in families, you can narrow down where the disease gene must be. This principle underlies **linkage analysis** for Mendelian diseases and, in a modified form, **genome-wide association studies (GWAS)** for complex traits.
+Linkage is why genetic mapping works. If a disease gene is located near a particular DNA marker, that marker will often be inherited along with the disease allele. By tracking which markers co-segregate with the disease in families, you can narrow down where the disease gene must be. This principle underlies **linkage analysis** for Mendelian diseases and, in a modified form, GWAS for complex traits.
 
 The study improved our understanding of linkage in two ways. First, by including NCOs in the recombination map, it captured the full picture of how often alleles get separated. NCOs can break linkage too, even if they don't swap large segments. Second, it showed that recombination rates vary by sex and age, which affects how strong linkage is depending on whether you're tracing maternal or paternal transmission ([Palsson et al. 2025, Nature](https://doi.org/10.1038/s41586-024-08450-5)).
 
@@ -96,17 +96,17 @@ The study improved our understanding of linkage in two ways. First, by including
 
 ## Regional Differences: Not All Chromosomes Recombine Equally
 
-If recombination were evenly distributed across the genome, genetic mapping would be simple. But it's not. Some regions are **hotspots** where recombination happens frequently. Others are **coldspots** where it's rare. And some regions, like centromeres, have their own special rules.
+If recombination were evenly distributed across the genome, genetic mapping would be simple. But it's not. Some regions are **recombination hotspots** where recombination happens frequently. Others are **coldspots** where it's rare. And some regions, like centromeres, have their own special rules.
 
 Let's look at the patterns:
 
-**Telomeres** (chromosome ends) are rich in crossovers, especially in paternal meiosis. When you plot CO frequency along a paternal chromosome, you see peaks near the telomeres (Figure 23-2(a–d)). This makes sense: COs near the ends don't disrupt the chromosome's structure much, and they help ensure proper segregation during meiosis. If chromosomes don't have at least one CO, they might fail to separate properly, leading to aneuploidy (wrong number of chromosomes).
+**Telomeres** (chromosome ends) are rich in crossovers, especially in paternal meiosis. When you plot CO frequency along a paternal chromosome, you see peaks near the telomeres (Figure 23-2(a–d)). This makes sense: COs near the ends don't disrupt the chromosome's structure much, and they help ensure proper segregation during meiosis. If chromosomes don't have at least one CO, they might fail to separate properly, leading to **aneuploidy** (wrong number of chromosomes).
 
 **Centromeres** (chromosome centers) suppress crossovers but allow non-crossovers (Figure 23-2(e, f)). A CO near the centromere could interfere with how spindle fibers attach and pull chromosomes apart. So evolution has selected against COs in these regions. But NCOs still happen, and they might serve a function—perhaps helping the chromosomes recognize each other and pair up during early meiosis.
 
 **Hotspots** are scattered across the genome. These are short (1–2 kb) regions where recombination—both CO and NCO—occurs much more frequently than average. Hotspots are marked by a DNA-binding protein called PRDM9, which recognizes specific sequence motifs and recruits the machinery that makes double-strand breaks. Most recombination events cluster at these hotspots.
 
-Interestingly, hotspot locations vary between populations. A hotspot active in Europeans might be inactive in East Asians, and vice versa. This is because PRDM9 itself is highly variable—different versions recognize different DNA motifs. Over evolutionary time, hotspots can move around the genome as PRDM9 variants spread through populations.
+Interestingly, hotspot locations vary between populations. A hotspot active in Europeans might be inactive in East Asians, and vice versa. This is because the *PRDM9* gene is highly polymorphic—different versions of the PRDM9 protein recognize different DNA motifs. Over evolutionary time, hotspots shift across the genome as *PRDM9* alleles spread through populations.
 
 ![Chromosomal, sex-specific, and maternal-age patterns of human non-crossover recombination](../assets/figures/Palsson2025-Nature-Fig2.png)
 
@@ -114,9 +114,27 @@ Interestingly, hotspot locations vary between populations. A hotspot active in E
 
 The study also revealed age-related changes (Figure 23-2(g, h)). As women age, their eggs accumulate extra NCOs, particularly outside the normal hotspots. The number of NCOs inside hotspots stays the same, so the extra ones seem to come from a different process, which the data do not identify. These extra NCOs may also help explain why older mothers pass on more new mutations, and the full chromosomal landscape, tract-length distribution, and maternal-age trends are summarized in Figure 23-3 ([Palsson et al. 2025, Nature](https://doi.org/10.1038/s41586-024-08450-5)).
 
-![Schematic regional recombination landscape, non-crossover tract lengths, and maternal age trend](../assets/figures/chapter23_fig1_co_nco_landscape.png)
+![Schematic regional recombination landscape, non-crossover tract lengths, and maternal age trend](../assets/figures/ch23_fig03_co_nco_landscape.png)
 
 **Figure 23-3. Summary of human crossover (CO) and non-crossover (NCO) recombination patterns.** Derived from the chapter's summary of 2,132 Icelandic families with 5,420 parent-child trios ([Palsson et al. 2025, Nature](https://doi.org/10.1038/s41586-024-08450-5)). (a) Schematic regional landscape along a chromosome: COs (navy; ~42 maternal and ~26 paternal inherited per child) are enriched near telomeres (especially in paternal meiosis) and suppressed near centromeres, whereas NCOs (amber; ~82 maternal and ~105 paternal inherited per child) remain permitted at centromeres; PRDM9 hotspots (1–2 kb) along chromosome arms shape haplotype blocks. (b) Summary of chapter values: left, mean NCO conversion tract lengths showing that most NCOs are short (~100 bp: 102 bp in mothers, 123 bp in fathers) while a smaller set of extended NCOs averages 9.1 kb (~7% of maternal NCOs, dark amber) versus 7.2 kb (~1% of paternal NCOs, light amber); right, schematic rate comparison showing maternal NCOs increasing by roughly 20 events per decade of maternal age (outside programmed hotspots), with no age effect seen in paternal NCOs.
+
+---
+
+## Direct Long-Read Views of Recombination and Acrocentric Arms
+
+Family sequencing maps like the Icelandic pedigree study capture recombination across thousands of live births, yet two blind spots remained. Short conversion tracts often fall between widely spaced heterozygous markers and escape detection in short-read pedigrees, and highly repetitive regions—especially the short arms of acrocentric chromosomes—were largely absent from earlier human reference assemblies. In 2026, two long-read sequencing studies looked directly into both hidden domains.
+
+### Pre-Meiotic Gene Conversion in Single Sperm Molecules
+
+Instead of inferring recombination indirectly from children, researchers sequenced individual human sperm DNA molecules with high-fidelity long-read sequencing, resolving both COs and NCOs directly on single reads ([Schweiger et al. 2026, Nature](https://doi.org/10.1038/s41586-026-10901-0)). This single-molecule resolution revealed two unexpected features of human gene conversion.
+
+First, not all NCOs arise during meiosis. A distinct **pre-meiotic gene conversion** component occurs before meiotic recombination begins: unlike canonical meiotic NCOs, these pre-meiotic events do not cluster at PRDM9 and DMC1 hotspots and lack the usual GC-biased gene conversion, instead appearing enriched near chromosomal fragile sites. Second, observing individual sperm molecules directly refined NCO tract-length estimates into a clear two-component distribution: the vast majority of tracts are very short (averaging ~31 bp), accompanied by a small fraction (~0.9%) of long conversion tracts averaging 1,220 bp.
+
+### Recombination on Acrocentric Short Arms
+
+A companion advance targeted human **acrocentric chromosomes**—chromosomes 13, 14, 15, 21, and 22, whose centromeres sit close to one end, leaving compact, repeat-rich short arms (p-arms) that share large blocks of nearly identical sequence. Using phased long-read assemblies of acrocentric short arms across a multi-generation pedigree, researchers mapped recombination directly across these historically inaccessible regions ([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)).
+
+Normal allelic recombination proved strongly depleted on the acrocentric short arms themselves, whereas the adjacent pericentromeric long arms (q-arms) displayed a pronounced maternal bias in recombination. At the same time, sequence similarity across different acrocentric chromosomes creates an opportunity for **non-allelic homologous recombination (NAHR)**—an ectopic exchange between non-homologous chromosomes rather than allelic partners. The pedigree assemblies directly captured an ectopic chromosome 13–chromosome 21 NAHR exchange occurring across a 630 kb shared segmental duplication, showing in real time how shared repetitive segments on acrocentric short arms can reshuffle sequence between different chromosomes.
 
 ---
 
@@ -158,7 +176,7 @@ Exactly this logic was used to identify tens of thousands of CO and NCO events a
 
 ## Why Recombination Matters
 
-Recombination isn't just an abstract molecular process. It has real consequences for evolution, health, and medicine.
+Recombination has direct consequences for evolution, reproductive health, and clinical genetics.
 
 **Genetic diversity.** Recombination is one of the main engines of diversity in sexually reproducing organisms. Without it, each chromosome would be passed down intact through generations. Beneficial alleles on one chromosome and beneficial alleles on another could never be combined in the same individual. With recombination, new combinations form every generation, giving evolution more raw material to work with.
 
@@ -172,24 +190,7 @@ Recombination isn't just an abstract molecular process. It has real consequences
 
 ## Putting It All Together
 
-Let's tie together the three concepts in this chapter: recombination, linkage, and haplotypes.
+Recombination, linkage, and haplotypes form one continuous story of how genomes balance stability with variation. Every meiotic recombination event begins with a double-strand break repaired through either a double Holliday junction (yielding crossovers or non-crossovers) or synthesis-dependent strand annealing (always yielding a short gene-conversion non-crossover). Complete Icelandic family maps demonstrate that non-crossovers outnumber crossovers (~82 maternal and ~105 paternal NCOs versus ~42 maternal and ~26 paternal COs per child), with mothers showing a larger share of extended conversion tracts and gaining roughly 20 extra non-hotspot NCOs per decade of age. Along chromosomes, paternal crossovers surge near telomeres, centromeres suppress crossovers while permitting non-crossovers, and PRDM9 directs most programmed breaks to 1–2 kb hotspots whose locations diverge across human populations. Direct 2026 long-read sequencing studies add two further layers: single-molecule sperm reads uncover a pre-meiotic NCO component independent of PRDM9/DMC1 hotspots and GC bias (with a two-component tract distribution of ~31 bp short tracts and ~0.9% long tracts averaging 1,220 bp), while phased acrocentric assemblies reveal depleted short-arm allelic recombination, maternal-biased pericentromeric recombination, and direct ectopic chr13–chr21 NAHR across a 630 kb segmental duplication.
 
-**Recombination** is the process that breaks and reshapes haplotypes. It happens during meiosis when homologous chromosomes exchange DNA. There are two types: crossovers, which swap large segments, and non-crossovers, which copy small patches. Non-crossovers are more common than crossovers. Maternal recombination differs from paternal recombination, and maternal age increases NCO frequency.
+Because recombination operates selectively at these rates and locations, nearby alleles stay coupled (low recombination fraction r) within haplotype blocks bounded by hotspots, giving family-based linkage analysis and population-scale GWAS their power. Long ancestry switches across a pedigree reveal crossovers and short transient switches reveal non-crossovers, while haplotype block lengths across populations preserve signatures of demographic history, natural selection, and reproductive biology. Every child is a mosaic of four grandparents, with the seams between mosaic pieces marking where recombination acted. In the final chapter of Part 4, we examine how all of these variants, genotypes, phased haplotypes, and population allele frequencies are encoded digitally in Variant Call Format (VCF).
 
-**Linkage** describes how tightly alleles stay together before being separated by recombination. The closer two variants are on a chromosome, the lower their recombination rate, and the stronger their linkage. Linkage is quantified by the recombination fraction (r), which ranges from 0 (complete linkage) to 0.5 (independent assortment). Linkage is the basis for genetic mapping and GWAS. The complete recombination map, which includes both CO and NCO, gives us the most accurate picture yet of linkage across the human genome.
-
-**Haplotypes** are blocks of alleles inherited together from one parent. They're the footprints of past recombination events. Long haplotype blocks indicate low recombination or recent origin. Short blocks indicate high recombination or old age. By tracing haplotypes through families, we can detect crossovers and some of the non-crossovers. Haplotypes also carry information about population history, natural selection, and disease risk.
-
-These three concepts are interconnected. Recombination breaks haplotypes, creating new allele combinations. Linkage describes how often alleles are separated by recombination. Haplotypes preserve the outcome of past recombination events, recording where chromosomes were shuffled and where they stayed intact.
-
-Together, they explain a fundamental paradox: how our genomes both preserve ancestry (through linked haplotypes) and generate diversity (through recombination). Every child is a mosaic of their four grandparents, with the seams between mosaic pieces marking where recombination occurred. Understanding these seams—where they happen, how often, and why—is essential for understanding genetics, evolution, and human health.
-
----
-
-## Key Takeaways
-
-- **Meiotic double-strand breaks resolve into crossovers or non-crossovers**: Double Holliday junctions can produce large-scale crossovers (COs) or non-crossovers (NCOs), whereas synthesis-dependent strand annealing (SDSA) always produces short gene-conversion NCOs.
-- **Non-crossovers outnumber crossovers and vary by sex and maternal age**: Complete Icelandic family maps show ~82 maternal and ~105 paternal NCOs versus ~42 maternal and ~26 paternal COs per child, with mothers exhibiting a higher share of extended NCOs and ~20 extra non-hotspot NCOs per decade of age.
-- **Recombination is strongly patterned along chromosomes**: Paternal crossovers peak near telomeres, centromeres suppress crossovers while permitting non-crossovers, and PRDM9 directs most breaks to 1–2 kb recombination hotspots that differ across populations.
-- **Recombination rates govern linkage and carve chromosomes into haplotypes**: Nearby alleles stay coupled (low recombination fraction r) inside haplotype blocks bounded by hotspots, allowing both family-based mapping and population-scale GWAS.
-- **Haplotype switches record recombination and evolutionary history**: Long ancestry switches reveal crossovers and short transient switches reveal non-crossovers, while haplotype block lengths capture signals of population history, selection, and reproductive biology.

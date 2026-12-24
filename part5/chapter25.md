@@ -2,7 +2,7 @@
 
 You've sequenced a patient's genome and found 4 million variants. The patient has a severe developmental disorder. Which variant is responsible?
 
-This is the central challenge of forward genetics: starting from an observable trait or disease and working backward to find the genetic cause. It's detective work—you know something went wrong, but you need to figure out which gene is the culprit.
+This is the central challenge of **forward genetics**: starting from an observable trait or disease and working backward to find the genetic cause. It's detective work—you know something went wrong, but you need to figure out which gene is the culprit.
 
 Forward genetics has been around since Mendel crossed pea plants in the 1860s, but the tools we use today are unrecognizable from those early days. Instead of breeding flies or counting wrinkled peas, we now scan entire genomes across thousands of people, looking for statistical patterns that link specific variants to disease risk.
 
@@ -22,20 +22,22 @@ By the 1980s and 1990s, human geneticists were using **linkage analysis** to fin
 
 The animation follows one chromosome pair through a family with a dominant disease. Recombination reshuffles the chromosome in each generation, so every affected relative inherits a different part of the copy that carries the disease variant. Only the stretch that all of them share, and that the unaffected relatives lack, remains a candidate. The family and its crossover positions are illustrative.
 
-But linkage analysis has limits. It works well for rare, high-penetrance Mendelian diseases that run in families. It struggles with common diseases like diabetes or schizophrenia, where hundreds of variants each contribute a tiny amount of risk and no single family can reveal the full picture.
+But linkage analysis has limits. It works well for rare, high-penetrance Mendelian diseases that run in families. It struggles with common diseases like diabetes or schizophrenia, where hundreds of variants each contribute a tiny amount of risk and no single family can reveal the full picture. Each successive era expanded the scale of gene hunting from individual pedigrees to millions of genotyped and sequenced genomes (Table 25-1).
+
+**Table 25-1. Historical eras of forward genetics from classical crosses to population sequencing.**
 
 | Era | Approach | Method | Scale | Output and Key Successes |
 |-----|----------|--------|-------|--------------------------|
 | 1860s–1900s | Classical genetics (Mendel → Morgan) | Cross breeding, pedigree analysis, chromosome mapping | Single families, visible traits | Inheritance patterns |
 | 1980s–1990s | Linkage analysis | Track chromosomal regions in families | Dozens of families, microsatellite markers | Chromosomal regions (cM resolution); *CFTR*, *HTT*, *DMD* identified |
 | 2000s–2010s | GWAS era | Genotype millions of SNPs in thousands of people | 10K–1M individuals, common variants (>1% frequency) | Genomic loci (kb resolution); 100+ loci per complex trait |
-| 2010s–present | Sequencing era | Whole-exome/genome sequencing + burden tests | 10K–100K individuals, all variants | Specific genes and mutations; rare variant architecture revealed |
+| 2010s–present | Sequencing era | Whole-exome or whole-genome sequencing + burden tests | 10K–100K individuals, all variants | Specific genes and mutations; rare variant architecture revealed |
 
 Enter the genomic era. In the 2000s, microarrays made it possible to genotype hundreds of thousands of variants across the genome in thousands of people simultaneously. This gave birth to **genome-wide association studies (GWAS)**, which revolutionized how we find genes for complex traits. At the same time, next-generation sequencing allowed discovery of ultra-rare variants that only appear in a handful of individuals—leading to the development of **burden tests** that aggregate rare variants within genes.
 
 Today, forward genetics in humans relies on two complementary strategies leading from observable traits to candidate genes and reverse genetics (Figure 25-1).
 
-![Forward genetics branching workflow from observable phenotype through GWAS or rare-variant burden tests to candidate genes and reverse genetics](../assets/figures/chapter25_fig3_forward_genetics_workflow.png)
+![Forward genetics branching workflow from observable phenotype through GWAS or rare-variant burden tests to candidate genes and reverse genetics](../assets/figures/ch25_fig01_forward_genetics_workflow.png)
 
 **Figure 25-1. Forward genetics workflow from observable phenotype to functional validation.** Starting from a disease or quantitative trait, investigators select between genome-wide association studies (GWAS; navy, targeting common variants with small individual effects) and rare-variant burden tests (coral, targeting rare variants with large individual effects). Both strategies yield prioritized candidate genes that advance to reverse genetics (teal) for experimental functional testing.
 
@@ -75,10 +77,12 @@ A2   = Reference allele
 FREQ = Effect allele frequency
 BETA = Effect size (log odds ratio)
 SE   = Standard error
-P    = P-value
+P    = p-value
 ```
 
-These summary statistics are incredibly useful beyond the original study:
+These summary statistics support multiple downstream genetic analyses beyond initial locus discovery, including polygenic risk estimation, causal inference, and **fine-mapping** (Table 25-2).
+
+**Table 25-2. Downstream applications of GWAS summary statistics beyond locus discovery.**
 
 | Application | Description | Example |
 |------------|-------------|---------|
@@ -90,7 +94,9 @@ These summary statistics are incredibly useful beyond the original study:
 
 ### What GWAS Doesn't Tell You
 
-GWAS is powerful for finding *where* genetic risk lies, but it's frustratingly vague about *what* those variants actually do.
+GWAS is powerful for finding *where* genetic risk lies, but it's frustratingly vague about *what* those variants actually do (Table 25-3).
+
+**Table 25-3. Core limitations of GWAS and the follow-up methods required to resolve them.**
 
 | GWAS Limitation | Challenge | Solution Needed |
 |----------------|-----------|----------------|
@@ -122,11 +128,11 @@ This is called a **burden test**, because you're measuring the total mutational 
 
 Like GWAS, a rare-variant burden test follows a structured five-step pipeline—sequencing cohorts (for example, 10,000 cases and 10,000 controls), calling and filtering coding loss-of-function (LoF) and predicted damaging missense variants (such as those scored by CADD or PolyPhen) at minor allele frequency (MAF) < 0.1%, aggregating carriers across each gene, comparing case versus control burden per gene, and correcting for ~20,000 genes at p < 2.5 × 10⁻⁶ (Figure 25-2).
 
-![Step-by-step five-stage workflows comparing genome-wide association studies and rare-variant burden tests](../assets/figures/chapter25_fig4_gwas_burden_pipelines.png)
+![Step-by-step five-stage workflows comparing genome-wide association studies and rare-variant burden tests](../assets/figures/ch25_fig02_gwas_burden_pipelines.png)
 
 **Figure 25-2. Step-by-step workflows for genome-wide association studies (GWAS) and rare-variant burden tests.** (a) Five-step GWAS pipeline (navy): recruiting large cohorts (illustrated as 50,000 cases and 50,000 controls), genotyping ~1 million common single-nucleotide polymorphisms (SNPs) per individual, comparing allele frequencies in cases versus controls, separating true association signals from background noise, and applying genome-wide multiple-testing correction (p < 5 × 10⁻⁸) to identify typically 10–400+ associated loci. (b) Five-step burden-test pipeline (coral): sequencing cohorts (illustrated as 10,000 cases and 10,000 controls), calling and filtering coding loss-of-function (LoF) and predicted damaging missense variants at minor allele frequency (MAF) < 0.1%, aggregating carriers across each gene rather than testing single variants individually, comparing case versus control mutational burden per gene, and applying gene-level multiple-testing correction (p < 2.5 × 10⁻⁶ across 20,000 genes) to output ranked candidate risk genes.
 
-Let's say you're studying autism. You sequence the exomes of 10,000 individuals with autism and 10,000 unaffected controls. For every gene, you count how many people carry a loss-of-function (LoF) mutation—nonsense, frameshift, or splice-site variants that knock out the gene.
+Let's say you're studying autism. You perform whole-exome sequencing on 10,000 individuals with autism and 10,000 unaffected controls. For every gene, you count how many people carry a loss-of-function (LoF) mutation—nonsense, frameshift, or splice-site variants that knock out the gene.
 
 In most genes, you'll see about the same number of LoF carriers in cases and controls. But in a few genes—like *CHD8*, *SCN2A*, or *SYNGAP1*—you'll see a striking excess in autism cases ([Satterstrom et al. 2020, Cell](https://doi.org/10.1016/j.cell.2019.12.036)). For example, 30 autism cases might carry a *CHD8* LoF mutation, while only 2 controls do. That imbalance is statistically significant and tells you *CHD8* is an autism risk gene.
 
@@ -138,7 +144,9 @@ In most genes, you'll see about the same number of LoF carriers in cases and con
 
 The animation uses the same numbers with simulated variant positions. Tested one at a time, each variant is one person against none, and its p-value is 1. Counted together as *CHD8* LoF carriers, 30 cases against 2 controls give p = 2.4 × 10⁻⁷ (Fisher's exact test), below the threshold of 2.5 × 10⁻⁶. Gene B also has LoF variants, but cases and controls carry them about equally, so its p-value stays at 1.
 
-Burden tests are especially powerful for:
+Burden tests are especially effective across four recurring rare-variant study designs (Table 25-4).
+
+**Table 25-4. Genetic settings where gene-level burden tests provide high discovery power.**
 
 | Use Case | Description | Why It Works |
 |----------|-------------|--------------|
@@ -149,7 +157,9 @@ Burden tests are especially powerful for:
 
 ### Burden Test Output
 
-Burden test results are typically presented as a list of genes ranked by statistical significance. The table below summarizes LoF variant counts and combined TADA false discovery rate (FDR) q-values for six top autism risk genes from [Satterstrom et al. (2020, Cell, Table S2)](https://doi.org/10.1016/j.cell.2019.12.036):
+Burden test results are typically presented as a list of genes ranked by statistical significance. Table 25-5 summarizes LoF variant counts and combined TADA false discovery rate (FDR) q-values for six top autism risk genes from [Satterstrom et al. (2020, Cell, Table S2)](https://doi.org/10.1016/j.cell.2019.12.036):
+
+**Table 25-5. Loss-of-function variant counts and TADA false discovery rates for six top autism risk genes.**
 
 | Gene | *De Novo* LoF (6,430 Family Cases) | LoF Variants (5,556 Other Cases) | LoF Variants (8,809 Controls) | FDR (q-Value) |
 |------|------------------------------------|----------------------------------|-------------------------------|---------------|
@@ -170,7 +180,9 @@ These results tell you which genes carry more damaging mutations in cases than e
 
 ## GWAS vs Burden Tests: Two Sides of the Same Coin
 
-GWAS and burden tests aren't competing methods—they're complementary. They detect different types of genetic risk.
+GWAS and burden tests aren't competing methods—they're complementary strategies that detect opposite ends of the allele-frequency and effect-size spectrum (Table 25-6).
+
+**Table 25-6. Comparison of GWAS and rare-variant burden tests across variant class, effect size, and clinical utility.**
 
 | Feature | GWAS | Burden Tests |
 |---------|------|--------------|
@@ -211,7 +223,7 @@ So the full genetic architecture of schizophrenia includes:
 
 Both matter. GWAS tells you which biological pathways are involved at the population level. Burden tests tell you which genes, when severely disrupted, cause or strongly predispose to disease. Both sets of findings converge on synaptic function (glutamate signaling), chromatin regulation, and neuronal development pathways, giving you a comprehensive map of genetic risk (Figure 25-3).
 
-![Historical evolution of forward genetics and complementary comparison of GWAS and burden tests](../assets/figures/chapter25_fig1_forward_genetics_strategies.png)
+![Historical evolution of forward genetics and complementary comparison of GWAS and burden tests](../assets/figures/ch25_fig03_forward_genetics_strategies.png)
 
 **Figure 25-3. Historical evolution of forward genetics and complementary comparison of GWAS and burden tests.** (a) Summary of the four eras of gene hunting introduced earlier in the chapter, progressing from classical family crosses (1860s–1900s) and microsatellite linkage mapping (centimorgan, cM, regions; *CFTR*, *HTT*, *DMD*) to genome-wide association studies (GWAS; 10K–1M people, 100+ loci per complex trait) and whole-exome/whole-genome sequencing (WES/WGS) rare-variant burden tests. (b) Core contrast between GWAS (navy; minor allele frequency, MAF > 1%, odds ratio, OR 1.05–1.3, 93% of GWAS hits non-coding, p < 5 × 10⁻⁸) and rare-variant burden tests (coral; MAF < 0.1%, OR 2–50, coding exons and protein loss-of-function, LoF, p < 2.5 × 10⁻⁶), illustrated by schizophrenia studies—Trubetskoy et al. (2022; 287 GWAS loci, all common SNPs explaining ~24% of liability in Europeans and genome-wide significant SNPs alone ~2.4%, 95% non-coding) and Singh et al. (2022; 10 high-confidence genes including *SETD1A*, *GRIN2A*, and *GRIA3*, OR 3–50, 0.01–0.1% of cases)—which converge on shared synaptic glutamate, chromatin, and neurodevelopmental pathways.
 
@@ -223,18 +235,9 @@ Forward genetics gets you from phenotype to a list of candidate genes. But assoc
 
 That's where the next step comes in: **reverse genetics**—deliberately manipulating those candidate genes to see what happens. Key questions answered by reverse genetics include whether a candidate gene is sufficient or necessary for the phenotype, which cellular processes it affects, whether restoring function rescues the phenotype, and which variants act through gain versus loss of function. We'll cover these approaches in the next chapter, where CRISPR, CRISPR activation (CRISPRa), base editing, and high-throughput screens close the loop from association signals to functional mechanisms (Figure 25-4).
 
-![Autism burden-test LoF variant counts and the forward-to-reverse genetics validation loop](../assets/figures/chapter25_fig2_association_to_causation.png)
+![Autism burden-test LoF variant counts and the forward-to-reverse genetics validation loop](../assets/figures/ch25_fig04_association_to_causation.png)
 
 **Figure 25-4. Autism rare-variant burden counts and the forward-to-reverse genetics validation loop.** (a) Loss-of-function (LoF) variant counts reported in Chapter 25 from Satterstrom et al. (2020, Table S2) across six top autism risk genes: *de novo* LoF variants in 6,430 family-based cases (coral) stacked with LoF variants in 5,556 other cases (amber), versus 0 LoF variants in 8,809 controls for every gene shown; total case counts and combined TADA FDR q-values (which integrate LoF counts, damaging *de novo* missense variants, and gene constraint; risk-gene threshold FDR ≤ 0.1) appear at the right of each bar. (b) Closed validation cycle from the chapter linking forward genetics (gray: phenotype → GWAS/burden tests → candidate genes, establishing which genes matter) to reverse genetics (light teal: CRISPR perturbation → phenotype measurement → confirmed causation and mechanism, establishing how they work) and back.
 
-For now, remember the key principle of forward genetics: **start with the biology (the phenotype), and let the data lead you to the genes**. It's the foundation of modern human genetics—and the starting point for everything that follows.
+For now, remember the core principle of forward genetics: **start with the biology (the phenotype), and let population data lead you to the genes**. Across its evolution from family linkage mapping to biobank-scale GWAS of common non-coding loci and sequencing-based burden tests of rare coding loss-of-function mutations, forward genetics reveals how common regulatory variants and high-impact rare genes converge on shared disease pathways such as synaptic signaling and chromatin regulation. Yet statistical association alone stops short of mechanism—it delivers prioritized candidate genes that must be perturbed experimentally through reverse genetics, the subject of Chapter 26, to prove causation.
 
----
-
-## Key Takeaways
-
-- **Forward genetics** starts from an observable trait or disease and works backward to identify the underlying genetic causes, progressing from family linkage analysis to population-scale GWAS and sequencing-based burden tests.
-- **GWAS** detects common variants (MAF > 1%) with small individual effects—mostly in non-coding regulatory regions—that point to disease pathways and support polygenic scores (PGS), fine-mapping, and Mendelian randomization.
-- **Rare-variant burden tests** aggregate damaging coding variants (such as *de novo* and ultra-rare loss-of-function mutations) across each gene, overcoming single-variant rarity to identify high-impact risk genes.
-- **GWAS and burden tests are complementary**: in complex disorders such as schizophrenia, hundreds of common regulatory loci and a smaller set of rare coding risk genes converge on shared biological pathways.
-- **Association is not causation**: forward genetics generates prioritized candidate genes that must be tested experimentally through reverse genetics to establish mechanism.

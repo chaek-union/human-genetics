@@ -1,7 +1,5 @@
 # Part 4. Recombination, Linkage, and Population Genetics: From Individual Genomes to Collective Variation
 
-## When Genes Refuse to Assort Independently
-
 In 1910, Thomas Hunt Morgan discovered something that violated Mendel's law of independent assortment. Tracking fruit fly traits in his cramped Columbia laboratory, he noticed that eye color and wing shape—both on the X chromosome—traveled together through generations far more often than expected. Parental combinations stuck together. The 9:3:3:1 ratios were nowhere to be seen.
 
 Morgan realized the genes weren't independent—they were **physically linked** on the same chromosome. When chromosomes segregated during meiosis, linked genes traveled together. But occasionally, the linkage broke. Something was shuffling the genetic deck even within a single chromosome.
@@ -10,7 +8,7 @@ That something was **recombination**—the physical exchange of DNA between pair
 
 This shifted genetics profoundly. Genes became physical objects with locations on chromosomes that could be mapped and measured. But another shift was happening: geneticists were moving from studying individual families to studying **populations**—understanding how genetic variation distributes across groups and changes over time.
 
-Then in 2025, Palsson et al. ([2025, Nature](https://doi.org/10.1038/s41586-024-08450-5)) sequenced 2,132 Icelandic families and discovered recombination is far more complex than realized. The dramatic chromosome swaps Morgan studied are just part of the picture. **Non-crossovers** (gene conversion)—small DNA patches copied from one chromosome to another—are far more common and shape diversity in ways we're only beginning to understand.
+Then in 2025, Palsson et al. ([2025, Nature](https://doi.org/10.1038/s41586-024-08450-5)) sequenced 2,132 Icelandic families and discovered recombination is far more complex than previously realized. The dramatic chromosome swaps Morgan studied represent only part of the picture: **non-crossovers** (gene conversion)—small DNA patches copied from one chromosome to another—are far more common. Subsequent long-read sequencing studies of multi-generation pedigrees, individual sperm cells, and acrocentric short arms in 2025–2026 have sharpened recombination maps even further, revealing pre-meiotic gene conversion and recombination across previously inaccessible repeats.
 
 This part lives at the intersection of these perspectives: how genes are physically linked, how recombination shuffles them, how variation distributes across populations, and how we encode all this as data.
 
@@ -29,10 +27,10 @@ How common or rare is a variant? You'll learn to calculate allele frequency, int
 Why do allele frequencies differ between populations? We'll explore how human populations separated by geography and history developed detectable genetic differences. You'll learn to interpret principal component analysis (PCA) and Uniform Manifold Approximation and Projection (UMAP) plots, see how population structure correction prevents false GWAS associations, and understand the crucial distinctions among race (social construct), ethnicity (cultural identity), ancestry (genetic lineage), and population (breeding group).
 
 **Chapter 22. From Mendel to Morgan: Discovery of Linkage**  
-How did we learn that genes are connected? We'll trace Morgan and Sturtevant's discoveries—from white-eyed flies to the first genetic map—understanding how recombination frequency became a molecular ruler measured in centimorgans (cM) that later guided disease gene discovery.
+How did we learn that genes are connected? We'll trace Morgan and Sturtevant's discoveries—from white-eyed flies to the first genetic map—understanding how recombination frequency became a molecular ruler measured in centimorgans (cM) that guided disease gene discovery and now scales to long-read pedigree recombination maps.
 
 **Chapter 23. Recombination, Linkage, and Haplotypes**  
-How does DNA get shuffled during meiosis? Building on Palsson et al. (2025), we'll explore both crossovers (large DNA swaps) and non-crossovers (small gene conversions), why non-crossovers (NCOs) are far more common, how maternal and paternal recombination differ, and how haplotypes—blocks of DNA inherited together—record recombination history and power ancestry analysis and genomic medicine.
+How does DNA get shuffled during meiosis? Building on Palsson et al. (2025) and 2026 single-molecule long-read studies of sperm and acrocentric short arms, we'll explore crossovers (large DNA swaps) and non-crossovers (small gene conversions), pre-meiotic gene conversion, maternal and paternal differences, and how haplotypes—blocks of DNA inherited together—record recombination history and power ancestry analysis and genomic medicine.
 
 **Chapter 24. Data Types for Alleles and Populations**  
 How do we turn genetic variation into data? You'll learn to read Variant Call Format (VCF) files—the standard format for storing variants. We'll decode genotypes (`0/0`, `0/1`, `1/1`), understand INFO fields (AC, AN, AF), and see how multi-sample VCFs and sparse storage formats organize data from thousands to millions of people.
@@ -54,6 +52,7 @@ How do we turn genetic variation into data? You'll learn to read Variant Call Fo
 ---
 
 ## How to Approach This Part
+
 ### Think in Three Scales
 1. **Physical scale**: Genes have locations on chromosomes. Proximity creates linkage. Two variants 1 kb apart rarely recombine. Two variants 10 Mb apart often recombine.
 
@@ -71,7 +70,7 @@ Every pattern in genomic data has a historical explanation:
 
 ### Master the Data Format
 
-Understanding VCF isn't just a technical detail—it's essential infrastructure. When a methods section says "we filtered variants with minor allele frequency (MAF) < 0.01," you need to know what that means and why it matters.
+Understanding VCF is essential infrastructure for working with genomic data. When a methods section states that variants were filtered at minor allele frequency (MAF) < 0.01, you need to know how allele count (AC) and allele number (AN) define that threshold and why it matters.
 
 ### Key Principles to Watch
 
@@ -95,29 +94,7 @@ Modern genomics requires understanding:
 
 **Evolutionary insights**: Allele frequencies and population structure reveal human migration patterns, bottlenecks, and admixture. Most genetic variation (85–95%) exists *within* populations, not between them—a finding with profound implications.
 
-**Practical applications**: From ancestry testing to forensics to HLA matching for transplantation, these principles underlie diverse applications across medicine, agriculture, and conservation.
-
----
-
-## Learning Objectives
-
-By the end of this part, you should be able to:
-
-1. **Calculate and interpret allele frequency**, distinguishing MAF of 0.001% versus 5%, and connecting frequency to evolutionary forces
-
-2. **Explain population structure** and distinguish race (social construct), ethnicity (culture), ancestry (genetic lineage), and population (breeding group)
-
-3. **Interpret PCA and UMAP plots** showing genetic similarity and population clusters
-
-4. **Describe linkage discovery** from Mendel through Morgan to modern recombination maps
-
-5. **Distinguish crossovers from non-crossovers**, explaining mechanisms, frequencies, and sex differences
-
-6. **Read VCF files**, decoding genotypes and INFO fields
-
-7. **Define haplotypes** as blocks of linked variants recording recombination history
-
-8. **Explain why population context matters** for variant interpretation, study design, and disease mapping
+**Practical applications**: From ancestry testing to forensics to human leukocyte antigen (HLA) matching for transplantation, these principles underlie diverse applications across medicine, agriculture, and conservation.
 
 ---
 

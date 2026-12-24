@@ -19,7 +19,7 @@ With **additive alleles**, each B allele adds a consistent small effect. Let's u
 - If you have **AB** (one copy of B), you might be 170.5 cm—half a centimeter taller.
 - If you have **BB** (two copies of B), you'd be 171 cm—a full centimeter taller than AA.
 
-Notice the pattern: each additional B allele adds the same amount (0.5 cm). That's what makes it additive—unlike dominance or overdominance, where heterozygotes deviate from a straight line (Figure 15-1). It's like stacking blocks—each block adds the same height.
+Notice the pattern: each additional B allele adds the same amount (0.5 cm). That's what makes it additive—unlike dominance or **overdominance**, where heterozygotes deviate from a straight line (Figure 15-1). It's like stacking blocks—each block adds the same height.
 
 ![Three modes of allelic effects on quantitative traits: additive, dominance, and overdominance](../assets/figures/Palmer2021-bioRxiv-Fig1.jpg)
 
@@ -27,7 +27,7 @@ Notice the pattern: each additional B allele adds the same amount (0.5 cm). That
 
 Now, here's the key finding. The study examined **361,194 individuals** across **1,060 different traits**—physical measurements like height and BMI, blood biomarkers, disease outcomes, and more. The analysis tested 13.7 million genetic variants to see which traits showed additive versus dominant effects ([Palmer et al. 2023, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC10345642/)).
 
-The result? About **700 of the 1,060 traits** showed detectable additive heritability. In other words, for roughly two-thirds of the traits examined, genetic variation could be explained by additive alleles acting together. This confirms that most human traits are **polygenic**—shaped by many small-effect variants rather than one or two big ones.
+The result? About **700 of the 1,060 traits** showed detectable additive heritability. In other words, for roughly two-thirds of the traits examined, genetic variation could be explained by additive alleles acting together. This confirms that most human traits are **polygenic traits**—shaped by many small-effect variants rather than one or two big ones.
 
 But what about dominant effects? Remember, **dominant alleles** have a strong impact with just one copy. We've seen this with achondroplasia (*FGFR3*) and Marfan syndrome (*FBN1*), where a single mutated allele overrides the normal one and causes extreme changes.
 
@@ -109,7 +109,7 @@ In genetic terms:
 
 So when the analysis uses orthogonalized dominance encoding, it's asking: "Does being AB give you something extra that can't be explained by just having one B allele?" If yes, that's dominance.
 
-### Measuring the Overall Contribution to Traits
+### Measuring Genome-Wide Contributions to Traits
 
 Using **additive LDSC** and **dominance LDSC (d-LDSC)**, the analysis quantified how much of each trait's variation comes from additive versus dominant effects.
 
@@ -117,7 +117,7 @@ Here's what was found:
 - The **additive component** explained a detectable proportion of variance in about **700 of the 1,060 traits**. For most traits, additive effects accounted for a substantial chunk of the genetic influence.
 - The **dominance component** was detected at **183 trait–locus pairs**, but on average it was **less than 1% of the additive component** (about 1/120 here, and about 1/200, or 0.5%, in earlier estimates).
 
-![Orthogonalized dominance encoding and UK Biobank additive versus dominance variance](../assets/figures/chapter15_fig1_orthogonal_dominance.png)
+![Orthogonalized dominance encoding and UK Biobank additive versus dominance variance](../assets/figures/ch15_fig03_orthogonal_dominance.png)
 
 **Figure 15-3. Orthogonalized dominance encoding and additive versus dominance variance across 1,060 UK Biobank traits.** (a) Left: additive encoding (0–1–2) using the chapter height example (AA = 170.0, AB = 170.5, BB = 171.0 cm; +0.5 cm per B allele, navy fit). Center: complete dominance (0–1–1) fitted with an additive regression line under equal allele frequencies (p = q = 0.5, HWE weights 1/4, 1/2, 1/4; fitted values 0.25, 0.75, 1.25, navy dashed). Right: exact residuals after subtracting the additive line (AA = −0.25, AB = +0.25, BB = −0.25, amber), isolating the heterozygote deviation captured by orthogonalized 0–1–0 dominance encoding when alleles are equally common (adjusted by allele frequency otherwise). (b) Empirical UK Biobank d-LDSC summary (361,194 participants, 13.7 million variants, 1,060 traits; Palmer et al. 2023): about 700 traits show detectable additive heritability (top), dominance effects are detected at 183 trait–locus pairs, and dominance variance averages less than 1% of additive genetic variance (~1/120 in Palmer et al. 2023, ~0.5% in earlier estimates; bottom).
 
@@ -145,13 +145,4 @@ Third, evolution plays a role. Strongly dominant variants—especially harmful o
 
 What we're left with is a genome full of small-effect additive variants. These variants shape the continuous variation we see in traits like height, BMI, and disease risk. Dominant effects exist—183 trait–locus pairs were found—but they're the exception, not the rule.
 
-This study from the UK Biobank gives us a powerful confirmation: **most human traits are polygenic**, shaped by many additive alleles acting together. Dominant effects are rare and weak. When you look at someone's height, or their risk of diabetes, or their cholesterol levels, you're seeing the cumulative result of thousands of tiny genetic nudges—not one or two big switches.
-
----
-
-## Key Takeaways
-
-- Across 361,194 UK Biobank participants and 1,060 human traits, roughly 700 traits show detectable additive heritability, confirming that polygenic additive architecture is the norm across human biology.
-- Orthogonalized dominance encoding (0–1–0 under equal allele frequencies, adjusted by allele frequency otherwise) removes statistical overlap with additive dosage (0–1–2) so dominance variance can be measured independently via dominance LDSC (d-LDSC).
-- Detectable dominance effects occur at only 183 trait–locus pairs (such as *MC1R* for hair color and *APOE* for lipid and disease traits) and explain less than 1% as much phenotypic variance on average as additive effects (~1/120).
-- Natural selection efficiently removes strongly deleterious dominant alleles, leaving complex trait variation dominated by thousands of small-effect additive variants accumulating across the genome.
+This UK Biobank analysis across 361,194 participants and 1,060 traits confirms that **polygenic additive architecture is the norm across human biology**. By using orthogonalized dominance encoding (0–1–0 under equal allele frequencies, adjusted by allele frequency otherwise) within dominance LDSC (d-LDSC) to remove statistical overlap with additive dosage, researchers showed that roughly 700 traits carry detectable additive heritability, whereas dominance signals appear at only 183 trait–locus pairs—including classic loci such as *MC1R* for hair color and *APOE* for lipid and disease traits—and average less than 1% (~1/120) of additive genetic variance. Because natural selection efficiently weeds out strongly deleterious dominant alleles, complex traits such as height, diabetes risk, and cholesterol levels reflect the cumulative pull of thousands of small additive variants accumulating across the genome. Once we know that thousands of additive alleles shape these traits, the next question—taken up in Chapter 16—is how to measure what share of trait variation in a population comes from those genetic differences versus the environment.

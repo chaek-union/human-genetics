@@ -6,11 +6,7 @@ In Part 2, you learned how Mendel's laws apply to single genes—how one mutatio
 
 But most traits don't work this way. Height isn't controlled by one gene. Neither is heart disease, diabetes, or intelligence. These traits show continuous variation—smooth bell curves, not discrete categories. They run in families, suggesting genetic influence, yet don't follow Mendel's 3:1 ratios.
 
-**This paradox puzzled early geneticists.** On one side were the Mendelians, who studied discrete traits like pea color that came in clear categories and followed simple ratios. On the other side were the biometricians, who measured continuous traits like height that showed smooth variation and no obvious Mendelian patterns. The two groups thought they were studying fundamentally different phenomena.
-
-![Two perspectives on inheritance: discrete Mendelian peas versus continuous human height](../assets/part3/pea_vs_height.png)
-
-Left: Mendelian genetics explains discrete traits (green vs yellow peas) with clear ratios. Right: Continuous traits like height show smooth parent-offspring correlations without obvious categories—leaving early geneticists puzzled.
+**This paradox puzzled early geneticists.** On one side were the Mendelians, who studied discrete traits like green versus yellow pea color that sorted into clear categories and followed simple inheritance ratios. On the other side were the biometricians, who measured continuous traits like human height that showed smooth parent–offspring correlations along a bell curve without obvious categories. The two groups thought they were studying fundamentally different phenomena—a divide we unpack starting in Chapter 14 by contrasting single-gene stature disorders with the polygenic architecture of normal human height.
 
 In 1918, statistician R.A. Fisher resolved this paradox with a simple insight: **continuous variation can arise from many genes, each following Mendel's laws, each contributing a small additive effect**. If hundreds of loci affect height, and you inherit random combinations from your parents, the result is a bell curve—not because inheritance has changed, but because you're summing many independent Mendelian factors.
 
@@ -39,7 +35,7 @@ What does "height is 68% heritable" actually mean? Chapter 16 tackles genetics' 
 How does partitioning genetic and environmental variance answer biomedical questions? We'll examine two recent studies: one showing that dietary preferences mediate the gut microbiome–autism association, and another showing that familial confounding explains the prenatal acetaminophen–autism link. Both demonstrate why accounting for shared genetic and environmental factors is essential for causal inference.
 
 ### Chapter 18. Introduction to Genome-Wide Association Studies
-How do we actually find the thousands of variants influencing complex traits? You'll learn how GWAS tests millions of SNPs, how to read Manhattan and quantile-quantile (QQ) plots, what genome-wide significance (p < 5 × 10⁻⁸) means and why it's necessary, how pathway and cell-type analyses connect mostly non-coding GWAS loci to causal biology, and how polygenic scores (PGS) combine thousands of tiny effects into risk predictions.
+How do we actually find the thousands of variants influencing complex traits? You'll learn how GWAS tests millions of SNPs, how to read Manhattan and quantile-quantile (QQ) plots, what genome-wide significance (p < 5 × 10⁻⁸) means and why it's necessary, how pathway, regulatory, and cell type analyses connect mostly non-coding GWAS loci to causal biology, and how polygenic scores (PGS) combine thousands of tiny effects into risk predictions.
 
 ### Chapter 19. Genetic Architecture of Traits and Disorders
 Why do different people develop the same disease through different genetic routes? Using dilated cardiomyopathy, Alzheimer's disease, and autism as examples, you'll see how diseases have composite genetic architecture—rare high-impact mutations in some patients, polygenic risk in others, or combinations of both—and how genetically heterogeneous variants converge on shared biological pathways.
@@ -74,6 +70,7 @@ This is still Mendelian inheritance at each locus—alleles segregate according 
 ---
 
 ## How to Approach This Part
+
 ### Think Additively, Not Categorically
 Most genetic effects are additive. Two copies of a risk allele ≈ twice the effect of one copy. This seems simple, but it has profound implications:
 - Traits show continuous variation (bell curves)
@@ -97,7 +94,7 @@ Interpreting complex traits requires integrating:
 - **GWAS**: Which loci are associated? (statistical evidence)
 - **Functional studies**: What do these genes do? (biological mechanism)
 - **Pathway analysis**: Do variants converge on shared biology? (functional coherence)
-- **Cell-type enrichment**: Where do these genes act? (tissue specificity)
+- **Cell type enrichment**: Where do these genes act? (tissue specificity)
 - **Polygenic scores**: What's the cumulative effect? (predictive power)
 - **Rare variants**: Are there high-impact mutations too? (genetic architecture)
 
@@ -143,13 +140,13 @@ By the end of this part, you should be able to:
 
 4. **Apply variance partitioning** to distinguish correlation from causation in observational studies, recognizing how shared genetic and environmental factors create confounding
 
-5. **Read and interpret GWAS results** including Manhattan plots, QQ plots, pathway enrichment, and cell-type analyses
+5. **Read and interpret GWAS results** including Manhattan plots, QQ plots, pathway enrichment, and cell type analyses
 
 6. **Calculate and understand polygenic scores**, including their construction, interpretation, limitations, and ethical implications
 
 7. **Describe genetic architecture** of complex diseases, recognizing that rare and common variants can contribute to the same phenotype through convergent pathways
 
-8. **Connect GWAS associations to biological mechanisms** by integrating statistical evidence with functional studies, pathway analyses, and cell-type data
+8. **Connect GWAS associations to biological mechanisms** by integrating statistical evidence with functional studies, pathway analyses, and cell type data
 
 ---
 
