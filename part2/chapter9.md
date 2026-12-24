@@ -182,7 +182,7 @@ Direct mutation counting in 78 Icelandic families revealed fundamental insights 
 1. **Mutation rate:** 1.20 x 10^-8 per base per generation
    - Translates to ~63 de novo SNVs per child (father age ~30)
 
-2. **Paternal age effect:** **+2 mutations per year of father's age**
+2. **Paternal age effect:** +2 mutations per year of father's age
    ```
    Father age 20: ~44 mutations
    Father age 30: ~64 mutations
