@@ -134,7 +134,7 @@ why some regions have high LD even after many generations. Can you help me
 think through this?
 ```
 
-*[Claude discusses factors that maintain LD: selection, population structure, low recombination rates]*
+*[AI agent discusses factors that maintain LD: selection, population structure, low recombination rates]*
 
 ```
 So if I'm looking at a genomic region with high LD in a GWAS, that could mean 
@@ -160,31 +160,27 @@ However, remember these rules:
 3. **Be critical of citations.** When AI mentions a reference, check whether that study really exists and whether it supports the point being made. This practice trains you to validate information—a core scientific skill.
 4. **Use AI to practice paraphrasing.** Try explaining a result in your own words, then ask the AI to review whether your version keeps the meaning. This is how real understanding develops.
 
-### Recommended AI Tools for This Course
+### AI Tools for This Course
 
-You can use several large language models (LLMs) to study and discuss scientific papers and textbook material. While many tools exist, **I particularly recommend two for this course**:
+You can use any modern AI agent—including the built-in Chaek AI assistant on this site or general-purpose large language model (LLM) platforms—to study and discuss scientific papers and textbook material. In practice, two categories of tools are especially useful:
 
-**Claude (Anthropic)**: My top recommendation for this course. Claude excels at:
+**Conversational AI agents** (such as ChatGPT, Claude, or Gemini): Useful for:
 - Long-form reasoning and interpreting complex scientific papers
 - Having extended conversations where you build understanding iteratively
 - Handling technical genetics concepts with nuance
 - Reading uploaded PDFs of papers and textbook chapters directly
 
-**NotebookLM (Google)**: Excellent for:
+**Source-grounded notebook tools** (such as NotebookLM): Useful for:
 - Uploading and organizing multiple papers or textbook chapters
-- Creating study guides and summaries from your uploaded materials
+- Creating study guides and summaries grounded strictly in your uploaded materials
 - Asking questions across several documents simultaneously
 - Generating practice questions based on course content
 
-Other tools you might encounter:
-- **ChatGPT (OpenAI)**: Balanced general reasoning and academic reading ability
-- **Gemini (Google)**: Strong integration with Google search and datasets
-
-All of these tools can assist in reading, summarizing, and questioning research papers and textbooks. The goal is not to let the AI read *for* you, but to **learn to read with the AI**.
+Because AI platforms evolve rapidly, focus less on which specific product you choose and more on how you question it. The goal is not to let an AI agent read *for* you, but to **learn to read with an AI agent**.
 
 ### Writing Good Prompts: A Conversation Example
 
-How you ask determines what you learn. Rather than asking isolated questions, treat the AI like a study partner and build your understanding through dialogue. Here's an example of how a student might work through understanding linkage disequilibrium (LD) by conversing with Claude:
+How you ask determines what you learn. Rather than asking isolated questions, treat the AI agent like a study partner and build your understanding through dialogue. Here's an example of how a student might work through understanding linkage disequilibrium (LD) by conversing with an AI agent:
 
 ```
 I'm reading a GWAS paper and they keep mentioning "linkage disequilibrium." 
@@ -193,7 +189,7 @@ really understand why it matters. Can you explain it like I'm a second-year
 biology student?
 ```
 
-*[Claude explains LD as non-random association of alleles at different loci]*
+*[AI agent explains LD as non-random association of alleles at different loci]*
 
 ```
 Okay, that makes sense. But why does LD matter for GWAS? The paper says they 
@@ -201,7 +197,7 @@ Okay, that makes sense. But why does LD matter for GWAS? The paper says they
 want to do that?
 ```
 
-*[Claude explains that nearby SNPs are often correlated, and pruning removes redundant information]*
+*[AI agent explains that nearby SNPs are often correlated, and pruning removes redundant information]*
 
 ```
 Wait, so if two SNPs are in high LD, they're basically giving you the same 
@@ -209,7 +205,7 @@ information? But then how do you know which one is actually causal for the
 disease?
 ```
 
-*[Claude explains the difference between causal variants and tag SNPs, and the challenge of fine-mapping]*
+*[AI agent explains the difference between causal variants and tag SNPs, and the challenge of fine-mapping]*
 
 ```
 So in the paper, when they find a significant SNP, it might not be the actual 
