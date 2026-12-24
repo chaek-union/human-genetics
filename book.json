@@ -1,5 +1,8 @@
 {
     "title": "Human Genetics",
     "root": ".",
-    "cover": "assets/front-cover.png"
+    "cover": {
+        "en": "assets/human-genetics-cover-en.png",
+        "ko": "assets/human-genetics-cover-ko.png"
+    }
 }

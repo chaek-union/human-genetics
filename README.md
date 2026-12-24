@@ -4,7 +4,7 @@ Welcome to **Human Genetics**
 
 Author: [*Joon-Yong An*, Korea University](https://joonanlab.github.io/team/)
 
-![Front Cover](assets/front-cover.png)
+![Front Cover](assets/human-genetics-cover-en.png)
 
 ---
 
