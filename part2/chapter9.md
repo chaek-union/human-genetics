@@ -289,17 +289,11 @@ A recent study measured the most accurate rate of *de novo* variants (including 
 
 **When a child has a disorder not present in parents**:
 
-**1. Look for *de novo* mutations**:
-
-```
-Sequence trio (child + both parents)
-         ↓
-Identify variants in child absent from both parents
-         ↓
-Prioritize: LoF or damaging missense in disease genes
-         ↓
-Validate: Check for mosaicism in parents
-```
+**1. Look for *de novo* mutations** (Figure 9-1):
+- Sequence the family trio (affected child and both parents)
+- Identify variants present in the child but absent from both parents
+- Prioritize loss-of-function (LoF) or damaging missense variants in disease-relevant genes
+- Validate candidates and check for low-level parental mosaicism
 
 **2. Consider sequencing technology**:
 - Short-read (Illumina): Misses repetitive regions
@@ -317,21 +311,9 @@ Validate: Check for mosaicism in parents
 
 ### Trio Sequencing Strategy
 
-```
-Sequence:
-- Proband (affected child)
-- Mother
-- Father
-
-Compare:
-- Variants in child
-- Variants in parents
-
-De novo candidates:
-- Present in child
-- Absent in BOTH parents
-- Pass quality filters
-```
+1. **Sequence**: The proband (affected child), mother, and father.
+2. **Compare**: Contrast variants called in the child against variants present in both parents.
+3. **Select *de novo* candidates**: Keep variants present in the child, absent in both parents, and passing the quality filters below (illustrated in the animation at the end of this section).
 
 ### Quality Control Steps
 

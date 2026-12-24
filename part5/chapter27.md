@@ -14,26 +14,10 @@ The results were striking. Raise *Scn2a* expression about 1.5-fold, and mouse ne
 
 When you lose one working copy of *SCN2A*—through a nonsense mutation, a frameshift, or a splice-site variant—you're left with only 50% of the normal amount of NaV1.2 protein. This is called **haploinsufficiency**: one copy isn't enough to maintain normal function.
 
-```
-Normal vs. Haploinsufficient State
-==================================
-
-Normal (two functional alleles):
-Allele 1: SCN2A → 50% NaV1.2 protein
-Allele 2: SCN2A → 50% NaV1.2 protein
-Total:           100% protein → Normal neuronal firing
-
-Haploinsufficiency (one functional allele):
-Allele 1: SCN2A → 50% NaV1.2 protein  
-Allele 2: Loss-of-function → 0% protein
-Total:           50% protein → Hypoexcitability
-
-Clinical consequences:
-• Developmental delay
-• Epilepsy (paradoxical seizures)
-• Autism spectrum disorder
-• Intellectual disability
-```
+| State | Allele 1 | Allele 2 | Total NaV1.2 Protein and Neuronal Effect |
+|-------|----------|----------|------------------------------------------|
+| **Normal** (two functional alleles) | *SCN2A* (50%) | *SCN2A* (50%) | 100% protein → normal neuronal firing |
+| **Haploinsufficiency** (one functional allele) | *SCN2A* (50%) | Loss-of-function (0%) | 50% protein → hypoexcitability (developmental delay, autism spectrum disorder, intellectual disability, and paradoxical seizures) |
 
 The consequences? Neurons become hypoexcitable. They fire less frequently, generate weaker action potentials, and struggle to participate in fast, coordinated network activity. Clinically, *SCN2A* haploinsufficiency often causes autism spectrum disorder and intellectual disability and, in a subset of children, epilepsy that is hard to treat.
 
@@ -75,58 +59,11 @@ CRISPRa stands for **CRISPR activation**. To understand it, let's start with reg
 
 In standard genome editing, Cas9 is a molecular scissor. You give it a guide RNA that tells it where to cut, and Cas9 makes a double-strand break in the DNA. The cell tries to repair the break, and you can use that repair process to introduce or correct mutations.
 
-But Cas9 doesn't *have* to cut. If you mutate the catalytic residues in Cas9, you get **dCas9** (dead Cas9)—a protein that can still bind to DNA at the guide RNA's target site, but it can't cut. By itself, dCas9 is useless. But if you fuse it to other proteins, it becomes a programmable platform for manipulating gene activity without editing the DNA sequence.
+But Cas9 doesn't *have* to cut. If you mutate the catalytic residues in Cas9, you get **dCas9** (dead Cas9)—a protein that can still bind to DNA at the guide RNA's target site, but it can't cut. By itself, dCas9 is useless. But if you fuse it to other proteins, it becomes a programmable platform for manipulating gene activity without editing the DNA sequence (Figure 27-2).
 
-```
-CRISPR Systems Comparison
-==========================
+![Mechanistic comparison of standard CRISPR-Cas9 double-strand break editing, CRISPRa dCas9-VP64 activation, and CRISPRi dCas9-KRAB repression](../assets/figures/chapter27_fig2_crispr_systems_comparison.png)
 
-Standard CRISPR-Cas9 (Genome Editing)
-┌─────────────────────────────────────┐
-│  Guide RNA → Cas9 → DNA target      │
-│            ↓                        │
-│  Double-strand break (DSB)          │
-│            ↓                        │
-│  DNA repair machinery               │
-│            ↓                        │
-│  Mutation introduced                │
-│                                     │
-│  Result: Permanent DNA sequence     │
-│          change                     │
-└─────────────────────────────────────┘
-
-CRISPRa (Transcriptional Activation)
-┌─────────────────────────────────────┐
-│  Guide RNA → dCas9-VP64 → Promoter  │
-│            ↓                        │
-│  Recruit transcription factors      │
-│            ↓                        │
-│  RNA polymerase activation          │
-│            ↓                        │
-│  Increased transcription            │
-│                                     │
-│  Result: More mRNA/protein          │
-│          (DNA unchanged)            │
-└─────────────────────────────────────┘
-
-CRISPRi (Transcriptional Repression)
-┌─────────────────────────────────────┐
-│  Guide RNA → dCas9-KRAB → Promoter  │
-│            ↓                        │
-│  Block RNA polymerase access        │
-│            ↓                        │
-│  Transcription blocked              │
-│            ↓                        │
-│  Decreased transcription            │
-│                                     │
-│  Result: Less mRNA/protein          │
-│          (DNA unchanged)            │
-└─────────────────────────────────────┘
-
-Key difference: 
-• CRISPR-Cas9 = Permanent genetic change
-• CRISPRa/i = Reversible expression change
-```
+**Figure 27-2. Mechanistic comparison of standard CRISPR–Cas9, CRISPRa, and CRISPRi.** (a) Standard CRISPR–Cas9 (coral) uses catalytically active Cas9 guided by a guide RNA (gRNA) to cut both DNA strands (double-strand break, DSB); cellular DNA repair introduces mutations, creating a permanent DNA sequence change. (b) CRISPR activation (CRISPRa, teal) fuses catalytically dead Cas9 (dCas9) to a transcriptional activator such as VP64 at the promoter, recruiting transcription factors (TFs) and RNA polymerase II (Pol II) to increase mRNA and protein output without altering the DNA sequence. (c) CRISPR interference (CRISPRi, navy) fuses dCas9 to a repressor such as KRAB at the promoter, creating a steric roadblock that blocks Pol II access and decreases transcription reversibly while leaving DNA unchanged.
 
 **CRISPRa** uses dCas9 fused to transcriptional activators—proteins like VP64, p65, or VPR (a combination of VP64, p65, and Rta). When you guide this complex to a gene's promoter, it recruits the transcriptional machinery and boosts RNA polymerase activity. The result? More mRNA gets made from that gene, and protein levels go up.
 
@@ -152,37 +89,13 @@ Here's what the 2025 study demonstrated ([Tamura et al. 2025, Nature](https://do
 
 The study used mice with one wild-type *Scn2a* allele and one nonfunctional allele. Their cortical pyramidal neurons had slower action potentials and weaker excitatory synapses, and the mice were more sensitive to 4-aminopyridine (4-AP), a drug that triggers seizures. The mice don't copy every feature of the human disorder. In particular, it has been hard to find robust behavioral changes in them.
 
-```
-Experimental Design
-===================
+The five-step experimental design spanned mouse brain, circuit, and human stem cell-derived neuron tests (Figures 27-1, 27-3, and 27-4):
 
-Step 1: Study haploinsufficient mice
-├─ Genotype: Scn2a⁺/⁻ (one WT, one nonfunctional allele)
-├─ Phenotype: Slower action potentials, weaker synapses,
-│             more seizure activity after 4-AP
-└─ Baseline measurements: Electrophysiology, EEG
-
-Step 2: Design CRISPRa system
-├─ Target: Scn2a promoter region
-├─ Components: dCas9-VP64 + guide RNA
-└─ Delivery: Two AAVs (adeno-associated viruses)
-
-Step 3: Administer therapy
-├─ Route: Injection into the prefrontal cortex, or
-│         systemic (tail vein or retro-orbital injection)
-├─ Timing: Adolescent mice (P30-P40)
-└─ Wait at least 4 weeks for expression
-
-Step 4: Measure outcomes
-├─ Molecular: Scn2a mRNA level
-├─ Cellular: Action potential shape, dendritic calcium signals
-├─ Synaptic: AMPA:NMDA ratio
-└─ Circuit: EEG after 4-AP
-
-Step 5: Test in human cells
-└─ Neurons made from embryonic stem cells
-   with one working SCN2A allele
-```
+1. **Study haploinsufficient mice**: Establish baseline electrophysiology and EEG in *Scn2a*⁺/⁻ mice (slower action potentials, weaker synapses, and increased seizure activity after 4-AP).
+2. **Design the CRISPRa system**: Pair dCas9–VP64 with a guide RNA targeting the *Scn2a* promoter in two adeno-associated viruses (AAVs).
+3. **Administer therapy**: Inject into the prefrontal cortex or systemically (tail vein or retro-orbital) in adolescent mice (P30–P40), then wait at least 4 weeks for expression.
+4. **Measure outcomes**: Quantify *Scn2a* mRNA (molecular), action potential shape and dendritic calcium signals (cellular), AMPA:NMDA ratio (synaptic), and EEG after 4-AP (circuit).
+5. **Test in human cells**: Validate repeated action potential firing in neurons differentiated from human embryonic stem cells carrying one working *SCN2A* allele.
 
 A guide RNA targeting the promoter region of *Scn2a* was designed. This guide RNA and dCas9–VP64 were packaged into two separate adeno-associated viruses (AAVs), a common gene therapy delivery vehicle. VP64 is a modest activator, chosen to avoid making too much NaV1.2.
 
@@ -200,11 +113,11 @@ The AAVs were given to adolescent mutant mice, either by injection into the pref
 - *Scn2a* mRNA increased about 1.5-fold compared with the untreated hemisphere of the same brain. Starting from half the normal amount, that gives about three-quarters
 - The speed at which the action potential rises, which reflects how many sodium channels are in the membrane, returned to the wild-type level. The study used this measure and did not report sodium current directly
 - Excitatory synapses regained normal strength
-- Injection into the bloodstream rescued the action potential and the synapses as well as injection into the brain did (Figure 27-2)
+- Injection into the bloodstream rescued the action potential and the synapses as well as injection into the brain did (Figure 27-3)
 
 ![Systemic AAV CRISPRa delivery across mouse brain rescues Scn2a haploinsufficient neurons without overshooting in wild-type neurons](../assets/figures/Tamura2022-bioRxiv-Fig3.jpg)
 
-**Figure 27-2. Systemic CRISPRa rescues neurons without overshooting.** (A, B) Two AAVs injected into the tail vein at P30 spread through the whole brain (mCherry, red). (C) Peak dV/dt of the action potential is low in untreated *Scn2a*⁺/⁻ neurons (cyan) and returns to the wild-type level after CRISPRa (purple). (D) The AMPA:NMDA ratio is similar in treated *Scn2a*⁺/⁻ and treated wild-type neurons. (E, F) Testing excess *Scn2a* dosage: a computer model predicts that peak dV/dt keeps rising as NaV1.2 increases to 200% of normal (E), whereas in real wild-type neurons, CRISPRa raises *Scn2a* mRNA to about 175% while peak dV/dt stays at the normal level (F), suggesting that the cell limits how much NaV1.2 functions in the membrane. (G–J) EEG recordings and the response to a seizure-inducing drug, pentylenetetrazol (PTZ), look similar across the four groups; the 2025 paper used 4-AP instead, as described below. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
+**Figure 27-3. Systemic CRISPRa rescues neurons without overshooting.** (A, B) Two AAVs injected into the tail vein at P30 spread through the whole brain (mCherry, red). (C) Peak dV/dt of the action potential is low in untreated *Scn2a*⁺/⁻ neurons (cyan) and returns to the wild-type level after CRISPRa (purple). (D) The AMPA:NMDA ratio is similar in treated *Scn2a*⁺/⁻ and treated wild-type neurons. (E, F) Testing excess *Scn2a* dosage: a computer model predicts that peak dV/dt keeps rising as NaV1.2 increases to 200% of normal (E), whereas in real wild-type neurons, CRISPRa raises *Scn2a* mRNA to about 175% while peak dV/dt stays at the normal level (F), suggesting that the cell limits how much NaV1.2 functions in the membrane. (G–J) EEG recordings and the response to a seizure-inducing drug, pentylenetetrazol (PTZ), look similar across the four groups; the 2025 paper used 4-AP instead, as described below. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
 
 ### Results at the Circuit Level
 
@@ -221,11 +134,11 @@ The AAVs were given to adolescent mutant mice, either by injection into the pref
 
 ### Results in Human Cells
 
-The study also tested CRISPRa in human neurons differentiated from embryonic stem cells with only one working *SCN2A* allele. Without treatment, these neurons fired few action potentials, and each one rose slowly. After transduction with the CRISPRa system, *SCN2A* mRNA increased and the neurons fired as many action potentials as normal ones (Figure 27-3).
+The study also tested CRISPRa in human neurons differentiated from embryonic stem cells with only one working *SCN2A* allele. Without treatment, these neurons fired few action potentials, and each one rose slowly. After transduction with the CRISPRa system, *SCN2A* mRNA increased and the neurons fired as many action potentials as normal ones (Figure 27-4).
 
 ![CRISPRa restores repeated action potential firing in human embryonic stem cell-derived SCN2A haploinsufficient neurons](../assets/figures/Tamura2022-bioRxiv-Fig4.jpg)
 
-**Figure 27-3. CRISPRa restores repeated firing in human *SCN2A* haploinsufficient neurons.** (A) Experimental design: neurons grown from human embryonic stem cells (hESCs) receive the two CRISPRa vectors on day 30 in culture and are recorded on day 65. (B) Neurons (MAP2, magenta) and supporting glial cells (GFAP, green) in the culture. (C) Equal current steps (50 to 200 pA) injected into three neurons show that *SCN2A*⁺/⁺ neurons (black) fire repeatedly as current increases, untreated *SCN2A*⁺/⁻ neurons (cyan) fire only once, and CRISPRa-treated *SCN2A*⁺/⁻ neurons (purple) fire repeatedly again. (D) Action potential counts in treated neurons do not differ from *SCN2A*⁺/⁺ neurons, and both fire more than untreated *SCN2A*⁺/⁻ neurons. (E) CRISPRa also raises peak dV/dt, though it stays below the *SCN2A*⁺/⁺ level. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
+**Figure 27-4. CRISPRa restores repeated firing in human *SCN2A* haploinsufficient neurons.** (A) Experimental design: neurons grown from human embryonic stem cells (hESCs) receive the two CRISPRa vectors on day 30 in culture and are recorded on day 65. (B) Neurons (MAP2, magenta) and supporting glial cells (GFAP, green) in the culture. (C) Equal current steps (50 to 200 pA) injected into three neurons show that *SCN2A*⁺/⁺ neurons (black) fire repeatedly as current increases, untreated *SCN2A*⁺/⁻ neurons (cyan) fire only once, and CRISPRa-treated *SCN2A*⁺/⁻ neurons (purple) fire repeatedly again. (D) Action potential counts in treated neurons do not differ from *SCN2A*⁺/⁺ neurons, and both fire more than untreated *SCN2A*⁺/⁻ neurons. (E) CRISPRa also raises peak dV/dt, though it stays below the *SCN2A*⁺/⁺ level. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
 
 This is important because it shows the approach isn't mouse-specific—it works in human cells too.
 
@@ -309,11 +222,11 @@ Some sodium channelopathies can be treated with drugs that modulate channel acti
 **Pros**: Boosts the normal allele without cutting DNA, preserves endogenous regulation, tunable, works for any variant that fully inactivates one allele (as long as the other is intact), effective even with late intervention  
 **Cons**: Requires viral delivery, dCas9 is large (~4 kb for the standard version) so packaging can be challenging (the study used a smaller dCas9, 3.3 kb with VP64, and a second AAV for the guide RNA), potential for off-target activation if guides aren't specific, long-term safety needs evaluation
 
-Each approach has trade-offs. CRISPRa shines when you have a haploinsufficiency disorder with an intact second allele and you want to avoid permanent genome edits (Figure 27-4).
+Each approach has trade-offs. CRISPRa shines when you have a haploinsufficiency disorder with an intact second allele and you want to avoid permanent genome edits (Figure 27-5).
 
 ![CRISPRa dosage restoration cascade for SCN2A haploinsufficiency and therapeutic trade-offs](../assets/figures/chapter27_fig1_crispra_dosage_therapy.png)
 
-**Figure 27-4. CRISPRa dosage restoration for *SCN2A* haploinsufficiency and stated trade-offs across therapeutic approaches.** (a) Left: four-step summary of CRISPRa therapy in adolescent (P30–P40) *Scn2a*⁺/⁻ mice (Tamura et al. 2022/2025): packaging a compact dCas9-VP64 activator (~3.3 kb) and *Scn2a* promoter guide RNA into two AAVs (delivered to prefrontal cortex or systemically) boosts expression from the intact allele without cutting DNA. Top right: *Scn2a* mRNA rises ~1.5-fold from ~50% of wild-type (untreated, gray) to ~75% of wild-type (CRISPRa, teal) relative to the 100% WT dashed line (book-wide gray/teal palette used here rather than the cyan/purple colors of the adjacent reproduced Tamura figures). Bottom right: four endpoints rescued to wild-type levels—action potential rise (peak dV/dt) and dendritic calcium signals, excitatory synapse strength (AMPA:NMDA ratio), 4-AP EEG ictal spikes (without increasing seizure activity in treated WT mice), and repeated firing in human hESC-derived *SCN2A*⁺/⁻ neurons. (b) Left: chapter-stated advantages of CRISPRa (DNA sequence unchanged, preserved native promoter and enhancer regulation, applicable across complete LoF variants when one allele is intact) alongside a proportional payload-size comparison (compact dCas9-VP64 ~3.3 kb, standard dCas9 ~4 kb, AAV capacity ~4.7 kb, *SCN2A* ~6 kb). Right: primary limitations noted in the chapter for gene replacement (split AAV needed), base editing, prime editing, and small molecules.
+**Figure 27-5. CRISPRa dosage restoration for *SCN2A* haploinsufficiency and stated trade-offs across therapeutic approaches.** (a) Left: four-step summary of CRISPRa therapy in adolescent (P30–P40) *Scn2a*⁺/⁻ mice (Tamura et al. 2022/2025): packaging a compact dCas9-VP64 activator (~3.3 kb) and *Scn2a* promoter guide RNA into two AAVs (delivered to prefrontal cortex or systemically) boosts expression from the intact allele without cutting DNA. Top right: *Scn2a* mRNA rises ~1.5-fold from ~50% of wild-type (untreated, gray) to ~75% of wild-type (CRISPRa, teal) relative to the 100% WT dashed line (book-wide gray/teal palette used here rather than the cyan/purple colors of the adjacent reproduced Tamura figures). Bottom right: four endpoints rescued to wild-type levels—action potential rise (peak dV/dt) and dendritic calcium signals, excitatory synapse strength (AMPA:NMDA ratio), 4-AP EEG ictal spikes (without increasing seizure activity in treated WT mice), and repeated firing in human hESC-derived *SCN2A*⁺/⁻ neurons. (b) Left: chapter-stated advantages of CRISPRa (DNA sequence unchanged, preserved native promoter and enhancer regulation, applicable across complete LoF variants when one allele is intact) alongside a proportional payload-size comparison (compact dCas9-VP64 ~3.3 kb, standard dCas9 ~4 kb, AAV capacity ~4.7 kb, *SCN2A* ~6 kb). Right: primary limitations noted in the chapter for gene replacement (split AAV needed), base editing, prime editing, and small molecules.
 
 ---
 
@@ -321,36 +234,7 @@ Each approach has trade-offs. CRISPRa shines when you have a haploinsufficiency 
 
 You'll often see the term "**rescue**" in genetics papers. It's worth clarifying what it means.
 
-In molecular biology, a rescue experiment tests whether restoring a missing function can reverse a mutant phenotype. If you knock out a gene and observe a defect, then you add back the normal gene and the defect disappears—that's a rescue. It's strong evidence that the gene is causally responsible for the phenotype.
-
-```
-Logic of Rescue Experiments
-============================
-
-Step 1: Establish mutant phenotype
-Genotype: Loss-of-function mutation
-Phenotype: Disease state observed
-Conclusion: Gene disruption → phenotype
-
-Step 2: Restore function
-Intervention: Add back functional gene/protein
-                OR
-           Boost remaining normal allele
-
-Step 3: Measure outcome
-If phenotype disappears → RESCUE (gene is causal)
-If phenotype persists → NOT RESCUED (gene not sufficient)
-
-Example in SCN2A study:
-────────────────────────
-Mutation:      Scn2a haploinsufficiency
-Phenotype:     Slower action potentials + weaker synapses
-               + more seizure activity after 4-AP
-Intervention:  CRISPRa to boost normal Scn2a allele
-Result:        All three return to wild-type levels
-Conclusion:    ✓ RESCUED → Proves SCN2A dosage 
-               is the primary problem
-```
+In molecular biology, a rescue experiment tests whether restoring a missing function can reverse a mutant phenotype. If you knock out a gene and observe a defect, then you add back the normal gene or boost the remaining normal allele and the defect disappears—that's a rescue, providing causal evidence that the gene is responsible for the phenotype (Figure 27-6(a)).
 
 In the study by Tamura and colleagues, "rescue" means:
 
@@ -366,40 +250,11 @@ So "rescue" isn't just a metaphor—it's experimental proof that boosting *SCN2A
 
 ## Looking Ahead: *Cis*-Regulatory Gene Therapy
 
-The study by Tamura and colleagues is part of a broader trend toward *cis*-regulatory gene therapy—treatments that work by modulating the activity of a patient's own genes rather than adding a new copy of the gene ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w)).
+The study by Tamura and colleagues is part of a broader trend toward *cis*-regulatory gene therapy—treatments that work by modulating the activity of a patient's own genes rather than adding a new copy of the gene ([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); Figure 27-6(b)).
 
-```
-Cis-Regulatory Gene Therapy Landscape
-======================================
+![Causal logic of rescue experiments and the cis-regulatory gene therapy landscape](../assets/figures/chapter27_fig3_rescue_and_cis_therapy.png)
 
-Approach: Modulate endogenous gene expression
-Goal: Restore balance without adding a new gene copy
-
-Current Applications:
-┌──────────────────────────────────────────────┐
-│ CRISPRa (Activation)                         │
-│ • SCN2A haploinsufficiency (Tamura 2025)     │
-│ • SCN1A in Dravet syndrome (multiple studies)│
-│ • MECP2 insufficiency (Rett syndrome)        │
-│ • Tumor suppressor reactivation             │
-│ • SIM1 in obesity (Matharu 2019)             │
-│                                              │
-│ CRISPRi (Inhibition)                         │
-│ • Huntington's disease (silence HTT repeat)  │
-│ • Toxic gain-of-function mutations           │
-│ • Oncogene silencing in cancer               │
-│                                              │
-│ Epigenetic Editors                           │
-│ • DNA methylation editing                    │
-│ • Histone modification editing               │
-│ • Chromatin remodeling                       │
-└──────────────────────────────────────────────┘
-
-Principle: Adjust gene expression to restore balance
-• Too little expression? → CRISPRa
-• Too much expression? → CRISPRi
-• Wrong epigenetic state? → Epigenetic editors
-```
+**Figure 27-6. Causal logic of rescue experiments and the *cis*-regulatory gene therapy landscape.** (a) General three-step rescue framework contrasting causal rescue (heavy solid outline: phenotype reverses after restoring function) against non-rescue (dashed outline: phenotype persists), aligned with the *Scn2a*⁺/⁻ mouse study in which CRISPRa upregulation of the intact allele returned action potential rise velocity, excitatory synapse strength, and 4-aminopyridine (4-AP) seizure susceptibility to wild-type (WT) levels. (b) *Cis*-regulatory gene therapy spectrum modulating endogenous gene expression without adding a new gene copy: CRISPRa (teal) elevates underexpressed genes (including *SCN2A*, *SCN1A* in Dravet syndrome, *MECP2* in Rett syndrome, *SIM1* in obesity, and silenced tumor suppressors), CRISPRi (navy, matching Figure 27-2(c)) suppresses excess or toxic expression (such as *HTT* repeats in Huntington's disease, toxic gain-of-function alleles, and oncogenes), and epigenetic editors (amber) correct aberrant DNA methylation, histone marks, or chromatin states.
 
 Other examples include:
 

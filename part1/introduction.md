@@ -59,16 +59,9 @@ Mendel's "factors" are DNA sequence variants. When he crossed purple and white p
 
 Today, instead of inferring genes from phenotype ratios, we read the DNA directly:
 
-```
-Mendel's approach:      Modern approach:
-Purple × White          Sequence both plants
-     ↓                       ↓
-Count offspring        Compare DNA sequences  
-     ↓                       ↓
-Infer factors         Find the exact G→T mutation
-     ↓                       ↓
-3:1 ratio             Same 3:1 ratio explained molecularly
-```
+![Comparison of Mendel's phenotypic ratio inference and modern direct DNA sequencing of a G-to-T pigment mutation](../assets/figures/part1_intro_fig1_mendel_to_genomics.png)
+
+**From Mendelian ratios to direct DNA sequencing.** (a) Mendel crossed purple and white pea plants, counted the 3:1 offspring ratio, and inferred discrete invisible "factors" from phenotype patterns alone. (b) Modern genomics sequences both plants directly, aligns their DNA, and pinpoints an illustrative G → T mutation that disables pigment production—explaining the same 3:1 ratio at the molecular level.
 
 The patterns Mendel discovered remain valid. We've just moved from observing effects to observing causes.
 

@@ -12,59 +12,13 @@ Gene regulation determines what a cell is and what it does. It's not just about 
 
 The classic central dogma says: DNA → RNA → protein. That's true, but incomplete. The interesting question isn't *can* DNA be transcribed into RNA—it's *is* it transcribed, and how much?
 
-Gene expression has multiple control points:
+Gene expression has five major control points from DNA to functional protein (Figure 28-3(a)):
 
-```
-Gene Expression Control Points
-===============================
-
-DNA (Genome)
-    ↓
-1. TRANSCRIPTIONAL REGULATION ⭐ (Primary control)
-    │
-    ├─ Promoters (local control)
-    ├─ Enhancers (long-range control)
-    ├─ Silencers (repression)
-    └─ Chromatin state (accessibility)
-    ↓
-pre-mRNA
-    ↓
-2. RNA PROCESSING
-    │
-    ├─ Alternative splicing (exon selection)
-    ├─ 5' capping
-    ├─ 3' polyadenylation
-    └─ RNA editing
-    ↓
-mature mRNA
-    ↓
-3. mRNA STABILITY
-    │
-    ├─ 3' UTR regulatory elements
-    ├─ RNA-binding proteins
-    └─ microRNA targeting
-    ↓
-mRNA in cytoplasm
-    ↓
-4. TRANSLATION
-    │
-    ├─ Ribosome recruitment
-    ├─ Translation initiation factors
-    └─ Codon usage
-    ↓
-Protein
-    ↓
-5. PROTEIN STABILITY
-    │
-    ├─ Post-translational modifications
-    ├─ Ubiquitination (degradation signal)
-    └─ Protein folding/chaperones
-    ↓
-Functional Protein
-
-⭐ = Most fundamental control point
-    (If not transcribed, nothing downstream matters)
-```
+1. **Transcriptional regulation (primary control)**: Promoters (local control), enhancers (long-range control), silencers (repression), and chromatin accessibility—if a gene is not transcribed, nothing downstream matters.
+2. **RNA processing**: Alternative splicing (exon selection), 5′ capping, 3′ polyadenylation, and RNA editing (pre-mRNA → mature mRNA).
+3. **mRNA stability**: 3′ UTR regulatory elements, RNA-binding proteins, and microRNA targeting in the cytoplasm.
+4. **Translation**: Ribosome recruitment, translation initiation factors, and codon usage (mRNA → protein).
+5. **Protein stability**: Post-translational modifications, ubiquitination (degradation signals), and protein folding or chaperones (protein → functional protein).
 
 The first step—transcriptional regulation—is the most fundamental. If a gene isn't transcribed, nothing downstream matters. And transcriptional regulation is mostly controlled by two things: **promoters** (local control) and **enhancers** (long-range control).
 
@@ -84,34 +38,11 @@ Promoters contain short DNA sequences (motifs) that serve as binding sites for t
 | **DPE (Downstream Promoter Element)** | +28 to +32 bp | RGWYV | Alternative to TATA box | Common in *Drosophila* |
 | **BRE (TFIIB Recognition Element)** | Flanking TATA box | G/C-rich | TFIIB binding site | Modulates transcription level |
 
-For transcription to start, RNA polymerase II doesn't just land on the DNA and start copying. It needs help from a set of **general transcription factors (GTFs)**—proteins like TFIIA, TFIIB, TFIID, TFIIE, TFIIF, and TFIIH. Together, they form the **pre-initiation complex (PIC)** at the promoter:
+For transcription to start, RNA polymerase II doesn't just land on the DNA and start copying. It needs help from a set of **general transcription factors (GTFs)**—proteins like TFIIA, TFIIB, TFIID, TFIIE, TFIIF, and TFIIH. Together, they form the **pre-initiation complex (PIC)** at the promoter and proceed through promoter-proximal pausing and pause release (Figure 28-1).
 
-```
-Pre-Initiation Complex Assembly
-================================
+![Sequential assembly of the pre-initiation complex on promoter DNA and P-TEFb release of promoter-proximal pausing](../assets/figures/chapter28_fig2_pic_assembly.png)
 
-Step 1: TFIID (contains TBP) binds TATA box
-    ↓
-Step 2: TFIIB binds, recognizing BRE elements
-    ↓
-Step 3: RNA Polymerase II + TFIIF arrive
-    ↓
-Step 4: TFIIE joins the complex
-    ↓
-Step 5: TFIIH arrives (has helicase activity)
-    ↓
-Step 6: TFIIH unwinds DNA double helix
-    ↓
-Step 7: RNA Pol II begins transcription
-    ↓
-Step 8: PROMOTER-PROXIMAL PAUSING (~20-60 bp downstream)
-    │
-    ├─ Paused Pol II waits for signal
-    ├─ P-TEFb phosphorylates Pol II CTD
-    └─ Pause released → productive elongation
-    ↓
-Transcription proceeds into gene body
-```
+**Figure 28-1. Sequential assembly of the pre-initiation complex (PIC) and promoter-proximal pause release.** (a) Six-step assembly at a core promoter containing a TFIIB recognition element (BRE), TATA box (~30 bp upstream), and transcription start site (TSS, +1): TFIID (containing TATA-binding protein, TBP; navy) binds the TATA box and TFIIB (light navy) binds BRE (Steps 1–2), recruiting RNA polymerase II (Pol II, cyan) with TFIIF followed by TFIIE (light navy; Steps 3–4), after which TFIIH (navy) joins and uses helicase activity to unwind the DNA double helix into an open transcription bubble (Steps 5–6). (b) After initiating RNA synthesis, Pol II (cyan) typically halts at the promoter-proximal pausing checkpoint ~20–60 bp downstream of the TSS with a short nascent RNA (amber pause bar, Steps 7–8a); recruitment of positive transcription elongation factor b (P-TEFb, teal) phosphorylates the Pol II C-terminal domain (CTD), releasing the pause for productive elongation into the gene body (Step 8b), enabling rapid induction of stress and immune response genes such as *FOS* and *JUN*.
 
 Interestingly, RNA polymerase often pauses shortly after it starts transcribing—about 20–60 base pairs downstream of the TSS. This **promoter-proximal pausing** is a regulatory checkpoint. Paused polymerase is like a runner in the starting blocks, ready to go but waiting for a signal. Factors like P-TEFb can release the pause and allow the polymerase to proceed into the gene body. This pause-release mechanism allows rapid gene activation in response to signals—important for genes like *FOS* and *JUN* that need to be turned on quickly during stress or immune responses.
 
@@ -153,39 +84,9 @@ For example, the *SHH* (sonic hedgehog) gene—essential for limb and brain deve
 
 ### They Integrate Multiple Signals
 
-Enhancers typically bind multiple transcription factors simultaneously. This creates **combinatorial logic**: the enhancer is only active when the right combination of factors is present.
+Enhancers typically bind multiple transcription factors simultaneously. This creates **combinatorial logic**: the enhancer is only active when the right combination of factors is present (Figure 28-3(a)).
 
-```
-Enhancer Combinatorial Logic Example: Muscle Gene
-==================================================
-
-Enhancer DNA: [MYOD site] [MEF2 site] [SRF site]
-                   ↓           ↓          ↓
-           
-In Muscle Cells (all 3 factors present):
-    MYOD + MEF2 + SRF → Enhancer ACTIVE
-              ↓
-    Recruit Mediator + p300
-              ↓
-    Chromatin loops to promoter
-              ↓
-    Gene TRANSCRIBED
-
-In Liver Cells (MYOD absent):
-    The set of factors is incomplete → Enhancer INACTIVE
-              ↓
-    No looping
-              ↓
-    Gene SILENT
-
-This is why the same DNA produces different cell types:
-• Same genome
-• Different transcription factor combinations
-• Different active enhancers
-• Different gene expression programs
-```
-
-For example, muscle-specific enhancers require binding of **MYOD**, **MEF2**, and **SRF**. Neuron-specific enhancers use other factors, such as **NEUROD1** and **SOX11**. This combinatorial binding allows precise spatial and temporal control—muscle enhancers are active only in muscle cells because only muscle cells express the right combination of TFs. SRF, for example, is found in almost every cell type, but MYOD is not.
+For example, muscle-specific enhancers require binding of **MYOD**, **MEF2**, and **SRF** to recruit Mediator and p300 and loop to the target promoter, whereas liver cells lack MYOD and leave the same enhancer inactive and silent. Neuron-specific enhancers use other factors, such as **NEUROD1** and **SOX11**. This combinatorial binding allows precise spatial and temporal control—the same DNA produces different cell types because each expresses a different transcription factor combination. SRF, for example, is found in almost every cell type, but MYOD is not.
 
 ### They're Marked by Specific Histone Modifications
 
@@ -205,47 +106,21 @@ At the same time, species-specific enhancers drive evolutionary diversity. Chang
 
 ## How Enhancers Contact Promoters: 3D Chromatin Looping
 
-Enhancers are far away in linear DNA sequence, but they get physically close to promoters through **chromatin looping**. DNA isn't a straight line in the nucleus—it's folded into complex 3D structures (Figure 28-1).
+Enhancers are far away in linear DNA sequence, but they get physically close to promoters through **chromatin looping**. DNA isn't a straight line in the nucleus—it's folded into complex 3D structures (Figure 28-2).
 
 ![Convergent CTCF motif orientation and cohesin loop extrusion bringing enhancers to target gene promoters](../assets/figures/Osato2019-bioRxiv-Fig1.jpg)
 
-**Figure 28-1. CTCF motif orientation determines chromatin loop formation.** (A) Enhancers and promoters are brought together through CTCF- and cohesin-mediated chromatin looping: the cohesin complex (orange ring) embraces DNA and extrudes loops until it encounters CTCF proteins (green, reverse orientation; red, forward orientation) bound at specific genomic sites, bringing transcription factors (TF, brown) bound to histone-marked enhancers into proximity with target promoters. Loops form preferentially when CTCF binding sites are in convergent orientation (forward facing reverse, red and green arrows pointing toward each other). (B) Contrast between the "single nearest gene association rule" in the linear genome (left) and 3D chromatin structure (right), where convergently oriented CTCF sites create a loop linking an enhancer to a specific promoter while excluding genes outside the loop. Asymmetric CTCF motif sequences (bottom) enable this directional loop formation, which accounts for over 90% of chromatin loops. Source: Osato, N. (2019). Discovery of biased orientation of human DNA motif sequences affecting enhancer-promoter interactions and transcription of genes. *bioRxiv* ([DOI](https://doi.org/10.1101/290825)). License: CC BY 4.0.
-
-```
-Components of Chromatin Architecture:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CTCF: DNA-binding protein
-• Acts as insulator and loop anchor
-• Recognizes specific asymmetric DNA sequence motifs
-• ~40,000-60,000 sites per genome
-• ORIENTATION MATTERS: N-terminus blocks cohesin
-• Convergent orientation (><) creates stable loops
-
-Cohesin: Ring-shaped protein complex
-• Physically holds DNA loops together
-• Extrudes loops bidirectionally until stopped by CTCF
-• Can slide along DNA ("loop extrusion")
-• Stopped by CTCF's N-terminus (directional blocking)
-
-TADs (Topologically Associating Domains):
-• Size: 100 kb to few Mb
-• Function: Insulated neighborhoods
-• Enhancers contact promoters WITHIN same TAD
-• Rare interactions ACROSS TAD boundaries
-• Bordered by convergent CTCF sites (>90% of cases)
-
-The Convergent Orientation Rule:
-• >< (convergent) = LOOP FORMS (cohesin stops at both ends)
-• <> (divergent) = NO LOOP (cohesin passes through both)
-• >> or << (tandem) = WEAK LOOP (cohesin stops at one end)
-```
+**Figure 28-2. CTCF motif orientation determines chromatin loop formation.** (A) Enhancers and promoters are brought together through CTCF- and cohesin-mediated chromatin looping: the cohesin complex (orange ring) embraces DNA and extrudes loops until it encounters CTCF proteins (green, reverse orientation; red, forward orientation) bound at specific genomic sites, bringing transcription factors (TF, brown) bound to histone-marked enhancers into proximity with target promoters. Loops form preferentially when CTCF binding sites are in convergent orientation (forward facing reverse, red and green arrows pointing toward each other). (B) Contrast between the "single nearest gene association rule" in the linear genome (left) and 3D chromatin structure (right), where convergently oriented CTCF sites create a loop linking an enhancer to a specific promoter while excluding genes outside the loop. Asymmetric CTCF motif sequences (bottom) enable this directional loop formation, which accounts for over 90% of chromatin loops. Source: Osato, N. (2019). Discovery of biased orientation of human DNA motif sequences affecting enhancer-promoter interactions and transcription of genes. *bioRxiv* ([DOI](https://doi.org/10.1101/290825)). License: CC BY 4.0.
 
 The main architectural proteins involved are:
 
-- **CTCF**: A DNA-binding protein that acts as an insulator and anchor point for chromatin loops
-- **Cohesin**: A ring-shaped protein complex that holds DNA loops together
+- **CTCF**: A DNA-binding protein (~40,000–60,000 asymmetric motif sites per genome) that acts as an insulator and loop anchor; its N-terminus directionally blocks cohesin
+- **Cohesin**: A ring-shaped protein complex that extrudes DNA loops bidirectionally ("loop extrusion") until stopped by CTCF
 
-Together, CTCF and cohesin create loop structures that bring enhancers and promoters into contact. These loops occur within larger genomic neighborhoods called **topologically associating domains (TADs)**—regions of the genome (typically 100 kb to a few megabases) where DNA interactions are frequent. Enhancers and promoters within the same TAD can contact each other, but interactions across TAD boundaries are rare.
+Together, CTCF and cohesin create loop structures within **topologically associating domains (TADs)**—insulated genomic neighborhoods (typically 100 kb to a few megabases, bordered by convergent CTCF sites in >90% of cases) where enhancers readily contact promoters inside the same TAD while cross-boundary interactions remain rare. Because CTCF blocking is directional, motif orientation determines loop stability:
+- **Convergent (`> <`)**: Stable loop forms as cohesin stops at both ends
+- **Divergent (`< >`)**: No loop forms as cohesin passes through both sites
+- **Tandem (`> >` or `< <`)**: Weak loop as cohesin stops at only one end
 
 The animation below shows why the direction of CTCF matters. Cohesin reels in chromatin from both sides until each side runs into the N-terminus of a CTCF protein. When the two CTCF proteins face each other, both sides stop, and the enhancer and promoter are held side by side. When one CTCF is turned around, cohesin runs past it and the gene is carried away from the enhancer.
 
@@ -257,41 +132,15 @@ The animation below shows why the direction of CTCF matters. Cohesin reels in ch
 
 This structure prevents enhancers from accidentally activating the wrong genes. For instance, if an enhancer controlling a developmental gene is in TAD A, and an oncogene is in TAD B, the enhancer won't activate the oncogene—they're in separate neighborhoods.
 
-But sometimes things go wrong. **Enhancer hijacking** occurs when a chromosomal rearrangement (like a translocation or deletion) brings an enhancer into a new TAD:
-
-```
-Enhancer Hijacking in Cancer
-=============================
-
-NORMAL:
-TAD A: [Enhancer]──controls──[Developmental Gene]
-                              (appropriate target)
-TAD B:                        [MYC oncogene]
-                              (normally low expression)
-
-AFTER CHROMOSOMAL REARRANGEMENT:
-TAD A:                        [Developmental Gene]
-                              (lost control, silenced)
-Broken TAD: [Enhancer]────────[MYC oncogene]
-            (super-enhancer)  (massive overexpression)
-                                     ↓
-                              T-cell leukemia
-
-Example: T-ALL (T-cell Acute Lymphoblastic Leukemia)
-• t(8;14) translocation
-• Brings T-cell receptor enhancer near MYC
-• MYC overexpression drives cancer
-```
-
-A classic example: in some T-cell leukemias, a rearrangement brings a super-enhancer near the *MYC* oncogene, causing massive overexpression and driving cancer (Figure 28-2).
+But sometimes things go wrong. **Enhancer hijacking** occurs when a chromosomal rearrangement (like a translocation or deletion) breaks a TAD boundary and brings an enhancer into contact with a new target gene. A classic example is T-cell acute lymphoblastic leukemia (T-ALL), where a t(8;14) translocation places a potent T-cell receptor super-enhancer near the *MYC* oncogene, silencing the original developmental target while driving massive *MYC* overexpression and cancer (Figure 28-3).
 
 ![Multi-level gene regulation, combinatorial enhancer logic, and TAD enhancer hijacking](../assets/figures/chapter28_fig1_regulation_3d_architecture.png)
 
-**Figure 28-2. Multi-level gene regulation, combinatorial enhancer logic, and enhancer hijacking across TAD boundaries.** (a) Left: five control points from DNA to functional protein, highlighting transcriptional regulation (navy) as the primary gate. Right: combinatorial enhancer logic on identical genomic DNA—muscle cells expressing MYOD, MEF2, and SRF recruit Mediator and p300 so the active enhancer (marked by H3K4me1 and H3K27ac, teal arc) loops to transcribe the target gene, whereas liver cells lack MYOD (making the transcription factor set incomplete even though SRF is widespread) and leave the enhancer inactive and the gene silent (gray). (b) Top: normal topologically associating domains (TAD A and TAD B, typically 100 kb to a few Mb, bordered by convergent CTCF sites shown as opposing black triangles; >90% of chromatin loops occur at convergent sites) keep a developmental enhancer insulated from *MYC*. Bottom: in T-cell acute lymphoblastic leukemia (T-ALL), a t(8;14) chromosomal rearrangement disrupts TAD insulation, bringing a T-cell receptor enhancer (acting as a potent super-enhancer) to hijack and overexpress *MYC* (coral arc) while the developmental gene is silenced.
+**Figure 28-3. Multi-level gene regulation, combinatorial enhancer logic, and enhancer hijacking across TAD boundaries.** (a) Left: five control points from DNA to functional protein, highlighting transcriptional regulation (navy) as the primary gate. Right: combinatorial enhancer logic on identical genomic DNA—muscle cells expressing MYOD, MEF2, and SRF recruit Mediator and p300 so the active enhancer (marked by H3K4me1 and H3K27ac, teal arc) loops to transcribe the target gene, whereas liver cells lack MYOD (making the transcription factor set incomplete even though SRF is widespread) and leave the enhancer inactive and the gene silent (gray). (b) Top: normal topologically associating domains (TAD A and TAD B, typically 100 kb to a few Mb, bordered by convergent CTCF sites shown as opposing black triangles; >90% of chromatin loops occur at convergent sites) keep a developmental enhancer insulated from *MYC*. Bottom: in T-cell acute lymphoblastic leukemia (T-ALL), a t(8;14) chromosomal rearrangement disrupts TAD insulation, bringing a T-cell receptor enhancer (acting as a potent super-enhancer) to hijack and overexpress *MYC* (coral arc) while the developmental gene is silenced.
 
 ### A Real Example: *IGF2*/*H19* Imprinting
 
-The *IGF2*/*H19* locus provides a beautiful example of how 3D chromatin architecture controls gene expression (Figure 28-3). This locus contains two genes—*IGF2* (insulin-like growth factor 2) and *H19* (a long non-coding RNA)—that are regulated by genomic imprinting, meaning they're expressed differently depending on whether they came from mom or dad.
+The *IGF2*/*H19* locus provides a beautiful example of how 3D chromatin architecture controls gene expression (Figure 28-4). This locus contains two genes—*IGF2* (insulin-like growth factor 2) and *H19* (a long non-coding RNA)—that are regulated by genomic imprinting, meaning they're expressed differently depending on whether they came from mom or dad.
 
 Both genes share the same distal enhancer, but CTCF-mediated looping determines which gene gets activated:
 
@@ -322,7 +171,7 @@ Chromatin loops are dynamic. They form and dissolve in response to developmental
 
 ![3D chromatin looping and allele-specific CTCF insulation at the imprinted IGF2 and H19 locus](../assets/figures/Merkenschlager2013-Cell-Fig1.png)
 
-**Figure 28-3. 3D chromatin architecture brings distant regulatory elements together at the *IGF2*/*H19* locus.** The imprinted *IGF2*/*H19* locus illustrates how chromatin loops create functional regulatory neighborhoods. In the linear genome (box at bottom left), the *IGF2* and *H19* promoters (green arrows) are separated by a differentially methylated region (DMR, red insulator), and the distal enhancer they share (blue box) lies beyond *H19*. On the paternal allele (left loop), the DMR is methylated and CTCF cannot bind, inactivating the insulator and allowing the enhancer to loop to and activate the *IGF2* promoter through contacts held by Mediator, Nipbl, and cohesin (yellow circles indicate transcription factors). On the maternal allele (right loop), the unmethylated DMR binds CTCF, creating an insulated boundary that blocks enhancer–*IGF2* communication and redirects the enhancer to activate *H19*, silencing *IGF2*. Cohesin helps hold enhancers and promoters together in 3D space, and gray circles represent nucleosomes carrying chromatin-mark flags. Source: Merkenschlager, M. & Odom, D. T. (2013). CTCF and Cohesin: Linking Gene Regulatory Elements with Their Targets. *Cell*, 152(6):1285–1297 ([DOI](https://doi.org/10.1016/j.cell.2013.02.029)). License: Used with attribution.
+**Figure 28-4. 3D chromatin architecture brings distant regulatory elements together at the *IGF2*/*H19* locus.** The imprinted *IGF2*/*H19* locus illustrates how chromatin loops create functional regulatory neighborhoods. In the linear genome (box at bottom left), the *IGF2* and *H19* promoters (green arrows) are separated by a differentially methylated region (DMR, red insulator), and the distal enhancer they share (blue box) lies beyond *H19*. On the paternal allele (left loop), the DMR is methylated and CTCF cannot bind, inactivating the insulator and allowing the enhancer to loop to and activate the *IGF2* promoter through contacts held by Mediator, Nipbl, and cohesin (yellow circles indicate transcription factors). On the maternal allele (right loop), the unmethylated DMR binds CTCF, creating an insulated boundary that blocks enhancer–*IGF2* communication and redirects the enhancer to activate *H19*, silencing *IGF2*. Cohesin helps hold enhancers and promoters together in 3D space, and gray circles represent nucleosomes carrying chromatin-mark flags. Source: Merkenschlager, M. & Odom, D. T. (2013). CTCF and Cohesin: Linking Gene Regulatory Elements with Their Targets. *Cell*, 152(6):1285–1297 ([DOI](https://doi.org/10.1016/j.cell.2013.02.029)). License: Used with attribution.
 
 ---
 

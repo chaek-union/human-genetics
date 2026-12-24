@@ -23,15 +23,7 @@ The terms **mutation**, **variant**, and **polymorphism** are often used inconsi
 | **Polymorphism** | Common variant (>1% frequency) | Usually benign | Common variation like blood types |
 | **SNP** | Single-nucleotide polymorphism | Common, benign | Pronounced "snip"—common single-base changes |
 
-**The relationship**:
-
-```
-        All Variants
-       /            \
-   Mutations      Polymorphisms
-  (rare, often    (common, usually
-   harmful)         benign)
-```
+**The relationship**: All variants encompass both rare or new mutations (often disease-causing) and common polymorphisms (>1% frequency, usually benign), as illustrated in Figure 8-1(b).
 
 **Examples**:
 - "*CFTR* mutation" = rare disease-causing change (cystic fibrosis)
@@ -303,30 +295,6 @@ Sequential filters narrow ~4–5 million detected whole-genome variants down to 
 ![Five-step clinical variant filtering funnel narrowing millions of whole-genome variants to candidate causal variants](../assets/figures/figure-8-5-filtering-funnel_v2.png)
 
 **Figure 8-5. The clinical variant filtering funnel.** (a) Log₁₀-scale approximate candidate variant count ranges across sequential whole-genome filtering steps, narrowing from ~4–5 million detected variants (gray range bars) to 1–3 likely causal variants (coral). (b) Row-aligned filtering criteria: population frequency (>1% removed), genomic location (coding plus splice sites), gene relevance (phenotype match), effect prediction (LoF or pathogenic missense), and inheritance with family data.
-
-```
-~4–5 million variants detected
-         ↓
-Filter 1: Frequency (remove common >1%)
-         ↓
-~50,000–100,000 rare variants
-         ↓
-Filter 2: Location (focus on coding + splice sites)
-         ↓
-~5,000–10,000 protein-affecting variants
-         ↓
-Filter 3: Gene relevance (phenotype match)
-         ↓
-~100–500 candidates
-         ↓
-Filter 4: Effect prediction (LoF, pathogenic missense)
-         ↓
-~5–20 strong candidates
-         ↓
-Filter 5: Inheritance pattern + family data
-         ↓
-1–3 likely causal variants
-```
 
 ### Evidence Integration Framework
 

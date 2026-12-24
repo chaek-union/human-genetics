@@ -10,40 +10,7 @@ This chapter covers the experimental toolkit that has revolutionized our underst
 
 If gene regulation determines what a cell is, then measuring gene expression tells you what's actually being produced. The workhorse method for this is **RNA sequencing (RNA-seq)**.
 
-Here's how it works (Figure 29-1):
-
-```
-RNA-seq Workflow
-================
-
-Step 1: RNA Extraction
-├─ Isolate total RNA from cells/tissue
-├─ Can select: total RNA, mRNA (polyA+), or specific RNAs
-└─ Quality check (RIN score for RNA integrity)
-
-Step 2: Library Preparation
-├─ Reverse transcribe RNA → cDNA
-├─ Fragment cDNA to 200-500 bp
-├─ Add sequencing adapters (for cluster generation)
-└─ PCR amplification (if needed)
-
-Step 3: Sequencing
-├─ Load library onto flow cell
-├─ Cluster generation (bridge amplification)
-├─ Sequence-by-synthesis
-└─ Generate millions of short reads (50-150 bp)
-
-Step 4: Bioinformatics
-├─ Quality control (FastQC)
-├─ Align reads to reference genome (STAR, HISAT2)
-├─ Count reads per gene (featureCounts, HTSeq)
-└─ Normalize (CPM, FPKM, TPM)
-
-Step 5: Analysis
-├─ Differential expression (DESeq2, edgeR)
-├─ Visualization (heatmaps, volcano plots)
-└─ Pathway enrichment (GO, KEGG)
-```
+Here's how it works, from RNA extraction and quality checking (RNA integrity number, RIN) through cDNA library preparation (200–500 bp fragments), short-read sequencing (50–150 bp), and bioinformatics processing (quality control with FastQC, alignment with STAR or HISAT2, gene counting with featureCounts or HTSeq, normalization, differential expression with DESeq2 or edgeR, and GO/KEGG pathway enrichment) (Figure 29-1):
 
 ![Experimental and computational workflow of bulk RNA-seq from RNA extraction to read alignment](../assets/figures/RNAseq-workflow-bulk.png)
 
@@ -88,88 +55,15 @@ RNA-seq can also measure **alternative splicing**—the process where different 
 
 Traditional RNA-seq (bulk RNA-seq) sequences RNA from thousands or millions of cells at once. You get an average expression profile for the population. This is great for comparing tissues—liver shows high expression of metabolic genes like *ALB* (albumin) and *CYP3A4*, while skeletal muscle shows high expression of structural genes like *ACTA1* (actin).
 
-But bulk RNA-seq hides cellular heterogeneity. If you sequence a piece of brain tissue, you're mixing neurons, astrocytes, microglia, oligodendrocytes, and endothelial cells. The resulting profile is an average that doesn't represent any single cell type.
+But bulk RNA-seq hides cellular heterogeneity. If you sequence a piece of brain tissue, you're mixing neurons, astrocytes, microglia, oligodendrocytes, and endothelial cells. The resulting profile is one population average—showing, for example, 50 TPM for Gene A and 100 TPM for Gene B without revealing whether neurons, glia, or both express them.
 
-```
-Bulk vs Single-Cell RNA-seq
-============================
+**Single-cell RNA-seq (scRNA-seq)** solves this by barcoding and profiling individual cells (Figure 29-2). In the widely used droplet workflow (10x Genomics):
 
-BULK RNA-SEQ:
-Input: 1,000,000 mixed cells
-       ↓
-Extract total RNA (average across all cells)
-       ↓
-Sequence
-       ↓
-Output: One average profile
-       (Hides which cells express which genes)
-
-Example brain tissue result:
-• Gene A: 50 TPM ← but which cells express it?
-• Gene B: 100 TPM ← neurons? glia? both?
-• Can't distinguish cell types
-
-SINGLE-CELL RNA-SEQ:
-Input: 1,000,000 mixed cells
-       ↓
-Isolate individual cells → Barcode each cell
-       ↓
-Sequence (with cell-specific barcodes)
-       ↓
-Output: 1,000,000 individual profiles
-       (Each cell's transcriptome preserved)
-
-Example brain tissue result:
-• Cluster 1 (neurons): Gene A high, Gene B low
-• Cluster 2 (astrocytes): Gene A low, Gene C high
-• Cluster 3 (microglia): Gene D high
-• Can identify 10-50+ cell types/states
-```
-
-**Single-cell RNA-seq (scRNA-seq)** solves this by profiling individual cells (Figure 29-2). Here's the workflow:
-
-```
-Single-Cell RNA-seq Workflow (10x Genomics Droplet Method)
-===========================================================
-
-Step 1: Cell Suspension
-└─ Dissociate tissue into single cells
-
-Step 2: Droplet Generation
-├─ Encapsulate cells in water-based droplets surrounded by oil
-├─ A droplet with a cell contains:
-│  ├─ One cell
-│  ├─ One gel bead with unique barcode
-│  └─ Lysis buffer + RT reagents
-└─ Result: ~100,000 droplets per channel; thousands hold a cell,
-   and most hold no cell
-
-Step 3: In-Droplet Reactions
-├─ Cell lyses, releasing mRNA
-├─ mRNA captured by oligo-dT on gel bead
-├─ Reverse transcription → cDNA
-└─ Cell barcode + UMI attached to every cDNA molecule
-
-Step 4: Pool and Sequence
-├─ Break droplets, pool all cDNA
-├─ PCR amplification
-├─ Sequence (Illumina)
-└─ Barcodes trace reads back to cells of origin
-
-Step 5: Computational Analysis
-├─ Demultiplex by cell barcode
-├─ Count UMIs (unique molecular identifiers)
-├─ Quality control (filter empty droplets, doublets)
-├─ Normalization
-├─ Dimensionality reduction (PCA, UMAP)
-├─ Clustering (identify cell types)
-└─ Differential expression (between clusters)
-
-Key Innovation: BARCODING
-• Each cell gets unique 16-bp barcode
-• Enables multiplexing thousands of cells
-• Can trace each sequencing read to its cell
-```
+1. **Cell suspension**: Dissociate tissue into individual cells.
+2. **Droplet generation**: Encapsulate cells in water-in-oil droplets (~100,000 droplets per channel; thousands hold one cell alongside one uniquely barcoded gel bead plus lysis and reverse-transcription reagents, while most remain empty).
+3. **In-droplet reactions**: Lyse each cell, capture mRNA on oligo-dT primers, and attach a unique 16 bp cell barcode plus a unique molecular identifier (UMI) to every cDNA molecule during reverse transcription.
+4. **Pool and sequence**: Break droplets, pool and amplify cDNA, and sequence on an Illumina platform; the cell barcodes trace every read back to its cell of origin.
+5. **Computational analysis**: Demultiplex by cell barcode, count UMIs, filter empty droplets and doublets, normalize, reduce dimensionality (PCA, UMAP), cluster cell types, and test differential expression across clusters.
 
 ![Droplet-based single-cell RNA-seq workflow barcoding individual cell transcriptomes](../assets/figures/RNAseq-workflow-singlecell.png)
 
@@ -230,89 +124,22 @@ Some key histone marks explained:
 
 **H3K9me3** (histone H3, lysine 9, trimethylated): Marks constitutive heterochromatin—permanently silenced regions like centromeres and repetitive DNA. This is the most repressive chromatin state.
 
-These marks create a **histone code**—a combinatorial system where different patterns of modifications define different chromatin states:
+These marks create a **histone code**—a combinatorial system where different patterns of modifications define eight major chromatin states (four core states are aligned visually as epigenomic tracks in Figure 29-6(a)):
 
-```
-Chromatin States Based on Histone Marks
-========================================
-
-ACTIVE PROMOTER:
-H3K4me3 (high) + H3K27ac + Open chromatin
-→ Gene is being transcribed
-
-ACTIVE ENHANCER:
-H3K4me1 + H3K27ac + Open chromatin
-→ Enhancer is driving gene expression
-
-POISED ENHANCER:
-H3K4me1 + NO H3K27ac + Accessible chromatin
-→ Enhancer ready but not yet active
-
-POISED PROMOTER:
-H3K4me3 + H3K27me3 (bivalent domain)
-→ Developmental gene ready for activation
-
-POLYCOMB-REPRESSED:
-H3K27me3 (high) + Closed chromatin
-→ Gene silenced but can be reactivated
-
-CONSTITUTIVE HETEROCHROMATIN:
-H3K9me3 + HP1 binding + Very closed
-→ Permanently silenced (repeats, centromeres)
-
-TRANSCRIBED GENE BODY:
-H3K36me3 + H3K79me2
-→ RNA Pol II is elongating
-
-INACTIVE/NEUTRAL:
-Low all marks + Closed chromatin
-→ Gene not expressed, no regulatory activity
-```
+| Chromatin State | Signature Marks and Accessibility | Regulatory Outcome |
+|-----------------|-----------------------------------|--------------------|
+| **Active promoter** | H3K4me3 (high) + H3K27ac + open chromatin | Gene is actively transcribed |
+| **Active enhancer** | H3K4me1 + H3K27ac + open chromatin | Enhancer drives distal gene expression |
+| **Poised enhancer** | H3K4me1 + no H3K27ac + accessible chromatin | Enhancer is primed but not yet active |
+| **Poised promoter (bivalent)** | H3K4me3 + H3K27me3 | Developmental gene is ready for rapid activation |
+| **Polycomb-repressed** | H3K27me3 (high) + closed chromatin | Gene is silenced but can be reactivated |
+| **Constitutive heterochromatin** | H3K9me3 + HP1 binding + tightly closed chromatin | Permanently silenced (repeats, centromeres) |
+| **Transcribed gene body** | H3K36me3 + H3K79me2 | RNA Pol II is actively elongating |
+| **Inactive / neutral** | Low marks across assays + closed chromatin | No transcription or regulatory activity |
 
 ### ChIP-seq: Mapping Protein-DNA Interactions
 
-**ChIP-seq** (Chromatin Immunoprecipitation Sequencing) identifies where specific proteins—transcription factors or modified histones—bind to the genome.
-
-Here's the protocol (Figure 29-3):
-
-```
-ChIP-seq Protocol
-=================
-
-Step 1: CROSSLINKING
-├─ Add formaldehyde to living cells
-├─ Creates covalent bonds between proteins and DNA
-└─ Freezes protein-DNA interactions in place
-
-Step 2: CELL LYSIS & CHROMATIN FRAGMENTATION
-├─ Lyse cells, isolate nuclei
-├─ Sonicate or use MNase to fragment chromatin
-└─ Result: 200-500 bp DNA fragments with bound proteins
-
-Step 3: IMMUNOPRECIPITATION (IP)
-├─ Add antibody specific to target protein
-│  (e.g., anti-H3K27ac, anti-CTCF, anti-p53)
-├─ Antibody binds protein of interest
-├─ Pull down with magnetic beads (Protein A/G)
-└─ Wash away unbound fragments
-
-Step 4: REVERSE CROSSLINKS
-├─ Heat sample to 65°C overnight
-├─ Breaks formaldehyde crosslinks
-└─ Protein-DNA complexes dissociate
-
-Step 5: DNA PURIFICATION & SEQUENCING
-├─ Remove proteins (proteinase K)
-├─ Purify DNA
-├─ Build sequencing library
-└─ Sequence (typically 25-50M reads)
-
-Step 6: BIOINFORMATICS
-├─ Align reads to genome
-├─ Call peaks (identify enriched regions)
-├─ Annotate peaks (promoter? enhancer? intergenic?)
-└─ Visualize as genome browser tracks
-```
+**ChIP-seq** (Chromatin Immunoprecipitation Sequencing) identifies where specific proteins—transcription factors or modified histones—bind to the genome. In the standard protocol, formaldehyde crosslinks proteins to DNA in living cells, nuclei are lysed and chromatin is fragmented (200–500 bp), target-specific antibodies and Protein A/G magnetic beads enrich bound fragments, crosslinks are reversed overnight at 65°C followed by proteinase K digestion and DNA purification, and libraries are sequenced (typically 25–50 million reads) for genome alignment and peak calling (Figure 29-3).
 
 ![ChIP-seq workflow using formaldehyde crosslinking, antibody immunoprecipitation, and DNA sequencing](../assets/figures/ChIPseq-workflow.png)
 
@@ -331,58 +158,7 @@ By integrating multiple ChIP-seq datasets, you can build **epigenomic maps** tha
 
 **ATAC-seq** (Assay for Transposase-Accessible Chromatin) measures how open or closed chromatin is at each genomic position.
 
-The method uses a hyperactive transposase enzyme called **Tn5**. Tn5 cuts DNA and simultaneously inserts sequencing adapters, but it can only do this where chromatin is accessible—where nucleosomes are absent or loosely bound (Figure 29-4).
-
-```
-ATAC-seq Protocol
-=================
-
-Step 1: CELL PREPARATION
-├─ Start with fresh or frozen cells
-├─ Permeabilize cell/nuclear membrane
-└─ Keep nuclei intact (do NOT lyse completely)
-
-Step 2: TAGMENTATION
-├─ Add Tn5 transposase (loaded with adapters)
-├─ Tn5 binds to accessible chromatin
-├─ Simultaneously:
-│  ├─ Cuts DNA (at open regions only)
-│  └─ Inserts sequencing adapters
-└─ Duration: 30 minutes at 37°C
-
-Step 3: DNA PURIFICATION
-├─ Stop reaction (SDS, EDTA)
-├─ Purify tagmented DNA
-└─ Result: Library-ready fragments
-
-Step 4: PCR AMPLIFICATION
-├─ Amplify using adapter primers
-├─ Add sample barcodes (for multiplexing)
-└─ Typically 5-12 cycles (minimal bias)
-
-Step 5: SIZE SELECTION
-├─ Remove very short fragments (<100 bp)
-├─ Remove very long fragments (>1000 bp)
-└─ Enrich for nucleosome-size fragments
-
-Step 6: SEQUENCING
-└─ Paired-end sequencing (2×50 bp or 2×75 bp)
-
-Step 7: ANALYSIS
-├─ Align to genome
-├─ Call peaks (accessible regions)
-├─ Measure fragment size distribution:
-│  ├─ Nucleosome-free: <147 bp (TF binding sites)
-│  ├─ Mononucleosome: ~200 bp
-│  └─ Dinucleosome: ~400 bp
-└─ Footprinting: identify TF binding sites
-
-Key Advantages:
-• FAST: ~3 hours from cells to library
-• LOW INPUT: Works with 500-50,000 cells
-• NO ANTIBODY: Unlike ChIP-seq
-• MAPS: Promoters, enhancers, insulators
-```
+The method uses a hyperactive transposase enzyme called **Tn5**. In permeabilized but intact nuclei, Tn5 cuts open DNA and inserts sequencing adapters in a single 30-minute tagmentation reaction at 37°C, followed by purification, 5–12 cycles of PCR barcoding, size selection (100–1,000 bp), paired-end sequencing (2 × 50 bp or 2 × 75 bp), peak calling, fragment-length profiling (<147 bp nucleosome-free, ~200 bp mononucleosome, ~400 bp dinucleosome), and TF footprinting (Figure 29-4).
 
 ![ATAC-seq workflow using Tn5 transposase tagmentation to map accessible open chromatin](../assets/figures/ATACseq-workflow.png)
 
@@ -410,54 +186,7 @@ By looking for enriched transcription factor motifs within ATAC-seq peaks, you c
 
 **CUT&RUN** (Cleavage Under Targets and Release Using Nuclease) is a newer method that combines the best features of ChIP-seq and ATAC-seq while avoiding some of their limitations.
 
-Instead of crosslinking and fragmenting chromatin, CUT&RUN uses a different strategy (Figure 29-5):
-
-```
-CUT&RUN Protocol
-================
-
-Step 1: CELL BINDING
-├─ Bind cells to magnetic beads (Concanavalin A)
-├─ Keeps cells immobilized during washes
-└─ Cells remain intact (no lysis)
-
-Step 2: PERMEABILIZATION
-├─ Permeabilize cells (digitonin)
-└─ Allows antibodies to enter nucleus
-
-Step 3: ANTIBODY INCUBATION
-├─ Add primary antibody (e.g., anti-H3K27ac)
-├─ Antibody binds target protein
-└─ Overnight at 4°C
-
-Step 4: pA-MNase BINDING
-├─ Add Protein A-Micrococcal Nuclease fusion
-├─ pA binds to antibody Fc region
-└─ Positions MNase right at binding site
-
-Step 5: ACTIVATION & CLEAVAGE
-├─ Add Ca²⁺ to activate MNase
-├─ MNase cuts DNA immediately adjacent to protein
-├─ 2-hour incubation on ice
-└─ Only small DNA fragments released
-
-Step 6: DNA EXTRACTION
-├─ DNA fragments diffuse out of nuclei
-├─ Collect supernatant
-└─ Purify DNA (no crosslink reversal needed!)
-
-Step 7: LIBRARY PREP & SEQUENCING
-├─ Add sequencing adapters
-├─ PCR amplification
-└─ Sequence
-
-Key Advantages over ChIP-seq:
-• NO CROSSLINKING (no artifacts)
-• LOW BACKGROUND (targeted cleavage)
-• SHARP PEAKS (precise cutting)
-• LOW INPUT (fewer cells needed)
-• WORKS FOR TFs (better than ChIP for many factors)
-```
+Instead of crosslinking and fragmenting chromatin, CUT&RUN immobilizes intact cells on Concanavalin A magnetic beads, permeabilizes them with digitonin, incubates overnight at 4°C with a target antibody, tethers a Protein A–Micrococcal Nuclease (pA-MNase) fusion to the antibody, activates cleavage with Ca²⁺ for 2 hours on ice, and purifies the small DNA fragments that diffuse out of the nuclei for library preparation and sequencing (Figure 29-5).
 
 ![CUT&RUN workflow using antibody-tethered pA-MNase cleavage to map protein-DNA binding at high resolution](../assets/figures/CUTandRUN-workflow.png)
 
@@ -491,72 +220,12 @@ Each technique provides a different layer of regulatory information:
 - **ATAC-seq**: Which regions of chromatin are open?
 - **CUT&RUN**: High-resolution mapping of specific chromatin features
 
-By combining these datasets, you can reconstruct the regulatory logic of a cell:
+By combining these datasets, you can reconstruct the regulatory logic of a cell (Figure 29-6(a)). For example:
 
-```
-Integrated Epigenomic Analysis
-===============================
-
-Example: Identifying an Active Enhancer
-
-Data Integration:
-┌────────────────────────────────────────┐
-│ ATAC-seq:    ███████ (open chromatin)  │
-│ H3K27ac:     ███████ (active mark)     │
-│ H3K4me1:     ███████ (enhancer mark)   │
-│ RNA Pol II:  ███──── (often present)   │
-│ Gene 500 kb: ███████ (high expression) │
-└────────────────────────────────────────┘
-           ↓
-    INTERPRETATION:
-    Active Enhancer
-    • Open chromatin = accessible
-    • H3K27ac = active
-    • H3K4me1 = enhancer identity
-    • Pol II = often bound, makes eRNAs
-    • Likely controls nearby gene
-
-Example: Identifying Polycomb-Repressed Gene
-
-Data Integration:
-┌────────────────────────────────────────┐
-│ ATAC-seq:    ─────── (closed)          │
-│ H3K27me3:    ███████ (repressive)      │
-│ H3K4me3:     ─────── (no activation)   │
-│ Gene expr:   ─────── (silent)          │
-└────────────────────────────────────────┘
-           ↓
-    INTERPRETATION:
-    Polycomb-Silenced Gene
-    • Closed chromatin
-    • H3K27me3 repression
-    • Developmental gene OFF in this cell type
-
-Example: Identifying Active Promoter
-
-Data Integration:
-┌────────────────────────────────────────┐
-│ ATAC-seq:    ███████ (open)            │
-│ H3K4me3:     ███████ (sharp peak at TSS)│
-│ H3K27ac:     ███████ (active)          │
-│ RNA Pol II:  ███████ (at promoter)     │
-│ RNA-seq:     ████████ (high expression)│
-└────────────────────────────────────────┘
-           ↓
-    INTERPRETATION:
-    Actively Transcribed Gene
-    • All marks of active transcription
-    • Pol II present
-    • mRNA being produced
-```
-
-For example:
-
-- A region with open chromatin (ATAC peak), bound by RNA polymerase II (ChIP peak), and marked with H3K27ac (CUT&RUN peak) is likely an **active enhancer or promoter**
-  
-- A region with closed chromatin and marked with H3K27me3 is **repressed** by Polycomb
-
-- A region with H3K4me1 but no H3K27ac is a **poised enhancer**—ready to be activated but not yet active
+- A region with open chromatin (ATAC-seq peak), H3K4me3 at the transcription start site, H3K27ac, RNA polymerase II, and high RNA-seq signal is an **active promoter** driving transcription
+- A region with open chromatin (ATAC-seq peak), H3K4me1, and H3K27ac (often with RNA polymerase II producing enhancer RNAs) is an **active enhancer** controlling a nearby gene
+- A region with closed chromatin, high H3K27me3, no H3K4me3, and silent expression is **Polycomb-repressed**
+- A region with accessible chromatin and H3K4me1 but no H3K27ac is a **poised enhancer**—ready to be activated but not yet active
 
 When you integrate these data with RNA-seq, you can link chromatin state to gene expression: genes near active enhancers are transcribed; genes in repressed chromatin are silent.
 
@@ -566,44 +235,9 @@ This integrated view reveals how the same genome produces different cell types. 
 
 ## Why This Matters for Genetics
 
-Most disease-associated genetic variants identified by GWAS fall in non-coding regions—often in enhancers. A single nucleotide change can disrupt a transcription factor binding site, weakening or eliminating enhancer activity and reducing expression of a nearby gene.
+Most disease-associated genetic variants identified by GWAS fall in non-coding regions—often in enhancers. A single nucleotide change can disrupt a transcription factor binding site (for instance, breaking one motif in a three-factor enhancer), weakening enhancer activity, reducing target gene expression, and lowering protein output (Figure 29-6(c)).
 
-```
-How Non-Coding Variants Cause Disease
-======================================
-
-Normal Enhancer:
-[TF1 site][TF2 site][TF3 site]
-    ↓       ↓       ↓
-  TF1 + TF2 + TF3 bind
-         ↓
-   Active enhancer
-         ↓
-   Gene expressed
-         ↓
-   Normal function
-
-SNP in Enhancer (breaks TF2 site):
-[TF1 site][TF2-X][TF3 site]
-    ↓       X       ↓
-  TF1 + ─── + TF3 bind
-         ↓
-   Weak enhancer
-         ↓
-   Reduced gene expression (50%)
-         ↓
-   Insufficient protein
-         ↓
-   DISEASE
-
-Example: Type 2 Diabetes GWAS hits
-• Enriched in pancreatic islet enhancers
-• Can disrupt TF binding and enhancer activity
-• Small effect per variant
-• But 100+ variants add up → disease risk
-```
-
-For example, type 2 diabetes risk variants are enriched in enhancers that are active in pancreatic islets, and some of them disrupt transcription factor binding and enhancer activity ([Pasquali et al. 2014, Nature Genetics](https://doi.org/10.1038/ng.2870)). The variants don't break the genes—they change how strongly the genes are expressed. Over time, many small changes like this contribute to disease risk.
+For example, type 2 diabetes risk variants are enriched in enhancers that are active in pancreatic islets, and some of them disrupt transcription factor binding and enhancer activity ([Pasquali et al. 2014, Nature Genetics](https://doi.org/10.1038/ng.2870)). Each variant has a small effect, but 100+ small-effect variants accumulate across the genome to raise disease risk.
 
 Understanding gene regulation is also essential for interpreting rare variants. If you find a *de novo* variant in a patient and it's in a conserved non-coding region marked by H3K27ac, there's a good chance it's disrupting an enhancer. Functional validation (using reporter assays or CRISPR deletion of the enhancer) can confirm whether the variant is causal.
 
