@@ -10,7 +10,7 @@ That something was **recombination**—the physical exchange of DNA between pair
 
 This shifted genetics profoundly. Genes became physical objects with locations on chromosomes that could be mapped and measured. But another shift was happening: geneticists were moving from studying individual families to studying **populations**—understanding how genetic variation distributes across groups and changes over time.
 
-Then in 2025, Palsson and colleagues sequenced over 5,000 Icelandic families and discovered recombination is far more complex than realized. The dramatic chromosome swaps Morgan studied are just part of the picture. **Non-cross-overs** (gene conversion)—small DNA patches copied from one chromosome to another—are far more common and shape diversity in ways we're only beginning to understand.
+Then in 2025, Palsson and colleagues sequenced 2,132 Icelandic families and discovered recombination is far more complex than realized. The dramatic chromosome swaps Morgan studied are just part of the picture. **Non-cross-overs** (gene conversion)—small DNA patches copied from one chromosome to another—are far more common and shape diversity in ways we're only beginning to understand.
 
 This chapter lives at the intersection of these perspectives: how genes are physically linked, how recombination shuffles them, how variation distributes across populations, and how we encode all this as data.
 
@@ -142,7 +142,7 @@ Context will clarify these as you read.
 
 ## Let's Begin
 
-Morgan spent years breeding flies in cramped bottles, discovering that genes have locations and that recombination measures their distance. Today, you can download VCF files with frequencies from 141,456 people and recombination maps from 5,000 Icelandic families. The scale is unimaginable compared to Morgan's work.
+Morgan spent years breeding flies in cramped bottles, discovering that genes have locations and that recombination measures their distance. Today, you can download VCF files with frequencies from 141,456 people and recombination maps from 2,132 Icelandic families. The scale is unimaginable compared to Morgan's work.
 
 But you're studying the same thing: how genetic material is organized, transmitted, and varied. The tools have changed from flies to files, from pedigrees to populations, from phenotypes to sequences.
 

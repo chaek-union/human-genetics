@@ -53,7 +53,7 @@ Here's a concrete example:
 chr1  1234567  rs12345  A  T  99.0  PASS  AC=3;AN=6;AF=0.5  GT:DP  0/1:32
 ```
 
-This says: On chromosome 1 at position 1,234,567, the reference genome has an A, but we've found a T variant (rs12345). We're very confident (quality 99). It passed filters. There are 3 alternate alleles out of 6 total alleles (50% frequency). The sample shown has genotype 0/1 (heterozygous) with 32 reads covering this site.
+This says: On chromosome 1 at position 1,234,567, the reference genome has an A, but we've found a T variant (rs12345). We're very confident (quality 99). It passed filters. There are 3 alternate alleles out of 6 total alleles (50% frequency), counted across three people. Only one person's sample column is shown here. That person has genotype 0/1 (heterozygous) with 32 reads covering this site.
 
 ---
 
@@ -88,7 +88,7 @@ After the INFO field comes FORMAT, which defines what information appears for ea
 | `1/1` | Homozygous alternate | Unphased | Both alleles carry the variant |
 | ``./.`` | Missing | Unphased | The genotype couldn't be determined, usually because sequencing coverage was too low or read quality was poor |
 
-You can use `0|1` for heterozygous variants or `0|0`, `1/1` for homozygous genotypes but it has another:
+You may also see genotypes written with a pipe, such as `0|1`, `0|0`, or `1|1`. The separator tells you about phasing:
 - **/** (slash) = unphased genotypes. We know which alleles are present but not which came from mom vs. dad
 - **|** (pipe) = phased genotypes. We know which allele came from which parent (or at least which alleles are on the same chromosome)
 
@@ -176,17 +176,19 @@ Most of those genotypes are 0/0—homozygous reference. For rare variants (which
 | Feature | Dense VCF | Sparse VCF |
 |---------|-----------|------------|
 | **Storage approach** | Stores every genotype for every sample at every site | Stores only non-reference genotypes (0/1, 1/1, etc.) |
-| **0/0 genotypes** | Explicitly written | Omitted (inferred) |
+| **0/0 genotypes** | Explicitly written | Omitted (read as 0/0 only if missing genotypes are marked separately) |
 | **File size** | Very large, grows superlinearly with sample count | Much smaller, more efficient storage |
 | **Best for** | Small projects (tens to hundreds of samples) | Large-scale projects (thousands to millions of samples) |
-| **Population statistics** | Stored in INFO field | Stored in INFO field (no loss of information) |
+| **Population statistics** | Stored in INFO field | Stored in INFO field |
 | **Example** | 500,000 samples with rare variant = 500,000 genotype entries | 500,000 samples with rare variant = ~10-100 genotype entries |
 | **Redundancy** | High (most entries are 0/0 for rare variants) | Low (only variant carriers recorded) |
 | **Computational feasibility** | Impractical at biobank scale | Enables large-scale genomics |
 
-Sparse formats drastically reduce file size. A variant present in 10 people out of 500,000 only needs 10 genotype entries instead of 500,000. Population statistics (AC, AN, AF) are still stored in the INFO field, so you don't lose information—you just avoid redundancy.
+Sparse formats drastically reduce file size. A variant present in 10 people out of 500,000 only needs 10 genotype entries instead of 500,000. Population statistics (AC, AN, AF) are still stored in the INFO field, so the summary for each site is kept.
 
-Modern biobanks use sparse formats. GATK has gVCF (genomic VCF) that stores both variant and non-variant sites for each individual, which can then be combined into a sparse multi-sample VCF. BCFtools has sparse VCF options. These formats make large-scale genomics computationally feasible.
+But there is a catch. If a file simply leaves out both 0/0 and ./., you can't tell a person who matches the reference from a person with no data, and the read depth of the 0/0 samples is gone too. Practical sparse formats solve this with **reference blocks**. Each block records a stretch where a person was covered and matched the reference, along with the depth and quality ([Poterba et al. 2024, Bioinformatics](https://doi.org/10.1093/bioinformatics/btae746)).
+
+Reference blocks come from the gVCF (genomic VCF). GATK's HaplotypeCaller can write one gVCF per person, which stores variant sites and blocks of non-variant sites. The gVCFs are then combined and passed to [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java), which outputs a jointly genotyped VCF. That final file is an ordinary dense VCF. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) can also write and merge gVCF blocks. For large cohorts, sparse storage comes from formats such as spVCF and Hail's VDS. gnomAD v3, for example, was stored in a [sparse Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). These formats make large-scale genomics computationally feasible.
 
 ---
 
