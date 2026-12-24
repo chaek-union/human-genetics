@@ -143,7 +143,7 @@ This standardization accelerated disease gene discovery. Before the HGP, finding
 
 ### Technological Revolution
 
-The HGP drove massive improvements in sequencing technology. In 1990, sequencing a single human genome would have cost billions of dollars. By 2003, the cost had dropped to about $300 million. Today, thanks to technologies developed after the HGP, sequencing a genome costs less than $1,000 and takes just hours.
+The HGP drove massive improvements in sequencing technology. In 1990, sequencing a single human genome would have cost billions of dollars. The draft sequence announced in 2000 cost about $300 million, and by 2003, producing a second human genome would have cost about $50 million. Today, thanks to technologies developed after the HGP, sequencing a genome costs less than $1,000 and takes just hours.
 
 This cost reduction, far outpacing Moore's Law (which describes the exponential improvement in computer chips), made genomics practical not just for research but also for clinical medicine. Genome sequencing is now used to diagnose rare genetic diseases, guide cancer treatment, and predict drug responses.
 
@@ -168,13 +168,13 @@ Despite its achievements, the HGP left significant gaps. About 8% of the genome 
 
 These regions aren't genetic "junk." Centromeres are essential for cell division. Variations in ribosomal DNA copy number may affect protein synthesis and health. Segmental duplications are hotspots for genetic variation and disease-causing mutations.
 
-The HGP's sequencing technology - which relied on reading short DNA fragments - couldn't reliably distinguish between nearly identical repeats. It's like trying to assemble a book where several pages are identical—you know those pages exist, but you can't tell where each one goes.
+The HGP's sequencing technology - Sanger sequencing, which read DNA only several hundred bases at a time - couldn't reliably distinguish between nearly identical repeats. It's like trying to assemble a book where several pages are identical—you know those pages exist, but you can't tell where each one goes.
 
 These limitations were addressed two decades later by the Telomere-to-Telomere project, which used long-read sequencing and the CHM13 cell line to finally complete these challenging regions, producing the first truly gapless human genome in 2022.
 
 ![Figure 4. What the HGP Left Unfinished - and Why It Mattered](../assets/figures/chapter1_figure4_v2.png)
 
-**Figure 4. What the HGP Left Unfinished - and Why It Mattered.** Despite its achievements, the HGP left approximately 8% (~240 Mb) of the human genome unsequenced or poorly assembled. (a) Coordinate-locked comparison of acrocentric chromosome 22 between HGP (2003, top) and T2T-CHM13 (2022, bottom) showing the four major repetitive gap classes—telomeres, rDNA arrays, the centromere, and segmental duplications—alongside genome-wide completion (~92% assembled vs 100%). (b) Resolution of a centromeric tandem repeat array: short reads from the HGP era anchor only in unique flanking regions and leave an unassembled gap across identical repeat units, whereas long reads from the T2T era bridge continuously from unique flank A to unique flank B. These previously missing regions are not "junk" - they play essential roles in cell division, genome stability, and genetic variation.
+**Figure 4. What the HGP Left Unfinished - and Why It Mattered.** Despite its achievements, the HGP left approximately 8% (~240 Mb) of the human genome unsequenced or poorly assembled. (a) Coordinate-locked comparison of acrocentric chromosome 22 between HGP (2003, top) and T2T-CHM13 (2022, bottom) showing the four major repetitive gap classes—telomeres, rDNA arrays, the centromere, and segmental duplications—alongside genome-wide completion (~92% assembled vs 100%). (b) Resolution of a centromeric tandem repeat array: reads from the HGP era, only several hundred bases long, anchor only in unique flanking regions and leave an unassembled gap across identical repeat units, whereas long reads from the T2T era bridge continuously from unique flank A to unique flank B. These previously missing regions are not "junk" - they play essential roles in cell division, genome stability, and genetic variation.
 
 ---
 
@@ -199,6 +199,7 @@ The HGP asked: What does our genome say? The projects that followed - like T2T-C
 | 1999 | First complete human chromosome sequenced (chromosome 22) |
 | 2000 | Draft genome announced by both public HGP and private Celera Genomics (~90% coverage) |
 | 2001 | Draft sequences published in *Nature* and *Science* |
-| 2003 | "Finished" sequence released: 99% of gene-containing regions sequenced with <1/100,000 error rate; ~20,000-25,000 genes identified |
+| 2003 | "Finished" sequence released: 99% of gene-containing regions sequenced with <1/100,000 error rate |
+| 2004 | Paper on the finished sequence estimates only 20,000-25,000 protein-coding genes |
 | 2003-2013 | Reference genome refined (GRCh37/hg19, then GRCh38/hg38), but ~8% gaps remain |
 | 2022 | T2T-CHM13 completes the remaining gaps, producing first truly gapless human genome |

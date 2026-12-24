@@ -24,13 +24,13 @@ The CHM13 cell line comes from a rare biological phenomenon called a **complete 
 
 ![Figure 3-2: Normal Fertilization vs Complete Hydatidiform Mole](../assets/figures/figure3-2_v2.png)
 
-**Figure 3-2: Normal Fertilization vs Complete Hydatidiform Mole**. *(a) Normal fertilization unites 23 maternal chromosomes from the egg with 23 paternal chromosomes from the sperm, forming a diploid heterozygous zygote (2n = 46, ~4-5 million heterozygous variants). (b) In complete hydatidiform mole formation, a sperm carrying 23 paternal chromosomes (23,X) fertilizes an empty egg lacking maternal DNA; endoreduplication then duplicates the paternal set (23 to 46), producing the diploid but homozygous CHM13 (46,XX) cell line (<0.01% heterozygosity). Three representative chromosomes of the 23 haploid chromosomes are shown per set.*
+**Figure 3-2: Normal Fertilization vs Complete Hydatidiform Mole**. *(a) Normal fertilization unites 23 maternal chromosomes from the egg with 23 paternal chromosomes from the sperm, forming a diploid heterozygous zygote (2n = 46, about 3 million heterozygous variants). (b) In complete hydatidiform mole formation, a sperm carrying 23 paternal chromosomes (23,X) fertilizes an empty egg lacking maternal DNA; endoreduplication then duplicates the paternal set (23 to 46), producing the diploid but homozygous CHM13 (46,XX) cell line (<0.01% heterozygosity). Three representative chromosomes of the 23 haploid chromosomes are shown per set.*
 
 ### Normal Fertilization
 
 When a sperm fertilizes an egg, the resulting cell - the zygote - has 46 chromosomes: 23 from the mother (in the egg) and 23 from the father (in the sperm). Each chromosome from mom pairs with the corresponding chromosome from dad (chromosome 1 from mom with chromosome 1 from dad, and so on). This creates a **diploid** genome with two versions of every chromosome.
 
-Because mom and dad have different genetic variants, these chromosome pairs aren't identical. You might inherit brown-eye variants from dad and blue-eye variants from mom. At the DNA sequence level, humans typically differ at about **1 in every 1,000 base pairs** (0.1% of the genome), which translates to approximately **4-5 million heterozygous variants** between any two chromosome copies in a diploid genome. This genetic diversity is normal and healthy - it's why siblings look similar but not identical.
+Because mom and dad have different genetic variants, these chromosome pairs aren't identical. You might inherit brown-eye variants from dad and blue-eye variants from mom. At the DNA sequence level, humans typically differ at about **1 in every 1,000 base pairs** (0.1% of the genome), which translates to approximately **3 million heterozygous variants** between the two chromosome sets in a diploid genome. This genetic diversity is normal and healthy - it's why siblings look similar but not identical.
 
 ### What Happens in a Complete Hydatidiform Mole
 
@@ -48,7 +48,7 @@ The animation below follows one stretch of chromosome 15 through both events. In
 
 </iframe>
 
-In most cases, complete hydatidiform moles have a **46,XX karyotype** because the duplicated sperm either carried an X chromosome that replicated, or two sperm (both carrying X) fertilized the empty egg and fused. Complete moles with 46,XY karyotypes are extremely rare because YY combinations are not viable - humans need at least one X chromosome to survive.
+In most cases, complete hydatidiform moles have a **46,XX karyotype** because a single sperm carrying an X chromosome duplicated its DNA. If the sperm carries a Y instead, duplication gives YY, which is presumed not to be viable - human cells need at least one X chromosome to survive. About 10% of complete moles have a 46,XY karyotype. These form when two sperm, one carrying X and one carrying Y, fertilize the same empty egg, so their two chromosome sets are not identical.
 
 CHM13 has a **46,XX karyotype**, with all chromosomes derived from a single father's genome.
 
@@ -58,12 +58,12 @@ This creates what geneticists call a **functionally haploid** genome. Let's clar
 
 ![Figure 3-3: Functionally Haploid Explained](../assets/figures/figure3-3_v2.png)
 
-**Figure 3-3: Functionally Haploid Explained**. *Comparison of chromosome complement, heterozygosity, and assembly complexity across (a) true haploid gametes (23 chromosomes, 0 heterozygous variants, 1 haplotype), (b) normal diploid human cells (46 chromosomes with differing maternal and paternal copies, ~4-5 million variants or ~0.1%, 2 diverging haplotypes), and (c) functionally haploid CHM13 (46,XX; 46 chromosomes consisting of two nearly identical duplicated paternal copies with only a few thousand heterozygous variants or <0.01%, a >99.99% reduction, collapsing to 1 effective haplotype for assembly).*
+**Figure 3-3: Functionally Haploid Explained**. *Comparison of chromosome complement, heterozygosity, and assembly complexity across (a) true haploid gametes (23 chromosomes, 0 heterozygous variants, 1 haplotype), (b) normal diploid human cells (46 chromosomes with differing maternal and paternal copies, about 3 million variants or ~0.1%, 2 diverging haplotypes), and (c) functionally haploid CHM13 (46,XX; 46 chromosomes consisting of two nearly identical duplicated paternal copies with only a few thousand heterozygous variants or <0.01%, a reduction of about 99.9%, collapsing to 1 effective haplotype for assembly).*
 
 | Term | Number of Chromosomes | Are They Identical? | Heterozygous Variants | Example |
 |------|----------------------|---------------------|----------------------|---------|
 | **True Haploid** | 23 (one copy of each) | N/A (only one copy) | 0 (no pairs to compare) | Sperm, Egg |
-| **Diploid (Normal)** | 46 (two copies of each) | **No** (maternal ≠ paternal) | ~4-5 million | You, Me, Most People |
+| **Diploid (Normal)** | 46 (two copies of each) | **No** (maternal ≠ paternal) | ~3 million | You, Me, Most People |
 | **Functionally Haploid (CHM13)** | 46 (two copies of each) | **Yes** (both from duplicated paternal DNA) | ~Few thousand (<0.01%) | CHM13 |
 
 **"Functionally haploid"** means that even though there are two copies of each chromosome (making it diploid in chromosome number), both copies are nearly identical - so it behaves like a haploid genome for sequencing purposes. There are almost no heterozygous variants to complicate assembly.
@@ -77,14 +77,14 @@ It's important to note that CHM13 is not *perfectly* homozygous - no biological 
 
 These likely arose from:
 - Rare errors during the endoreduplication process that created the mole
-- Somatic mutations that occurred as the cell line was cultured over decades
+- Somatic mutations that occurred as the cell line was cultured
 
 However, these variants represent **less than 0.01% of the genome**. For comparison:
-- Normal diploid genome: ~4-5 million heterozygous variants
+- Normal diploid genome: ~3 million heterozygous variants
 - CHM13: ~few thousand heterozygous variants
-- **Reduction in heterozygosity: >99.99%**
+- **Reduction in heterozygosity: about 99.9%**
 
-So while CHM13 isn't perfectly homozygous, it's close enough - the assembly is simplified by more than 99.99% compared to a typical diploid genome, which was exactly what the T2T project needed to resolve repetitive regions.
+So while CHM13 isn't perfectly homozygous, it's close enough - it has about 99.9% fewer heterozygous variants than a typical diploid genome, which was exactly what the T2T project needed to resolve repetitive regions.
 
 ![Miga et al. 2020, Nature - Extended Data Figure 1](../assets/figures/Miga2020-Nature-ExtFig1.png)
 
@@ -153,7 +153,7 @@ Importantly, approximately **85-95% of cancer cells reactivate telomerase**, all
 The CHM13 cells were genetically modified to express **human telomerase reverse transcriptase (hTERT)**, the key catalytic component of telomerase. This modification was done by introducing the *TERT* gene into the cells using a viral vector, causing the cells to produce telomerase continuously.
 
 
-This modification makes the cells **immortal** - they can divide indefinitely while maintaining stable telomeres and consistent DNA. Critically, **the hTERT modification only affects telomere maintenance**; it doesn't change the sequence of the 24 chromosomes (22 autosomes + X + X) that the T2T project was trying to sequence.
+This modification makes the cells **immortal** - they can divide indefinitely while maintaining stable telomeres and consistent DNA. Critically, **the hTERT modification only affects telomere maintenance**; it doesn't change the sequence of the 23 different chromosomes (22 autosomes + X) that the T2T project was trying to sequence.
 
 The animation below follows the end of one chromosome. Each time the DNA is copied, the last stretch of the new strand cannot be filled in, and after about 50 divisions the cell stops. In a cell with hTERT, telomerase uses its RNA template to add bases to the end, so the telomere keeps its length and the cell goes on dividing.
 
@@ -169,7 +169,7 @@ For the T2T project, this meant:
 - The cells remain **genetically stable** through many passages
 - The DNA sequenced at the beginning of the project matches the DNA sequenced years later
 
-The original CHM13 cell line was developed in 1993 from a complete hydatidiform mole and has been used in genomics research for decades. The hTERT modification was added later to ensure long-term availability for research projects like T2T.
+The CHM13 cells were first cultured in the early 2000s from a complete hydatidiform mole. They were then immortalized with hTERT, which later made the line available for research projects like T2T.
 
 ---
 
@@ -215,7 +215,7 @@ The CHM13 genome doesn't represent all of humanity - it comes from a single sour
 **Figure 3-6: Genetic Ancestry Analysis of CHM13**. *Admixture analysis reveals the genetic ancestry composition of the CHM13 cell line. The analysis shows CHM13 has predominantly European ancestry, with smaller contributions from other ancestral populations. This ancestry information is important for understanding potential biases in using CHM13 as a reference genome and for comparative genomic studies across diverse human populations. Source: Miga, K.H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. Nature, 585, 79-84. https://doi.org/10.1038/s41586-020-2547-7. License: CC-BY 4.0.*
 
 The analysis revealed:
-- **Primarily European ancestry** (approximately 70-80% of the genome)
+- **Primarily European ancestry** (the majority of the genome)
 - **Small amounts of admixture**: Possible South Asian, East Asian, or Native American ancestry
 - **Traces of Neanderthal DNA**: Like most non-African modern humans, CHM13 carries approximately **1-2% Neanderthal DNA**, inherited from interbreeding that occurred roughly 50,000-60,000 years ago
 
@@ -248,13 +248,13 @@ You might wonder: if complete hydatidiform moles create homozygous genomes, why 
 Several factors made CHM13 the ideal choice:
 
 ### 1. Availability and Characterization
-CHM13 was already well-characterized and available to researchers. It had been used in previous genomics studies since the 1990s, including:
+CHM13 was already well-characterized and available to researchers. It had been used in previous genomics studies, including:
 - Segmental duplication analysis
-- As a benchmark genome for variant calling (part of the Genome in a Bottle consortium)
+- As a benchmark for variant calling, combined with a second mole cell line (CHM1) to imitate a diploid genome
 - Validating assembly methods
 
 ### 2. Karyotype Stability
-Unlike some cell lines that accumulate chromosomal abnormalities in culture, CHM13 maintained a **stable, normal 46,XX karyotype** through many passages over decades. This stability is unusual and valuable.
+Unlike some cell lines that accumulate chromosomal abnormalities in culture, CHM13 maintained a **stable, normal 46,XX karyotype**. This stability is unusual and valuable.
 
 ### 3. Favorable Karyotype (46,XX)
 Having two X chromosomes (rather than XY) meant the project could immediately work on completing the X chromosome, which:
@@ -277,7 +277,7 @@ CHM13 cells produce **high-quality, high-molecular-weight DNA** suitable for:
 ### 6. Community Support
 By 2017, when the T2T project began seriously, CHM13 was already:
 - Used by multiple research groups
-- Part of the Genome in a Bottle reference materials
+- Used to patch gaps in the human reference genome
 - Well-documented with shared protocols
 
 Other CHM cell lines exist, but CHM13 had the right combination of properties, existing characterization, stability, and research community support to serve as the foundation for the T2T project.
@@ -291,18 +291,18 @@ Let's bring all these pieces together. The T2T Consortium needed to sequence reg
 The **CHM13hTERT cell line** solved this problem through three key features:
 
 ### 1. Functionally Haploid Genome
-Both chromosome copies are nearly identical (duplicated paternal DNA), eliminating >99.99% of heterozygous variants that confuse assembly algorithms in repetitive regions. This single feature enabled assembly of:
-- All 24 centromeres completely (ranging from 366 kb to several Mb)
+Both chromosome copies are nearly identical (duplicated paternal DNA), eliminating about 99.9% of the heterozygous variants that confuse assembly algorithms in repetitive regions. This single feature enabled assembly of:
+- All 23 centromeres completely (active arrays from about 340 kb to 4.8 Mb)
 - Short arms of acrocentric chromosomes (66.1 Mb total)
 - Complex segmental duplications (6.61% of genome vs 5.00% in GRCh38)
 - Y chromosome heterochromatin (>30 Mb, added from HG002 in v2.0)
 
-The few thousand remaining heterozygous variants (~0.01% of genome) were manageable compared to the 4-5 million variants in a normal diploid genome.
+The few thousand remaining heterozygous variants (<0.01% of genome) were manageable compared to the ~3 million variants in a normal diploid genome.
 
 ### 2. Immortalized Cells
 The hTERT modification allows unlimited cell division, providing a consistent, stable supply of DNA for extensive sequencing. The T2T project required enormous amounts of high-quality DNA:
 - **30× PacBio HiFi sequencing** (~20 kb reads, high accuracy)
-- **50× Oxford Nanopore ultra-long-read sequencing** (>100 kb reads, up to 1+ Mb)
+- **120× Oxford Nanopore ultra-long-read sequencing** (>100 kb reads, up to 1+ Mb)
 - **100× Illumina short-read sequencing** (for polishing)
 - **Additional data**: Hi-C (chromatin conformation), Bionano optical mapping (physical map), Strand-seq (detecting inversions)
 
@@ -332,16 +332,16 @@ The table below summarizes how CHM13's functionally haploid genome compares to t
 |-------------|----------------------------------|------------------------------|
 | **Source** | One complete hydatidiform mole (duplicated paternal DNA) | Multiple individuals, BAC clones from different donors |
 | **Chromosome Copies** | Two nearly identical copies from duplicated paternal DNA | Mosaic of sequences from multiple individuals; represents different haplotypes |
-| **Heterozygous Variants** | ~Few thousand (<0.01% of genome) | ~4-5 million per individual; structural differences between BAC clone donors |
+| **Heterozygous Variants** | ~Few thousand (<0.01% of genome) | ~3 million per individual; structural differences between BAC clone donors |
 | **Assembly Complexity** | Simple - minimal ambiguity in repetitive regions | Complex - heterozygous variants and structural differences create ambiguity, especially in repeats |
 | **Gaps in Assembly** | **Zero gaps** - complete 3.055 billion bp coverage (with Y from HG002 in v2.0) | ~151 million bp of unknown sequence (N-bases), mostly in repetitive regions |
-| **Centromeres** | Fully assembled - all 24 centromeres complete, base-to-base | Largely absent or represented by small consensus sequences (~few kb placeholders) |
+| **Centromeres** | Fully assembled - all 23 centromeres complete, base-to-base (plus Y from HG002 in v2.0) | Largely absent or represented by small consensus sequences (~few kb placeholders) |
 | **Segmental Duplications** | 6.61% of genome (201.93 Mb) accurately assembled | 5.00% - many regions collapsed, incorrectly assembled, or missing |
 | **Acrocentric Short Arms** | Complete - 66.1 Mb including all rDNA arrays | Almost entirely absent - represented as gaps |
 | **Y Chromosome** | Complete in v2.0 from HG002 (62.46 Mb, no gaps) | >50% missing in GRCh38-Y (represented as one 30+ Mb gap) |
-| **Accuracy** | 99.99% (1 error per 10 million bases) in unique regions; ~99.3% in largest satellite arrays | Very high in non-repetitive regions; undefined/not measurable in gaps |
+| **Accuracy** | 99.99999% (about 1 error per 10 million bases); possible issues flagged in 0.3% of the assembly | Very high in non-repetitive regions; undefined/not measurable in gaps |
 | **Technology** | Long-read sequencing (PacBio HiFi, ONT ultra-long) + polishing | BAC cloning + Sanger sequencing (technology of early 2000s) |
-| **Assembly Approach** | String graphs, marker-assisted polishing, ultra-long reads | Clone-by-clone BAC sequencing, short-read overlap assembly |
+| **Assembly Approach** | String graphs, marker-assisted polishing, ultra-long reads | Clone-by-clone BAC sequencing, assembly of overlapping Sanger reads |
 | **Strengths** | - Complete structural template<br>- Enables studies of centromeres, satellites, and complex repeats<br>- No reference gaps<br>- High accuracy even in difficult regions | - Represents some genetic diversity (though limited)<br>- Historical milestone<br>- Mosaic includes some variant information<br>- Well-validated in non-repetitive regions |
 | **Limitations** | - Single genome source (one duplicated paternal genome)<br>- Doesn't capture population diversity<br>- No heterozygosity information<br>- Chimeric (X from CHM13, Y from HG002) | - Incomplete in repetitive regions<br>- Mosaic of different individuals<br>- Reference bias toward source populations<br>- Major gaps in functionally important regions |
 | **Best Use Cases** | - Structural reference for complete genomic architecture<br>- Centromere and satellite DNA studies<br>- Complete gene annotations<br>- Understanding complex repeat organization | - Standard variant calling in non-repetitive regions<br>- Clinical diagnostics (with known limitations)<br>- Many established bioinformatics workflows |

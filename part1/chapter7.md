@@ -39,7 +39,7 @@ Three major tools automate variant annotation. Each has distinct strengths:
 
 | Tool | Primary Strength | Best Used For | Output Example |
 |------|-----------------|---------------|----------------|
-| **VEP** (Ensembl) | Comprehensive location mapping, regulatory regions | Whole-genome analysis including non-coding regions | "CFTR exon 11, stop-gain, p.Gly542*" |
+| **VEP** (Ensembl) | Comprehensive location mapping, regulatory regions | Whole-genome analysis including non-coding regions | "CFTR exon 12, stop-gain, p.Gly542*" |
 | **ANNOVAR** | Multi-database integration, flexible filtering | Prioritizing variants from large datasets | Adds gnomAD frequencies, conservation scores, disease links |
 | **SnpEff** | Automatic impact classification | Quick screening for disease-causing variants | HIGH (stop-gain), MODERATE (missense), LOW (synonymous) |
 
@@ -65,16 +65,16 @@ Variant databases form a hierarchical information structure: known variants → 
 
 ### Tier 2: gnomAD (Population Reference)
 
-**What it is:** High-quality sequencing data from 140,000+ individuals across diverse populations.
+**What it is:** High-quality sequencing data from about 807,000 individuals (version 4) across diverse populations.
 
 **Key features:**
 - Provides **allele frequencies** by population
 - Question answered: "How common is this variant?"
-- Critical logic: Common variants (>1%) can't cause severe childhood diseases
+- Critical logic: Common variants (>1%) can't cause rare, severe dominant diseases. Recessive diseases are an exception because carriers stay healthy: *CFTR* F508del, the most common cause of cystic fibrosis, has a frequency of about 1.5% in Europeans
 
 **Example:** A novel variant in a developmental disorder patient:
-- In gnomAD at 1% → probably not the cause (too common)
-- Absent from all 140,000+ individuals → suspicious, investigate further
+- In gnomAD at 1% → probably not the cause if the disorder is dominant (too common)
+- Absent from all 807,000 individuals → suspicious, investigate further
 
 **Why diversity matters:** What's common in one population may be rare in another. Population-specific data prevents misclassification.
 
@@ -110,7 +110,7 @@ Variants are classified on a five-tier scale: **Pathogenic** (causes disease) �
 
 The animation shows a real case from ClinVar, *SCN1A* p.Ala104Asp. In 2018 a laboratory classified it as a VUS: nobody in the population data carried it, prediction tools disagreed, and no patient with it had been described. In 2020 a hospital in Argentina reported the variant in a child with Dravet syndrome ([Juanes et al. 2020](https://doi.org/10.1016/j.yebeh.2020.107322)). It was de novo, meaning that neither parent carried it. The laboratory reviewed the evidence again in 2021 and changed the classification to Pathogenic. The variant itself never changed. Only the evidence about it did.
 
-![Figure 7-2. The three-tier variant database system. dbSNP (>1.1 billion cataloged variants, e.g. rs429358) asks whether a variant has been seen before, gnomAD (140,000+ individuals) provides population allele frequencies, and ClinVar provides evidence-based five-tier clinical classifications.](../assets/figures/chapter7_fig2_v2.png)
+![Figure 7-2. The three-tier variant database system. dbSNP (>1.1 billion cataloged variants, e.g. rs429358) asks whether a variant has been seen before, gnomAD (140,000+ individuals in version 2, about 807,000 in version 4) provides population allele frequencies, and ClinVar provides evidence-based five-tier clinical classifications.](../assets/figures/chapter7_fig2_v2.png)
 
 ## Predicting Variant Pathogenicity
 
@@ -134,7 +134,7 @@ Before annotating variants, we need a map of the genome showing where genes, exo
 
 | Feature | GENCODE | RefSeq |
 |---------|---------|--------|
-| **Coverage** | Comprehensive: ~45,000 genes (coding + non-coding) | Conservative: ~20,000 protein-coding genes |
+| **Coverage** | Comprehensive: ~63,000 genes (coding + non-coding RNA) | Conservative: ~20,000 protein-coding genes |
 | **Curation** | Manual + automated | Primarily manual |
 | **Identifiers** | ENSG/ENST | NM_/NP_ |
 | **Best for** | Research, non-coding RNA studies | Clinical diagnostics |
@@ -173,7 +173,7 @@ Biobanks are large collections of DNA samples linked to detailed health informat
 5. **Prediction** (CADD, REVEL, AlphaMissense) → SCN1A variant identified:
    - CADD: 32 (top 0.1%)
    - REVEL: 0.89 (pathogenic)
-   - gnomAD: Not in 140,000+ people
+   - gnomAD: Absent
    - De novo (new mutation, not inherited)
 6. **DIAGNOSIS**: Dravet syndrome
 

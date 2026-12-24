@@ -97,14 +97,14 @@ The animation below follows DNA pieces from one stretch of the *DHODH* gene thro
 
 ### The Historic Success: Miller Syndrome (2010)
 
-WES made its breakthrough in 2010 with a paper that became a model for the approach. Researchers were studying four siblings with **Miller syndrome** a rare developmental disorder causing facial abnormalities. Traditional gene-hunting methods had failed.
+WES made its breakthrough in 2010 with a paper that became a model for the approach. Researchers were studying four people with **Miller syndrome**, two siblings and two unrelated patients. It is a rare developmental disorder causing facial abnormalities. Traditional gene-hunting methods had failed.
 
 The strategy was simple but revolutionary:
-1. Sequence all exons in the four affected siblings
-2. Look for variants they share but their healthy parents don't have
-3. Focus on rare variants (not common polymorphisms)
+1. Sequence all exons in the four patients
+2. Focus on rare variants (not common polymorphisms)
+3. Look for a gene that carries two such variants in every patient, as expected for a recessive disease
 
-They found variants in a gene called **DHODH** that none of the healthy family members carried. DHODH had never been linked to any human disease before. This discovery took months instead of years and cost thousands instead of millions.
+Only one gene, **DHODH**, fit in all four patients. The healthy parents who were tested each carried one variant, which is why they did not have the disease. DHODH had never been linked to any human disease before. This discovery took months instead of years and cost thousands instead of millions.
 
 The animation below repeats the search with the published numbers. Each patient has thousands of genes with protein-changing variants, but only a few dozen genes carry two or more rare ones. The same gene must explain the disease in every patient, so each added patient removes candidates until only *DHODH* is left.
 
@@ -129,7 +129,7 @@ WES quickly became the first-line genetic test for diagnosing rare diseases, wit
 **When WES comes up short:**
 - No variant found in known disease genes
 - Patient's disease might be caused by non-coding variants
-- Structural variants might be involved (WES cannot detect large deletions, duplications, or rearrangements)
+- Structural variants might be involved (WES can find some deletions and duplications by comparing read depth with other samples, but it misses small ones and most rearrangements)
 - Coverage gaps in technically challenging exons
 
 ---
@@ -474,7 +474,7 @@ Initial variant calls contain false positives. Filtering removes artifacts based
 
 **Day 1-3:** DNA extraction and library preparation (WES includes exome capture)
 
-**Day 4-5:** Sequencing on NovaSeq 6000, generating ~80 million read pairs for WES
+**Day 4-5:** Sequencing on NovaSeq 6000, generating ~25-50 million read pairs (50-100 million reads) for WES
 
 **Day 6-7:** Bioinformatics QC, alignment, duplicate marking, variant calling and filtering
 

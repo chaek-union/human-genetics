@@ -8,7 +8,7 @@ Here's why a single reference is problematic:
 
 **The medication response problem**: Imagine a drug that works by binding to a specific protein. The gene for this protein has a common structural variant in East Asian populations a small insertion that slightly changes the protein's shape. If your reference genome doesn't include this variant, you might miss why the drug works differently in these patients.
 
-**The diagnosis problem**: A patient of African ancestry has a large deletion in a gene region. Is this a disease-causing mutation, or a normal variant common in their population? A single reference genome based on European ancestry can't tell you but a diverse pangenome can.
+**The diagnosis problem**: A patient of African ancestry has a large deletion in a gene region. Is this a disease-causing mutation, or a normal variant common in their population? A single reference genome built from only a few people can't tell you but a diverse pangenome can.
 
 The solution? Don't use just one reference genome. Use many.
 
@@ -40,10 +40,10 @@ The animation below builds a small pangenome graph from four sequences of the sa
 
 In 2023, the **Human Pangenome Reference Consortium (HPRC)** released the first draft human pangenome ([Liao et al. 2023, Nature](https://www.nature.com/articles/s41586-023-05896-x)). It includes complete, high-quality genome sequences from **47 individuals** carefully selected to represent global genetic diversity:
 
-- **African populations**: 51% (Yoruba, Gambian, Mende)
-- **American populations**: 34% (Puerto Rican, Peruvian, Colombian, Mexican)
-- **Asian populations**: 13% (Han Chinese, Japanese, Punjabi, Bengali)
-- **European populations**: 2% (British, Finnish, Iberian)
+- **African ancestry**: 51% (Gambian, African Caribbean, Mende, Yoruba, Esan, Maasai, African American)
+- **American populations**: 34% (Puerto Rican, Colombian, Peruvian)
+- **Asian populations**: 13% (Chinese, Vietnamese, Punjabi)
+- **European ancestry**: 2% (one Ashkenazi Jewish individual)
 
 Because humans are diploid (we have two copies of each chromosome one from each parent), these 47 individuals provide **94 haplotypes** 94 distinct chromosome sequences.
 
@@ -57,7 +57,7 @@ Because humans are diploid (we have two copies of each chromosome one from each 
 
 ![Figure 4-4. Types of Variation Revealed by Pangenome](../assets/figures/figure4-4_pangenome_variation_types_v2.png)
 
-**Figure 4-4. Types of Variation Revealed by Pangenome**. *The HPRC draft pangenome (94 haplotypes) improves detection across four major classes of human genetic variation: (a) single-nucleotide variants (SNPs; 34% fewer small-variant errors); (b) structural variants including insertions, deletions, and inversions (~90 Mb of new structural-variant sequence and a 104% improvement in SV detection); (c) gene copy number variation (1,115 variable gene duplications such as AMY1, shown with 2, 3, and 4 copies); and (d) population-specific sequences (shared blocks B1-B2 alongside group-specific blocks B3-B5). Structural variants (~90 Mb) and population-specific sequences together account for the ~119 Mb of sequence beyond GRCh38.*
+**Figure 4-4. Types of Variation Revealed by Pangenome**. *The HPRC draft pangenome (94 haplotypes) improves detection across four major classes of human genetic variation: (a) single-nucleotide variants (SNPs; 34% fewer small-variant errors); (b) structural variants including insertions, deletions, and inversions (~90 Mb of new structural-variant sequence and 104% more structural variants detected per haplotype); (c) gene copy number variation (1,115 variable gene duplications such as AMY1, shown with 2, 3, and 4 copies); and (d) population-specific sequences (shared blocks B1-B2 alongside group-specific blocks B3-B5). Structural variants account for ~90 Mb of the ~119 Mb of sequence beyond GRCh38.*
 
 ### 1. We Were Missing A Lot of DNA
 
@@ -76,7 +76,7 @@ One of the most important findings was the discovery of **1,115 gene duplication
 
 ![Liao et al. 2023, Nature - Figure 2b,c](../assets/figures/Liao2023-Nature-Figure2.png)
 
-**Figure 4-5. Gene Copy Number Variation in the Pangenome**. *(See panels b and c) Panel b shows most genes exist in 1-2 copies, but some genes have many more copies up to 20+ in some individuals. Panel c shows different populations display different patterns of gene duplication. Each bar represents one genome, colored by ancestry: AMR (American, red), AFR (African, blue), EAS (East Asian, teal), SAS (South Asian, purple), and CHM13 (pink). The number and diversity of duplicated genes varies across populations, revealing variation that was invisible in single reference genomes. Source: Liao, W.W. et al. (2023). A draft human pangenome reference. Nature, 617, 312-324. https://doi.org/10.1038/s41586-023-05896-x. License: CC-BY 4.0.*
+**Figure 4-5. Gene Copy Number Variation in the Pangenome**. *(See panels b and c) Panel b shows most genes exist in 1-2 copies, but some genes have many more copies up to 20+ in some individuals. Panel c shows different populations display different patterns of gene duplication. Each bar represents one genome, colored by ancestry: AMR (American, red), AFR (African, blue), EAS (East Asian, green), SAS (South Asian, purple), and CHM13 (orange). The number and diversity of duplicated genes varies across populations, revealing variation that was invisible in single reference genomes. Source: Liao, W.W. et al. (2023). A draft human pangenome reference. Nature, 617, 312-324. https://doi.org/10.1038/s41586-023-05896-x. License: CC-BY 4.0.*
 
 **Why does copy number matter?** Having more copies of a gene typically means more of its protein product gets made. This can affect:
 
@@ -103,7 +103,7 @@ These are important because:
 
 The pangenome dramatically improves structural variant detection:
 - **34% fewer errors** when identifying small variants (SNPs and small insertions/deletions)
-- **104% improvement** in detecting structural variants more than doubling accuracy
+- **104% more structural variants** detected per haplotype, about twice as many as with GRCh38 alone
 
 Why such improvement? When you compare someone's DNA to multiple references, you're more likely to find the right match. If someone has a structural variant common in their population, it's probably already in one of the 94 haplotypes.
 
@@ -125,8 +125,8 @@ Building high-quality genomes for 47 individuals required the same technologies 
 
 - **PacBio HiFi sequencing**: Long, accurate reads (~20 kb)
 - **Oxford Nanopore sequencing**: Ultra-long reads (>100 kb)
-- **Hi-C**: Maps how DNA folds in 3D space, helping separate maternal and paternal chromosomes
-- **Illumina sequencing**: Short, highly accurate reads for error correction
+- **Illumina sequencing of the parents**: Short, highly accurate reads that show which sequences came from the mother and which from the father
+- **Hi-C**: Maps how DNA folds in 3D space; used here to check that the two haplotypes were separated correctly
 
 ### The Challenge: Phasing
 
@@ -212,7 +212,7 @@ Let's see how genome references have evolved:
 
 | **Reference** | **Year** | **Coverage** | **Key Achievement** | **Main Limitation** |
 |---------------|----------|--------------|---------------------|---------------------|
-| **GRCh38** | 2013 | ~95% | Most widely used; established standard for clinical and research genomics | ~151 Mb of gaps; represents mosaic of mostly European individuals; reference bias in diverse populations |
+| **GRCh38** | 2013 | ~95% | Most widely used; established standard for clinical and research genomics | ~151 Mb of gaps; represents a mosaic of several individuals, with about 73% from one person of African American ancestry; reference bias in diverse populations |
 | **T2T-CHM13** | 2022 | 100% | First complete genome; no gaps; resolved all centromeres, telomeres, and rDNA arrays | Single genome source; doesn't capture human diversity |
 | **HPRC Pangenome (draft)** | 2023 | >99% per haplotype | 94 haplotypes from diverse populations; captures structural variants; reduces reference bias | Some gaps in most repetitive regions; 47 individuals (goal: 350) |
 | **HPRC Pangenome (future)** | ~2026-27 | >99% per haplotype | 700 haplotypes; comprehensive diversity; improved tools for clinical use | Most repetitive regions may remain challenging to compare |

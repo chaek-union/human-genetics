@@ -2,7 +2,7 @@
 
 When the Human Genome Project (HGP) announced its completion in 2003, it was celebrated as a historic milestone. Yet the "complete" human genome wasn't actually complete. About 8% of our genome remained unsequenced -- not because scientists didn't want to sequence it, but because the technology at the time simply couldn't handle certain regions.
 
-Early sequencing technologies read short fragments of DNA (around 100-200 base pairs), which worked well for most of the genome. But in highly repetitive regions -- where the same sequence appears over and over -- these short reads couldn't distinguish one repeat from another, like trying to place dozens of identical puzzle pieces without knowing where each belongs.
+The Sanger sequencing used by the HGP read fragments of several hundred base pairs, and the short-read machines that followed read only about 100-200 base pairs at a time. Both worked well for most of the genome. But in highly repetitive regions -- where the same sequence appears over and over -- these reads couldn't distinguish one repeat from another, like trying to place dozens of identical puzzle pieces without knowing where each belongs.
 
 The missing regions weren't random leftovers. They included some of the most functionally important parts of our chromosomes: **centromeres** (the central structures that help separate chromosomes during cell division), **telomeres** (the protective caps at chromosome ends), and **ribosomal DNA arrays** (genes that make the machinery for protein production). These gaps limited our understanding of chromosome stability, cell division, and even how genetic diseases develop.
 
@@ -30,7 +30,7 @@ The T2T Consortium combined several cutting-edge technologies:
 
 - **Oxford Nanopore ultra-long-read sequencing**: These reads can exceed 100,000 base pairs, allowing scientists to read through even longer repetitive regions in a single pass.
 
-- **Supporting methods**: Additional techniques like **Illumina short-read sequencing** (for error correction), **Hi-C** (which maps how DNA folds in 3D space), **Bionano optical mapping** (which creates a physical map of the genome), and **Strand-seq** (which tracks which DNA strands came from each parent) all helped ensure accuracy.
+- **Supporting methods**: Additional techniques like **Illumina short-read sequencing** (for correcting small errors in non-repetitive regions), **Hi-C** (which maps how DNA folds in 3D space), **Bionano optical mapping** (which creates a physical map of the genome), and **Strand-seq** (which reads only one DNA strand of each chromosome and so reveals segments assembled in the wrong orientation) all helped ensure accuracy.
 
 ### String Graphs: A Tool for Assembly
 
@@ -104,7 +104,7 @@ Longest gap in DXZ1: 42 kb
 
 **2. Anchor reads precisely**: These markers guided the correct placement of long reads during polishing, preventing the quality degradation that occurred with standard methods.
 
-**3. Iterative polishing**: Multiple rounds of polishing were performed with Nanopore, then PacBio, then Illumina data, each improving accuracy.
+**3. Iterative polishing**: Multiple rounds of polishing were performed with Nanopore, then PacBio, then Illumina data, each improving accuracy. The Illumina reads were too short to be placed by the markers, so they were used only in the unique regions.
 
 ![Figure 2-6: Marker-Assisted Polishing Improves Assembly Quality](../assets/figures/Miga2020-Nature-Figure1.png)
 
@@ -120,11 +120,11 @@ Longest gap in DXZ1: 42 kb
 
 ### Validating the X Centromere
 
-The 3.1 Mb DXZ1 centromeric array consists of approximately 1,408 copies of a ~2,057-bp "higher-order repeat" (HOR) unit. This canonical repeat is made of 12 divergent alpha satellite monomers (each ~171 bp) arranged in a specific order. The team validated this structure through multiple independent methods:
+The 3.1 Mb DXZ1 centromeric array consists of about 1,500 copies of a ~2,057-bp "higher-order repeat" (HOR) unit. This canonical repeat is made of 12 divergent alpha satellite monomers (each ~171 bp) arranged in a specific order. The team validated this structure through multiple independent methods:
 
 **Experimental validation:**
 - **Pulsed-field gel electrophoresis (PFGE)**: Confirmed array size of 2.87 Mb ± 0.16
-- **Droplet digital PCR (ddPCR)**: Counted 1,408 ± 41 copies of the 2,057-bp repeat unit
+- **Droplet digital PCR (ddPCR)**: Estimated 1,408 ± 41 copies of the 2,057-bp repeat unit, close to the number in the assembly
 - **Optical mapping**: Confirmed the restriction enzyme patterns matched predictions
 
 **Sequence-based validation:**
@@ -134,10 +134,9 @@ The 3.1 Mb DXZ1 centromeric array consists of approximately 1,408 copies of a ~2
 
 ![Figure 2-7: Complete Structure of the 3.1 Mb X Centromere](../assets/figures/Miga2020-Nature-Figure2.png)
 
-**Figure 2-7: Complete Structure of the 3.1 Mb X Centromere**. *The DXZ1 array consists of approximately 1,408 copies of a ~2-kb higher-order repeat unit. (a) Predicted restriction map showing the array structure. (b) Experimental PFGE Southern blots matching the in silico prediction. (c) ddPCR copy number estimates across multiple cell lines. (d) Catalogue of 33 structural variants identified within the array. Source: Miga, K.H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. Nature, 585, 79-84. https://doi.org/10.1038/s41586-020-2547-7. License: CC-BY 4.0.*
+**Figure 2-7: Complete Structure of the 3.1 Mb X Centromere**. *The DXZ1 array consists of about 1,500 copies of a ~2-kb higher-order repeat unit. (a) Predicted restriction map showing the array structure. (b) Experimental PFGE Southern blots matching the in silico prediction. (c) Array sizes estimated by ddPCR and PFGE in four cell lines. (d) Catalogue of the canonical unit (1,475 copies) and 33 structural variants identified within the array. Source: Miga, K.H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. Nature, 585, 79-84. https://doi.org/10.1038/s41586-020-2547-7. License: CC-BY 4.0.*
 
-The assembly catalogued **33 different structural variants** within the DXZ1 array, including:
-- 1,475 canonical 12-mer units (98% of all units)
+The assembly contains 1,475 canonical 12-mer units (98% of all units) and **33 structural variants** of that unit, including:
 - Various altered units (11-mers, 22-mers, 18-mers, etc.)
 - One 8.1-kb LINE/L1 insertion
 
@@ -161,12 +160,12 @@ The complete X chromosome assembly:
 The precisely anchored ultra-long reads enabled **chromosome-wide methylation mapping** at single-base resolution -- even across complex repeats that were previously invisible to methylation studies. This revealed several surprising patterns:
 
 - **Hypomethylation in PAR regions** (consistent with their escape from X-inactivation)
-- **A 93-kb hypomethylated region within the DXZ1 centromere** (chrX: 59,217,708-59,279,205) -- potentially marking the site where kinetochore proteins bind during cell division
+- **A hypomethylated region of about 60 kb within the DXZ1 centromere** (chrX: 59,217,708-59,279,205) -- potentially marking the site where kinetochore proteins bind during cell division
 - **Distinct methylation bands within the DXZ4 macrosatellite array** -- the repeat that partitions X chromosome topology into two large superdomains
 
 ![Figure 2-8: Methylation Patterns Across the Complete X Chromosome](../assets/figures/Miga2020-Nature-Figure3.png)
 
-**Figure 2-8: Methylation Patterns Across the Complete X Chromosome**. *Nanopore sequencing captured methylation patterns across the entire chromosome. (a) Hypomethylation in PAR1, with detailed view showing unmethylated bases (blue) and methylated bases (red). (b) A 93-kb hypomethylated region within the DXZ1 centromere. (c) The DXZ4 macrosatellite array showing a transition from methylated to unmethylated regions. Source: Miga, K.H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. Nature, 585, 79-84. https://doi.org/10.1038/s41586-020-2547-7. License: CC-BY 4.0.*
+**Figure 2-8: Methylation Patterns Across the Complete X Chromosome**. *Nanopore sequencing captured methylation patterns across the entire chromosome. (a) Hypomethylation in PAR1, with detailed view showing unmethylated bases (blue) and methylated bases (red). (b) A hypomethylated region of about 60 kb within the DXZ1 centromere; the enlarged view covers about 93 kb. (c) The DXZ4 macrosatellite array showing a transition from methylated to unmethylated regions. Source: Miga, K.H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. Nature, 585, 79-84. https://doi.org/10.1038/s41586-020-2547-7. License: CC-BY 4.0.*
 
 The hypomethylated centromeric region was particularly intriguing. To test whether this was unique to the X or a general centromeric feature, the team manually assembled the centromere of chromosome 8 (D8Z2, ~2.02 Mb) and found a **similar hypomethylated region**, suggesting this may be a conserved feature marking functional centromeres.
 
@@ -174,7 +173,7 @@ The hypomethylated centromeric region was particularly intriguing. To test wheth
 
 This 2020 achievement demonstrated that **completing an entire human chromosome was possible** and established the methods that would be used to complete all other chromosomes:
 
-1. **Ultra-long-read sequencing** can span even megabase-scale repeats
+1. **Ultra-long reads** (often >100 kb), overlapped by using rare variants in the repeat as signposts, can assemble even megabase-scale repeats
 2. **Marker-assisted polishing** is essential for accurate assembly of large tandem repeats
 3. **Multiple orthogonal validation methods** (PFGE, ddPCR, optical mapping, HiFi reads) ensure accuracy
 4. **Nanopore methylation calling** works even in highly repetitive regions
@@ -212,7 +211,7 @@ Centromere dysfunction leads to chromosome missegregation, resulting in **aneupl
 #### What Did T2T-CHM13 Reveal?
 
 T2T-CHM13 fully sequenced all centromeric regions, showing their complete structure for the first time. Each centromere has unique features:
-- Sizes range from ~366 kb (chromosome Y) to several megabases
+- Active arrays range from about 340 kb (chromosome 21) to 4.8 Mb (chromosome 18)
 - Different chromosomes use different alpha satellite variants
 - Some centromeres (like those on chromosomes 1, 5, and 19) share similar sequences, suggesting recent exchanges of DNA between them
 

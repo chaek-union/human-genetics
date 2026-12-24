@@ -2,21 +2,21 @@
 
 ## The Bottleneck of Sanger Sequencing
 
-When the Human Genome Project finished in 2003, it was an extraordinary achievement. But let's be honest about what it took: over a decade of work, contributions from sequencing centers around the world, and approximately $300 million. All of that effort produced one reference genome.
+When the Human Genome Project finished in 2003, it was an extraordinary achievement. But let's be honest about what it took: over a decade of work, contributions from sequencing centers around the world, and approximately $300 million for the draft sequence alone. All of that effort produced one reference genome.
 
 The method used was **Sanger sequencing**, developed in the 1970s by Frederick Sanger (who won his second Nobel Prize for it). Sanger sequencing is remarkably accurate error rates of less than 0.1% but it has a fundamental limitation: it reads one DNA fragment at a time.
 
 ![The bottleneck of Sanger sequencing](../assets/figures/ch5_fig1_v2.png)
 
-**Figure 5-1. The Bottleneck of Sanger Sequencing**. *(a) Sanger sequencing processes DNA fragments sequentially, one fragment per reaction (<0.1% error per read). (b) Scaling this serial workflow to a 3 billion bp human genome required >10 years and ~$300 million in the Human Genome Project (completed in 2003).*
+**Figure 5-1. The Bottleneck of Sanger Sequencing**. *(a) Sanger sequencing processes DNA fragments sequentially, one fragment per reaction (<0.1% error per read). (b) Scaling this serial workflow to a 3 billion bp human genome required >10 years in the Human Genome Project (completed in 2003), with ~$300 million spent on the draft sequence alone.*
 
 ![Sanger sequencing method](https://microbenotes.com/wp-content/uploads/2023/02/Sanger-Sequencing.jpg)
 
-**Figure 5-2. Sanger Sequencing Method**. *This diagram illustrates how Sanger sequencing works. Source: [Microbe Notes](https://microbenotes.com/illumina-sequencing/)*
+**Figure 5-2. Sanger Sequencing Method**. *This diagram illustrates how Sanger sequencing works. Source: [Microbe Notes](https://microbenotes.com/dna-sequencing/)*
 
 Imagine you're trying to transcribe a million books, but you can only read and copy one sentence at a time before moving to the next. That's what Sanger sequencing does. For the Human Genome Project, this meant reading 3 billion letters of DNA code one fragment at a time. Even with hundreds of sequencing machines running 24/7, it took years.
 
-After the HGP, it became clear that genomics couldn't progress at this pace. Scientists wanted to sequence not just one genome, but thousands comparing genomes from healthy and sick individuals, studying genetic variation across populations, identifying disease-causing mutations in patients. At $300 million and a decade per genome, this wasn't feasible.
+After the HGP, it became clear that genomics couldn't progress at this pace. Scientists wanted to sequence not just one genome, but thousands comparing genomes from healthy and sick individuals, studying genetic variation across populations, identifying disease-causing mutations in patients. Even in 2003, sequencing a second human genome would have cost about $50 million, so this wasn't feasible.
 
 The field needed a revolution: faster sequencing, cheaper sequencing, more sequencing. The answer came with **Next-Generation Sequencing (NGS)**.
 
@@ -28,11 +28,11 @@ The key innovation of NGS is simple but powerful: **parallelization**. Instead o
 
 ![Massive parallel sequencing concept](../assets/figures/ch5_fig3_v2.png)
 
-**Figure 5-3. The Core Innovation of NGS: Massive Parallelization**. *Comparison of (a) serial Sanger sequencing and (b) massively parallel next-generation sequencing (NGS). Processing millions of fragments simultaneously reduced human genome sequencing from >10 years and ~$300 million to ~$1,000 by 2014 (a 300,000-fold reduction) and $600–$1,000 in hours to days today.*
+**Figure 5-3. The Core Innovation of NGS: Massive Parallelization**. *Comparison of (a) serial Sanger sequencing and (b) massively parallel next-generation sequencing (NGS). Processing millions of fragments simultaneously reduced human genome sequencing from >10 years and ~$300 million (the HGP draft) to ~$1,000 by 2014 (a 300,000-fold reduction) and $600–$1,000 in hours to days today.*
 
 Let's return to our book transcription analogy. Instead of one person copying sentences sequentially, imagine you have a million people, each transcribing a different sentence at the same time. Suddenly, what took years can be done in days.
 
-That's NGS. By 2007, the first NGS platforms were commercially available, and by 2014, the cost of sequencing a human genome had dropped to around $1,000 a 300,000-fold reduction in just over a decade. Today, you can sequence a genome for about $600-$1,000 in a matter of hours or days.
+That's NGS. By 2007, the first NGS platforms were commercially available, and by 2014, the cost of sequencing a human genome had dropped to around $1,000 a 300,000-fold reduction from the HGP draft in just over a decade. Today, you can sequence a genome for about $600-$1,000 in a matter of hours or days.
 
 This dramatic cost reduction, which has outpaced even Moore's Law (the exponential improvement in computer technology), made genomics practical for large-scale research and clinical medicine.
 
@@ -116,7 +116,7 @@ Illumina sequencing uses a clever method called **sequencing by synthesis**. Her
 
 1. DNA fragments are attached to a flat surface called a **flow cell**, which contains millions of tiny spots
 2. Each fragment is amplified into a cluster of identical copies (imagine making thousands of photocopies of each fragment)
-3. The sequencing machine adds fluorescently labeled nucleotides one at a time. Each of the four bases (A, C, G, T) has a different colored fluorescent tag
+3. The sequencing machine adds all four fluorescently labeled nucleotides (A, C, G, T) together, each with a different colored tag. Every growing strand takes up just one, because the added base blocks the next
 4. A camera takes a picture after each addition, recording which color (and therefore which base) appeared at each spot
 5. The fluorescent tag is removed, and the process repeats for the next base
 
@@ -132,7 +132,7 @@ The animation below shows one cluster from the side and the whole surface from a
 
 ![Illumina Sequencing Principle](https://microbenotes.com/wp-content/uploads/2024/11/Illumina-Sequencing-Steps.jpeg)
 
-**Figure 5-6. Illumina Sequencing by Synthesis (SBS)**. *This diagram illustrates how Illumina sequencing works. (Top) DNA fragments are attached to a flow cell surface and amplified into clusters through bridge amplification. (Middle) During sequencing, fluorescently labeled nucleotides are added one at a time, and a camera captures the color signal from each cluster. (Bottom) The fluorescent tag is cleaved off, allowing the next nucleotide to be added. This cycle repeats to build up the complete sequence. Source: [Microbe Notes](https://microbenotes.com/illumina-sequencing/)*
+**Figure 5-6. Illumina Sequencing by Synthesis (SBS)**. *This diagram illustrates how Illumina sequencing works. (Top) DNA fragments are attached to a flow cell surface and amplified into clusters through bridge amplification. (Middle) During sequencing, all four fluorescently labeled nucleotides are added together, each strand takes up only one, and a camera captures the color signal from each cluster. (Bottom) The fluorescent tag is cleaved off, allowing the next nucleotide to be added. This cycle repeats to build up the complete sequence. Source: [Microbe Notes](https://microbenotes.com/illumina-sequencing/)*
 
 **Strengths:**
 - **High throughput**: Can generate hundreds of billions of bases per run
@@ -184,7 +184,7 @@ The animation below follows one circular molecule through ten passes. Each pass 
 - **No PCR amplification**: Sequences native DNA molecules, avoiding amplification biases
 
 **Limitations:**
-- **Higher cost**: About $500 per genome, more expensive than Illumina
+- **Higher cost**: In 2024, PacBio's list price was just under $500 per genome, compared with about $200 for the sequencing reagents on Illumina's largest instrument
 - **Lower throughput**: Can't sequence as many genomes simultaneously as Illumina
 - **More DNA required**: Library preparation typically needs more starting material
 
@@ -239,7 +239,7 @@ Nanopore excels in situations requiring rapid results, ultra-long reads, or fiel
 | **Platform** | **Read Length** | **Accuracy** | **Cost per Genome** | **Key Strength** | **Best For** |
 |--------------|-----------------|--------------|---------------------|------------------|--------------|
 | **Illumina** | 150-300 bp | ~99.9% (Q30) | $600-$1,000 | High throughput, low cost, proven reliability | Routine WGS/WES, variant calling, most clinical applications |
-| **PacBio Revio** | 15,000-20,000 bp | ~99.9% (Q30) HiFi | ~$500 | Long reads + high accuracy | Genome assembly, structural variants, repetitive regions |
+| **PacBio Revio** | 15,000-20,000 bp | ~99.9% (Q30) HiFi | ~$500 (list price) | Long reads + high accuracy | Genome assembly, structural variants, repetitive regions |
 | **Oxford Nanopore** | Up to >1 million bp | ~95-99% (improving) | Variable | Ultra-long reads, real-time, portable | Complex regions, rapid diagnostics, field sequencing |
 
 ---
@@ -250,7 +250,7 @@ Nanopore excels in situations requiring rapid results, ultra-long reads, or fiel
 
 Before NGS, sequencing a single gene in multiple patients was a major research project. NGS made it routine to sequence all ~20,000 genes (whole-exome sequencing) or the entire 3 billion base pairs (whole-genome sequencing) in thousands of individuals.
 
-This enabled **genome-wide association studies (GWAS)**, where researchers compare genetic variants across thousands of people with and without a disease to identify risk factors. Diseases like diabetes, heart disease, schizophrenia, and hundreds of others now have known genetic risk variants identified through NGS-based GWAS.
+NGS also strengthened **genome-wide association studies (GWAS)**, where researchers compare genetic variants across thousands of people with and without a disease to identify risk factors. Most GWAS read a preselected set of variants on low-cost genotyping chips, and genomes sequenced by NGS are used to fill in the variants between them. Diseases like diabetes, heart disease, schizophrenia, and hundreds of others now have known genetic risk variants identified through GWAS.
 
 ### The Variant Catalog
 
@@ -260,7 +260,7 @@ NGS enabled systematic cataloging of human genetic variation. The **dbSNP** data
 
 NGS brought genomic medicine from research to the clinic. Whole-exome sequencing (WES) is now a standard diagnostic tool for rare genetic diseases, successfully identifying the cause in 25-50% of cases. 
 
-A notable early example: in 2010, researchers used WES to identify the cause of Miller syndrome in just four siblings by comparing their exomes to their healthy parents. The gene **DHODH** had never been linked to the disease before. What might have taken decades with traditional methods took months with NGS.
+A notable early example: in 2010, researchers used WES to identify the cause of Miller syndrome from just four patients: two siblings and two unrelated people. Only one gene, **DHODH**, carried two rare variants in all four. It had never been linked to the disease before. What might have taken decades with traditional methods took months with NGS.
 
 PacBio's long reads have further improved diagnostics by revealing structural variants and mutations in complex genomic regions that short-read sequencing misses.
 
@@ -278,11 +278,11 @@ One way to appreciate NGS's impact is through cost:
 - **2007** (first NGS platforms): ~$10 million per genome
 - **2010**: ~$50,000 per genome
 - **2014**: ~$1,000 per genome
-- **2024**: ~$500 per genome (Illumina), ~$2000 (PacBio for research)
+- **2024**: ~$500 per genome (Illumina or PacBio)
 
-![DNA Sequencing Cost Per Genome](https://www.genome.gov/sites/default/files/inline-images/2022_Sequencing_cost_per_Mb.jpg)
+![DNA Sequencing Cost Per Genome](https://www.genome.gov/sites/default/files/inline-images/2022_Sequencing_cost_per_Human_Genome.jpg)
 
-**Figure 5-9. The Cost of Sequencing a Human Genome Over Time**. *This graph from the National Human Genome Research Institute shows the dramatic decrease in sequencing costs from 2001 to 2022. The blue line shows the actual cost per genome, while the dotted line represents Moore's Law (the rate at which computer technology improves). Notice that after 2008, when NGS technologies became widely available, sequencing costs dropped far faster than Moore's Law a remarkable achievement. The vertical axis uses a logarithmic scale, so each step down represents a 10-fold cost reduction. Source: [NHGRI Genome Sequencing Program](https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data)*
+**Figure 5-9. The Cost of Sequencing a Human Genome Over Time**. *This graph from the National Human Genome Research Institute shows the dramatic decrease in sequencing costs from 2001 to 2022. The green line shows the estimated cost per genome, while the white line represents Moore's Law (the rate at which computer technology improves). Notice that after 2008, when NGS technologies became widely available, sequencing costs dropped far faster than Moore's Law a remarkable achievement. The vertical axis uses a logarithmic scale, so each step down represents a 10-fold cost reduction. Source: [NHGRI Genome Sequencing Program](https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data)*
 
 This exponential cost reduction far faster than the improvement in computer technology (Moore's Law) transformed genomics from an elite research endeavor to a clinical reality.
 

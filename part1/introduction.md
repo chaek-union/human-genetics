@@ -30,7 +30,7 @@ You'll learn about the technological and conceptual advances that made this revo
 
 ### The Technology: Sequencing Platforms
 
-**Next-Generation Sequencing (NGS)** dropped sequencing costs from $300 million per genome to under $1,000 in two decades—100,000-fold reduction, far exceeding Moore's Law.
+**Next-Generation Sequencing (NGS)** dropped sequencing costs from about $100 million per genome in 2001 to under $1,000 in two decades—a 100,000-fold reduction, far exceeding Moore's Law.
 
 **Platform comparison:**
 - **Illumina**: Short reads (150-300 bp), high accuracy, dominates clinical applications
@@ -81,7 +81,7 @@ The patterns Mendel discovered remain valid. We've just moved from observing eff
 
 ![NGS Price Drop](../assets/part1/cheap-ngs.png)
 
-**2001**: First human genome cost ~$100 million, took months  
+**2001**: Sequencing one human genome cost ~$100 million, took months  
 **2024**: Genome sequencing costs ~$600-1,000, takes days
 
 This 100,000-fold cost reduction has transformed genomics from elite research into a clinical tool:
