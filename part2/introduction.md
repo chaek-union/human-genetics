@@ -72,9 +72,7 @@ This is the same inheritance pattern Mendel described, but now we see:
 ---
 
 ## How to Approach This Part
-
 ### Focus on Mechanisms, Not Memorization
-
 Don't memorize that "*KMT2D* causes Kabuki syndrome." Instead, understand:
 - *Why* it is dominant (haploinsufficiency)
 - *How* we know (pLI = 1.0, *de novo* variants in patients)

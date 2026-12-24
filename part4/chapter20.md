@@ -233,7 +233,6 @@ Allele frequency is where population genetics begins. Get comfortable with it—
 ---
 
 ## Key Takeaways
-
 - **Allele frequency counts chromosomes, not people**: Because humans are diploid, allele frequency equals the number of variant alleles divided by twice the number of individuals (each heterozygote contributes 1 copy and each homozygote contributes 2).
 - **Frequency categories reflect variant age and study context**: Although cutoffs vary across studies, variants generally span common (MAF > 5%, old and neutral or weakly selected), low-frequency (1–5%), rare (< 1%, recent and often functional), and ultra-rare or private singletons (brand new and untested by selection).
 - **Purifying selection links functional severity to rarity**: In gnomAD, most loss-of-function variants appear as singletons, and across complex diseases such as Alzheimer's disease, variants with large deleterious effects are kept rare while common variants have small individual effects.

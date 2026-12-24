@@ -616,7 +616,6 @@ Finally, gene regulation is a therapeutic target. If a disease is caused by insu
 ---
 
 ## Key Takeaways
-
 - **RNA-seq** measures gene expression genome-wide; **single-cell RNA-seq** reveals cellular heterogeneity within tissues
 - **Normalization** (CPM, TPM, FPKM) is essential for comparing expression across genes and samples
 - **Bulk RNA-seq** gives average expression across millions of cells; **scRNA-seq** profiles individual cells to identify distinct cell types and states

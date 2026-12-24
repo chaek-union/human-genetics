@@ -54,9 +54,7 @@ This part explores the complete path from genetic association to biological mech
 ---
 
 ## How to Approach This Part
-
 ### Think in Complementary Directions
-
 **Forward genetics** (phenotype → gene) and **reverse genetics** (gene → phenotype) aren't competing approaches—they're two halves of the discovery loop. GWAS finds candidates. Knockouts test them. QTLs connect them to molecular changes. Each method has blind spots that the others cover.
 
 ### Connect Association to Mechanism

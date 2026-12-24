@@ -196,7 +196,6 @@ Interestingly, the pattern mirrors what we see with SNVs: genes that are intoler
 ---
 
 ## Key Takeaways
-
 - **Structural variants span large genomic rearrangements**: Defined as changes ≥50 bp (extending to megabases), SVs encompass copy-number-altering events (deletions, duplications, insertions, multiallelic copy-number variants) and copy-number-neutral rearrangements (inversions, translocations, complex SVs).
 - **Every genome carries thousands of SVs, mostly rare**: Across 14,237 diverse genomes in gnomAD-SV (433,371 sites), each individual carries a median of 7,439 SVs; 49.8% are singletons, ancestry structure separates populations in PCA, and size peaks at ~300 bp, ~2,100 bp, and ~6,000 bp reflect Alu, SVA, and LINE1 mobile element insertions.
 - **Five molecular mechanisms generate SVs**: Non-allelic homologous recombination (NAHR) between flanking repeats, non-homologous end joining (NHEJ) at double-strand breaks, copy-and-paste mobile element insertion (MEI) creating target-site duplications, replication fork stalling and template switching (FoSTeS), and catastrophic chromosome shattering (chromothripsis).

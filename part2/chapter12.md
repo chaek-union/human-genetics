@@ -135,7 +135,6 @@ This shows that loss of function does not automatically mean disease. Some genes
 ---
 
 ## Key Takeaways
-
 - **Biallelic disruption drives recessive disease**: Autosomal recessive phenotypes require both alleles to be disrupted—either identically through homozygosity (enriched within autozygous segments in consanguineous families) or through two distinct mutations in compound heterozygotes (Figure 12-4).
 - **Gene essentiality varies widely across human knockouts**: Natural human knockouts reveal that animal models do not always predict human phenotypes—for example, a healthy, fertile mother homozygous for a *PRDM9* LoF variant had three healthy children despite complete infertility in *Prdm9*-null mice ([Narasimhan et al. 2016, Science](https://pmc.ncbi.nlm.nih.gov/articles/PMC4985238/)).
 - **Purifying selection acts slowly on recessive alleles**: Because most copies of a rare recessive allele reside in healthy carriers, selection acts only on homozygotes—yet still produces a 13.7% deficit of rare homozygous LoF genotypes in adults, corresponding to ~1.6 recessive lethal-equivalent variants per person.

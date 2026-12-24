@@ -261,7 +261,6 @@ It's a simple text file. But it encodes something profound: the genetic diversit
 ---
 
 ## Key Takeaways
-
 - **Variant Call Format (VCF) turns aligned reads into structured variation data**: Each row records a variant site (`CHROM`, `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`), population-level `INFO` statistics (`AC`, `AN`, `AF`), and per-sample `FORMAT` genotypes (`GT`, `DP`, `AD`).
 - **Genotypes separate individual calls from population-level variants**: Unphased (`/`) and phased (`|`) genotype codes (`0/0`, `0/1`, `1/1`, `./.`) distinguish allele combinations in each person while `AC`, `AN`, and `AF` summarize frequencies across all samples.
 - **Joint genotyping separates confirmed reference calls from missing data**: Analyzing all samples together ensures homozygous-reference sites (`0/0`) are distinguished from uncovered missing sites (`./.`) so allele numbers (`AN`) and allele frequencies (`AF`) remain accurate.

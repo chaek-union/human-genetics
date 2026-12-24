@@ -74,9 +74,7 @@ This is still Mendelian inheritance at each locus—alleles segregate according 
 ---
 
 ## How to Approach This Part
-
 ### Think Additively, Not Categorically
-
 Most genetic effects are additive. Two copies of a risk allele ≈ twice the effect of one copy. This seems simple, but it has profound implications:
 - Traits show continuous variation (bell curves)
 - Many genes of small effect can produce large phenotypic differences

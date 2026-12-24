@@ -133,7 +133,6 @@ Independent biological evidence—including human haploinsufficient disease gene
 ---
 
 ## Key Takeaways
-
 - **Dosage sensitivity varies sharply across genes**: Haploinsufficient genes—often encoding transcription factors, chromatin modifiers, ion channels, or structural proteins—require both functional copies, whereas haplosufficient and LoF-tolerant genes absorb PTVs without causing disease (healthy adults carry ~100 PTVs each).
 - **Purifying selection leaves a measurable genomic footprint**: Because harmful PTVs in haploinsufficient genes reduce survival or reproduction, purifying selection removes them from healthy adult populations, creating strong depletion relative to neutral mutation-rate expectations.
 - **pLI flags strongly intolerant genes**: Developed from 60,706 ExAC exomes, probability of loss-of-function intolerance (pLI ≥ 0.9, identifying 3,230 genes such as *SCN2A* with pLI = 1.0) distinguishes severely constrained genes from LoF-tolerant ones.

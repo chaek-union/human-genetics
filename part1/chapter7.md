@@ -145,7 +145,6 @@ For variants not yet in ClinVar, computational tools predict likely effects:
 Before annotating variants, we need a map of the genome showing where genes, exons, and regulatory regions are located.
 
 ### GENCODE vs RefSeq
-
 | Feature | GENCODE | RefSeq |
 |---------|---------|--------|
 | **Coverage** | Comprehensive: ~63,000 genes (coding + non-coding RNA) | Conservative: ~20,000 protein-coding genes |

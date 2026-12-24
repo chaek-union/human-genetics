@@ -54,9 +54,7 @@ How do we turn genetic variation into data? You'll learn to read Variant Call Fo
 ---
 
 ## How to Approach This Part
-
 ### Think in Three Scales
-
 1. **Physical scale**: Genes have locations on chromosomes. Proximity creates linkage. Two variants 1 kb apart rarely recombine. Two variants 10 Mb apart often recombine.
 
 2. **Population scale**: When you study one person, you see genotype (0/1). When you study a population, you see allele frequency (35%). Both perspectives are essential.

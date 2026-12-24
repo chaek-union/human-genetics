@@ -581,7 +581,6 @@ The T2T-CHM13 genome (the first complete human genome) was built using long read
 ---
 
 ## Putting It All Together: The Bottom Line
-
 **Whole-Exome Sequencing**:
 - Focused, cost-effective approach targeting disease-rich coding regions
 - Ideal for known Mendelian disorders

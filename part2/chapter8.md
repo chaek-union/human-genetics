@@ -91,7 +91,7 @@ Reference: ...ATGCGATCG...
 Variant:   ...ATG---TCG... (CGA deleted)
 ```
 
-**Insertion example**:
+**Insertion example**: three bases (AAA) are added to the variant sequence.
 
 ```
 Reference: ...ATGCGATCG...
