@@ -346,6 +346,10 @@ So the full genetic architecture of schizophrenia includes:
 
 Both matter. GWAS tells you which biological pathways are involved at the population level. Burden tests tell you which genes, when severely disrupted, cause or strongly predispose to disease. Together, they give you a comprehensive map of genetic risk.
 
+![Figure 25-1. Historical evolution of forward genetics and complementary comparison of GWAS and burden tests](../assets/figures/chapter25_fig1_forward_genetics_strategies.png)
+
+**Figure 25-1. Historical evolution of forward genetics and complementary comparison of GWAS and burden tests.** (a) Summary of the four eras of gene hunting introduced earlier in the chapter, progressing from classical family crosses (1860s–1900s) and microsatellite linkage mapping (centimorgan, cM, regions; *CFTR*, *HTT*, *DMD*) to genome-wide association studies (GWAS; 10K–1M people, 100+ loci per complex trait) and whole-exome/whole-genome sequencing (WES/WGS) rare-variant burden tests. (b) Core contrast between GWAS (navy; minor allele frequency, MAF > 1%, odds ratio, OR 1.05–1.3, 93% of GWAS hits non-coding, p < 5 × 10⁻⁸) and rare-variant burden tests (coral; MAF < 0.1%, OR 2–50, coding exons and protein loss-of-function, LoF, p < 2.5 × 10⁻⁶), illustrated by schizophrenia studies—Trubetskoy et al. (2022; 287 GWAS loci, all common SNPs explaining ~24% of liability in Europeans and genome-wide significant SNPs alone ~2.4%, 95% non-coding) and Singh et al. (2022; 10 high-confidence genes including *SETD1A*, *GRIN2A*, and *GRIA3*, OR 3–50, 0.01–0.1% of cases)—which converge on shared synaptic glutamate, chromatin, and neurodevelopmental pathways.
+
 ---
 
 ## From association to causation
@@ -378,5 +382,9 @@ Key Questions Answered by Reverse Genetics:
 ```
 
 That's where the next step comes in: **reverse genetics**—deliberately manipulating those candidate genes to see what happens. We'll cover that in the next chapter, where we'll explore how CRISPR, CRISPRa, base editing, and high-throughput screens let you move from gene lists to functional mechanisms.
+
+![Figure 25-2. Autism burden-test LoF variant counts (Satterstrom et al. 2020) and the forward-to-reverse genetics validation loop](../assets/figures/chapter25_fig2_association_to_causation.png)
+
+**Figure 25-2. Autism rare-variant burden counts and the forward-to-reverse genetics validation loop.** (a) Loss-of-function (LoF) variant counts reported in Chapter 25 from Satterstrom et al. (2020, Cell, Table S2) across six top autism risk genes: de novo LoF variants in 6,430 family-based cases (coral) stacked with LoF variants in 5,556 other cases (amber), versus 0 LoF variants in 8,809 controls for every gene shown; total case counts and combined TADA FDR q-values (which integrate LoF counts, damaging de novo missense variants, and gene constraint; risk-gene threshold FDR ≤ 0.1) appear at the right of each bar. (b) Closed validation cycle from the chapter linking forward genetics (grey: phenotype → GWAS/burden tests → candidate genes, establishing which genes matter) to reverse genetics (light teal: CRISPR perturbation → phenotype measurement → confirmed causation and mechanism, establishing how they work) and back.
 
 For now, remember the key principle of forward genetics: **start with the biology (the phenotype), and let the data lead you to the genes**. It's the foundation of modern human genetics—and the starting point for everything that follows.

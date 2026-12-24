@@ -281,6 +281,10 @@ This systems view reveals:
 
 For example, variants in immune genes often form trans-eQTL hotspots—single loci affecting dozens of immune response genes. This suggests they regulate a shared immune pathway rather than acting on each gene independently.
 
+![Figure 30-1. Multi-layer variant-to-disease QTL cascade and GWAS-QTL causal interpretation](../assets/figures/chapter30_fig1_qtl_gwas_cascade.png)
+
+**Figure 30-1. Multi-layer QTL propagation from DNA variants to disease risk and causal interpretation of GWAS loci.** (a) Systems-biology cascade from additive genotypes (0, 1, 2; mostly non-coding) through mRNA eQTLs (navy; *cis* ±1 Mb explaining 5–20% of expression variance, *trans* <1%; GTEx across 49 human tissues, where 43% of GWAS associations colocalized with a *cis*-eQTL) and post-transcriptional filtering (amber; only 40–60% of eQTLs produce a matching pQTL owing to translation efficiency, protein half-life, and post-translational regulation) to plasma and brain pQTLs (teal; typically 1–5% variance explained, with individual effects up to 30-fold; among >30 total parent-of-origin effects across 59 complex traits and 14,000+ pQTLs in Hofmeister et al. 2025, 4 known pQTLs showed significant POEs) and downstream disease links (coral; 41 plasma genes across 33 traits in Niu et al. 2025; 119 brain triads in Wingo et al. 2025). (b) Synthesis of the chapter's causal-interpretation sections: left, integrating an Alzheimer's GWAS locus (e.g., chr 8) with tissue-matched astrocyte eQTL/pQTLs (e.g., *CLU*) via colocalization and Mendelian randomization (testing whether changing a protein level such as *APOE* alters disease risk) prioritizes candidate causal genes; right, association does not prove causation—obesity GWAS tag SNPs at the *FTO* locus mark a distant enhancer that regulates *IRX3* (energy metabolism) rather than *FTO* itself.
+
 ---
 
 ## Summary

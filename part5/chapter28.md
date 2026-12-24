@@ -285,6 +285,10 @@ Example: T-ALL (T-cell Acute Lymphoblastic Leukemia)
 
 A classic example: in some T-cell leukemias, a rearrangement brings a super-enhancer near the *MYC* oncogene, causing massive overexpression and driving cancer.
 
+![Figure 28-1. Multi-level gene regulation, combinatorial enhancer logic, and TAD enhancer hijacking](../assets/figures/chapter28_fig1_regulation_3d_architecture.png)
+
+**Figure 28-1. Multi-level gene regulation, combinatorial enhancer logic, and enhancer hijacking across TAD boundaries.** (a) Left: five control points from DNA to functional protein, highlighting transcriptional regulation (navy) as the primary gate. Right: combinatorial enhancer logic on identical genomic DNA—muscle cells expressing MYOD, MEF2, and SRF recruit Mediator and p300 so the active enhancer (marked by H3K4me1 and H3K27ac, teal arc) loops to transcribe the target gene, whereas liver cells lack MYOD (making the transcription factor set incomplete even though SRF is widespread) and leave the enhancer inactive and the gene silent (grey). (b) Top: normal topologically associating domains (TAD A and TAD B, typically 100 kb to a few Mb, bordered by convergent CTCF sites shown as opposing black triangles; >90% of chromatin loops occur at convergent sites) keep a developmental enhancer insulated from *MYC*. Bottom: in T-cell acute lymphoblastic leukemia (T-ALL), a t(8;14) chromosomal rearrangement disrupts TAD insulation, bringing a T-cell receptor enhancer (acting as a potent super-enhancer) to hijack and overexpress *MYC* (coral arc) while the developmental gene is silenced.
+
 ### A real example: IGF2/H19 imprinting
 
 The IGF2/H19 locus provides a beautiful example of how 3D chromatin architecture controls gene expression (see the figure at the end of this section). This locus contains two genes—*IGF2* (insulin-like growth factor 2) and *H19* (a long noncoding RNA)—that are regulated by genomic imprinting, meaning they're expressed differently depending on whether they came from mom or dad.

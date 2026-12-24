@@ -191,6 +191,10 @@ This is a striking finding. It tells us that humans are genetically very similar
 
 FST also varies across the genome. Some regions have low FST (similar across populations), while others have high FST (more differentiated). High-FST regions often point to local adaptation—selection acting differently in different environments. For example, genes involved in skin pigmentation show high FST between African and European populations because skin color adapted to different levels of UV radiation.
 
+![Figure 21-1. Evolutionary drivers of population structure, FST partitioning, and local adaptation](../assets/figures/chapter21_fig1_population_structure_fst.png)
+
+**Figure 21-1. Evolutionary drivers of human population structure, FST partitioning, and local adaptation.** (a) Four evolutionary processes generating allele-frequency gradients across populations: geographic isolation and drift (out-of-Africa expansion ~60–100 kya), founder effects and bottlenecks (e.g., ~4,000 founders in Finland ~4 kya, contributing to 36 Finnish Disease Heritage disorders), admixture forming mosaic chromosomes, and local selection. (b) Left: fixation index (FST = 0.05–0.15) across major continental groups indicates that 85–95% of human genetic variation occurs within populations versus 5–15% between continental groups (plotted as exact chapter ranges without choosing an arbitrary split point). Right: three local adaptation examples from this chapter—*LCT* rs4988235 lactase persistence allele (Northern Europe 70–90% vs East Asia <10%), *EPAS1* altitude-adapted variant/haplotype (Tibetans ~87% vs Han Chinese ~9%), and *HBB* HbS malaria-resistance allele (malaria-endemic sub-Saharan Africa 10–20% vs nearly absent elsewhere).
+
 ---
 
 ## Why Population Structure Matters

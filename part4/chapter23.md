@@ -115,6 +115,10 @@ Interestingly, hotspot locations vary between populations. A hotspot active in E
 
 The study also revealed age-related changes. As women age, their eggs accumulate extra NCOs, particularly outside the normal hotspots. The number of NCOs inside hotspots stays the same, so the extra ones seem to come from a different process, which the data do not identify. These extra NCOs may also help explain why older mothers pass on more new mutations ([Palsson et al. 2025, Nature](https://www.nature.com/articles/s41586-024-08450-5)).
 
+![Figure 23-1. Schematic regional recombination landscape, NCO tract lengths, and maternal age trend](../assets/figures/chapter23_fig1_co_nco_landscape.png)
+
+**Figure 23-1. Summary of human cross-over (CO) and non-cross-over (NCO) recombination patterns.** Derived from the chapter's summary of 2,132 Icelandic families with 5,420 parent-child trios (Palsson et al. 2025, Nature). (a) Schematic regional landscape along a chromosome: COs (navy; ~42 maternal and ~26 paternal inherited per child) are enriched near telomeres (especially in paternal meiosis) and suppressed near centromeres, whereas NCOs (amber; ~82 maternal and ~105 paternal inherited per child) remain permitted at centromeres; PRDM9 hotspots (1–2 kb) along chromosome arms shape haplotype blocks. (b) Summary of chapter values: left, mean NCO conversion tract lengths showing that most NCOs are short (~100 bp: 102 bp in mothers, 123 bp in fathers) while a smaller set of extended NCOs averages 9.1 kb (~7% of maternal NCOs, dark amber) versus 7.2 kb (~1% of paternal NCOs, light amber); right, schematic rate comparison showing maternal NCOs increasing by roughly 20 events per decade of maternal age (outside programmed hotspots), with no age effect seen in paternal NCOs.
+
 ---
 
 ## Haplotype: Blocks of Inherited DNA

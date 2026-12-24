@@ -617,6 +617,10 @@ Understanding gene regulation is also essential for interpreting rare variants. 
 
 Finally, gene regulation is a therapeutic target. If a disease is caused by insufficient gene expression, maybe you can use CRISPRa to boost expression of the normal allele—as we saw with *SCN2A* in previous chapters. If a disease is caused by overexpression, maybe you can use CRISPRi to turn it down. Understanding the regulatory landscape tells you where and how to intervene.
 
+![Figure 29-1. Integrated epigenomic chromatin states, assay input ranges, and non-coding GWAS enhancer disruption](../assets/figures/chapter29_fig1_epigenomics_integration.png)
+
+**Figure 29-1. Integrated epigenomic signatures of chromatin states, assay cell-input requirements, and non-coding GWAS variant mechanism.** (a) Schematic alignment of six epigenomic and transcriptomic tracks (ATAC-seq, H3K4me3, H3K27ac, H3K4me1, H3K27me3, and RNA-seq) distinguishing active promoters (navy), active enhancers (teal), poised enhancers (amber), and Polycomb-repressed chromatin (coral). (b) Typical cell-input requirements across the six profiling methods summarized in Chapter 29 on a log10 scale (neutral grey; CUT&RUN 100–10K, ATAC-seq and scRNA-seq 500–50K, bulk RNA-seq ~1M cells / 100 ng RNA, Hi-C 1M–25M, ChIP-seq 10M–50M cells). (c) Mechanism by which a non-coding GWAS single-nucleotide polymorphism (coral star) disrupts a transcription factor binding site (TF2) within an enhancer, reducing enhancer activity and target gene expression—as seen for type 2 diabetes risk variants enriched in pancreatic islet enhancers, where 100+ small-effect variants accumulate across the genome.
+
 ---
 
 ## Key takeaways

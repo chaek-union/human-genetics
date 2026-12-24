@@ -200,6 +200,10 @@ Here's the full workflow:
 
 At each step, you're moving from association to causation, from correlation to mechanism.
 
+![Figure 26-1. Reverse genetics CRISPR perturbation toolkit, high-throughput formats, and functional rescue workflow](../assets/figures/chapter26_fig1_reverse_genetics_rescue.png)
+
+**Figure 26-1. Reverse genetics perturbation toolkit, high-throughput functional formats, and causal rescue workflow.** (a) Top: four single-gene CRISPR perturbation modalities—Cas9 double-strand break (DSB) knockout (coral), precision base and prime editing (C→T / A→G or targeted replacement without DSBs, amber), reversible transcriptional activation (CRISPRa +) or repression (CRISPRi −) via dCas9 (teal), and transient Cas13 mRNA knockdown (cyan). Bottom: three high-throughput functional formats summarized in this chapter—pooled CRISPR screens (~20,000 genes) and Perturb-seq (pooled gRNAs plus single-cell RNA-seq), alongside massively parallel reporter assays (MPRA, grey), a non-CRISPR synthetic reporter format measuring non-coding regulatory sequences. (b) Top: three rescue strategies that establish causality (gene complementation, e.g., *SCN2A* mRNA in zebrafish or safe-harbor expression; direct gene correction; and CRISPRa allelic activation for haploinsufficiency). Bottom: the chapter's four-step *CHD8* autism validation cascade, highlighting how Step 3 (wild-type *CHD8* restoration) exemplifies gene complementation.
+
 For example, let's trace the journey of *CHD8*, an autism risk gene:
 
 - **Forward genetics**: Burden tests found that autism cases are enriched for *CHD8* loss-of-function mutations

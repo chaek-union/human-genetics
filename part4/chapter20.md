@@ -204,6 +204,10 @@ Human populations have moderate effective sizes (Ne ≈ 10,000-50,000, depending
 
 This explains why loss-of-function variants are overwhelmingly rare but not completely absent. They keep arising through mutation, and in a finite population, it takes time for selection to purge them. Some stick around for a few generations before disappearing. A few get lucky and drift to higher frequency before selection catches up.
 
+![Figure 20-1. Minor allele frequency categories and the selection-versus-drift boundary](../assets/figures/chapter20_fig1_maf_selection_drift.png)
+
+**Figure 20-1. Minor allele frequency categories and the interplay of natural selection and genetic drift.** (a) Log-scale overview of the five minor allele frequency (MAF) categories spanning from an illustrative singleton (one heterozygote in a gnomAD-sized sample of 141,456 people, or 1 of 282,912 alleles = 0.00035%) through ultra-rare (<0.1%), rare (0.1–1%), low-frequency (1–5%), and common variants (5–50%, typically thousands to tens of thousands of years old). Below, a separate qualitative ordering summarizes functional severity from nonsense variants (almost always rare; most loss-of-function variants in gnomAD are singletons, Karczewski et al. 2020) through missense to synonymous variants (often common). (b) Log-log selection–drift phase diagram plotting selection coefficient (s) against effective population size (Ne). Above s = 1/Ne (white), natural selection efficiently removes harmful alleles; below s = 1/Ne (light grey), genetic drift dominates. The shaded vertical band marks human Ne (10,000–50,000; threshold roughly 0.01%–0.001%, since 1/50,000 = 0.002%). Open squares mark the chapter's simulation parameters at s = 1%: Ne = 25 (1/25 = 4%, drift dominates) versus Ne = 5,000 (1/5,000 = 0.02%, selection dominates).
+
 ### The Allele Frequency-Effect Size Spectrum
 
 This inverse relationship between allele frequency and effect size creates a distinctive pattern in genetic disease. Variants across the genome occupy different positions along two dimensions: how common they are (minor allele frequency) and how much they affect disease risk (effect size).

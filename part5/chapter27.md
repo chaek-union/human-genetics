@@ -311,6 +311,10 @@ Some sodium channelopathies can be treated with drugs that modulate channel acti
 
 Each approach has trade-offs. CRISPRa shines when you have a haploinsufficiency disorder with an intact second allele and you want to avoid permanent genome edits.
 
+![Figure 27-1. CRISPRa dosage restoration cascade for SCN2A haploinsufficiency and therapeutic trade-offs](../assets/figures/chapter27_fig1_crispra_dosage_therapy.png)
+
+**Figure 27-1. CRISPRa dosage restoration for *SCN2A* haploinsufficiency and stated trade-offs across therapeutic approaches.** (a) Left: four-step summary of CRISPRa therapy in adolescent (P30–P40) *Scn2a*⁺/⁻ mice (Tamura et al. 2022/2025): packaging a compact dCas9-VP64 activator (~3.3 kb) and *Scn2a* promoter guide RNA into two AAVs (delivered to prefrontal cortex or systemically) boosts expression from the intact allele without cutting DNA. Top right: *Scn2a* mRNA rises ~1.5-fold from ~50% of wild-type (untreated, grey) to ~75% of wild-type (CRISPRa, teal) relative to the 100% WT dashed line (book-wide grey/teal palette used here rather than the cyan/purple colors of the adjacent reproduced Tamura figures). Bottom right: four endpoints rescued to wild-type levels—action potential rise (peak dV/dt) and dendritic calcium signals, excitatory synapse strength (AMPA:NMDA ratio), 4-AP EEG ictal spikes (without increasing seizure activity in treated WT mice), and repeated firing in human hESC-derived *SCN2A*⁺/⁻ neurons. (b) Left: chapter-stated advantages of CRISPRa (DNA sequence unchanged, preserved native promoter and enhancer regulation, applicable across complete LoF variants when one allele is intact) alongside a proportional payload-size comparison (compact dCas9-VP64 ~3.3 kb, standard dCas9 ~4 kb, AAV capacity ~4.7 kb, *SCN2A* ~6 kb). Right: primary limitations noted in the chapter for gene replacement (split AAV needed), base editing, prime editing, and small molecules.
+
 ---
 
 ## What does "rescue" mean?

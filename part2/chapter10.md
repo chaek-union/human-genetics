@@ -173,7 +173,11 @@ In neurodevelopmental disorders, variants in *RNU4-2* alter the DNA sequence of 
 
 ## Dominant Alleles Shape Phenotypes
 
-In dominant disorders, a single mutant allele drives disease by disrupting the flow from DNA to phenotype:
+![Figure 10-1. Molecular mechanisms of dominant alleles and central-dogma disease cascades](../assets/figures/chapter10_fig1_dominant_mechanisms.png)
+
+**Figure 10-1. How a single mutant allele causes dominant disease across four human disorders.** (a) Comparison of a diploid wild-type baseline (normal dosage) with dominant molecular mechanisms in heterozygotes: haploinsufficiency (navy; one truncated allele leaves reduced dosage from a single intact copy), altered protein structure and RNA-level dominant-negative-like interference (amber: *NOTCH1* EGF-like cysteine variants alter domain structure, with mechanism alongside normal protein unsettled; teal: mutant U4 snRNA from *RNU4-2* disturbs spliceosome function), and gain-of-function (coral; a hyperactive NaV1.2 channel increases Na⁺ influx). (b) Central-dogma cascades linking DNA variants to phenotypes across the chapter examples: *KMT2D* PTVs in Kabuki syndrome (~50% enzyme), opposing *SCN2A* loss-of-function (ASD) and gain-of-function (BIFS/EE) routes, *NOTCH1* EGF-Cys missense variants in congenital heart disease, and non-coding *RNU4-2* n.64_65insT (106 of 150 *RNU4-2* cases, 71%) causing mild 5′ splicing shifts in ReNU syndrome.
+
+In dominant disorders, a single mutant allele drives disease by disrupting the flow from DNA to phenotype (Figure 10-1):
 
 In Kabuki syndrome, 
 ```

@@ -108,6 +108,10 @@ In the DCM study, the QQ plot looked good. Most points fell on the diagonal, wit
 
 Together, the Manhattan plot tells you *where* the associations are, and the QQ plot tells you *whether* they're trustworthy.
 
+![Figure 18-1. GWAS workflow and visual guide to reading Manhattan and QQ plots](../assets/figures/chapter18_fig1_gwas_manhattan_qq_guide.png)
+
+**Figure 18-1. GWAS workflow and simulated guide to interpreting Manhattan and QQ plots.** (a) Four-stage GWAS workflow from case-control genotyping (500,000–1 million SNPs directly genotyped plus millions imputed) and multiple-testing correction (p < 5 × 10⁻⁸, −log₁₀ p ≈ 7.3, roughly a Bonferroni correction for 1 million independent tests, whereas p < 0.05 would produce ~50,000 false positives among 1 million tests) to pathway/cell-type convergence and polygenic scores (PGS). In this chapter's dilated cardiomyopathy (DCM) example (Zheng et al. 2024: 14,256 cases and 1,199,156 controls), 80 loci (including MTAG) prioritized 62 genes converging on muscle structure, cell adhesion, and ECM, and a 541,841-SNP PGS gave the top 1% ~3.8-fold higher odds than the middle 40th–60th percentiles (~7-fold vs lowest 1%) while modifying penetrance in 1,546 rare-variant carriers (7.3% in the top fifth vs 1.7% in the bottom fifth). (b) Simulated pedagogical guide to core GWAS plots: a Chr 1–22 Manhattan plot (left) showing correlated LD peaks rising above the dashed p = 5 × 10⁻⁸ line, paired with a QQ plot (right) contrasting the null diagonal (y = x, grey), a well-calibrated GWAS with upward deviation only in the upper tail (navy), and global inflation from population stratification (coral).
+
 ---
 
 ## Biological Interpretation: Pathways, Cell Types, and Functional Convergence

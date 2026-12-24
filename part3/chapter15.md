@@ -125,6 +125,10 @@ Here's what was found:
 - The **additive component** explained a detectable proportion of variance in about **700 of the 1,060 traits**. For most traits, additive effects accounted for a substantial chunk of the genetic influence.
 - The **dominance component** was detected at **183 trait–locus pairs**, but on average it was **less than 1% of the additive component** (about 1/120 here, and about 1/200, or 0.5%, in earlier estimates).
 
+![Figure 15-1. Orthogonalized dominance encoding and UK Biobank additive versus dominance variance](../assets/figures/chapter15_fig1_orthogonal_dominance.png)
+
+**Figure 15-1. Orthogonalized dominance encoding and additive versus dominance variance across 1,060 UK Biobank traits.** (a) Left: additive encoding (0–1–2) using the chapter height example (AA = 170.0, AB = 170.5, BB = 171.0 cm; +0.5 cm per B allele, navy fit). Center: complete dominance (0–1–1) fitted with an additive regression line under equal allele frequencies (p = q = 0.5, HWE weights 1/4, 1/2, 1/4; fitted values 0.25, 0.75, 1.25, navy dashed). Right: exact residuals after subtracting the additive line (AA = −0.25, AB = +0.25, BB = −0.25, amber), isolating the heterozygote deviation captured by orthogonalized 0–1–0 dominance encoding when alleles are equally common (adjusted by allele frequency otherwise). (b) Empirical UK Biobank d-LDSC summary (361,194 participants, 13.7 million variants, 1,060 traits; Palmer et al. 2023): about 700 traits show detectable additive heritability (top), dominance effects are detected at 183 trait–locus pairs, and dominance variance averages less than 1% of additive genetic variance (~1/120 in Palmer et al. 2023, ~0.5% in earlier estimates; bottom).
+
 In other words, dominance effects are real—they exist—but they're rare and weak compared to additive effects. For the vast majority of traits, what matters is the cumulative sum of thousands of small additive variants, not a handful of dominant ones.
 
 <iframe src="../assets/animations/sum-across-genome.html" title="Additive and dominance effects added up along the genome" loading="lazy" style="display:block;width:100%;height:582px;margin:1.5em 0 1em;border:0">

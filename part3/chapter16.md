@@ -177,6 +177,10 @@ For height, heritability based on common SNPs comes out to about **h² ≈ 0.48*
 
 Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate.
 
+![Figure 16-1. Environmental dependence of heritability and methods for estimating it](../assets/figures/chapter16_fig1_two_fields_and_estimation.png)
+
+**Figure 16-1. Environmental dependence of heritability and kinship versus SNP-based estimation.** (a) Schematic two-fields thought experiment: planting identical seed varieties (100 seeds per field) in poor soil (Field B, 100–130 cm, navy) versus rich soil (Field A, 150–180 cm, teal) can yield high within-field heritability (h² = 0.80) in both fields even though the height difference between the two fields is entirely environmental. (b) Top: kinship-based estimation compares phenotypic covariance across relatives sharing different proportions of DNA (MZ twins ~100%, DZ twins and full siblings ~50%, first cousins ~12.5%; height twin h² ≈ 0.80, which also requires accounting for shared household environment). Bottom: unrelated-sample methods (GREML comparing pairwise SNP similarity across tens of thousands of people, or LDSC using GWAS summary statistics) estimate common-SNP height heritability at h² ≈ 0.48, rising to h² ≈ 0.68 when rarer variants from whole-genome sequencing are included (Wainschtein et al. 2022).
+
 ---
 
 ## Why Heritability Changes Across Traits and Environments
@@ -208,6 +212,10 @@ Let's look at a few examples:
 **Blood pressure** has an h² of about 0.25, also relatively low. Diet, stress, physical activity, and medication all have large effects. Genetic differences contribute, but environment is a major player.
 
 Here's the key takeaway: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically.
+
+![Figure 16-2. Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/chapter16_fig2_variance_heritability.png)
+
+**Figure 16-2. Fisher's polygenic model, variance partitioning, and heritability across human traits.** (a) Top: Fisher (1918) unified Mendelian inheritance with continuous variation by showing that combining many discrete additive loci (illustrated with a single locus adding +0.5 cm per B allele across thousands of variants such as the 12,111 height SNPs) produces a smooth bell-shaped phenotype distribution. Bottom: schematic partitioning of total phenotypic variance (VP = VA + VD + VI + VEnvironment, where VI denotes epistatic interaction variance) into narrow-sense heritability (h² = VA / VP) and broad-sense heritability (H² = [VA + VD + VI] / VP). (b) Chapter heritability estimates across traits: height from twin studies (0.80), whole-genome sequencing including rarer variants (0.68, with low-LD variants at MAF < 10% contributing ~0.31), and common SNPs (0.48), compared with BMI (~0.30) and blood pressure (~0.25).
 
 ---
 

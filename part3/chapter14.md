@@ -133,7 +133,11 @@ Rare variants enhance this picture by capturing additional variance that common 
 
 ## Comparing Dominant and Additive Alleles
 
-Let's put everything together. We've looked at three scenarios:
+![Figure 14-1. Dominant single-gene switches versus polygenic additive variation in human height](../assets/figures/chapter14_fig1_dominant_vs_additive_height.png)
+
+**Figure 14-1. Dominant single-gene effects and polygenic additive variation across the human height spectrum.** (a) Schematic adult male height distribution centered on the chapter mean of 175 cm (no standard deviation is implied; adult female mean 162 cm), contrasted with single-gene dominant extremes in *FGFR3* (achondroplasia, p.Gly380Arg, chr 4; male mean 131 cm, female 124 cm, ~1 in 15,000–25,000, ~80% de novo; coral triangle) and *FBN1* (Marfan syndrome, chr 15; male >190 cm, female 175–180+ cm; teal diamond with rightward arrow). The bar below the axis marks the general adult stature range across sex and ancestry (157–183 cm). (b) Mechanistic comparison linked to each regime: complete-penetrance dominant switches in *FGFR3* and *FBN1* versus polygenic additive variation documented across two separate studies—5.4M-person GWAS (12,111 SNPs, almost all common, across 7,209 regions; Yengo et al. 2022) and European WGS (n = 25,465; common and rarer variants together explain h² = 0.68, with low-LD rarer variants at MAF < 10% accounting for 0.31 and high-LD rarer variants for 0.03; Wainschtein et al. 2022).
+
+Let's put everything together (Figure 14-1). We've looked at three scenarios:
 
 **Achondroplasia (Dominant)**: Caused by mutations in the **FGFR3** gene on chromosome 4, almost always the p.Gly380Arg substitution. This single mutation is enough to cause short stature—about 131 cm in adult males and 124 cm in females. The mutation makes the FGFR3 receptor overactive, suppressing growth plate chondrocyte proliferation. It's a **dominant allele**: one copy is enough to cause the disorder, and penetrance is complete (everyone with the mutation has the disorder). Two copies cause a much more severe form that is almost always fatal in the newborn period.
 
