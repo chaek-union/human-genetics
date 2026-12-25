@@ -41,10 +41,10 @@
 * [12장. 인간 질환에서의 열성 allele](part2/chapter12.md)
 * [13장. 인간 genome의 구조 변이](part2/chapter13.md)
 
-### 3부. 다유전자 유전학과 복합 형질
+### 3부. 양적유전학과 복합 형질
 * [들어가며](part3/introduction.md)
 * [14장. 가산적 allele과 우성 allele](part3/chapter14.md)
-* [15장. 형질의 다유전자 모형](part3/chapter15.md)
+* [15장. 형질의 양적유전 모형](part3/chapter15.md)
 * [16장. 유전력](part3/chapter16.md)
 * [17장. 분산 분할: 실제 연구 사례를 통한 이해](part3/chapter17.md)
 * [18장. 전장 유전체 연관 분석(GWAS) 입문](part3/chapter18.md)

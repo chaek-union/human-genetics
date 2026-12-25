@@ -50,7 +50,7 @@ Allele 빈도와 odds ratio (OR) 공간에 위험 variant를 배치하면 복합
 
 그러나 중요한 점이 있습니다. 이러한 병원성 mutation을 지닌 사람이라도 모두가 DCM을 겪지는 않습니다. 일부 보유자는 평생 건강하게 지냅니다. 이는 rare mutation 하나가 전체 이야기의 전부가 아님을 말해 줍니다.
 
-### 다유전자 위험
+### 양적유전 위험
 
 **14,000명이 넘는 DCM 환자**와 **100만 명 이상의 대조군**을 비교한 대규모 GWAS는 DCM과 연관된 **80개 GWAS 연관 영역**(genomic loci)을 찾아냈습니다([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). 이들은 앞 장에서 다룬 작은 효과의 common variant입니다.
 
@@ -60,15 +60,15 @@ Allele 빈도와 odds ratio (OR) 공간에 위험 variant를 배치하면 복합
 
 여기서 이야기가 한층 더 흥미로워집니다. 병원성 rare variant를 가진 사람들 가운데에서도 PGS가 높은 사람이 낮은 사람보다 DCM을 겪을 가능성이 훨씬 높았습니다.
 
-다시 말해 다유전자 배경(polygenic background)이 rare mutation의 침투도(penetrance)에 영향을 미칩니다. Rare mutation은 홀로 작동하지 않으며 genome 전역에 퍼진 common variant의 누적 효과에 영향을 받습니다.
+다시 말해 양적유전 배경(polygenic background)이 rare mutation의 침투도(penetrance)에 영향을 미칩니다. Rare mutation은 홀로 작동하지 않으며 genome 전역에 퍼진 common variant의 누적 효과에 영향을 받습니다.
 
-<iframe src="../assets/animations/polygenic-penetrance.html" title="다유전자 배경이 rare variant의 침투도를 바꾸는 원리" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/polygenic-penetrance.html" title="양적유전 배경이 rare variant의 침투도를 바꾸는 원리" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
-![다유전자 배경이 rare variant의 침투도를 바꾸는 원리](../assets/animations/polygenic-penetrance.png)
+![양적유전 배경이 rare variant의 침투도를 바꾸는 원리](../assets/animations/polygenic-penetrance.png)
 
 </iframe>
 
-이 애니메이션은 *TTN* 한 사본에 동일한 유형의 rare variant인 protein-truncating variant(PTV, 정상적인 전장 단백질의 생성을 방해하는 variant)를 지녔지만 다유전자 배경이 서로 다른 두 사람으로 시작합니다. 두 사람과 risk allele 수, common variant 위치는 이해를 돕기 위한 예시입니다. 마지막 두 집단의 수치는 실제 발표된 자료를 사용했습니다. DCM 유전자의 병원성 rare variant를 지닌 UK Biobank 참여자 1,546명 가운데 polygenic score 하위 20% 집단에서는 1.7%만 DCM을 보인 반면 상위 20% 집단에서는 7.3%가 DCM을 보였습니다([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). 이들 보유자의 대부분은 *TTN*의 protein-truncating variant를 가지고 있었습니다.
+이 애니메이션은 *TTN* 한 사본에 동일한 유형의 rare variant인 protein-truncating variant(PTV, 정상적인 전장 단백질의 생성을 방해하는 variant)를 지녔지만 양적유전 배경이 서로 다른 두 사람으로 시작합니다. 두 사람과 risk allele 수, common variant 위치는 이해를 돕기 위한 예시입니다. 마지막 두 집단의 수치는 실제 발표된 자료를 사용했습니다. DCM 유전자의 병원성 rare variant를 지닌 UK Biobank 참여자 1,546명 가운데 polygenic score 하위 20% 집단에서는 1.7%만 DCM을 보인 반면 상위 20% 집단에서는 7.3%가 DCM을 보였습니다([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). 이들 보유자의 대부분은 *TTN*의 protein-truncating variant를 가지고 있었습니다.
 
 일부 DCM 환자는 서로 다른 심근병증 관련 유전자에 **여러 개의 rare variant**를 동시에 지니기도 합니다([Hershberger et al. 2021, Circulation Research](https://pmc.ncbi.nlm.nih.gov/articles/PMC8158434/)). 한 번의 큰 타격이 아니라 여러 번의 작은 타격이 쌓이는 multi-hit model 방식입니다. 각 variant 하나만으로는 질환을 일으키기에 부족하지만 함께 모여 역치를 넘어섭니다.
 
@@ -76,7 +76,7 @@ Allele 빈도와 odds ratio (OR) 공간에 위험 variant를 배치하면 복합
 
 임상 유전자 패널에서 흔히 검사하는 약 51개 후보 유전자의 근거를 체계적으로 평가한 결과 단일 유전자성 DCM(monogenic DCM)을 유발한다는 확정적, 강력 또는 중등도 근거가 확인된 유전자는 **약 19개**에 불과했습니다([Jordan et al. 2021, Circulation](https://pmc.ncbi.nlm.nih.gov/articles/PMC8247549/)). 이는 가장 잘 알려진 "DCM 유전자"들조차 전체 환자 중 일부만 설명한다는 뜻입니다.
 
-그렇다면 나머지 환자는 어떨까요? 다유전자 위험(polygenic risk), 아직 충분히 규명되지 않은 유전자의 rare variant, 그리고 바이러스 감염이나 음주 같은 환경 요인이 복합적으로 작용합니다.
+그렇다면 나머지 환자는 어떨까요? 양적유전 위험(polygenic risk), 아직 충분히 규명되지 않은 유전자의 rare variant, 그리고 바이러스 감염이나 음주 같은 환경 요인이 복합적으로 작용합니다.
 
 ### 기능적 수렴
 
@@ -102,7 +102,7 @@ Allele 빈도와 odds ratio (OR) 공간에 위험 variant를 배치하면 복합
 
 *APOE* ε4는 common allele입니다. 유럽 유전적 계통(European ancestry) 집단에서 전체 *APOE* allele의 약 15%를 차지하므로 대략 네 명 중 한 명이 최소 한 사본을 지닙니다([gnomAD](https://gnomad.broadinstitute.org/variant/19-44908684-T-C?dataset=gnomad_r4)). 희귀한 *APP*, *PSEN1*, *PSEN2* mutation과 달리 ε4는 발병을 확정 짓지 않습니다. ε4를 지니고도 평생 알츠하이머병에 걸리지 않는 사람이 많고 ε4가 없는데도 발병하는 사람도 많습니다. 결정론적 원인이 아니라 강력한 위험 요인입니다.
 
-### 다유전자 배경
+### 양적유전 배경
 
 대규모 GWAS 메타분석을 통해 효과가 더 작은 수많은 추가 GWAS 연관 영역이 규명되었습니다. 이 variant들은 **면역 기능**(특히 뇌의 상주 면역세포인 microglia), **지질 대사**(뇌가 콜레스테롤과 여러 지질을 처리하는 방식), **세포내이입**(endocytosis, 세포가 외부 물질을 안으로 받아들이는 과정)과 관련된 경로를 가리킵니다([Bellenguez et al. 2022, Nature Genetics](https://doi.org/10.1038/s41588-022-01024-z), [Andrews et al. 2023, EBioMedicine](https://doi.org/10.1016/j.ebiom.2023.104511), **그림19-1**).
 
@@ -138,7 +138,7 @@ Microglia를 뇌의 청소부로 생각해 보십시오. 뇌를 순찰하며 손
 
 ### 복합 위험 모형
 
-후기 발병 알츠하이머병은 rare variant(그리고 효과 크기 면에서 거의 rare variant처럼 작용하는 *APOE* ε4 동형접합 상태, 즉 homozygosity), common variant의 누적 효과에 의한 다유전자 위험, 그리고 고혈압, 당뇨병, 심혈관 건강 같은 환경 및 혈관 요인이 결합한 복합 위험 모형(composite model of risk)의 영향을 받습니다.
+후기 발병 알츠하이머병은 rare variant(그리고 효과 크기 면에서 거의 rare variant처럼 작용하는 *APOE* ε4 동형접합 상태, 즉 homozygosity), common variant의 누적 효과에 의한 양적유전 위험, 그리고 고혈압, 당뇨병, 심혈관 건강 같은 환경 및 혈관 요인이 결합한 복합 위험 모형(composite model of risk)의 영향을 받습니다.
 
 최근 K-ROAD 컨소시엄 연구에서는 **복수의 유전적 위험 요인**을 가진 사람들을 분석했습니다. *APOE* ε4 보유자 중 높은 polygenic score나 structural variant를 함께 가진 사람은 amyloid burden(뇌에 존재하는 아밀로이드 병리의 양 또는 정도)이 더 높았고 높은 polygenic score를 함께 가진 사람은 기억력도 더 떨어졌습니다. 위험이 누적되는 것입니다([Kim et al. 2025, Nature Communications](https://doi.org/10.1038/s41467-025-59949-y), **그림19-3**).
 
@@ -174,9 +174,9 @@ Microglia를 뇌의 청소부로 생각해 보십시오. 뇌를 순찰하며 손
 
 이를 흔히 "가산적 rare variant 모형(additive rare-variant model)"이라고 부릅니다. 양쪽 부모에게서 위험 variant를 몇 개씩 물려받아 효과가 쌓이면서 역치를 넘으면 ASD가 나타납니다.
 
-### 다유전자 위험
+### 양적유전 위험
 
-Common SNP는 집단 내 자폐 **liability**(질환 발생의 기저에 존재한다고 가정하는 연속적인 잠재 소인) 분산의 일부를 설명하지만 그 비율인 SNP 기반 유전력(SNP-based heritability)의 추정치는 연구에 따라 다릅니다. 엄격하게 정의된 자폐를 다룬 스웨덴 연구에서는 약 49%로 추정했고([Gaugler et al. 2014, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC4137411/)) 더 큰 규모의 자폐스펙트럼장애 GWAS에서는 약 12%로 추정했습니다([Grove et al. 2019, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6454898/)). 이들은 아주 작은 효과를 지닌 수천 개의 common allele이라는 전형적인 GWAS variant입니다. 다른 질환들과 마찬가지로 다유전자 위험은 rare variant의 영향에 modifier로 작용합니다.
+Common SNP는 집단 내 자폐 **liability**(질환 발생의 기저에 존재한다고 가정하는 연속적인 잠재 소인) 분산의 일부를 설명하지만 그 비율인 SNP 기반 유전력(SNP-based heritability)의 추정치는 연구에 따라 다릅니다. 엄격하게 정의된 자폐를 다룬 스웨덴 연구에서는 약 49%로 추정했고([Gaugler et al. 2014, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC4137411/)) 더 큰 규모의 자폐스펙트럼장애 GWAS에서는 약 12%로 추정했습니다([Grove et al. 2019, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6454898/)). 이들은 아주 작은 효과를 지닌 수천 개의 common allele이라는 전형적인 GWAS variant입니다. 다른 질환들과 마찬가지로 양적유전 위험은 rare variant의 영향에 modifier로 작용합니다.
 
 ### 증후군성 자폐
 
@@ -224,15 +224,15 @@ Common SNP는 집단 내 자폐 **liability**(질환 발생의 기저에 존재�
 
 ![확장성 심근병증, 알츠하이머병, 자폐의 복합 유전적 조성과 생물학적 수렴](../assets/figures/ch19_fig06_heterogeneity_convergence.png)
 
-**그림 19-6. 세 복합 질환에서 서로 다른 유전적 경로가 공통된 생물학적 경로로 수렴하는 양상.** (a) 세 질환의 복합 유전적 조성: 확장성 심근병증(DCM, 임상 검사로 약 20–35%에서 유전적 원인 규명, 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 또는 중등도 단일 유전자 근거를 갖춤, 80개 GWAS 연관 영역에서 다유전자 위험 상위 1%는 중간 40–60백분위 대비 약 3.8배, 최하위 1% 대비 약 7배의 오즈를 보이며 병원성 rare DCM 유전자 variant 보유자 1,546명에서 유병률(prevalence)이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 상승), 알츠하이머병(유럽 유전적 계통 집단에서 *APOE* ε4가 전체 *APOE* allele의 약 15%를 차지해 대략 4명 중 1명이 1개 이상 지니며 1사본일 때 약 3배, 2사본일 때 약 12배 위험 상승), 자폐스펙트럼장애(ASD, *de novo* 및 부모에게서 물려받은 rare variant, *FMR1*, *MECP2*, *TSC1*/*TSC2* 같은 증후군성 유전자, Grove et al. 2019의 약 12%에서 Gaugler et al. 2014의 약 49%에 이르는 common SNP 기반 유전력 추정치, 약 4:1의 남녀 진단 비율). (b) 각 질환에서 이질적인 variant들이 공통된 생물학적 허브로 수렴하는 기능적 수렴입니다.
+**그림 19-6. 세 복합 질환에서 서로 다른 유전적 경로가 공통된 생물학적 경로로 수렴하는 양상.** (a) 세 질환의 복합 유전적 조성: 확장성 심근병증(DCM, 임상 검사로 약 20–35%에서 유전적 원인 규명, 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 또는 중등도 단일 유전자 근거를 갖춤, 80개 GWAS 연관 영역에서 양적유전 위험 상위 1%는 중간 40–60백분위 대비 약 3.8배, 최하위 1% 대비 약 7배의 오즈를 보이며 병원성 rare DCM 유전자 variant 보유자 1,546명에서 유병률(prevalence)이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 상승), 알츠하이머병(유럽 유전적 계통 집단에서 *APOE* ε4가 전체 *APOE* allele의 약 15%를 차지해 대략 4명 중 1명이 1개 이상 지니며 1사본일 때 약 3배, 2사본일 때 약 12배 위험 상승), 자폐스펙트럼장애(ASD, *de novo* 및 부모에게서 물려받은 rare variant, *FMR1*, *MECP2*, *TSC1*/*TSC2* 같은 증후군성 유전자, Grove et al. 2019의 약 12%에서 Gaugler et al. 2014의 약 49%에 이르는 common SNP 기반 유전력 추정치, 약 4:1의 남녀 진단 비율). (b) 각 질환에서 이질적인 variant들이 공통된 생물학적 허브로 수렴하는 기능적 수렴입니다.
 
 한 걸음 물러나 전체 패턴을 살펴봅시다(**그림19-6**). DCM, 알츠하이머병, 자폐 세 질환 모두 서로 다른 환자가 서로 다른 원인 유전자나 variant를 지녔는데도 임상적으로 비슷한 결과에 도달하는 **유전적 이질성**(genetic heterogeneity)을 보입니다.
 
-DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 다유전자 위험을, 또 다른 환자가 서로 다른 유전자의 여러 rare variant를 지닐 수 있습니다. 하지만 모두 확장되고 약해진 심장을 갖게 됩니다.
+DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 양적유전 위험을, 또 다른 환자가 서로 다른 유전자의 여러 rare variant를 지닐 수 있습니다. 하지만 모두 확장되고 약해진 심장을 갖게 됩니다.
 
-알츠하이머병에서는 어떤 환자가 *APOE* ε4/ε4를, 다른 환자가 rare *TREM2* variant를, 또 다른 환자가 높은 다유전자 위험을 지닐 수 있습니다. 하지만 모두 아밀로이드 플라크가 쌓이고 신경세포를 잃게 됩니다.
+알츠하이머병에서는 어떤 환자가 *APOE* ε4/ε4를, 다른 환자가 rare *TREM2* variant를, 또 다른 환자가 높은 양적유전 위험을 지닐 수 있습니다. 하지만 모두 아밀로이드 플라크가 쌓이고 신경세포를 잃게 됩니다.
 
-자폐에서는 어떤 아이가 *de novo* CNV를, 다른 아이가 부모에게서 물려받은 여러 rare variant를, 또 다른 아이가 높은 다유전자 위험을 지닐 수 있습니다. 하지만 모두 사회적 소통과 반복 행동에서 차이를 보입니다.
+자폐에서는 어떤 아이가 *de novo* CNV를, 다른 아이가 부모에게서 물려받은 여러 rare variant를, 또 다른 아이가 높은 양적유전 위험을 지닐 수 있습니다. 하지만 모두 사회적 소통과 반복 행동에서 차이를 보입니다.
 
 바로 이것이 복합 질환의 역설입니다. **유전적 경로는 수없이 많지만 임상 결과는 공통됩니다.**
 
@@ -263,7 +263,7 @@ DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 다유�
 
 **성별 차이**: 남성과 여성의 유전적 취약성이 다를 수 있습니다. 자폐의 여성 보호 효과가 대표적입니다. 성호르몬, X 염색체 dosage(X 염색체 유전자의 사본 수와 기능적 발현량에 관련된 효과), 기타 요인이 유전적 위험에 영향을 미칩니다.
 
-**침투도와 modifier**: 병원성 mutation을 가졌다고 해서 반드시 질환이 발병하지는 않습니다. Genotype이 표현형으로 이어질 확률인 침투도는 다유전자 배경, 다른 rare variant, 환경 요인의 영향을 받습니다.
+**침투도와 modifier**: 병원성 mutation을 가졌다고 해서 반드시 질환이 발병하지는 않습니다. Genotype이 표현형으로 이어질 확률인 침투도는 양적유전 배경, 다른 rare variant, 환경 요인의 영향을 받습니다.
 
 **환경 상호작용**: 유전은 진공 속에서 작동하지 않습니다. 식단, 감염, 독소, 스트레스, 생활습관이 모두 유전적 위험과 상호작용합니다. 알츠하이머병에서는 혈관 건강이 유전적 위험에 영향을 미치며 DCM에서는 바이러스 감염이나 음주가 유전적 소인이 있는 사람에게서 질환을 촉발할 수 있습니다.
 
@@ -273,7 +273,7 @@ DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 다유�
 
 ![ASD, DCM, 알츠하이머병의 생애주기 작용 시기, 장기-세포 수렴 및 다중 요인 침투도 조절](../assets/figures/ch19_fig07_organ_lifespan_architecture.png)
 
-**그림 19-7. 세 복합 질환의 생애주기 작용 시기, 장기-세포 수렴 및 다중 요인 침투도 조절.** (a) 자폐스펙트럼장애(ASD, 남색), 확장성 심근병증(DCM, 산호색), 알츠하이머병(AD, 청록색)에 걸쳐 작용 시기, 이질적인 유전 및 환경 입력, 표적 장기, 수렴 세포 및 세포 내 허브를 위에서 아래로 대응시킨 도식입니다. ASD에서는 *de novo* PTV 및 CNV, 부모 유래 rare variant, 증후군성 유전자(*FMR1*, *MECP2*, *TSC1*/*TSC2*), common SNP 기반 다유전자 소인(Grove et al. 2019 약 12%에서 Gaugler et al. 2014 약 49%)이 태아 중기 대뇌피질 발달 시기(Willsey et al. 2013)의 태아기 피질 신경세포, 시냅스 신호 전달, 염색질 조절로 수렴합니다. 성인기 DCM에서는 *TTN*, *LMNA*, *DSP*, *FLNC* 등의 영향력이 큰 rare variant(임상 유전 검사 규명률 약 20–35%, Hershberger et al. 2021; 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 중등도 단일 유전자 근거, Jordan et al. 2021), 80개 GWAS 연관 영역(Zheng et al. 2024), 바이러스 감염 및 음주 같은 환경 촉발 요인이 성인 심장의 심근세포와 섬유아세포에서 근절 구조, 세포 접착, 세포외기질(ECM)로 수렴합니다. 노년기(60–70대 이후 발병; <1%는 *APP*, *PSEN1*, *PSEN2*에 의한 65세 미만 조기 발병 가족성) 알츠하이머병에서는 *APOE* ε4(유럽 계통 allele의 약 15%, 대략 4명 중 1명 보유, 1사본 약 3배 및 2사본 약 12배 위험), *TREM2*, 다유전자 GWAS 위험, 고혈압과 당뇨병 등 혈관 요인이 노화 뇌의 microglia efferocytosis, 아밀로이드-β(Aβ) 제거 및 리소좀 지질 대사로 수렴합니다(Andrews et al. 2023). (b) 동일한 1차 위험 variant(호박색 별표)를 지닌 인간 코호트에서의 다중 요인 침투도 및 역치 조절을 각 질환 열 아래에 정렬했습니다. ASD(왼쪽)에서는 동일한 유전 rare variant 조합을 지닌 남매가 성별에 따른 역치 차이로 서로 다른 결과에 놓이며(남녀 진단 비율 약 4:1, 더 높은 여성 역치, 넓은 남성 분포 또는 진단 차이 반영) DCM(가운데)에서는 병원성 rare DCM 유전자 variant(주로 *TTN* protein-truncating variant) 보유자 1,546명에서 유병률이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 높아지고(Zheng et al. 2024) 알츠하이머병(오른쪽)에서는 K-ROAD 코호트의 *APOE* ε4 보유자에서 높은 PGS 또는 구조 변이(SV)가 더해지면 Aβ 축적이 증가하고 높은 PGS가 동반되면 기억력 저하가 더욱 심화됩니다(Kim et al. 2025).
+**그림 19-7. 세 복합 질환의 생애주기 작용 시기, 장기-세포 수렴 및 다중 요인 침투도 조절.** (a) 자폐스펙트럼장애(ASD, 남색), 확장성 심근병증(DCM, 산호색), 알츠하이머병(AD, 청록색)에 걸쳐 작용 시기, 이질적인 유전 및 환경 입력, 표적 장기, 수렴 세포 및 세포 내 허브를 위에서 아래로 대응시킨 도식입니다. ASD에서는 *de novo* PTV 및 CNV, 부모 유래 rare variant, 증후군성 유전자(*FMR1*, *MECP2*, *TSC1*/*TSC2*), common SNP 기반 양적유전 소인(Grove et al. 2019 약 12%에서 Gaugler et al. 2014 약 49%)이 태아 중기 대뇌피질 발달 시기(Willsey et al. 2013)의 태아기 피질 신경세포, 시냅스 신호 전달, 염색질 조절로 수렴합니다. 성인기 DCM에서는 *TTN*, *LMNA*, *DSP*, *FLNC* 등의 영향력이 큰 rare variant(임상 유전 검사 규명률 약 20–35%, Hershberger et al. 2021; 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 중등도 단일 유전자 근거, Jordan et al. 2021), 80개 GWAS 연관 영역(Zheng et al. 2024), 바이러스 감염 및 음주 같은 환경 촉발 요인이 성인 심장의 심근세포와 섬유아세포에서 근절 구조, 세포 접착, 세포외기질(ECM)로 수렴합니다. 노년기(60–70대 이후 발병; <1%는 *APP*, *PSEN1*, *PSEN2*에 의한 65세 미만 조기 발병 가족성) 알츠하이머병에서는 *APOE* ε4(유럽 계통 allele의 약 15%, 대략 4명 중 1명 보유, 1사본 약 3배 및 2사본 약 12배 위험), *TREM2*, 양적유전 GWAS 위험, 고혈압과 당뇨병 등 혈관 요인이 노화 뇌의 microglia efferocytosis, 아밀로이드-β(Aβ) 제거 및 리소좀 지질 대사로 수렴합니다(Andrews et al. 2023). (b) 동일한 1차 위험 variant(호박색 별표)를 지닌 인간 코호트에서의 다중 요인 침투도 및 역치 조절을 각 질환 열 아래에 정렬했습니다. ASD(왼쪽)에서는 동일한 유전 rare variant 조합을 지닌 남매가 성별에 따른 역치 차이로 서로 다른 결과에 놓이며(남녀 진단 비율 약 4:1, 더 높은 여성 역치, 넓은 남성 분포 또는 진단 차이 반영) DCM(가운데)에서는 병원성 rare DCM 유전자 variant(주로 *TTN* protein-truncating variant) 보유자 1,546명에서 유병률이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 높아지고(Zheng et al. 2024) 알츠하이머병(오른쪽)에서는 K-ROAD 코호트의 *APOE* ε4 보유자에서 높은 PGS 또는 구조 변이(SV)가 더해지면 Aβ 축적이 증가하고 높은 PGS가 동반되면 기억력 저하가 더욱 심화됩니다(Kim et al. 2025).
 
 ### Perturbation 실험을 통한 유전자 프로그램의 수렴 양상 규명
 
@@ -285,20 +285,20 @@ DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 다유�
 
 유전적 조성을 이해하는 일은 임상의가 유전 검사(genetic testing)를 해석하고 환자를 상담하며 치료법을 설계하는 방식에 직접적이고 실질적인 영향을 미칩니다.
 
-**유전 검사 해석**: DCM 환자에게서 *TTN* mutation을 발견했다고 해서 "진단 끝"이라고 단정할 수 없습니다. 환자의 다유전자 위험도 함께 고려해야 합니다. 병원성 *TTN* variant를 보유하더라도 PGS가 낮은 사람은 평생 증상이 나타나지 않을 수 있지만 PGS가 높은 보유자는 이른 나이에 중증 질환을 겪을 수 있습니다. Mutation은 전체 해답이 아니라 퍼즐의 한 조각입니다.
+**유전 검사 해석**: DCM 환자에게서 *TTN* mutation을 발견했다고 해서 "진단 끝"이라고 단정할 수 없습니다. 환자의 양적유전 위험도 함께 고려해야 합니다. 병원성 *TTN* variant를 보유하더라도 PGS가 낮은 사람은 평생 증상이 나타나지 않을 수 있지만 PGS가 높은 보유자는 이른 나이에 중증 질환을 겪을 수 있습니다. Mutation은 전체 해답이 아니라 퍼즐의 한 조각입니다.
 
-**유전 상담**(genetic counseling): 누군가에게 위험 variant를 지녔다고 알릴 때는 맥락이 중요합니다. 높은 다유전자 위험군에 속하는지, 다른 rare variant를 함께 지니는지, 가족력과 환경은 어떠한지 모두가 실제 위험을 좌우합니다.
+**유전 상담**(genetic counseling): 누군가에게 위험 variant를 지녔다고 알릴 때는 맥락이 중요합니다. 높은 양적유전 위험군에 속하는지, 다른 rare variant를 함께 지니는지, 가족력과 환경은 어떠한지 모두가 실제 위험을 좌우합니다.
 
 **신약 개발**: 알츠하이머병의 microglia efferocytosis처럼 여러 유전적 variant가 같은 경로로 수렴한다면 그 경로는 매력적인 약물 표적이 됩니다. 개별 variant를 일일이 고칠 필요 없이 손상된 공통 경로의 기능을 북돋워 주면 됩니다.
 
-**정밀 의학**(precision medicine): 유전적 조성을 이해하면 맞춤형 위험 예측과 치료가 가능해집니다. DCM 다유전자 위험이 높은 사람은 면밀히 추적 관찰하며 조기에 개입할 수 있고 rare variant와 높은 다유전자 위험을 함께 가진 사람에게는 더 적극적인 치료 전략을 세울 수 있습니다.
+**정밀 의학**(precision medicine): 유전적 조성을 이해하면 맞춤형 위험 예측과 치료가 가능해집니다. DCM 양적유전 위험이 높은 사람은 면밀히 추적 관찰하며 조기에 개입할 수 있고 rare variant와 높은 양적유전 위험을 함께 가진 사람에게는 더 적극적인 치료 전략을 세울 수 있습니다.
 
 ---
 
 ## 핵심 정리
 
-대부분의 복합 형질과 질환은 영향력이 큰 rare variant, common variant에 의한 다유전자 위험, 그리고 발달 시기, 성별, 환경 노출 같은 맥락 의존성이 결합한 **복합 유전적 조성**을 따릅니다. 서로 다른 유전자에 걸친 locus 이질성과 같은 유전자 내의 allele 이질성을 모두 포함하는 **유전적 이질성** 때문에 같은 임상 진단을 공유하는 환자들도 서로 다른 유전적 경로를 거쳐 그 지점에 도달하는 경우가 많습니다.
+대부분의 복합 형질과 질환은 영향력이 큰 rare variant, common variant에 의한 양적유전 위험, 그리고 발달 시기, 성별, 환경 노출 같은 맥락 의존성이 결합한 **복합 유전적 조성**을 따릅니다. 서로 다른 유전자에 걸친 locus 이질성과 같은 유전자 내의 allele 이질성을 모두 포함하는 **유전적 이질성** 때문에 같은 임상 진단을 공유하는 환자들도 서로 다른 유전적 경로를 거쳐 그 지점에 도달하는 경우가 많습니다.
 
 동시에 위험 variant들은 유전적 조성의 여러 층위에 걸쳐 누적적으로 작용하고 침투도에 영향을 미칩니다. 확장성 심근병증에서는 polygenic score에 따라 *TTN* protein-truncating variant 보유자 중 DCM을 보이는 사람의 비율이 달라지고 알츠하이머병에서는 여러 유전 요인이 *APOE* ε4 보유자의 amyloid burden과 인지 저하를 가중하며 자폐에서는 rare, *de novo*, common allele의 효과가 누적되어 성별에 따라 서로 다른 liability threshold가 적용됩니다. 그럼에도 이러한 폭넓은 유전적 원인들은 핵심 생물학적 허브로 수렴합니다. DCM의 근절 구조, 세포 접착, 세포외기질 경로, 알츠하이머병의 microglia efferocytosis와 지질 제거 및 처리, 자폐의 염색질 조절과 시냅스 신호 전달이 대표적이며 Perturbscape 같은 perturbation 기반 프레임워크는 이제 수십 개 형질에서 fine-mapping을 거친 GWAS 연관 영역, rare-variant burden gene, *trans* 조절 경로를 직접 연결합니다.
 
-이러한 수렴은 유전적 복잡성을 임상적 기회로 바꾸어 줍니다. 개별 mutation을 하나씩 수리하는 대신 이질적인 위험 요인들이 만나는 공통 생물학적 경로를 표적으로 삼아 치료할 수 있기 때문입니다. 3부에서는 단일 유전자 수준의 유전적 효과에서 출발해 다유전자 형질과 복합 질환의 유전적 조성까지 살펴보았으니 4부에서는 세대를 거쳐 인간 유전 변이를 빚어내는 집단유전학과 재조합의 힘, 즉 allele 빈도 동역학(allele frequency dynamics), 유전적 계통 구조(ancestry structure), 유전적 연관(linkage), 교차를 살펴봅니다.
+이러한 수렴은 유전적 복잡성을 임상적 기회로 바꾸어 줍니다. 개별 mutation을 하나씩 수리하는 대신 이질적인 위험 요인들이 만나는 공통 생물학적 경로를 표적으로 삼아 치료할 수 있기 때문입니다. 3부에서는 단일 유전자 수준의 유전적 효과에서 출발해 양적유전 형질과 복합 질환의 유전적 조성까지 살펴보았으니 4부에서는 세대를 거쳐 인간 유전 변이를 빚어내는 집단유전학과 재조합의 힘, 즉 allele 빈도 동역학(allele frequency dynamics), 유전적 계통 구조(ancestry structure), 유전적 연관(linkage), 교차를 살펴봅니다.

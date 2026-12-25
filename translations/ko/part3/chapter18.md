@@ -1,6 +1,6 @@
 # 18장. 전장 유전체 연관 분석(GWAS) 입문
 
-앞선 여러 장에서 복합 형질(complex trait)의 이론을 차근차근 쌓아 왔습니다. 대부분의 형질은 작은 가산적 효과(additive effect)를 지닌 수천 개의 유전적 variant가 빚어내는 다유전자 형질(polygenic trait)이며 분산을 유전 성분(genetic component)과 환경 성분(environmental component)으로 나눌 수 있다는 사실도 배웠습니다. 이제 실용적인 질문으로 넘어가 봅시다. 그 수천 개의 variant를 실제로 어떻게 *찾아낼* 수 있을까요?
+앞선 여러 장에서 복합 형질(complex trait)의 이론을 차근차근 쌓아 왔습니다. 대부분의 형질은 작은 가산적 효과(additive effect)를 지닌 수천 개의 유전적 variant가 빚어내는 양적유전 형질(polygenic trait)이며 분산을 유전 성분(genetic component)과 환경 성분(environmental component)으로 나눌 수 있다는 사실도 배웠습니다. 이제 실용적인 질문으로 넘어가 봅시다. 그 수천 개의 variant를 실제로 어떻게 *찾아낼* 수 있을까요?
 
 바로 여기에 **전장 유전체 연관 분석**(genome-wide association study, GWAS)이 등장합니다. GWAS는 복합 형질과 연관된 유전적 variant를 발굴하는 핵심 방법입니다. 키, 심장병, 자폐 등 어떤 형질을 연구하든 보통 GWAS가 첫걸음이 됩니다. 관심 있는 형질과 상관관계를 보이는 위치를 찾기 위해 DNA의 수백만 개 지점을 훑는 genome 전역 탐색과 같습니다.
 
@@ -16,7 +16,7 @@ GWAS가 수백만 건의 genotype 비교를 생물학적 이해로 바꾸는 과
 
 실제 GWAS는 다음과 같이 진행됩니다. 먼저 해당 형질이나 질환이 있는 **case군**(case group)과 없는 **대조군**(control group) 두 집단을 모읍니다. 그다음 두 집단의 genome 전역에 걸쳐 수백만 개 SNP의 genotype을 결정하고 두 집단 사이의 allele 빈도를 비교합니다. 특정 SNP allele이 대조군보다 case군에서 더 흔하다면 그 SNP가 형질과 연관되어 있음을 시사합니다.
 
-2000년대 중반 GWAS가 가능해지기 전까지 유전학 연구는 주로 하나의 mutation이 질환을 일으키는 낭포성 섬유증(cystic fibrosis)이나 겸상적혈구병(sickle cell disease) 같은 멘델 질환 가계의 rare mutation에 집중했습니다. GWAS는 작은 가산적 효과를 지닌 common variant 역시 중요함을 보여 주며 판도를 바꾸었습니다. Fisher의 1918년 다유전자 모형(polygenic model)을 당시에는 상상할 수 없었던 규모로 입증한 것입니다.
+2000년대 중반 GWAS가 가능해지기 전까지 유전학 연구는 주로 하나의 mutation이 질환을 일으키는 낭포성 섬유증(cystic fibrosis)이나 겸상적혈구병(sickle cell disease) 같은 멘델 질환 가계의 rare mutation에 집중했습니다. GWAS는 작은 가산적 효과를 지닌 common variant 역시 중요함을 보여 주며 판도를 바꾸었습니다. Fisher의 1918년 양적유전 모형(polygenic model)을 당시에는 상상할 수 없었던 규모로 입증한 것입니다.
 
 ---
 
@@ -191,11 +191,11 @@ DCM 연구에서는 genome-wide significance 기준을 충족한 80개의 연관
 
 PGS **상위 1%** 집단은 분포 중간층(40–60백분위)에 비해 DCM **오즈가 3.8배**였습니다. 최하위 1%와 비교하면 오즈가 약 7배였습니다. Common variant만으로 이처럼 큰 차이가 나타난 것입니다.
 
-이 연관성은 DCM 유전자에 병원성(pathogenic) rare variant를 가진 사람이 약 0.5%에 불과한 **일반 집단**에서 관찰되었습니다. 즉 다유전자 배경(polygenic background)은 알려진 원인 mutation을 가진 가계 밖에서도 폭넓게 중요합니다.
+이 연관성은 DCM 유전자에 병원성(pathogenic) rare variant를 가진 사람이 약 0.5%에 불과한 **일반 집단**에서 관찰되었습니다. 즉 양적유전 배경(polygenic background)은 알려진 원인 mutation을 가진 가계 밖에서도 폭넓게 중요합니다.
 
 더욱 흥미로운 사실은 병원성 rare variant(대부분 심근병증의 알려진 원인 유전자인 *TTN*의 protein-truncating variant, 즉 정상적인 전장 단백질의 생성을 방해하는 variant)를 지닌 1,546명 안에서도 PGS가 높은 사람이 낮은 사람보다 DCM을 가질 가능성이 **유의하게 더 높았다**는 점입니다. PGS 상위 20% 집단에 속하는 보유자에서는 7.3%에서 DCM이 발견된 반면 하위 20% 집단 보유자에서는 1.7%에 그쳤습니다.
 
-이는 다유전자 배경이 침투도에 영향을 미침을 보여 줍니다. Rare mutation을 가지고 있다고 해서 반드시 질환이 발병하는 것은 아닙니다. Polygenic score로 반영되는 다유전자 배경이 modifier(특정 유전적 variant의 침투도나 표현형의 정도를 변화시키는 요인)로 작용해 임상적 질환이 나타날 가능성을 높이거나 낮춥니다(**그림18-4**).
+이는 양적유전 배경이 침투도에 영향을 미침을 보여 줍니다. Rare mutation을 가지고 있다고 해서 반드시 질환이 발병하는 것은 아닙니다. Polygenic score로 반영되는 양적유전 배경이 modifier(특정 유전적 variant의 침투도나 표현형의 정도를 변화시키는 요인)로 작용해 임상적 질환이 나타날 가능성을 높이거나 낮춥니다(**그림18-4**).
 
 ![UK Biobank에서 확장성 심근병증 polygenic score와 질환 오즈 및 rare variant 침투도의 연관성](../assets/figures/Zheng2024-NatGenet-Fig6.png)
 
@@ -221,7 +221,7 @@ Polygenic score는 연구 도구를 넘어 임상 응용으로 나아가고 있�
 
 **집단 연구.** PGS를 활용하면 집단에 따라 유전적 조성(genetic architecture)이 어떻게 다른지 연구할 수 있습니다. 예를 들어 키의 유전적 기반이 유럽인과 동아시아인 사이에서 다른지, 유전적 위험 요인이 식이 요인이나 오염물질 노출 같은 환경적 노출(environmental exposure)과 어떻게 상호작용하는지 분석할 수 있습니다. PGS는 집단 간 비교가 가능한 정량적 유전 liability 지표를 제공합니다.
 
-**신약 개발.** 다유전자 위험에 기여하는 유전자는 약물로 표적화할 수 있는 생물학적 경로를 가리키는 경우가 많습니다. 많은 DCM 위험 유전자가 ECM 조직화에 관여한다면 ECM을 강화하는 약물이 도움이 될 수 있습니다. GWAS와 PGS는 새로운 치료제를 찾을 방향을 안내합니다.
+**신약 개발.** 양적유전 위험에 기여하는 유전자는 약물로 표적화할 수 있는 생물학적 경로를 가리키는 경우가 많습니다. 많은 DCM 위험 유전자가 ECM 조직화에 관여한다면 ECM을 강화하는 약물이 도움이 될 수 있습니다. GWAS와 PGS는 새로운 치료제를 찾을 방향을 안내합니다.
 
 이러한 활용은 GWAS 결과가 단순한 발견에 머물지 않고 임상 및 중개 유전체학(translational genomics)의 실질적 도구로 자리 잡고 있음을 보여 줍니다.
 
@@ -255,4 +255,4 @@ Polygenic score는 큰 가능성을 품고 있지만 심각한 윤리적 문제�
 
 **그림 18-5. 환자-대조군 GWAS 연관 신호를 세포 유형 특이적 non-coding 조절 기전으로 연결하는 과정.** (a) 대규모 인간 환자-대조군 코호트(확장성 심근병증[DCM] 사례: 환자 14,256명 대 대조군 1,199,156명, Zheng et al. 2024)에서 DNA 유전형 분석(SNP 마이크로어레이 500,000–1 million 개 직접 측정 및 수백만 개 imputation)을 거쳐 전장 유전체 유의성 기준(*p* < 5 × 10⁻⁸, MTAG 포함 DCM 80개 locus)을 넘는 연관 신호를 찾는 과정입니다. 대부분의 GWAS 신호는 단백질 코딩 엑손 바깥의 non-coding 조절 DNA에 놓여 있어 linkage disequilibrium(LD) 때문에 원인 variant, 표적 유전자, 작용 세포 유형을 바로 가리기 어렵습니다. (b) 인간 뇌와 심장 조직에서의 세포 맥락 해상도 비교입니다. 여러 세포를 섞어 분쇄하는 bulk tissue 분석(위)은 희귀 세포 집단의 조절 효과나 전사산물 isoform 변화를 가리는 반면 단일핵(single-nucleus) 프로파일링(아래)은 세포 유형 맥락을 드러냅니다. 뇌 조직에서는 단일핵 QTL colocalization이 전전두피질 기증자 1,384명의 단일핵 560만 개(5.6 million)에서 astrocyte *trans*-eQTL 허브(*RERE*–*AUTS2*)와 노화 동적 eQTL을 규명하고(Zeng et al. 2026) 뇌 379명의 200만 개(2 million) 세포에서 기존 bulk eQTL이 놓친 뇌 형질 GWAS 영역 168개(파킨슨병 *SNCA* 3′ UTR 포함)를 연결한 3′aQTL을 밝혀냈습니다(Nan et al. 2026). 심장 조직에서는 단일핵 RNA-seq 세포 유형 및 경로 enrichment 분석이 심근세포와 섬유아세포에서 근절 구조, 세포 접착, 세포외기질(ECM) 경로로 수렴하는 DCM 우선 선정 유전자 62개를 규명했습니다(Zheng et al. 2024). (c) 두 가지 핵심 non-coding 조절 기전입니다. 왼쪽은 원거리 인핸서-프로모터 염색질 루핑(청록색)과 이를 전장 규모로 예측하는 AlphaGenome 2(남색; 단일세포 및 bulk 510개 조건에서 6,825,839개 SNV 점수화, 단백질 코딩 및 lncRNA 유전자 39,323개를 아우르는 640개 조건 E2G 아틀라스, Gayoso et al. 2026)를 보여 주고 오른쪽은 4,288개 유전자에서 지도화된 3′aQTL(호박색)이 근위(짧은) 및 원위(긴) 3′ UTR poly(A) 위치 선택을 바꾸어 *SNCA* 등의 isoform 선택과 세포 내 위치를 조절하는 기전을 보여 줍니다.
 
-Polygenic score(PGS)는 genome 전역에서 effect allele의 사본 수에 효과 크기를 곱해 합산함으로써 누적 가산적 유전 liability(cumulative additive liability)를 정량화하고 질환 위험을 층화하며 확장성 심근병증의 *TTN* variant 보유자 사례처럼 다유전자 배경을 통해 병원성 rare mutation의 침투도에 영향을 미칩니다. 이러한 점수를 임상 진료에 책임감 있게 도입하려면 유전체 의학이 과학적으로 엄밀하면서도 사회적으로 형평성을 갖추도록 유전적 계통 편향, 개인정보 보호, 확률에 기반한 위험 정보의 전달, 심리적 영향, 규제 감독을 함께 해결해야 합니다. 19장에서는 개별 GWAS 결과에서 시야를 넓혀 common variant에 의한 다유전자 위험, 영향력이 큰 rare mutation, 그리고 유전적 효과를 변화시키는 다양한 맥락(modifying context)이 어떻게 결합해 복합 질환의 전체 유전적 조성을 이루는지 살펴봅니다.
+Polygenic score(PGS)는 genome 전역에서 effect allele의 사본 수에 효과 크기를 곱해 합산함으로써 누적 가산적 유전 liability(cumulative additive liability)를 정량화하고 질환 위험을 층화하며 확장성 심근병증의 *TTN* variant 보유자 사례처럼 양적유전 배경을 통해 병원성 rare mutation의 침투도에 영향을 미칩니다. 이러한 점수를 임상 진료에 책임감 있게 도입하려면 유전체 의학이 과학적으로 엄밀하면서도 사회적으로 형평성을 갖추도록 유전적 계통 편향, 개인정보 보호, 확률에 기반한 위험 정보의 전달, 심리적 영향, 규제 감독을 함께 해결해야 합니다. 19장에서는 개별 GWAS 결과에서 시야를 넓혀 common variant에 의한 양적유전 위험, 영향력이 큰 rare mutation, 그리고 유전적 효과를 변화시키는 다양한 맥락(modifying context)이 어떻게 결합해 복합 질환의 전체 유전적 조성을 이루는지 살펴봅니다.

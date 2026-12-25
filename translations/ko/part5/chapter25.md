@@ -80,7 +80,7 @@ SE   = 표준 오차(Standard error)
 P    = p-value
 ```
 
-이러한 요약 통계량은 초기 연관 영역 발굴을 넘어 다유전자 위험 추정(polygenic risk estimation), 인과 추론(causal inference), **fine-mapping** 등 다양한 후속 유전 분석의 토대가 됩니다(**표25-2**).
+이러한 요약 통계량은 초기 연관 영역 발굴을 넘어 양적유전 위험 추정(polygenic risk estimation), 인과 추론(causal inference), **fine-mapping** 등 다양한 후속 유전 분석의 토대가 됩니다(**표25-2**).
 
 **표 25-2. Locus 발견 이후 GWAS 요약 통계량의 후속 응용.**
 

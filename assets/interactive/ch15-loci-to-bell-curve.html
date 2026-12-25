@@ -176,7 +176,7 @@
     metricsEl.innerHTML = `
       <div class="cw-metric"><span class="cw-metric-label">${L('가산적 locus 수', 'Additive loci')}</span><span class="cw-metric-value is-teal">${nl.toLocaleString()}</span><span class="cw-metric-sub">${L('이배체 allele 2N개', '2N diploid alleles')}</span></div>
       <div class="cw-metric"><span class="cw-metric-label">${L('유전형 표현 계급', 'Phenotypic classes')}</span><span class="cw-metric-value is-blue">${classes.toLocaleString()}</span><span class="cw-metric-sub">${nl <= 3 ? ratioStr(nl) : L('매끄러운 연속 곡선', 'Smooth bell curve')}</span></div>
-      <div class="cw-metric"><span class="cw-metric-label">${L('분포 양상', 'Distribution regime')}</span><span class="cw-metric-value is-amber">${nl <= 2 ? L('이산형', 'Discrete') : nl <= 10 ? L('전이 단계', 'Transitional') : L('다유전자 연속', 'Continuous')}</span><span class="cw-metric-sub">${L('중심극한정리', 'Central limit theorem')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('분포 양상', 'Distribution regime')}</span><span class="cw-metric-value is-amber">${nl <= 2 ? L('이산형', 'Discrete') : nl <= 10 ? L('전이 단계', 'Transitional') : L('양적유전 연속', 'Continuous')}</span><span class="cw-metric-sub">${L('중심극한정리', 'Central limit theorem')}</span></div>
     `
 
     if (nl === 1) {

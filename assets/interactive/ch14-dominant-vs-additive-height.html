@@ -174,7 +174,7 @@
       ? L('우성 (FGFR3)', 'Dominant (FGFR3)')
       : dom === 'marfan'
         ? L('우성 (FBN1)', 'Dominant (FBN1)')
-        : L('다유전자 가산적', 'Polygenic additive')
+        : L('양적유전 가산적', 'Polygenic additive')
 
     metricsEl.innerHTML = `
       <div class="cw-metric"><span class="cw-metric-label">${L('예측 키', 'Modeled height')}</span><span class="cw-metric-value ${dom === 'achondroplasia' ? 'is-coral' : dom === 'marfan' ? 'is-blue' : 'is-teal'}">${heightCm.toFixed(1)} cm</span><span class="cw-metric-sub">${L('기준 평균 175.0 cm', 'Mean baseline 175.0 cm')}</span></div>

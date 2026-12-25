@@ -60,7 +60,7 @@
 - **Combinatorial logic** (조합 논리): 특정 조합의 전사인자가 동시에 결합할 때만 인핸서가 활성화되어 세포 유형 특이적 유전자 발현을 보장하는 조절 설계 원리입니다(28장).
 - **Common variant**: 집단에서 minor allele 빈도 1% 초과(MAF > 1%)로 관찰되는 유전적 variant로 보통 복합 형질에 작은 가산적 효과를 기여합니다(14장).
 - **Complete hydatidiform mole (CHM)** (완전 포상기태): 모계 DNA가 없는 난자에 정자가 수정된 뒤 정자의 반수체 genome이 복제되어 형성되는 희귀한 임신 조직으로 이배체이지만 거의 동형접합인 부계 genome을 지닙니다(3장).
-- **Composite genetic architecture** (복합 유전적 조성): 희귀한 고영향 variant, 흔한 다유전자 위험, 조절 인자, 환경적 exposure(노출)가 함께 작용하는 복합 형질 및 질환의 다층적 유전적 조성입니다(19장).
+- **Composite genetic architecture** (복합 유전적 조성): 희귀한 고영향 variant, 흔한 양적유전 위험, 조절 인자, 환경적 exposure(노출)가 함께 작용하는 복합 형질 및 질환의 다층적 유전적 조성입니다(19장).
 - **Compound heterozygote**: 같은 유전자의 서로 다른 부모 유래 allele에 각기 다른 두 병원성 variant를 지녀 동형접합 없이도 양쪽 allele의 loss of function을 일으키는 개인입니다(12장).
 - **Consanguinity** (근친혼): 사촌이나 육촌 등 부모 사이의 생물학적 혈연관계로 자손이 공통 조상에서 유래한 희귀한 열성 allele의 동일한 사본 두 개를 물려받을 확률을 높입니다(12장).
 - **Copy-number variant (CNV)**: 유전체 분절의 copy number(카피 수)를 바꾸는 structural variant로 deletion, 중복, 다중 allele copy number 변화를 포함합니다(13장).
@@ -191,7 +191,7 @@
 - **Liability threshold model**: Rare variant, *de novo* variant, common variant에서 비롯되는 연속적인 기저 위험이 누적 liability 역치를 넘을 때 이산적인 임상 진단으로 이어진다고 설명하는 정량적 틀입니다(19장).
 - **Linkage analysis** (연관 분석): 멘델 질환의 원인 유전자 위치를 좁히기 위해 여러 세대에 걸쳐 질환과 함께 분리되는 염색체 영역을 추적하는 가계 기반 지도 작성 방법입니다(25장).
 - **Linkage disequilibrium (LD)**: 한 집단에서 서로 다른 locus의 allele 사이에 나타나는 비무작위 통계적 연관으로 물리적 근접성, 재조합 역사, 집단 인구사의 영향을 함께 받습니다(14장, 22장).
-- **Linkage disequilibrium score regression (LDSC)** (LD 점수 회귀): GWAS 요약 통계량과 각 variant가 주변 SNP와 맺는 linkage disequilibrium을 이용해 SNP 기반 유전력을 추정하고 다유전자 신호를 교란과 분리하는 통계 방법입니다(15장).
+- **Linkage disequilibrium score regression (LDSC)** (LD 점수 회귀): GWAS 요약 통계량과 각 variant가 주변 SNP와 맺는 linkage disequilibrium을 이용해 SNP 기반 유전력을 추정하고 양적유전 신호를 교란과 분리하는 통계 방법입니다(15장).
 - **Linkage group** (연관군): 하나의 염색체 위에 물리적으로 자리해 감수분열 중 함께 분리되는 경향이 있는 유전자 전체의 집합(인간은 23개 연관군)입니다(22장).
 - **Locus heterogeneity** (locus 이질성): 서로 다른 유전자에 생긴 병원성 variant가 같은 임상 질환을 일으키는 유전적 이질성의 한 형태입니다(19장).
 - **LOEUF-MIS**: 짧은 유전자나 gain-of-function, dominant-negative 유전자에 대한 해상도를 높이기 위해 유전자당 predicted loss-of-function(pLoF) variant와 기능에 미치는 부정적 영향이 가장 클 것으로 예측된 상위 1%의 missense variant를 결합한 gnomAD v4 gene constraint 지표입니다(11장).
@@ -248,9 +248,9 @@
 - **Phased assembly**: 모계와 부계 상동 염색체를 하나의 컨센서스 서열로 합치지 않고 두 개의 구별되는 연속 haplotype 서열로 분리해 복원하는 이배체 genome 재구성 방식입니다(4장).
 - **Phased genotype**: Phasing되지 않은(unphased) 슬래시 표기(0/1)와 대조적으로 어느 allele들이 같은 모계 또는 부계 염색체 사본 위에 함께 놓여 있는지를 VCF에서 세로막대 구분자(예: 0|1)로 나타낸 genotype입니다(24장).
 - **Phenotypic variance (VP)** (표현형 분산): 집단 전체에서 관찰되는 양적 형질의 총 변이로 피셔의 모형에서 가산적(VA), 우성(VD), 상위성(VI), 환경(VEnvironment) 성분으로 분할됩니다(16장).
-- **Polygenic model** (다유전자 모형): 연속적인 형질 변이가 수많은 멘델 locus의 작은 가산적 효과가 합쳐져 만들어진다는 사실을 1918년 R. A. Fisher가 보인 양적 유전학의 틀입니다(16장).
+- **Polygenic model** (양적유전 모형): 연속적인 형질 변이가 수많은 멘델 locus의 작은 가산적 효과가 합쳐져 만들어진다는 사실을 1918년 R. A. Fisher가 보인 양적 유전학의 틀입니다(16장).
 - **Polygenic score (PGS)**: 개인이 수천에서 수백만 개의 variant에 걸쳐 지닌 effect allele에 GWAS 효과 크기를 가중해 합산한 개인 수준 정량 지표로 질환 결과에서는 polygenic risk score(PRS)라고도 부릅니다(18장).
-- **Polygenic trait** (다유전자 형질): 단일 유전자가 아니라 genome 전반에 분포한 수백에서 수천 개 유전적 variant의 작은 가산적 효과가 누적되어 형성되는 복합 표현형입니다(15장).
+- **Polygenic trait** (양적유전 형질): 단일 유전자가 아니라 genome 전반에 분포한 수백에서 수천 개 유전적 variant의 작은 가산적 효과가 누적되어 형성되는 복합 표현형입니다(15장).
 - **Polymorphism** (다형성): 집단에서 allele 빈도가 1%를 넘는 흔한 유전적 variant로 보통 benign(비병원성)이거나 정상 형질 및 복합 질환 위험과 연관됩니다(8장).
 - **popEVE**: 서로 다른 인간 유전자 사이에서 점수를 직접 비교할 수 있도록 딥러닝 기반 진화적 적합도 모형(EVE와 ESM-1v)과 인간 집단 변이를 가우스 과정으로 결합한 전체 단백질체(proteome-wide) missense 영향도 예측 모형입니다(11장).
 - **Population bottleneck** (집단 병목 현상): 집단 크기가 일시적으로 급감하면서 희귀 allele이 우연히 소실되고 다양성 감소와 확장된 linkage disequilibrium이라는 지속적인 signature를 남기는 현상입니다(21장).
