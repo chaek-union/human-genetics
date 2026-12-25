@@ -12,12 +12,12 @@
 /*
  * 16장 SNP-Based Heritability. 혈연이 없는 두 사람의 작은 SNP 유사도가 유전율로 이어지는 과정.
  *
- * 왼쪽은 사람마다 SNP에서 지닌 대립유전자의 수(0, 1, 2)이고 앞의 사람 그림은 키다. 두 사람을 골라 SNP마다
+ * 왼쪽은 사람마다 SNP에서 지닌 allele의 수(0, 1, 2)이고 앞의 사람 그림은 키다. 두 사람을 골라 SNP마다
  * 견주면 평면의 점 하나가 된다. 모든 쌍을 찍으면 경향이 보이지 않지만, 유사도로 나누어 평균을 내고
  * 세로축을 확대하면 직선이 드러난다. 기울기가 유전율이다(Haseman-Elston 회귀).
  *
  * 모의 데이터: 450명, 서로 독립인 SNP 150개(빈도 0.1~0.5)에 모두 가산 효과를 주고 유전율을 0.50으로 두었다.
- * 유사도는 표준화한 대립유전자 수의 곱을 SNP에 걸쳐 평균한 값이고, 키의 일치는 표준화한 키의 곱이다.
+ * 유사도는 표준화한 allele 수의 곱을 SNP에 걸쳐 평균한 값이고, 키의 일치는 표준화한 키의 곱이다.
  */
 (() => {
   const { clamp, mix, phase, seeded } = motion
@@ -157,7 +157,7 @@
     const { L } = view
     const T = P.table
     const a = phase(time, 0.1, 0.7)
-    text(pen, L('SNP마다 지닌 대립유전자의 수', 'Allele copies at each SNP'), T.x, T.y - 28, { size: 12.5, weight: 600, a })
+    text(pen, L('SNP마다 지닌 allele의 수', 'Allele copies at each SNP'), T.x, T.y - 28, { size: 12.5, weight: 600, a })
     text(pen, L('150개 중 20개', '20 of 150 SNPs'), T.x + SHOW * T.cell - 1, T.y - 28, { size: 11, a: 0.8 * a, align: 'right' })
     P.people.forEach((i, k) => {
       const on = phase(time, 0.2 + k * 0.12, 0.7 + k * 0.12)
@@ -360,7 +360,7 @@
 
   function caption(time, { L }) {
     if (time < DEMO[0].from) return L('혈연이 없는 사람들의 유전형과 키다(모의 데이터). 가로줄 하나가 한 사람이다.', 'Genotypes and heights of unrelated people (simulated data). Each row is one person.')
-    if (time < DEMO[1].from) return L('두 사람을 SNP마다 견준다. 유전형이 같은 쪽으로 치우치면 청록, 반대쪽이면 주황이고, 드문 대립유전자가 겹칠수록 막대가 크다. 모두 평균하면 SNP 유사도가 된다.', 'Compare two people SNP by SNP. Teal means their genotypes lean the same way, orange the opposite way, and sharing a rare allele counts more. The average is their SNP similarity.')
+    if (time < DEMO[1].from) return L('두 사람을 SNP마다 견준다. 유전형이 같은 쪽으로 치우치면 청록, 반대쪽이면 주황이고, 드문 allele이 겹칠수록 막대가 크다. 모두 평균하면 SNP 유사도가 된다.', 'Compare two people SNP by SNP. Teal means their genotypes lean the same way, orange the opposite way, and sharing a rare allele counts more. The average is their SNP similarity.')
     if (time < FILL[0]) return L('다른 두 사람은 유전형이 조금 덜 닮았고, 한 사람은 크고 한 사람은 작다. 한 쌍이 그림에서 점 하나가 된다.', 'Another two people are slightly less alike, and one is tall while the other is short. Each pair becomes one dot.')
     if (time < SLICE[0]) return L('가능한 모든 쌍을 견준다. 키는 환경과 우연으로도 달라지므로 점만 보아서는 경향이 보이지 않는다.', 'Now compare every possible pair. Height also varies for other reasons, so the dots alone show no clear trend.')
     if (time < ZOOM[0]) return L('SNP 유사도로 구간을 나누고 구간마다 키의 일치를 평균한다. 평균은 모두 0에 가깝다.', 'Cut the pairs into slices by SNP similarity and average the height match in each slice. All averages sit close to zero.')

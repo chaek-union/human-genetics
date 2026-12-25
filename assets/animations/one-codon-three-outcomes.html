@@ -12,8 +12,8 @@
 /*
  * 8장 Coding Variants. 치환 하나가 동의, 미스센스, 넌센스로 갈리는 과정.
  *
- * HBB 유전자 앞부분의 사본 넷이 있다. 셋은 같은 GAG 코돈에서 염기 하나씩만 다르다. 전사된 mRNA 넷을
- * 리보솜이 코돈 하나씩 읽고, tRNA가 나르는 아미노산을 사슬에 붙인다. 바뀐 코돈에서 사본마다 다른 일이
+ * HBB 유전자 앞부분의 copy 넷이 있다. 셋은 같은 GAG 코돈에서 염기 하나씩만 다르다. 전사된 mRNA 넷을
+ * 리보솜이 코돈 하나씩 읽고, tRNA가 나르는 아미노산을 사슬에 붙인다. 바뀐 코돈에서 copy마다 다른 일이
  * 일어난다. GAA에는 같은 Glu가, GUG에는 Val이 붙고, UAG에는 tRNA 대신 방출 인자가 들어와 사슬이 풀려난다.
  *
  * 실제 값
@@ -328,7 +328,7 @@
 
   function caption(time, { L }) {
     if (time < ROWS[1].copy) return L('β-글로빈을 만드는 HBB 유전자의 일부다. 염기 세 개가 코돈 하나이고, 코돈 하나가 아미노산 하나를 정한다.', 'Part of HBB, the gene for β-globin. Every three bases form a codon, and each codon specifies one amino acid.')
-    if (time < RNA[0]) return L('사본 셋을 만들고 같은 GAG 코돈에서 염기를 하나씩만 바꾼다. 바꾸는 자리는 셋째, 둘째, 첫째 염기다.', 'Make three copies and change one base in the same GAG codon: the third base, the second base, then the first.')
+    if (time < RNA[0]) return L('copy 셋을 만들고 같은 GAG 코돈에서 염기를 하나씩만 바꾼다. 바꾸는 자리는 셋째, 둘째, 첫째 염기다.', 'Make three copies and change one base in the same GAG codon: the third base, the second base, then the first.')
     if (time < ARRIVE[0]) return L('전사된 mRNA에서는 T 대신 U를 쓴다. 리보솜이 코돈을 차례로 읽고, tRNA가 코돈에 맞는 아미노산을 날라 온다.', 'In the transcribed mRNA, U replaces T. Ribosomes read codon by codon, and tRNAs bring the matching amino acids.')
     if (time < ARRIVE[1]) return L('기준 서열의 GAG에는 글루탐산(Glu)이 붙는다.', 'In the reference, GAG brings in glutamate (Glu).')
     if (time < ARRIVE[2]) return L('GAA도 글루탐산을 뜻한다. 염기는 바뀌었지만 단백질은 같다. 동의 변이다.', 'GAA also means glutamate. The base changed but the protein did not. This is a synonymous variant.')

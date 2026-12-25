@@ -91,7 +91,7 @@
     const u = (W - 2 * x0) / (to - from)
     const exons = EXONS.filter((e) => e.a < to)
     const sites = [72021211, narrow ? 72021790 : 72021840] // c.605 자리와 인트론 한가운데
-    // 이형접합 자리에서 두 사본이 고르게 읽힌 표본을 찾는다.
+    // 이형접합 자리에서 두 copy가 고르게 읽힌 표본을 찾는다.
     let wgs, wes, size
     for (let seed = 1; ; seed++) {
       ;({ wgs, wes, size } = sample(seed, from, to, exons, sites))

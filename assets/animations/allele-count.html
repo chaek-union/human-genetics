@@ -10,14 +10,14 @@
 <script src="player.js"></script>
 <script>
 /*
- * 20장 How to Calculate Allele Frequency. 사람이 아니라 유전자 사본을 세어 빈도를 내는 과정.
+ * 20장 How to Calculate Allele Frequency. 사람이 아니라 유전자 copy를 세어 빈도를 내는 과정.
  *
- * 사람 20명이 저마다 염색체 사본 두 벌을 지닌다. 한 사람씩 사본 두 개를 꺼내 한 줄로 세우면 T가 왼쪽,
+ * 사람 20명이 저마다 염색체 copy 두 벌을 지닌다. 한 사람씩 copy 두 개를 꺼내 한 줄로 세우면 T가 왼쪽,
  * A가 오른쪽에 모인다. AT는 T를 하나, TT는 둘 보탠다. 이어서 본문의 예로 넘어간다. 141,456명 가운데
- * 한 사람만 AT이면 사본은 282,912개이고 T는 하나다. 화면이 멀어지며 사본 282,912개를 모두 그린다.
+ * 한 사람만 AT이면 copy는 282,912개이고 T는 하나다. 화면이 멀어지며 copy 282,912개를 모두 그린다.
  *
- * 실제 값: 넓은 배치의 마지막 그림에는 사본이 한 변 0.8 단위의 칸으로 정확히 282,912개 들어 있다.
- *          "화면 안의 사본" 수는 칸의 크기에서 계산한다.
+ * 실제 값: 넓은 배치의 마지막 그림에는 copy가 한 변 0.8 단위의 칸으로 정확히 282,912개 들어 있다.
+ *          "화면 안의 copy" 수는 칸의 크기에서 계산한다.
  * 모의 데이터: 20명의 유전형.
  */
 (() => {
@@ -43,7 +43,7 @@
   const ZOOM = [18.4, 24.6]
   const END = 29
 
-  // 사람마다 사본을 꺼내는 때와 사본이 놓일 칸
+  // 사람마다 copy를 꺼내는 때와 copy가 놓일 칸
   const people = []
   {
     let t = START
@@ -92,7 +92,7 @@
     return pen.measureText(s).width
   }
 
-  /** 염색체 사본 하나. 동원체가 잘록하고 긴 팔에 염기 칸이 놓인다. */
+  /** 염색체 copy 하나. 동원체가 잘록하고 긴 팔에 염기 칸이 놓인다. */
   function chromosome(pen, x, y, base, a = 1, size = P.tile) {
     if (a <= 0) return
     const k = size / 17
@@ -176,7 +176,7 @@
         pen.fillRect(P.sx - 1, y - 37 * P.tall * (P.tile / 17), P.slot * P.per + 2, 65 * P.tall * (P.tile / 17))
       })
     }
-    // 꺼낸 사본
+    // 꺼낸 copy
     people.forEach((p, i) => {
       const [x, y] = spot(i)
       ;[...p.type].forEach((b, k) => {
@@ -188,7 +188,7 @@
     })
   }
 
-  /** T의 수를 전체 사본 수로 나눈 식 */
+  /** T의 수를 전체 copy 수로 나눈 식 */
   function equation(pen, time, L) {
     const up = phase(time, MOVE + 0.4, MOVE + 1.6)
     const seen = phase(time, START - 0.6, START)
@@ -207,13 +207,13 @@
     text(pen, `${pct}%`, xc, y, { size: big, weight: 700, align: 'center', a: done })
     const dy = mix(23, 18, up)
     const s = P.narrow ? 11.5 : 12.5
-    text(pen, L('T 사본', 'copies of T'), xa, y + dy, { size: s, align: 'center', a: seen })
-    text(pen, L('전체 사본', 'copies in all'), xb, y + dy, { size: s, align: 'center', a: seen })
-    text(pen, L('대립유전자 빈도', 'allele frequency'), xc, y + dy, { size: s, align: 'center', a: done })
+    text(pen, L('T copy', 'copies of T'), xa, y + dy, { size: s, align: 'center', a: seen })
+    text(pen, L('전체 copy', 'copies in all'), xb, y + dy, { size: s, align: 'center', a: seen })
+    text(pen, L('allele 빈도', 'allele frequency'), xc, y + dy, { size: s, align: 'center', a: done })
     text(pen, L('20명', '20 people'), P.sx, 9, { size: 12.5, weight: 600, a: up })
   }
 
-  /** gnomAD의 사본 전부. 이형접합자 한 사람에게서 시작해 멀어진다. */
+  /** gnomAD의 copy 전부. 이형접합자 한 사람에게서 시작해 멀어진다. */
   function field(pen, time, L) {
     const F = P.field
     const on = phase(time, MOVE + 1.5, MOVE + 2.1)
@@ -234,7 +234,7 @@
     pen.fillStyle = rgba(BASE.A)
     pen.fillRect(left, top, F.cols * c, (F.rows - 1) * c)
     pen.fillRect(left, top + (F.rows - 1) * c, rest * c, c)
-    // 칸 사이의 틈. 두 사본(한 사람)마다 틈이 조금 더 넓다.
+    // 칸 사이의 틈. 두 copy(한 사람)마다 틈이 조금 더 넓다.
     const gap = clamp((c - 2) / 4)
     if (gap > 0) {
       pen.fillStyle = `rgba(233,238,238,${gap})`
@@ -252,7 +252,7 @@
         for (let j = j0; j < j1; j++)
           for (let i = i0; i < i1; i++) if (i !== F.tc || j !== F.tr) text(pen, 'A', left + (i + 0.5) * c, top + (j + 0.5) * c, { size: c * 0.5, weight: 700, color: [255, 255, 255], a: letters * on, align: 'center' })
     }
-    // 사본 1만 개마다 긋는 선
+    // copy 1만 개마다 긋는 선
     const block = clamp((4 - c) / 2.5)
     if (block > 0) {
       pen.fillStyle = `rgba(255,255,255,${0.42 * block})`
@@ -279,7 +279,7 @@
     const inView = Math.min(ALL, Math.round((F.w / c) * (F.h / c)))
     const shown = time >= ZOOM[1] ? ALL : inView
     text(pen, L(`gnomAD ${PEOPLE.toLocaleString('en-US')}명`, `gnomAD, ${PEOPLE.toLocaleString('en-US')} people`), F.x, F.y - 13, { size: 12.5, weight: 600, a: on })
-    text(pen, L(`화면 안의 사본 ${shown.toLocaleString('en-US')}개`, `${shown.toLocaleString('en-US')} copies ${P.narrow ? 'shown' : 'in view'}`), F.x + F.w, F.y - 13, { size: 12.5, a: on * phase(time, ZOOM[0] - 0.6, ZOOM[0]), align: 'right' })
+    text(pen, L(`화면 안의 copy ${shown.toLocaleString('en-US')}개`, `${shown.toLocaleString('en-US')} copies ${P.narrow ? 'shown' : 'in view'}`), F.x + F.w, F.y - 13, { size: 12.5, a: on * phase(time, ZOOM[0] - 0.6, ZOOM[0]), align: 'right' })
     const eq = phase(time, ZOOM[1] + 0.3, ZOOM[1] + 0.9)
     const y = F.y + F.h + (P.narrow ? 29 : 27)
     text(pen, `1 ÷ ${ALL.toLocaleString('en-US')} = ${((100 * 1) / ALL).toFixed(5)}%`, P.W / 2, y, { size: P.narrow ? 17 : 19, weight: 700, a: eq, align: 'center' })
@@ -337,16 +337,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < START - 0.2) return L('사람 20명이 저마다 같은 염색체를 두 벌씩 지닌다. 한 자리의 염기가 대부분 A이고 가끔 T다.', 'Each of these 20 people carries two copies of the same chromosome. At one position most copies have A, and a few have T.')
-      if (time < EQ - 0.2) return L('사람이 아니라 사본을 센다. AT인 사람은 T를 하나, TT인 사람은 T를 둘 보탠다.', 'Count copies, not people. A person with AT adds one T, and a person with TT adds two.')
-      if (time < MOVE) return L(`T를 지닌 사람은 20명 중 4명이지만 빈도는 사본으로 센다. 40개 중 5개이므로 ${pct}%다. 모의 데이터.`, `Four of the 20 people carry T, but the frequency counts copies: 5 of 40, or ${pct}%. Simulated data.`)
-      if (time < ZOOM[0]) return L('이번에는 gnomAD의 141,456명이다. 한 사람만 AT이고 나머지는 모두 AA라고 하자.', 'Now take the 141,456 people in gnomAD. Suppose one person is AT and everyone else is AA.')
-      if (time < ZOOM[1]) return L('모든 사람의 사본이 보일 때까지 멀어진다. 글자 한 칸이 사본 하나이고, 끝에 남는 가는 선은 사본 1만 개마다 그었다.', 'Zoom out until every copy is in view. Each lettered cell is one copy, and the thin lines left at the end mark off blocks of 10,000.')
-      return L('사본 282,912개 가운데 T는 하나다. 같은 나눗셈이지만 이만큼 많은 사람을 읽어야 이렇게 드문 변이의 빈도를 잴 수 있다.', 'There is one T among 282,912 copies. The division is the same, but only a sample this large can measure a frequency this low.')
+      if (time < START - 0.2) return L('여기에는 20명의 사람이 있으며 저마다 같은 염색체의 copy 2개를 지닙니다. 한 자리의 염기가 대부분 A이고 가끔 T입니다.', 'Each of these 20 people carries two copies of the same chromosome. At one position most copies have A, and a few have T.')
+      if (time < EQ - 0.2) return L('사람 수가 아니라 allele의 copy를 셉니다. AT인 사람은 T를 1개, TT인 사람은 T를 2개 보탭니다.', 'Count copies, not people. A person with AT adds one T, and a person with TT adds two.')
+      if (time < MOVE) return L(`T를 지닌 사람은 20명 중 4명이지만 빈도는 copy로 셉니다. 40개 중 5개이므로 ${pct}%입니다. 모의 데이터입니다.`, `Four of the 20 people carry T, but the frequency counts copies: 5 of 40, or ${pct}%. Simulated data.`)
+      if (time < ZOOM[0]) return L('이번에는 gnomAD의 141,456명입니다. 1명만 AT이고 나머지는 모두 AA라고 가정해 보겠습니다.', 'Now take the 141,456 people in gnomAD. Suppose one person is AT and everyone else is AA.')
+      if (time < ZOOM[1]) return L('모든 사람의 copy가 보일 때까지 멀어집니다. 글자 한 칸이 copy 1개이고 끝에 남는 가는 선은 copy 1만 개마다 그었습니다.', 'Zoom out until every copy is in view. Each lettered cell is one copy, and the thin lines left at the end mark off blocks of 10,000.')
+      return L('전체 copy 282,912개 가운데 T는 1개입니다. 같은 나눗셈이지만 이만큼 많은 사람을 읽어야 이처럼 빈도가 낮은 rare variant의 빈도를 잴 수 있습니다.', 'There is one T among 282,912 copies. The division is the same, but only a sample this large can measure a frequency this low.')
     },
     alt: ({ L }) =>
       L(
-        `사람 20명의 염색체 사본 40개를 한 줄로 세우면 T가 5개여서 빈도는 ${pct}%다. gnomAD 141,456명의 사본 282,912개를 모두 그리면 T는 하나이고 빈도는 0.00035%다.`,
+        `20명의 사람에서 관찰되는 allele copy 40개를 한 줄로 세우면 T가 5개여서 빈도는 ${pct}%입니다. gnomAD 141,456명의 copy 282,912개를 모두 그리면 T는 1개이고 빈도는 0.00035%입니다.`,
         `The 40 chromosome copies of 20 people line up with 5 copies of T, a frequency of ${pct}%. Drawing all 282,912 copies from 141,456 gnomAD participants leaves a single T, a frequency of 0.00035%.`
       ),
   })

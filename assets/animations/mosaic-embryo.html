@@ -13,8 +13,8 @@
  * 9장. 정자에서 온 새 변이와 수정 뒤에 생긴 새 변이.
  *
  * 왼쪽 정자는 새 변이 G를 이미 가지고 있어서 배아의 모든 세포가 물려받는다. 오른쪽은 세포가 넷일 때
- * 한 세포에서 A가 G로 바뀌어, 그 세포의 자손만 G를 가진다(16개 가운데 4개). 세포마다 염색체 사본이
- * 두 개이므로 G의 비율은 8/16과 2/16이다. 리드는 세포와 사본을 난수로 뽑아 만들고 개수는 거기서 센다.
+ * 한 세포에서 A가 G로 바뀌어, 그 세포의 자손만 G를 가진다(16개 가운데 4개). 세포마다 염색체 copy가
+ * 두 개이므로 G의 비율은 8/16과 2/16이다. 리드는 세포와 copy를 난수로 뽑아 만들고 개수는 거기서 센다.
  */
 (() => {
   const { clamp, mix, phase, flash, seeded } = motion
@@ -81,7 +81,7 @@
     return i === HIT
   }
 
-  /* 리드 30개. 세포와 염색체 사본을 고르게 뽑는다. 개수는 뽑힌 결과에서 센다. */
+  /* 리드 30개. 세포와 염색체 copy를 고르게 뽑는다. 개수는 뽑힌 결과에서 센다. */
   const SAMPLE = [0, 1].map((side) => {
     for (let seed = 1; ; seed++) {
       const r = seeded(seed * 7 + side)
@@ -333,11 +333,11 @@
     paint,
     caption(time, { L, narrow }) {
       const [k1, k2, e1, e2] = narrow ? ['위', '아래', 'top', 'bottom'] : ['왼쪽', '오른쪽', 'left', 'right']
-      if (time < SPLIT[0]) return L(`${k1} 정자의 염색체(파랑)에는 새 변이 G가 있고, ${k2} 정자에는 없다. 난자의 염색체(보라)와 만나 두 사본이 된다.`, `The ${e1} sperm carries a new G on its chromosome (blue); the ${e2} one does not. Each joins the egg’s chromosome (purple).`)
+      if (time < SPLIT[0]) return L(`${k1} 정자의 염색체(파랑)에는 새 변이 G가 있고, ${k2} 정자에는 없다. 난자의 염색체(보라)와 만나 두 copy가 된다.`, `The ${e1} sperm carries a new G on its chromosome (blue); the ${e2} one does not. Each joins the egg’s chromosome (purple).`)
       if (time < STRIKE - 0.5) return L(`세포는 나뉠 때마다 자기 DNA를 복제해 나누어 준다. ${k1} 배아에서는 G가 모든 세포로 전해진다.`, `At each division a cell copies its DNA for both daughters. In the ${e1} embryo, every cell inherits the G.`)
       if (time < SPLIT[2]) return L(`${k2} 배아에서는 세포가 넷일 때 한 세포에서 A가 G로 바뀐다.`, `In the ${e2} embryo, an A changes to G in one cell at the four-cell stage.`)
       if (time < READS[0] - 0.4) return L('이제 그 세포의 자손만 G를 가진다. 한 몸에 유전형이 다른 세포가 섞인 상태가 모자이크이다.', 'From now on, only that cell’s descendants carry the G. A body built from cells with different genotypes is a mosaic.')
-      if (time < READS[1] + 0.4) return L('아이의 DNA를 읽으면 여러 세포의 두 사본에서 리드가 무작위로 나온다.', 'Sequencing the child draws reads at random from both chromosome copies of many cells.')
+      if (time < READS[1] + 0.4) return L('아이의 DNA를 읽으면 여러 세포의 두 copy에서 리드가 무작위로 나온다.', 'Sequencing the child draws reads at random from both chromosome copies of many cells.')
       return L('정자에서 온 변이는 리드의 절반쯤에 나타난다. 세포 넷 중 하나에서 생긴 변이는 여덟에 하나쯤에만 나타난다. 모의 데이터.', 'A mutation from the sperm appears in about half of the reads. One that arose in one of four cells appears in only about one in eight. Simulated data.')
     },
     alt: ({ L }) =>

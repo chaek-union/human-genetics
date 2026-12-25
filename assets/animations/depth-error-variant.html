@@ -12,9 +12,9 @@
 /*
  * 5장. 시퀀싱 깊이가 변이와 오류를 가르는 까닭.
  *
- * 한 사람의 두 염색체 사본은 왼쪽 자리에서 A와 G로 다르고 오른쪽 자리에서는 똑같이 T이다. 두 사본에서 무작위로
+ * 한 사람의 두 염색체 copy는 왼쪽 자리에서 A와 G로 다르고 오른쪽 자리에서는 똑같이 T이다. 두 copy에서 무작위로
  * 나온 리드가 참조 유전체에 쌓인다. 처음 두 리드에서는 두 자리 모두 둘 중 하나가 참조와 달라 구별되지 않는다.
- * 30번 읽으면 변이는 절반쯤으로 남고 오류는 한 번에 그친다. 리드가 나온 사본, 시작 자리와 오류(0.1%)는 난수로
+ * 30번 읽으면 변이는 절반쯤으로 남고 오류는 한 번에 그친다. 리드가 나온 copy, 시작 자리와 오류(0.1%)는 난수로
  * 정하고, 처음 두 리드가 위 조건에 맞는 표본을 고른다. 개수와 막대의 길이는 쌓인 리드에서 센다.
  */
 (() => {
@@ -200,7 +200,7 @@
     }
     pen.restore()
 
-    // 두 염색체 사본과 참조 유전체
+    // 두 염색체 copy와 참조 유전체
     copies.forEach((y, c) => {
       const near = Math.max(0, ...reads.filter((r) => r.copy === c).map((r) => flash(time, r.t - 0.1, 0.7)))
       if (near > 0.02) {
@@ -208,7 +208,7 @@
         pen.fillRect(L0 - 3, y - 13, R0 - L0 + 6, 26)
       }
       strand(pen, y, c ? 'G' : 'A', false)
-      text(pen, L0, y - 14, c ? L('염색체 사본 2', 'Chromosome copy 2') : L('염색체 사본 1', 'Chromosome copy 1'), 1, { size: 12, weight: 600 })
+      text(pen, L0, y - 14, c ? L('염색체 copy 2', 'Chromosome copy 2') : L('염색체 copy 1', 'Chromosome copy 1'), 1, { size: 12, weight: 600 })
     })
     strand(pen, floor, 'A', true)
     text(pen, L0, floor + 26, L('참조 유전체', narrow ? 'Reference' : 'Reference genome'), narrow ? 1 - look : 1, { size: 12, weight: 600 })
@@ -251,15 +251,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < FIRST[0] - 0.2) return L('이 구간에서 한 사람의 두 염색체 사본은 한 자리만 다르다. 한쪽은 A, 다른 쪽은 G이다.', 'In this stretch, the two chromosome copies of one person differ at a single position: one carries A, the other G.')
-      if (time < LOOK) return L('리드가 두 사본에서 하나씩 나와 참조 유전체의 제자리에 놓인다. 흰 막대 하나가 리드 하나이다.', 'One read comes from each copy and is placed where it matches the reference genome. Each white bar is one read.')
+      if (time < FIRST[0] - 0.2) return L('이 구간에서 한 사람의 두 염색체 copy는 한 자리만 다르다. 한쪽은 A, 다른 쪽은 G이다.', 'In this stretch, the two chromosome copies of one person differ at a single position: one carries A, the other G.')
+      if (time < LOOK) return L('리드가 두 copy에서 하나씩 나와 참조 유전체의 제자리에 놓인다. 흰 막대 하나가 리드 하나이다.', 'One read comes from each copy and is placed where it matches the reference genome. Each white bar is one read.')
       if (time < MORE[0]) return L('두 번만 읽으면 두 자리가 똑같아 보인다. 어느 쪽이든 리드 둘 중 하나가 참조와 다르다. 하나는 진짜 변이이고 하나는 기계의 오류이다.', 'After two reads, the two marked positions look the same: at each, one read in two differs from the reference. One is a real variant, the other a machine error.')
-      if (time < JUDGE) return L('더 읽는다. 변이는 그 사본에서 나온 리드마다 다시 나타나지만, 오류가 같은 자리에서 되풀이되는 일은 드물다.', 'Keep reading. The variant comes back in every read from that copy, while an error rarely repeats at the same position.')
+      if (time < JUDGE) return L('더 읽는다. 변이는 그 copy에서 나온 리드마다 다시 나타나지만, 오류가 같은 자리에서 되풀이되는 일은 드물다.', 'Keep reading. The variant comes back in every read from that copy, while an error rarely repeats at the same position.')
       return L('30번 읽으면 갈린다. 리드의 절반쯤에 있는 G는 변이이고, 한 번만 나온 C는 오류이다. 모의 데이터.', 'At 30× they separate. The G in about half of the reads is a variant, and the C seen only once is an error. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '두 염색체 사본에서 나온 리드가 참조 유전체에 쌓인다. 두 번 읽었을 때는 두 자리 모두 리드의 절반이 참조와 다르다. 30번 읽으면 한 자리는 여전히 절반쯤이 달라 변이이고, 다른 자리는 한 개만 달라 오류이다.',
+        '두 염색체 copy에서 나온 리드가 참조 유전체에 쌓인다. 두 번 읽었을 때는 두 자리 모두 리드의 절반이 참조와 다르다. 30번 읽으면 한 자리는 여전히 절반쯤이 달라 변이이고, 다른 자리는 한 개만 달라 오류이다.',
         'Reads from two chromosome copies pile up on the reference genome. After two reads, half of the reads differ from the reference at both marked positions. After thirty, one position still differs in about half of the reads, a variant, and the other in only one read, an error.'
       ),
   })

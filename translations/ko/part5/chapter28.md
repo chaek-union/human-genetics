@@ -165,7 +165,7 @@ CTCF와 코헤신은 함께 **TAD**(topologically associating domain, 내부의 
 
 이 사례는 핵심 원리를 보여 줍니다. **같은 DNA 서열이라도 3D 염색질 구조에 따라 정반대의 결과를 낳을 수 있습니다**. 인핸서 자체의 활성이 바뀌는 것이 아니라 물리적으로 접촉할 수 있는 프로모터가 달라지는 것입니다.
 
-아래 애니메이션은 부계와 모계 염색체를 비교합니다. 확대된 서열은 인간 DMR에 있는 CTCF 결합 부위 중 하나입니다. 두 사본의 염기서열은 동일하지만 부계 사본의 메틸기가 CTCF의 접근을 막아 인핸서가 *IGF2* 쪽으로 접힐 수 있습니다. 모계 사본에서는 CTCF가 결합해 인핸서가 대신 *H19*에 닿습니다.
+아래 애니메이션은 부계와 모계 염색체를 비교합니다. 확대된 서열은 인간 DMR에 있는 CTCF 결합 부위 중 하나입니다. 두 copy의 염기서열은 동일하지만 부계 copy의 메틸기가 CTCF의 접근을 막아 인핸서가 *IGF2* 쪽으로 접힐 수 있습니다. 모계 copy에서는 CTCF가 결합해 인핸서가 대신 *H19*에 닿습니다.
 
 <iframe src="../assets/animations/igf2-h19-imprinting.html" title="하나의 인핸서가 IGF2 또는 H19를 켜는 방식" loading="lazy" style="display:block;width:100%;height:624px;margin:1.5em 0 1em;border:0">
 
@@ -177,7 +177,7 @@ CTCF와 코헤신은 함께 **TAD**(topologically associating domain, 내부의 
 
 ![각인된 IGF2와 H19 locus에서의 3D 염색질 고리 형성과 allele 특이적 CTCF 차단](../assets/figures/Merkenschlager2013-Cell-Fig1.png)
 
-**그림 28-4. *IGF2*/*H19* locus에서 먼 조절 요소를 한데 모으는 3D 염색질 구조.** 각인된 *IGF2*/*H19* locus는 염색질 고리가 기능적 조절 구획을 만드는 방식을 보여 줍니다. 선형 genome(왼쪽 아래 상자)에서는 *IGF2*와 *H19* 프로모터(초록색 화살표)가 differentially methylated region(DMR, 빨간색 insulator)으로 나뉘어 있으며 두 유전자가 공유하는 원거리 인핸서(파란색 상자)는 *H19* 너머에 자리합니다. 부계에서 물려받은 사본인 부계 allele(왼쪽 고리)에서는 DMR이 메틸화되어 CTCF가 결합하지 못하므로 insulator가 비활성화되고 인핸서가 Mediator, Nipbl 및 코헤신에 의해 유지되는 물리적 접촉을 통해 *IGF2* 프로모터로 고리를 이루어 활성화합니다(노란색 원은 전사인자). 모계 allele(오른쪽 고리)에서는 비메틸화 DMR에 CTCF가 결합하여 차단 경계를 형성하고 인핸서와 *IGF2* 사이의 조절 상호작용을 막아 인핸서가 *H19*를 활성화하고 *IGF2*는 침묵하게 만듭니다. 코헤신은 3D 공간에서 인핸서와 프로모터를 함께 유지하는 역할을 하며 회색 원은 염색질 표지를 지닌 뉴클레오솜(nucleosome)을 나타냅니다. Source: Merkenschlager, M. & Odom, D. T. (2013). CTCF and Cohesin: Linking Gene Regulatory Elements with Their Targets. *Cell*, 152(6):1285–1297 ([DOI](https://doi.org/10.1016/j.cell.2013.02.029)). License: Used with attribution.
+**그림 28-4. *IGF2*/*H19* locus에서 먼 조절 요소를 한데 모으는 3D 염색질 구조.** 각인된 *IGF2*/*H19* locus는 염색질 고리가 기능적 조절 구획을 만드는 방식을 보여 줍니다. 선형 genome(왼쪽 아래 상자)에서는 *IGF2*와 *H19* 프로모터(초록색 화살표)가 differentially methylated region(DMR, 빨간색 insulator)으로 나뉘어 있으며 두 유전자가 공유하는 원거리 인핸서(파란색 상자)는 *H19* 너머에 자리합니다. 부계에서 물려받은 copy인 부계 allele(왼쪽 고리)에서는 DMR이 메틸화되어 CTCF가 결합하지 못하므로 insulator가 비활성화되고 인핸서가 Mediator, Nipbl 및 코헤신에 의해 유지되는 물리적 접촉을 통해 *IGF2* 프로모터로 고리를 이루어 활성화합니다(노란색 원은 전사인자). 모계 allele(오른쪽 고리)에서는 비메틸화 DMR에 CTCF가 결합하여 차단 경계를 형성하고 인핸서와 *IGF2* 사이의 조절 상호작용을 막아 인핸서가 *H19*를 활성화하고 *IGF2*는 침묵하게 만듭니다. 코헤신은 3D 공간에서 인핸서와 프로모터를 함께 유지하는 역할을 하며 회색 원은 염색질 표지를 지닌 뉴클레오솜(nucleosome)을 나타냅니다. Source: Merkenschlager, M. & Odom, D. T. (2013). CTCF and Cohesin: Linking Gene Regulatory Elements with Their Targets. *Cell*, 152(6):1285–1297 ([DOI](https://doi.org/10.1016/j.cell.2013.02.029)). License: Used with attribution.
 
 결국 세포 정체성은 DNA 서열 차이만으로는 설명되지 않으며 조절 구조에서 비롯합니다. 핵심 프로모터가 전사 개시 전 복합체를 조립해 국소적으로 전사를 시작하는 한편 H3K27ac와 H3K4me1 표지를 지닌 인핸서는 CTCF로 구획된 TAD 안에서 코헤신이 이끄는 염색질 고리 형성을 통해 수 Mb 떨어진 곳까지 전사인자 조합에 따른 조절 원리로 표적 유전자의 발현을 조절합니다. 이러한 조직이 enhancer hijacking으로 무너지면 암이 유발될 수 있습니다(**그림28-5**). 프로모터, 인핸서, 3D 염색질 구획의 작동 방식을 이해했다면 이제 29장에서 다룰 실천적 질문으로 넘어갈 차례입니다. 과학자들은 살아 있는 세포에서 유전자 발현 양상과 히스톤 표지, chromatin accessibility, 단백질 결합의 genome 전반에 걸친 분포를 어떻게 파악하고 현대의 서열-기능 예측 모델(sequence-to-function model)은 DNA 서열만으로 이러한 조절 층위를 어떻게 예측할까요?
 

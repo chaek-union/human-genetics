@@ -12,11 +12,11 @@
 /*
  * Manhattan Plot 절. 봉우리 하나가 SNP 하나가 아니라 이웃한 여러 SNP로 이루어지는 까닭.
  *
- * 아래에는 환자와 대조군의 염색체가 한 줄씩 쌓여 있고, 열 하나가 SNP 하나다. 열마다 대립유전자를 세어
- * 얻은 p값이 바로 위의 점이 된다. 가장 높은 SNP의 대립유전자로 줄을 다시 세우면, 그 대립유전자를 지닌
- * 염색체들이 이웃 SNP에서도 같은 대립유전자를 함께 지닌 것이 드러난다(연관 불균형).
+ * 아래에는 환자와 대조군의 염색체가 한 줄씩 쌓여 있고, 열 하나가 SNP 하나다. 열마다 allele을 세어
+ * 얻은 p값이 바로 위의 점이 된다. 가장 높은 SNP의 allele로 줄을 다시 세우면, 그 allele을 지닌
+ * 염색체들이 이웃 SNP에서도 같은 allele을 함께 지닌 것이 드러난다(연관 불균형).
  *
- * 모의 자료다. 조상 일배체형 7개를 이어 붙여 염색체를 만들고, 열 C의 대립유전자만 병의 위험을 높이게
+ * 모의 자료다. 조상 일배체형 7개를 이어 붙여 염색체를 만들고, 열 C의 allele만 병의 위험을 높이게
  * 했다. 표본의 우연 때문에 p가 가장 작은 SNP는 C의 이웃이다. p값은 그린 160개 염색체에서 계산한다.
  */
 (() => {
@@ -81,7 +81,7 @@
     const count = (g, i) => rows[g].reduce((s, r) => s + r.h[i], 0)
     const pairs = ['AG', 'CT', 'GA', 'TC', 'AC', 'GT']
     const snps = Array.from({ length: S }, (_, i) => {
-      // 진한 칸은 환자군에 더 많은 대립유전자다
+      // 진한 칸은 환자군에 더 많은 allele이다
       if (count(0, i) < count(1, i)) rows.flat().forEach((r) => (r.h[i] = 1 - r.h[i]))
       const n = [count(0, i), count(1, i)]
       const p = pValue(...n)
@@ -96,7 +96,7 @@
       const both = all.reduce((q, r) => q + r.h[i] * r.h[lead], 0) / all.length
       s.r2 = (both - a * b) ** 2 / (a * (1 - a) * b * (1 - b))
     })
-    // 가장 높은 SNP의 대립유전자를 지닌 줄을 위로 모으고, 양옆으로 길게 같은 줄부터 놓는다
+    // 가장 높은 SNP의 allele을 지닌 줄을 위로 모으고, 양옆으로 길게 같은 줄부터 놓는다
     const reach = (r) => {
       let n = 0
       for (let i = 0; i < S; i++) if (snps[i].r2 > 0.25) n += r.h[i] === r.h[lead] ? 1 : 0
@@ -205,10 +205,10 @@
     const kx = P.narrow ? P.x0 - 4 : P.x0
     pen.fillStyle = rgba(TEAL, key)
     pen.fillRect(kx, ky - 5, 11, 10)
-    const kw = text(pen, L('환자군에 더 많은 대립유전자', 'allele more common in cases'), kx + 16, ky, { size: 11.5, a: key })
+    const kw = text(pen, L('환자군에 더 많은 allele', 'allele more common in cases'), kx + 16, ky, { size: 11.5, a: key })
     pen.fillStyle = rgba(blend(PALE, INK, 0.12), key)
     pen.fillRect(kx + kw + 30, ky - 5, 11, 10)
-    text(pen, L('다른 대립유전자', 'other allele'), kx + kw + 46, ky, { size: 11.5, a: key })
+    text(pen, L('다른 allele', 'other allele'), kx + kw + 46, ky, { size: 11.5, a: key })
 
     /* 점 */
     const plot = phase(time, T.first - 0.7, T.first)
@@ -304,10 +304,10 @@
   function caption(time, { L }) {
     if (time < T.thin) return L('한 염색체 위에 이웃한 SNP 26개다. 모의 자료이고, 효과는 실제 GWAS보다 훨씬 크게 잡았다.', 'Twenty-six neighboring SNPs on one chromosome. The data are simulated, with a far larger effect than in a real GWAS.')
     if (time < T.first) return L('환자 40명과 대조군 40명의 염색체를 한 줄씩 쌓는다. 세로로 한 열이 SNP 하나다.', 'Stack the chromosomes of 40 cases and 40 controls as thin rows. Each column is one SNP.')
-    if (time < T.scan) return L(`첫 SNP에서 진한 대립유전자는 환자군 80개 중 ${snps[0].n[0]}개, 대조군 80개 중 ${snps[0].n[1]}개다. 차이가 작아 점이 바닥에 머문다.`, `At the first SNP, the dark allele makes up ${snps[0].n[0]} of 80 in cases and ${snps[0].n[1]} of 80 in controls. The gap is small, so its dot stays low.`)
+    if (time < T.scan) return L(`첫 SNP에서 진한 allele은 환자군 80개 중 ${snps[0].n[0]}개, 대조군 80개 중 ${snps[0].n[1]}개다. 차이가 작아 점이 바닥에 머문다.`, `At the first SNP, the dark allele makes up ${snps[0].n[0]} of 80 in cases and ${snps[0].n[1]} of 80 in controls. The gap is small, so its dot stays low.`)
     if (time < T.stop + 0.4) return L('SNP마다 세어 점을 하나씩 찍는다. 위로 갈수록 p값이 작다.', 'Count every SNP in turn and plot one dot for each. Higher means a smaller p-value.')
-    if (time < T.tie) return L('점 하나가 아니라 이웃한 여러 점이 함께 솟았다. 가장 높은 SNP의 대립유전자에 따라 줄을 다시 세워 본다.', 'Not one dot but several neighbors rose together. Now sort the rows by the allele at the highest SNP.')
-    if (time < T.truth) return L('그 대립유전자를 지닌 염색체는 이웃 SNP에서도 같은 대립유전자를 지닌다. 한 조각으로 함께 전해져 왔기 때문이다. 이것이 연관 불균형이다.', 'Chromosomes with that allele also share alleles at the neighbors, because the segment is inherited together. This is linkage disequilibrium.')
+    if (time < T.tie) return L('점 하나가 아니라 이웃한 여러 점이 함께 솟았다. 가장 높은 SNP의 allele에 따라 줄을 다시 세워 본다.', 'Not one dot but several neighbors rose together. Now sort the rows by the allele at the highest SNP.')
+    if (time < T.truth) return L('그 allele을 지닌 염색체는 이웃 SNP에서도 같은 allele을 지닌다. 한 조각으로 함께 전해져 왔기 때문이다. 이것이 연관 불균형이다.', 'Chromosomes with that allele also share alleles at the neighbors, because the segment is inherited together. This is linkage disequilibrium.')
     return L('위험을 높이게 만든 SNP는 가장 높은 점이 아니라 그 옆이다. 봉우리는 원인이 있는 구간을 알려 줄 뿐, 어느 SNP가 원인인지는 알려 주지 않는다.', 'The SNP we made raise risk is not the highest dot but its neighbor. A peak marks a region, not which SNP in it is the cause.')
   }
 
@@ -317,7 +317,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('환자와 대조군의 염색체 80개씩에서 SNP 26개의 대립유전자를 세어 p값을 점으로 찍은 그림이다. 함께 전해지는 조각의 SNP들이 함께 솟아 봉우리를 이루고, 가장 높은 점은 위험을 높이게 만든 SNP의 이웃이다.', 'Alleles at 26 SNPs are counted in 80 case and 80 control chromosomes, and each p-value becomes a dot. SNPs on a segment inherited together rise as one peak, and the highest dot is a neighbor of the SNP that was made to raise risk.'),
+    alt: ({ L }) => L('환자와 대조군의 염색체 80개씩에서 SNP 26개의 allele을 세어 p값을 점으로 찍은 그림이다. 함께 전해지는 조각의 SNP들이 함께 솟아 봉우리를 이루고, 가장 높은 점은 위험을 높이게 만든 SNP의 이웃이다.', 'Alleles at 26 SNPs are counted in 80 case and 80 control chromosomes, and each p-value becomes a dot. SNPs on a segment inherited together rise as one peak, and the highest dot is a neighbor of the SNP that was made to raise risk.'),
   })
 })()
 </script>

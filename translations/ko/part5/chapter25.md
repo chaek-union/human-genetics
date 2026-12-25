@@ -20,7 +20,7 @@
 
 </iframe>
 
-이 애니메이션은 우성 질환이 나타나는 한 가계에서 염색체 쌍 하나가 전달되는 과정을 따라갑니다. 세대마다 재조합(recombination)이 염색체를 다시 섞기 때문에 질환이 있는 친족들은 질환 variant를 지닌 염색체 사본에서 서로 다른 조각을 물려받습니다. 이들이 모두 공유하면서 질환이 없는 친족에게는 나타나지 않는 구간만이 후보 영역으로 남습니다. 가계 구조와 교차 위치(crossover position)는 이해를 돕기 위한 예시입니다.
+이 애니메이션은 우성 질환이 나타나는 한 가계에서 염색체 쌍 하나가 전달되는 과정을 따라갑니다. 세대마다 재조합(recombination)이 염색체를 다시 섞기 때문에 질환이 있는 친족들은 질환 variant를 지닌 염색체 copy에서 서로 다른 조각을 물려받습니다. 이들이 모두 공유하면서 질환이 없는 친족에게는 나타나지 않는 구간만이 후보 영역으로 남습니다. 가계 구조와 교차 위치(crossover position)는 이해를 돕기 위한 예시입니다.
 
 그러나 연관 분석에는 한계가 있습니다. 가계 내에 뚜렷하게 유전되는 희귀하고 침투도(penetrance)가 높은 멘델 질환(Mendelian disease)에는 잘 작동하지만 당뇨병(diabetes)이나 조현병(schizophrenia) 같은 흔한 질환에서는 힘을 쓰기 어렵습니다. 이런 질환에는 수백 개의 variant가 각기 아주 작은 위험을 보태므로 한 가계만으로는 전체 그림을 드러낼 수 없기 때문입니다. 시대가 흐를수록 유전자 탐색의 규모는 개별 가계 분석에서 수백만 명의 genome에 대한 genotyping 및 시퀀싱 분석으로 확장되었습니다(**표25-1**).
 
@@ -72,7 +72,7 @@ CHR    POS        SNP          A1  A2   FREQ   BETA    SE      P
 CHR  = 염색체(Chromosome)
 POS  = 위치(bp)
 SNP  = Variant 식별자
-A1   = Effect allele(회귀계수를 추정할 때 사본 수를 세는 allele)
+A1   = Effect allele(회귀계수를 추정할 때 copy 수를 세는 allele)
 A2   = Reference allele(이 분석에서 효과 추정의 비교 기준으로 사용하는 allele)
 FREQ = Effect allele 빈도
 BETA = 효과 크기(log odds ratio)
@@ -152,7 +152,7 @@ Burden 검정은 특히 다음 네 가지 rare variant 연구 설계에서 높�
 |----------|-------------|--------------|
 | *De novo* mutation | 부모에게서 물려받지 않고 새로 생긴 mutation | 혈연관계가 없는 환자들에게서 반복 출현하면 단발성 사건이라도 정보가 큼 |
 | **극희귀변이** | 각 mutation이 한 가계에만 고유하게 존재 | 유전자 단위로 합산해 개별 variant의 희귀성을 극복 |
-| **열성 질환(recessive disease)** | 동일 유전자의 두 allele 모두에 질환 관련 variant가 존재해야 함 | Compound heterozygote(서로 다른 두 variant가 각각 다른 염색체 사본에 존재하는 상태) 또는 동형접합체(homozygote)의 enrichment를 검정 |
+| **열성 질환(recessive disease)** | 동일 유전자의 두 allele 모두에 질환 관련 variant가 존재해야 함 | Compound heterozygote(서로 다른 두 variant가 각각 다른 염색체 copy에 존재하는 상태) 또는 동형접합체(homozygote)의 enrichment를 검정 |
 | **Gene intolerance(기능 손상 variant에 대한 유전자의 낮은 허용도)** | 발달에 필수적인 유전자 규명 | LoF에 대한 허용도가 낮은 유전자에서는 기대되는 수보다 LoF variant가 적게 관찰됨(depletion; 예: gnomAD의 pLI 지표) |
 
 ### Burden 검정 결과의 해석

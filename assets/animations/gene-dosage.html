@@ -10,12 +10,12 @@
 <script src="player.js"></script>
 <script>
 /*
- * 11장. 사본 하나를 잃으면 단백질은 어느 유전자에서나 반으로 줄지만, 반으로 충분한지는 유전자마다 다르다.
+ * 11장. copy 하나를 잃으면 단백질은 어느 유전자에서나 반으로 줄지만, 반으로 충분한지는 유전자마다 다르다.
  *
  * 왼쪽은 신경세포와 SCN2A(나트륨 통로), 오른쪽은 기도 상피세포와 CFTR(염화 이온 통로)다. 핵 안의 두 염색체가
  * 저마다 mRNA를 내고, 리보솜이 mRNA 하나에서 통로를 네 개씩 만든다. 통로는 4초를 살고 사라진다. 그래서
- * 사본 하나가 늘 통로 8개를 유지하고, PTV가 생긴 사본의 몫은 낡은 통로가 사라지면서 없어진다. 통로의 수와
- * 아래 그래프는 이 규칙에서 센 값이다. 통로의 색은 그것을 만든 사본의 색이다.
+ * copy 하나가 늘 통로 8개를 유지하고, PTV가 생긴 copy의 몫은 낡은 통로가 사라지면서 없어진다. 통로의 수와
+ * 아래 그래프는 이 규칙에서 센 값이다. 통로의 색은 그것을 만든 copy의 색이다.
  *
  * 실제 값: 염색체에서 유전자의 자리(2번 염색체 242.2 Mb 가운데 165.3 Mb, 7번 염색체 159.3 Mb 가운데 117.5 Mb)와
  * 동원체의 자리. 예시: 세포가 필요로 하는 양(점선)의 높이, 통로의 수와 수명.
@@ -26,7 +26,7 @@
   const TEAL = [45, 106, 106]
   const MARK = [255, 205, 72]
   const RED = [196, 72, 52]
-  const COPY = [[58, 142, 128], [150, 112, 168]] // 어머니에게서 온 사본, 아버지에게서 온 사본
+  const COPY = [[58, 142, 128], [150, 112, 168]] // 어머니에게서 온 copy, 아버지에게서 온 copy
   const rgba = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`
   const TAU = Math.PI * 2
 
@@ -35,9 +35,9 @@
   const VERDICT = 19
   const END = 28
   const LIFE = 4
-  const CYCLE = 2 // 사본 하나가 mRNA를 내는 간격
+  const CYCLE = 2 // copy 하나가 mRNA를 내는 간격
   const PER = 4 // mRNA 하나에서 만드는 통로의 수
-  const EACH = LIFE / CYCLE * PER // 사본 하나가 유지하는 통로의 수
+  const EACH = LIFE / CYCLE * PER // copy 하나가 유지하는 통로의 수
   const FULL = 2 * EACH
 
   const CELLS = [
@@ -301,14 +301,14 @@
       pen.fill()
       stop(pen, gx, mix(gy - 40, gy, fall), 8, fall)
       const [x, y, r] = S.nucleus
-      text(pen, L('한 사본에 PTV', 'PTV in one copy'), x + (n ? 0 : 7), y + r + 10, { size: 11, weight: 700, color: RED, a: hit, align: 'center' })
+      text(pen, L('한 copy에 PTV', 'PTV in one copy'), x + (n ? 0 : 7), y + r + 10, { size: 11, weight: 700, color: RED, a: hit, align: 'center' })
     }
 
-    /* 처음에 두 사본을 가리키는 이름 */
+    /* 처음에 두 copy를 가리키는 이름 */
     const intro = phase(time, 0.4, 0.9) * (1 - phase(time, 4.4, 4.9))
     if (intro > 0) {
       const [x, y, r] = S.nucleus
-      text(pen, L('사본 두 벌', 'two copies'), x, y + r + 10, { size: 11, weight: 600, a: intro, align: 'center' })
+      text(pen, L('copy 두 벌', 'two copies'), x, y + r + 10, { size: 11, weight: 600, a: intro, align: 'center' })
     }
   }
 
@@ -389,10 +389,10 @@
   }
 
   function caption(time, { L }) {
-    if (time < NEED - 0.2) return L('신경세포와 기도 상피세포다. 부모에게서 하나씩 받은 두 사본이 모두 mRNA를 내어 통로 단백질을 만든다. 통로의 색은 그것을 만든 사본의 색이다.', 'A neuron and a cell lining the airway. Both gene copies, one from each parent, send out mRNA to make channels. A channel has the color of the copy that made it.')
+    if (time < NEED - 0.2) return L('신경세포와 기도 상피세포다. 부모에게서 하나씩 받은 두 copy가 모두 mRNA를 내어 통로 단백질을 만든다. 통로의 색은 그것을 만든 copy의 색이다.', 'A neuron and a cell lining the airway. Both gene copies, one from each parent, send out mRNA to make channels. A channel has the color of the copy that made it.')
     if (time < HIT - 0.3) return L('낡은 통로가 사라지는 만큼 새 통로가 들어와 수가 유지된다. 점선은 세포가 제 일을 하는 데 필요한 양이다.', 'New channels replace old ones, so the number stays steady. The dashed line is the amount the cell needs to do its job.')
-    if (time < 13.2) return L('두 세포에서 사본 하나에 단백질 절단 변이(PTV)가 생겼다. 그 사본의 mRNA에서는 단백질이 도중에 끊겨 통로가 되지 못한다.', 'In each cell, one copy now has a protein-truncating variant (PTV). Protein made from its mRNA stops short and never becomes a channel.')
-    if (time < VERDICT) return L('남은 사본은 제 몫만 만든다. 낡은 통로가 사라지면서 두 세포 모두 통로가 절반으로 줄어든다.', 'The other copy makes only its own share. As old channels wear out, both cells drop to half.')
+    if (time < 13.2) return L('두 세포에서 copy 하나에 단백질 절단 변이(PTV)가 생겼다. 그 copy의 mRNA에서는 단백질이 도중에 끊겨 통로가 되지 못한다.', 'In each cell, one copy now has a protein-truncating variant (PTV). Protein made from its mRNA stops short and never becomes a channel.')
+    if (time < VERDICT) return L('남은 copy는 제 몫만 만든다. 낡은 통로가 사라지면서 두 세포 모두 통로가 절반으로 줄어든다.', 'The other copy makes only its own share. As old channels wear out, both cells drop to half.')
     return L('똑같이 절반이 되었지만 신경세포에는 모자라고 기도 세포에는 충분하다. 차이는 세포가 필요로 하는 양에 있다. 점선의 높이는 예시다.', 'Both cells lost the same half. It is too little for the neuron but enough for the airway cell. What differs is the amount each needs (line heights are illustrative).')
   }
 
@@ -402,7 +402,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('SCN2A와 CFTR에서 사본 하나에 PTV가 생기면 통로가 모두 절반으로 줄어든다. 절반은 신경세포가 필요로 하는 양보다 적고 기도 상피세포가 필요로 하는 양보다는 많다.', 'A PTV in one copy halves the channels made from SCN2A and from CFTR. Half is below what the neuron needs but above what the airway cell needs.'),
+    alt: ({ L }) => L('SCN2A와 CFTR에서 copy 하나에 PTV가 생기면 통로가 모두 절반으로 줄어든다. 절반은 신경세포가 필요로 하는 양보다 적고 기도 상피세포가 필요로 하는 양보다는 많다.', 'A PTV in one copy halves the channels made from SCN2A and from CFTR. Half is below what the neuron needs but above what the airway cell needs.'),
   })
 })()
 </script>

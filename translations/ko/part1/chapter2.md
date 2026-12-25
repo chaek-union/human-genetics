@@ -50,7 +50,7 @@ T2T 컨소시엄은 여러 최첨단 기술을 결합했습니다.
 
 </iframe>
 
-반복 서열이 조립을 얽히게 만드는 과정과 단 하나의 read가 그 매듭을 푸는 과정입니다. 동일한 R 서열 세 사본에서 나온 read는 하나의 노드로 합쳐지고 사본들 사이의 서열은 고리가 됩니다. HiFi read는 고리의 두 순서 모두에 들어맞습니다. 반면 R의 한쪽에서 들어가 반대쪽으로 빠져나오는 ultra-long read는 어느 고리가 먼저 오는지 분명히 보여 줍니다. 경로를 따라 적힌 숫자는 **그림2-3B**의 숫자와 같은 의미로 염색체가 각 노드를 방문하는 순서를 뜻하므로 반복 구간에는 숫자가 둘 이상 붙습니다. 이 예시는 모의실험으로 구성했습니다.
+반복 서열이 조립을 얽히게 만드는 과정과 단 하나의 read가 그 매듭을 푸는 과정입니다. 동일한 R 서열 세 copy에서 나온 read는 하나의 노드로 합쳐지고 copy들 사이의 서열은 고리가 됩니다. HiFi read는 고리의 두 순서 모두에 들어맞습니다. 반면 R의 한쪽에서 들어가 반대쪽으로 빠져나오는 ultra-long read는 어느 고리가 먼저 오는지 분명히 보여 줍니다. 경로를 따라 적힌 숫자는 **그림2-3B**의 숫자와 같은 의미로 염색체가 각 노드를 방문하는 순서를 뜻하므로 반복 구간에는 숫자가 둘 이상 붙습니다. 이 예시는 모의실험으로 구성했습니다.
 
 T2T-CHM13은 한 개인을 대표하므로 선형 서열 형태로 제시되지만 유전체학의 미래는 여러 집단에 걸친 인간의 유전적 다양성을 더 잘 담아내는 **pangenome reference**(여러 개인의 genome 서열과 변이를 포괄하는 범유전체 참조 체계)로 나아가고 있습니다.
 
@@ -58,13 +58,13 @@ T2T-CHM13은 한 개인을 대표하므로 선형 서열 형태로 제시되지�
 
 ## 특별한 세포주: CHM13
 
-T2T 프로젝트는 **완전 포상기태**(complete hydatidiform mole)에서 유래한 CHM13이라는 독특한 세포주의 DNA를 사용했습니다. 완전 포상기태는 유전 물질이 없는 난자가 정자와 수정된 뒤 정자가 자신의 genome을 스스로 복제하면서 형성되는 희귀한 조직입니다. 따라서 CHM13은 아버지에게서 온 동일한 염색체 사본 두 개를 지니며 어머니 쪽 염색체는 전혀 없습니다.
+T2T 프로젝트는 **완전 포상기태**(complete hydatidiform mole)에서 유래한 CHM13이라는 독특한 세포주의 DNA를 사용했습니다. 완전 포상기태는 유전 물질이 없는 난자가 정자와 수정된 뒤 정자가 자신의 genome을 스스로 복제하면서 형성되는 희귀한 조직입니다. 따라서 CHM13은 아버지에게서 온 동일한 염색체 copy 두 개를 지니며 어머니 쪽 염색체는 전혀 없습니다.
 
 일반적인 이배체(diploid) genome에서는 양부모에게서 물려받은 모계와 부계 염색체(maternal/paternal chromosome) 두 세트가 비슷하지만 동일하지 않아 이형접합(heterozygous) 서열을 서로 구별해야 하므로 조립이 훨씬 복잡해집니다. 복제된 genome을 지닌 CHM13은 이 문제를 단순화했습니다. 두 상동염색체의 서열이 거의 동일하여 서로 다른 haplotype을 구별해야 하는 문제가 크게 줄어들었기 때문입니다(**그림2-4**). 다만 CHM13에는 Y 염색체가 없어 Y 염색체가 마지막으로 남은 조각이 되었습니다.
 
 ![이형접합 이배체 genome에서의 조립 경로 분기와 조립 관점에서 사실상 반수체인 CHM13의 선형 조립 비교](../assets/figures/ch02_fig04_chm13_advantage.png)
 
-**그림 2-4. Genome 조립에서 CHM13이 지닌 이점.** (a) 일반적인 이배체 genome에서는 비슷하지만 동일하지 않은 모계와 부계 염색체 사본에서 나온 read가 반복 영역에서 모호성을 일으켜 조립 경로를 갈라지게 합니다. (b) 완전 포상기태에서 유래한 CHM13(46,XX)은 복제되어 거의 동일한 두 부계 염색체 사본을 지니므로 조립 관점에서 사실상 반수체(functionally haploid)의 단일 선형 경로로 단순화됩니다.
+**그림 2-4. Genome 조립에서 CHM13이 지닌 이점.** (a) 일반적인 이배체 genome에서는 비슷하지만 동일하지 않은 모계와 부계 염색체 copy에서 나온 read가 반복 영역에서 모호성을 일으켜 조립 경로를 갈라지게 합니다. (b) 완전 포상기태에서 유래한 CHM13(46,XX)은 복제되어 거의 동일한 두 부계 염색체 copy를 지니므로 조립 관점에서 사실상 반수체(functionally haploid)의 단일 선형 경로로 단순화됩니다.
 
 ---
 
@@ -78,11 +78,11 @@ T2T 프로젝트는 **완전 포상기태**(complete hydatidiform mole)에서 �
 - **높은 초기 연속성**(initial continuity): Whole genome 조립에서 X 염색체는 동원체와 두 개의 큰 분절 중복(segmental duplication) 등 단 **세 곳**에서만 끊어져 있었습니다(**그림2-5b**).
 - **잘 규명된 동원체**: X 염색체 동원체(DXZ1)는 이미 광범위하게 연구되어 검증 기준을 제공했습니다.
 - **의학적 중요성**: X 염색체는 유전 질환과 유독 밀접하게 연관되어 있습니다.
-- **기술적 이점**: CHM13 세포주(46,XX)에는 Y 염색체 없이 X 염색체 두 사본이 들어 있어 X 염색체의 조립이 상대적으로 수월했습니다.
+- **기술적 이점**: CHM13 세포주(46,XX)에는 Y 염색체 없이 X 염색체 두 copy가 들어 있어 X 염색체의 조립이 상대적으로 수월했습니다.
 
 ![미해결 단절 지점 세 곳이 나타난 초기 CHM13 whole genome 및 X 염색체 조립](../assets/figures/Miga2020-Nature-Figure1.png)
 
-**그림 2-5. 초기 CHM13 X 염색체 조립 결과.** 패널 (b)에서 X 염색체는 처음에 세 위치에서 끊어져 있었습니다. 조립 과정에서 여러 반복 사본이 하나 또는 더 적은 수의 사본으로 합쳐진(collapsed) 동원체(collapsed centromere), 120 kb 크기의 분절 중복(*DMRTC1B*), 그리고 2번 염색체에 paralog(유전자 중복으로 갈라진 상동 유전자)가 존재하는 134 kb 크기의 분절 중복입니다. 검은 막대는 GRCh38 reference genome의 공백을, 붉은 막대는 알려진 분절 중복을 나타냅니다. Source: Miga, K. H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. *Nature*, 585:79–84 ([DOI](https://doi.org/10.1038/s41586-020-2547-7)). License: CC BY 4.0.
+**그림 2-5. 초기 CHM13 X 염색체 조립 결과.** 패널 (b)에서 X 염색체는 처음에 세 위치에서 끊어져 있었습니다. 조립 과정에서 여러 반복 copy가 하나 또는 더 적은 수의 copy로 합쳐진(collapsed) 동원체(collapsed centromere), 120 kb 크기의 분절 중복(*DMRTC1B*), 그리고 2번 염색체에 paralog(유전자 중복으로 갈라진 상동 유전자)가 존재하는 134 kb 크기의 분절 중복입니다. 검은 막대는 GRCh38 reference genome의 공백을, 붉은 막대는 알려진 분절 중복을 나타냅니다. Source: Miga, K. H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. *Nature*, 585:79–84 ([DOI](https://doi.org/10.1038/s41586-020-2547-7)). License: CC BY 4.0.
 
 ### 끊어진 구간의 완성
 
@@ -94,7 +94,7 @@ T2T 프로젝트는 **완전 포상기태**(complete hydatidiform mole)에서 �
 
 연구진은 거대한 반복 영역을 완성하기 위해 독창적인 **marker-assisted polishing**(마커 보조 조립 서열 보정) 전략을 개발했습니다.
 
-**1. 고유 서열 마커 목록화**: Genome 전체에서 단 한 번만 나타나는 짧은(21 bp) 고유 서열 마커(unique marker)를 찾아냈습니다. 놀랍게도 DXZ1 동원체 배열 내부에서도 반복 사본들 사이의 미세한 변이 덕분에 비교적 규칙적인 간격으로 고유 서열 마커를 확보할 수 있었습니다.
+**1. 고유 서열 마커 목록화**: Genome 전체에서 단 한 번만 나타나는 짧은(21 bp) 고유 서열 마커(unique marker)를 찾아냈습니다. 놀랍게도 DXZ1 동원체 배열 내부에서도 반복 copy들 사이의 미세한 변이 덕분에 비교적 규칙적인 간격으로 고유 서열 마커를 확보할 수 있었습니다.
 
 ```
 Whole genome: 마커 사이 평균 간격 = 66 bp
@@ -110,21 +110,21 @@ DXZ1 내 고유 마커 사이의 최대 간격: 42 kb
 
 **그림 2-6. 조립 품질을 개선하는 marker-assisted polishing.** 패널 (d)의 *GAGE* locus 예시는 marker-assisted polishing 이전(위)과 이후(아래)의 read depth(특정 염기 위치를 덮는 read의 수)를 보여 줍니다. 검은 점은 각 위치에서 가장 많이 관찰되는 allele(primary allele)의 read depth를, 붉은 점은 잘못 정렬된 read에서 관찰되는 두 번째 allele(secondary allele)의 신호를 나타냅니다. Polishing 이후 read depth가 고르게 유지되고 잘못된 정렬에서 비롯된 secondary allele 신호가 사라진 모습은 이 기법이 이룬 극적인 품질 향상을 보여 줍니다. Source: Miga, K. H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. *Nature*, 585:79–84 ([DOI](https://doi.org/10.1038/s41586-020-2547-7)). License: CC BY 4.0.
 
-<iframe src="../assets/animations/centromere-markers.html" title="고유한 21염기 마커가 롱리드를 X 염색체 동원체 반복의 올바른 사본에 배치하는 과정을 보여 주는 애니메이션" loading="lazy" style="display:block;width:100%;height:573px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/centromere-markers.html" title="고유한 21염기 마커가 롱리드를 X 염색체 동원체 반복의 올바른 copy에 배치하는 과정을 보여 주는 애니메이션" loading="lazy" style="display:block;width:100%;height:573px;margin:1.5em 0 1em;border:0">
 
 ![고유 마커를 기준으로 DXZ1 배열에 정렬된 롱리드와 고르게 유지된 read depth 및 보존된 정확한 염기](../assets/animations/centromere-markers.png)
 
 </iframe>
 
-고유 마커가 polishing 중에 반복 구간을 보호하는 방식입니다. DXZ1 반복의 단 한 사본에만 나타나는 단일 G 염기 덕분에 그 주변의 21염기 서열이 배열 안에서 고유해집니다. 이런 마커가 없으면 다른 반복 사본에서 유래한 read가 이 위치에 잘못 정렬되어 실제로 올바른 염기보다 잘못된 염기를 지지하는 read가 더 많아질 수 있고 그 결과 polishing 과정에서 정확한 염기가 잘못된 염기로 바뀔 수 있습니다. 각 read를 마커가 일치하는 자리에 배치하면 read depth가 고르게 유지되고 정확한 염기가 보존됩니다. 서열과 마커 위치는 T2T-CHM13 X 염색체에서 가져왔으며 read는 모의실험으로 생성했습니다.
+고유 마커가 polishing 중에 반복 구간을 보호하는 방식입니다. DXZ1 반복의 단 한 copy에만 나타나는 단일 G 염기 덕분에 그 주변의 21염기 서열이 배열 안에서 고유해집니다. 이런 마커가 없으면 다른 반복 copy에서 유래한 read가 이 위치에 잘못 정렬되어 실제로 올바른 염기보다 잘못된 염기를 지지하는 read가 더 많아질 수 있고 그 결과 polishing 과정에서 정확한 염기가 잘못된 염기로 바뀔 수 있습니다. 각 read를 마커가 일치하는 자리에 배치하면 read depth가 고르게 유지되고 정확한 염기가 보존됩니다. 서열과 마커 위치는 T2T-CHM13 X 염색체에서 가져왔으며 read는 모의실험으로 생성했습니다.
 
 ### X 염색체 동원체의 검증
 
-3.1 Mb 크기의 DXZ1 동원체 배열은 약 2,057 bp 길이의 **고차 반복**(higher-order repeat, HOR) 단위 약 1,500개 사본으로 이루어집니다. 이 대표 반복 단위(canonical repeat unit)는 서로 조금씩 다른 12개의 alpha satellite monomer(각 약 171 bp)가 정해진 순서로 배열된 구조입니다. 연구진은 여러 독립적인 방법으로 이 구조를 검증했습니다(**그림2-7**).
+3.1 Mb 크기의 DXZ1 동원체 배열은 약 2,057 bp 길이의 **고차 반복**(higher-order repeat, HOR) 단위 약 1,500개 copy로 이루어집니다. 이 대표 반복 단위(canonical repeat unit)는 서로 조금씩 다른 12개의 alpha satellite monomer(각 약 171 bp)가 정해진 순서로 배열된 구조입니다. 연구진은 여러 독립적인 방법으로 이 구조를 검증했습니다(**그림2-7**).
 
 **실험적 검증**:
 - **펄스장 겔 전기영동**(pulsed-field gel electrophoresis, PFGE): 배열 크기가 2.87 ± 0.16 Mb임을 확인
-- **액적 디지털 PCR**(droplet digital PCR, ddPCR): 2,057 bp 반복 단위가 1,408 ± 41 사본임을 추정해 genome assembly의 사본 수와 근접함을 확인
+- **액적 디지털 PCR**(droplet digital PCR, ddPCR): 2,057 bp 반복 단위가 1,408 ± 41 copy임을 추정해 genome assembly의 copy 수와 근접함을 확인
 - **광학 지도화**(optical mapping): 제한 효소 절단 패턴이 예측과 일치함을 확인
 
 **서열 기반 검증**:
@@ -134,7 +134,7 @@ DXZ1 내 고유 마커 사이의 최대 간격: 42 kb
 
 ![X 염색체 3.1 Mb DXZ1 동원체 배열의 전체 구조와 검증 결과](../assets/figures/Miga2020-Nature-Figure2.png)
 
-**그림 2-7. 3.1 Mb X 염색체 동원체의 완전한 구조.** DXZ1 배열은 약 2 kb 크기의 고차 반복 단위 약 1,500개 사본으로 구성됩니다. (a) 배열 구조를 보여 주는 예측 제한 효소 지도(restriction map)입니다. (b) *In silico* 예측과 일치하는 실험적 PFGE 서던 블롯(Southern blot) 결과입니다. (c) 네 세포주에서 ddPCR과 PFGE로 추정한 배열 크기입니다. (d) 대표 반복 단위(1,475 사본)와 배열 내부에서 확인된 33개의 structural variant 목록입니다. Source: Miga, K. H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. *Nature*, 585:79–84 ([DOI](https://doi.org/10.1038/s41586-020-2547-7)). License: CC BY 4.0.
+**그림 2-7. 3.1 Mb X 염색체 동원체의 완전한 구조.** DXZ1 배열은 약 2 kb 크기의 고차 반복 단위 약 1,500개 copy로 구성됩니다. (a) 배열 구조를 보여 주는 예측 제한 효소 지도(restriction map)입니다. (b) *In silico* 예측과 일치하는 실험적 PFGE 서던 블롯(Southern blot) 결과입니다. (c) 네 세포주에서 ddPCR과 PFGE로 추정한 배열 크기입니다. (d) 대표 반복 단위(1,475 copy)와 배열 내부에서 확인된 33개의 structural variant 목록입니다. Source: Miga, K. H. et al. (2020). Telomere-to-telomere assembly of a complete human X chromosome. *Nature*, 585:79–84 ([DOI](https://doi.org/10.1038/s41586-020-2547-7)). License: CC BY 4.0.
 
 이 genome assembly에는 alpha satellite monomer 12개로 구성된 canonical 12-mer 단위 1,475개(전체 단위의 98%)와 그 단위의 **structural variant 33개**가 포함되어 있습니다.
 - 다양한 변형 HOR 단위(monomer 11개, 22개, 18개로 구성된 11-mer, 22-mer, 18-mer 등)
@@ -313,7 +313,7 @@ Y 염색체에서 가장 베일에 싸여 있던 부위는 장완의 거대한 �
 |------------|----------------|-------------------|----------------------------------|-----------------|
 | **동원체 위성 배열** | 염색체의 잘록한 중심부에 위치한 반복 DNA(171 bp 알파 위성 반복) | 세포 분열 시 단백질이 염색체를 양쪽으로 잡아당기는 손잡이 역할. 오류는 이수성, 암, 발달 장애를 유발할 수 있음 | 숏리드는 동일한 반복 서열을 구별할 수 없었음. 롱리드(20–100+ kb)가 마침내 규명 | 염색체마다 다름. Y 동원체는 366 kb, X 동원체는 3.1 Mb |
 | **분절 중복** | 90–99%의 유사도를 지닌 채 genome 곳곳에 복사된 거대 DNA 덩어리(수천에서 수백만 bp) | Structural variant를 통해 유전적 다양성을 이끌며 형질(예: 전분 소화)에 영향을 주거나 질환(예: 근이영양증)을 유발할 수 있음 | 거의 동일한 서열은 숏리드로 서로 구별하기 어려웠음. 롱리드가 이를 구별해 실제 변이를 밝힘 | Genome의 6.61%(201.93 Mb), GRCh38에서는 5.00% |
-| **Acrocentric chromosome의 단완** | 13, 14, 15, 21, 22번 염색체에 위치한 반복 rDNA 배열(45,000 bp 단위가 수십에서 수백 회 반복) | 리보솜용 rRNA를 코딩해 단백질 합성에 필수적이며 개인별 copy number가 다양함(CHM13에서 약 400 카피) | 숏리드로는 반복 배열을 구별할 수 없었음. 롱리드와 특화된 조립 알고리즘으로 전체 반복 사본의 구조를 규명함 | 다섯 염색체 전체 합계 66.1 Mb |
+| **Acrocentric chromosome의 단완** | 13, 14, 15, 21, 22번 염색체에 위치한 반복 rDNA 배열(45,000 bp 단위가 수십에서 수백 회 반복) | 리보솜용 rRNA를 코딩해 단백질 합성에 필수적이며 개인별 copy number가 다양함(CHM13에서 약 400 카피) | 숏리드로는 반복 배열을 구별할 수 없었음. 롱리드와 특화된 조립 알고리즘으로 전체 반복 copy의 구조를 규명함 | 다섯 염색체 전체 합계 66.1 Mb |
 | **Y 염색체 이질염색질(Yq12)** | HSat1B/DYZ2와 HSat3/DYZ1 위성 반복이 번갈아 놓인 블록 | 기능은 아직 미상이나 최근 구조적 재배열의 흔적을 보이며 개인 간 변이가 큼 | 30 Mb가 넘는 극도로 긴 tandem repeat는 숏리드로 시퀀싱이 불가능했음 | 30 Mb 이상(GRCh38에서는 단일 공백) |
 
 ---

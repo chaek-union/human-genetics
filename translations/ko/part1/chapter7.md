@@ -37,7 +37,7 @@ NGS로 한 사람의 genome을 시퀀싱하면 reference genome(기준이 되는
 
 </iframe>
 
-이 애니메이션은 *CFTR* 유전자의 실제 variant 네 개에 이 네 가지 질문을 적용합니다. Variant 파일에서는 네 개 모두 위치와 염기 한 글자의 변화로 똑같아 보입니다. 유전자 위에 올려놓으면 하나는 인트론(intron)에, 세 개는 엑손에 위치합니다. 엑손에 있는 세 개 가운데 하나는 아미노산을 바꾸고(missense), 하나는 아미노산을 그대로 두며(synonymous), 하나는 아미노산을 지정하는 코돈(codon)을 종결 코돈으로 바꿉니다(stop-gain). 이어 집단 데이터를 확인하면 세 개는 흔한 반면 stop-gain variant인 `p.Gly542*`는 gnomAD에서 유전자 카피(해당 위치의 allele 사본) 10,000개당 약 4개에서만 관찰됩니다. ClinVar는 이 variant를 낭포성 섬유증(cystic fibrosis)에 대한 Pathogenic(병원성) variant로 등재하고 있습니다. Missense variant는 단백질을 바꾸고도 여전히 benign(질환을 유발하지 않음)일 수 있으므로 어느 한 가지 질문만으로는 판단이 충분하지 않다는 점에 주목하십시오.
+이 애니메이션은 *CFTR* 유전자의 실제 variant 네 개에 이 네 가지 질문을 적용합니다. Variant 파일에서는 네 개 모두 위치와 염기 한 글자의 변화로 똑같아 보입니다. 유전자 위에 올려놓으면 하나는 인트론(intron)에, 세 개는 엑손에 위치합니다. 엑손에 있는 세 개 가운데 하나는 아미노산을 바꾸고(missense), 하나는 아미노산을 그대로 두며(synonymous), 하나는 아미노산을 지정하는 코돈(codon)을 종결 코돈으로 바꿉니다(stop-gain). 이어 집단 데이터를 확인하면 세 개는 흔한 반면 stop-gain variant인 `p.Gly542*`는 gnomAD에서 유전자 카피(해당 위치의 allele copy) 10,000개당 약 4개에서만 관찰됩니다. ClinVar는 이 variant를 낭포성 섬유증(cystic fibrosis)에 대한 Pathogenic(병원성) variant로 등재하고 있습니다. Missense variant는 단백질을 바꾸고도 여전히 benign(질환을 유발하지 않음)일 수 있으므로 어느 한 가지 질문만으로는 판단이 충분하지 않다는 점에 주목하십시오.
 
 ---
 

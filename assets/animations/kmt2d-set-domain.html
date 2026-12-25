@@ -12,7 +12,7 @@
 /*
  * 10장. KMT2D 절단 변이와 반수체 기능부전.
  *
- * 위: 리보솜이 두 사본의 mRNA를 왼쪽에서 오른쪽으로 읽고 단백질이 그만큼 길어진다. 가로 길이는 아미노산
+ * 위: 리보솜이 두 copy의 mRNA를 왼쪽에서 오른쪽으로 읽고 단백질이 그만큼 길어진다. 가로 길이는 아미노산
  * 5,537개에 비례하고 도메인의 자리는 UniProt O14686을 따른다. K4527X는 Ng et al. 2010에서 환자인 부모가
  * 자녀에게 전한 변이다. 효소의 일을 하는 SET 도메인(5397~5513)은 맨 끝에 있어 멈춘 자리보다 뒤다.
  * 아래: 온전한 효소만 히스톤 꼬리에 메틸기(me)를 붙인다. 효소와 뉴클레오솜의 수는 설명을 위한 것이다.
@@ -121,7 +121,7 @@
     const last = variant ? STOP : LENGTH
     const read = LENGTH * clamp((time - READ[0]) / (READ[1] - READ[0]))
     const at = Math.min(read, last)
-    label(pen, variant ? L('KMT2D 변이 사본: K4527X', 'KMT2D copy with K4527X') : L('KMT2D 정상 사본', 'Normal copy of KMT2D'), P.x0, y - 34, { size: 13.5, weight: 600, color: variant ? DARKRED : INK })
+    label(pen, variant ? L('KMT2D 변이 copy: K4527X', 'KMT2D copy with K4527X') : L('KMT2D 정상 copy', 'Normal copy of KMT2D'), P.x0, y - 34, { size: 13.5, weight: 600, color: variant ? DARKRED : INK })
 
     /* mRNA: 코돈 눈금이 있는 가닥 */
     for (const [from, to, a] of variant ? [[0, STOP, 1], [STOP, LENGTH, 0.35]] : [[0, LENGTH, 1]]) {
@@ -232,7 +232,7 @@
     const a = mix(0.4, 1, phase(time, FOLD[1] - 0.6, WORK)) // 번역하는 동안에는 흐리게 기다린다
     const base = P.cells[n]
     const r = P.r
-    text(pen, n ? L('변이 사본이 하나 있는 세포', 'Cell with one K4527X copy') : L('두 사본이 모두 정상인 세포', 'Cell with two normal copies'), P.x0, base - (P.narrow ? 82 : 78), { size: 13.5, weight: 600, a, color: n ? DARKRED : INK })
+    text(pen, n ? L('변이 copy가 하나 있는 세포', 'Cell with one K4527X copy') : L('두 copy가 모두 정상인 세포', 'Cell with two normal copies'), P.x0, base - (P.narrow ? 82 : 78), { size: 13.5, weight: 600, a, color: n ? DARKRED : INK })
     pen.save()
     pen.globalAlpha = a
     /* 뉴클레오솜 사이를 잇는 DNA */
@@ -340,10 +340,10 @@
   }
 
   function caption(time, { L }) {
-    if (time < HALT - 0.3) return L('가부키 증후군 환자에게는 KMT2D의 정상 사본과 변이 사본이 하나씩 있다. 리보솜이 두 mRNA를 왼쪽부터 읽으며 단백질을 잇는다.', 'A person with Kabuki syndrome has one normal copy of KMT2D and one variant copy. Ribosomes read both mRNAs from the left and build the protein.')
+    if (time < HALT - 0.3) return L('가부키 증후군 환자에게는 KMT2D의 정상 copy와 변이 copy가 하나씩 있다. 리보솜이 두 mRNA를 왼쪽부터 읽으며 단백질을 잇는다.', 'A person with Kabuki syndrome has one normal copy of KMT2D and one variant copy. Ribosomes read both mRNAs from the left and build the protein.')
     if (time < FOLD[1] - 0.6) return L('K4527X는 4,527번째 코돈을 정지 신호로 바꾼다. 히스톤에 메틸기를 붙이는 SET 도메인은 단백질의 맨 끝에 있어 만들어지지 않는다.', 'K4527X turns codon 4,527 into a stop. The SET domain, which adds methyl groups to histones, sits at the very end and is never made.')
     if (time < arrive(1) + 1.6) return L('온전한 효소는 붉은 SET 도메인으로 히스톤 꼬리를 물어 메틸기(me)를 붙인다. 짧은 단백질에는 그 부분이 없다.', 'Full-length enzymes grip histone tails with the red SET domain and add methyl groups (me). The short protein has no such part.')
-    return L('일하는 사본이 하나이면 효소가 절반쯤이고 같은 시간에 표지되는 히스톤도 적다. 이것이 반수체 기능부전이다. 개수는 설명을 위한 것이다.', 'With one working copy there is about half the enzyme, and fewer histones are marked in the same time. This is haploinsufficiency. The counts are illustrative.')
+    return L('일하는 copy가 하나이면 효소가 절반쯤이고 같은 시간에 표지되는 히스톤도 적다. 이것이 반수체 기능부전이다. 개수는 설명을 위한 것이다.', 'With one working copy there is about half the enzyme, and fewer histones are marked in the same time. This is haploinsufficiency. The counts are illustrative.')
   }
 
   conceptAnimation({
@@ -352,7 +352,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('KMT2D의 K4527X 사본은 SET 도메인에 닿기 전에 번역이 끝난다. 같은 시간에 두 사본이 정상인 세포는 히스톤 꼬리 8개를, 변이 사본이 있는 세포는 4개를 메틸화한다.', 'Translation of the K4527X copy of KMT2D ends before the SET domain. In the same time, a cell with two normal copies methylates 8 histone tails and a cell with one K4527X copy methylates 4.'),
+    alt: ({ L }) => L('KMT2D의 K4527X copy는 SET 도메인에 닿기 전에 번역이 끝난다. 같은 시간에 두 copy가 정상인 세포는 히스톤 꼬리 8개를, 변이 copy가 있는 세포는 4개를 메틸화한다.', 'Translation of the K4527X copy of KMT2D ends before the SET domain. In the same time, a cell with two normal copies methylates 8 histone tails and a cell with one K4527X copy methylates 4.'),
   })
 })()
 </script>

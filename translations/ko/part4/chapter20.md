@@ -6,7 +6,7 @@
 
 유전적 변이(genetic variation)는 개인에게서 관찰되지만 그 의미는 **집단**(population) 안에서 바라볼 때 비로소 드러납니다. 한 사람에게만 나타난 DNA variant는 개인 특이적 사건에 불과해 생물학적으로 중요한 variant인지 별다른 의미가 없는 variant인지 알 수 없습니다. 반면 여러 사람에게 공유된 variant는 수천 세대에 걸쳐 유전적 지형을 빚어 온 **mutation, 자연선택**(natural selection), **유전적 부동**(genetic drift)의 복합적인 작용을 반영합니다.
 
-Variant가 얼마나 흔하거나 드문지 나타내기 위해 유전학자들은 **allele 빈도**(allele frequency)라는 개념을 사용합니다. 어떤 locus에 존재하는 전체 allele 사본 중 특정 variant를 지닌 사본의 비율이 얼마인지 묻는 단순한 개념이지만 놀라울 만큼 강력한 힘을 발휘합니다. Allele 빈도는 진화 역사, 질환 위험, 집단 구조(population structure)를 한눈에 보여 줍니다.
+Variant가 얼마나 흔하거나 드문지 나타내기 위해 유전학자들은 **allele 빈도**(allele frequency)라는 개념을 사용합니다. 어떤 locus에 존재하는 전체 allele copy 중 특정 variant를 지닌 copy의 비율이 얼마인지 묻는 단순한 개념이지만 놀라울 만큼 강력한 힘을 발휘합니다. Allele 빈도는 진화 역사, 질환 위험, 집단 구조(population structure)를 한눈에 보여 줍니다.
 
 최근의 대규모 genome 분석 덕분에 allele 빈도를 전례 없는 해상도로 관찰할 수 있게 되었습니다. gnomAD 데이터베이스에는 다양한 집단의 **141,456명**을 시퀀싱한 자료가 담겨 있으며 수억 개의 variant가 목록화되어 있습니다([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)). 수십만 명 가운데 단 한두 명에게만 나타나는 variant까지 포착할 만큼 방대한 이 데이터셋은 유전적 변이를 바라보는 방식을 근본적으로 바꾸어 놓았습니다.
 
@@ -16,9 +16,9 @@ Variant가 얼마나 흔하거나 드문지 나타내기 위해 유전학자들�
 
 ## Allele 빈도의 정의
 
-**Allele 빈도**(allele frequency)는 집단 내 특정 locus(genome상의 특정 위치 또는 영역)에서 관찰되는 전체 allele 가운데 특정 allele이 차지하는 비율입니다. 집단의 모든 사람에게서 해당 locus의 allele 사본을 전부 모았을 때 이 특정 variant를 지닌 사본이 몇 분의 몇인지 묻는다고 생각하시면 됩니다.
+**Allele 빈도**(allele frequency)는 집단 내 특정 locus(genome상의 특정 위치 또는 영역)에서 관찰되는 전체 allele 가운데 특정 allele이 차지하는 비율입니다. 집단의 모든 사람에게서 해당 locus의 allele copy를 전부 모았을 때 이 특정 variant를 지닌 copy가 몇 분의 몇인지 묻는다고 생각하시면 됩니다.
 
-이때 인간이 이배체(diploid)라는 사실이 중요합니다. 사람은 모든 상염색체(autosome) locus의 allele을 어머니에게서 하나, 아버지에게서 하나씩 총 두 사본씩 물려받습니다. 따라서 한 사람은 집단의 전체 allele 사본 수에 두 개의 allele을 기여합니다.
+이때 인간이 이배체(diploid)라는 사실이 중요합니다. 사람은 모든 상염색체(autosome) locus의 allele을 어머니에게서 하나, 아버지에게서 하나씩 총 두 copy씩 물려받습니다. 따라서 한 사람은 집단의 전체 allele copy 수에 두 개의 allele을 기여합니다.
 
 구체적인 예를 따라 계산해 봅시다. 21번 염색체의 특정 위치를 살펴보고 있다고 가정해 봅시다. 이 위치에서 대부분은 A(아데닌)를 지니지만 간혹 T(티민)를 지닌 사람이 있습니다.
 
@@ -51,7 +51,7 @@ T allele의 빈도는 어떻게 계산할까요?
 
 **Allele 빈도 = (variant allele 수) ÷ (2 × 개인 수)**
 
-핵심은 해당 variant allele의 동형접합체(homozygote, TT)에서는 variant allele을 두 개, 이형접합체(AT)에서는 하나 센다는 점입니다(결측 genotype이 없는 상염색체 기준이며 일반적으로는 관찰된 allele 사본 수인 AC를 판정된 전체 allele 사본 수인 AN으로 나눈 AF = AC ÷ AN으로 계산합니다). gnomAD 데이터셋(141,456명 = 전체 282,912개 allele)에서 네 가지 variant 보유 사례(carrier scenario)를 비교하면 이 개수가 빈도로 어떻게 환산되는지 분명하게 알 수 있습니다(**표20-1**).
+핵심은 해당 variant allele의 동형접합체(homozygote, TT)에서는 variant allele을 두 개, 이형접합체(AT)에서는 하나 센다는 점입니다(결측 genotype이 없는 상염색체 기준이며 일반적으로는 관찰된 allele copy 수인 AC를 판정된 전체 allele copy 수인 AN으로 나눈 AF = AC ÷ AN으로 계산합니다). gnomAD 데이터셋(141,456명 = 전체 282,912개 allele)에서 네 가지 variant 보유 사례(carrier scenario)를 비교하면 이 개수가 빈도로 어떻게 환산되는지 분명하게 알 수 있습니다(**표20-1**).
 
 **표 20-1. gnomAD(전체 282,912개 allele)에서 variant 보유 사례별 allele 빈도 계산 예시.**
 
@@ -64,11 +64,11 @@ T allele의 빈도는 어떻게 계산할까요?
 
 **계산 규칙**: 이형접합체 한 명은 variant allele 1개를, 동형접합체 한 명은 variant allele 2개를 기여합니다. 네 사례의 빈도는 모두 0.1%보다 훨씬 낮으므로 이 장 뒷부분에서 다루는 분류 체계상 모두 극희귀변이(ultra-rare variant)에 해당합니다.
 
-아래 애니메이션은 이 규칙을 시뮬레이션된 20명에게 먼저 적용한 뒤 gnomAD의 이형접합체 1명 사례에 적용합니다. 각 사람에게서 염색체 사본이 분리되어 나오는 모습을 살펴보십시오. 분모는 사람 수가 아니라 염색체 사본 수입니다.
+아래 애니메이션은 이 규칙을 시뮬레이션된 20명에게 먼저 적용한 뒤 gnomAD의 이형접합체 1명 사례에 적용합니다. 각 사람에게서 염색체 copy가 분리되어 나오는 모습을 살펴보십시오. 분모는 사람 수가 아니라 염색체 copy 수입니다.
 
-<iframe src="../assets/animations/allele-count.html" title="해당 locus의 allele 사본 수를 세어 allele 빈도를 구하는 과정" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/allele-count.html" title="해당 locus의 allele copy 수를 세어 allele 빈도를 구하는 과정" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
-![해당 locus의 allele 사본 수를 세어 allele 빈도를 구하는 과정](../assets/animations/allele-count.png)
+![해당 locus의 allele copy 수를 세어 allele 빈도를 구하는 과정](../assets/animations/allele-count.png)
 
 </iframe>
 
@@ -102,7 +102,7 @@ MAF는 variant를 분류할 때도 유용합니다. MAF > 5%인 variant는 많�
 
 | 연구 | Common | Low-frequency | Rare | 극희귀변이(Ultra-rare)/Singleton |
 |-------|--------|---------------|------|----------------------|
-| **1000 Genomes ([Byrska-Bishop et al. 2022, Cell](https://doi.org/10.1016/j.cell.2022.08.004))** | AF > 1% | – | AF ≤ 1% (singleton 제외) | Singleton(AC = 1, 한 사본만 관찰) |
+| **1000 Genomes ([Byrska-Bishop et al. 2022, Cell](https://doi.org/10.1016/j.cell.2022.08.004))** | AF > 1% | – | AF ≤ 1% (singleton 제외) | Singleton(AC = 1, 한 copy만 관찰) |
 | **조현병 유전학 ([Akingbuwa et al. 2022, Molecular Psychiatry](https://doi.org/10.1038/s41380-022-01621-8))** | MAF > 1% | – | AF < 0.1% (singleton 제외) | Singleton만 포함 |
 | **유전자 발현(gene expression) 유전력(heritability) ([Hernandez et al. 2019, Nature Genetics](https://doi.org/10.1038/s41588-019-0487-7))** | – | – | – | Singleton; gnomAD MAF < 0.01% |
 | **알츠하이머병/치매 GWAS ([Andrews et al. 2023, EBioMedicine](https://doi.org/10.1016/j.ebiom.2023.104511))** | MAF > 5% | 1–5% | 0.1–1% | MAF < 0.1% |
@@ -140,7 +140,7 @@ MAF는 variant를 분류할 때도 유용합니다. MAF > 5%인 variant는 많�
 
 **Common variant**는 적응도(fitness)를 크게 해치지 않았기 때문에 수많은 세대를 거쳐 살아남았습니다. 대부분 비코딩(non-coding) 영역에 위치하거나 기능적 영향이 미미합니다. 자연선택이 작용할 충분한 시간이 지난 오래된 variant이므로 적응도에 매우 큰 해를 끼쳤다면 이미 사라졌을 가능성이 높습니다. 빈도가 높다는 특성 덕분에 연관을 탐지하려면 해당 variant를 지닌 사람이 많이 필요한 GWAS에 이상적입니다.
 
-**Rare variant**는 전혀 다른 이야기를 들려줍니다. gnomAD 데이터에는 인상적인 양상이 나타납니다. 조기 종결 코돈(premature stop codon)을 만들거나 스플라이싱(splicing)을 방해하여 유전자 산물의 기능을 감소시키거나 상실시킬 수 있는 loss-of-function variant를 조사했을 때 대다수가 **singleton**(데이터셋에서 allele이 한 사본만 관찰된 variant)으로 확인되었습니다([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)). 각 variant가 141,456명 중 단 한 사람에게만 나타난 것입니다. 중요한 유전자가 손상되면 적응도가 떨어져 **정화 선택**(purifying selection)이 이 해로운 variant가 퍼지기 전에 제거하기 때문입니다. Rare variant는 생물학적 기능에 영향을 미치는 경우가 많고 적응도에 해로운 영향을 주는 경우도 많으며 자연선택이 끊임없이 빈도를 억제하기 때문에 드문 상태로 유지됩니다.
+**Rare variant**는 전혀 다른 이야기를 들려줍니다. gnomAD 데이터에는 인상적인 양상이 나타납니다. 조기 종결 코돈(premature stop codon)을 만들거나 스플라이싱(splicing)을 방해하여 유전자 산물의 기능을 감소시키거나 상실시킬 수 있는 loss-of-function variant를 조사했을 때 대다수가 **singleton**(데이터셋에서 allele이 한 copy만 관찰된 variant)으로 확인되었습니다([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)). 각 variant가 141,456명 중 단 한 사람에게만 나타난 것입니다. 중요한 유전자가 손상되면 적응도가 떨어져 **정화 선택**(purifying selection)이 이 해로운 variant가 퍼지기 전에 제거하기 때문입니다. Rare variant는 생물학적 기능에 영향을 미치는 경우가 많고 적응도에 해로운 영향을 주는 경우도 많으며 자연선택이 끊임없이 빈도를 억제하기 때문에 드문 상태로 유지됩니다.
 
 "Rare"의 정의는 맥락에 따라 달라집니다. 이형접합체에서도 증상이 나타나는 고침투도 멘델 질환(Mendelian disease)에서는 benign variant(병원성이 없는 variant)를 걸러내기 위해 더 엄격한 기준(MAF < 0.1% 또는 < 0.01%)을 적용하는 경우가 많습니다([Hall et al. 2018, European Journal of Human Genetics](https://doi.org/10.1038/s41431-018-0169-4)). 침투도가 낮은 복합 질환(complex disease)에서는 보다 완화된 기준(MAF < 1% 또는 < 5%)이 흔히 쓰입니다. 적절한 기준은 예상 질환 유병률(prevalence), 침투도, 유전적 이질성(genetic heterogeneity)에 따라 결정됩니다.
 
@@ -154,7 +154,7 @@ MAF는 variant를 분류할 때도 유용합니다. MAF > 5%인 variant는 많�
 
 Allele 빈도는 기술 통계량(descriptive statistic)인 동시에 진화 역사를 들여다보는 창입니다. 어떤 variant의 빈도를 보면 자연선택이 그 variant에 어떻게 작용했는지 짐작할 수 있습니다.
 
-자연선택을 일종의 체로 생각해 봅시다. 유리한 mutation은 퍼지는 경향이 있지만 사본 수가 몇 개뿐일 때는 새로 생겨난 유리한 mutation도 대부분 우연에 의해 사라집니다. 중립 mutation(neutral mutation)은 무작위로 떠돌다 일부는 남고 일부는 사라집니다. 해로운 mutation은 체에 걸려 제거됩니다. Variant의 빈도는 이 과정들 가운데 무엇이 지배적이었는지 반영합니다.
+자연선택을 일종의 체로 생각해 봅시다. 유리한 mutation은 퍼지는 경향이 있지만 copy 수가 몇 개뿐일 때는 새로 생겨난 유리한 mutation도 대부분 우연에 의해 사라집니다. 중립 mutation(neutral mutation)은 무작위로 떠돌다 일부는 남고 일부는 사라집니다. 해로운 mutation은 체에 걸려 제거됩니다. Variant의 빈도는 이 과정들 가운데 무엇이 지배적이었는지 반영합니다.
 
 ### 빈도와 기능적 영향의 관계
 
@@ -198,7 +198,7 @@ Genome 데이터에는 뚜렷한 경향이 나타납니다. **Variant의 기능�
 - 약하게 해로운 variant도 중립처럼 행동함
 - 더 많은 해로운 allele이 우연히 존속함
 
-아래 애니메이션은 먼저 부동만으로 시작하여 매 세대가 이전 세대에서 무작위로 고른 allele 사본을 복사하는 과정을 보여 줍니다. 이어서 동일한 해로운 allele(s = 1%)을 25명 집단과 5,000명 집단에 투입합니다. 이 예시는 시뮬레이션이며 여기서 Ne는 집단의 사람 수와 같습니다.
+아래 애니메이션은 먼저 부동만으로 시작하여 매 세대가 이전 세대에서 무작위로 고른 allele copy를 복사하는 과정을 보여 줍니다. 이어서 동일한 해로운 allele(s = 1%)을 25명 집단과 5,000명 집단에 투입합니다. 이 예시는 시뮬레이션이며 여기서 Ne는 집단의 사람 수와 같습니다.
 
 <iframe src="../assets/animations/drift-selection.html" title="작은 집단과 큰 집단에 놓인 동일한 해로운 allele" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -226,11 +226,11 @@ Allele 빈도와 효과 크기(effect size) 사이의 역의 관계는 유전 �
 
 ## 정리와 다음 장 안내
 
-사람 수가 아니라 염색체 사본 수를 세는 일은 집단유전학의 핵심입니다. 인간은 이배체이므로 allele 빈도는 variant allele의 수(이형접합체당 1개, 동형접합체당 2개)를 전체 개인 수의 두 배로 나누어 구합니다(일반적으로는 AC ÷ AN). Genome 전반에 걸친 빈도 범주, 즉 오래된 흔한 다형성(polymorphism, MAF > 5%)부터 최근의 rare variant(< 1%)와 새로 생긴 singleton에 이르는 분포는 정화 선택과 유전적 부동 사이의 균형을 포착합니다. gnomAD의 대다수 loss-of-function mutation과 *APP*, *PSEN1*, *PSEN2*의 효과가 큰 allele처럼 강하게 해로운 variant는 적응도 감소량이 부동 경계(`s > 1/Ne`)를 넘어설 때마다 드문 상태로 억제됩니다. 반면 인간 집단(`Ne ≈ 10,000–50,000`)에서는 약하게 해로운 allele이 낮은 빈도로 부동하며 남을 수 있고 common variant는 개별 효과는 작지만 그 효과가 합쳐져 복합 형질(complex trait)의 유전력에 기여합니다. 이러한 빈도 양상은 임상에서 희귀한 pathogenic 후보와 흔한 benign 다형성(benign polymorphism)을 가려내는 중요한 해석 기준이 되며 GWAS와 rare variant 시퀀싱 연구의 statistical power 설계에도 직접적인 지침을 제공합니다(**그림20-3**).
+사람 수가 아니라 염색체 copy 수를 세는 일은 집단유전학의 핵심입니다. 인간은 이배체이므로 allele 빈도는 variant allele의 수(이형접합체당 1개, 동형접합체당 2개)를 전체 개인 수의 두 배로 나누어 구합니다(일반적으로는 AC ÷ AN). Genome 전반에 걸친 빈도 범주, 즉 오래된 흔한 다형성(polymorphism, MAF > 5%)부터 최근의 rare variant(< 1%)와 새로 생긴 singleton에 이르는 분포는 정화 선택과 유전적 부동 사이의 균형을 포착합니다. gnomAD의 대다수 loss-of-function mutation과 *APP*, *PSEN1*, *PSEN2*의 효과가 큰 allele처럼 강하게 해로운 variant는 적응도 감소량이 부동 경계(`s > 1/Ne`)를 넘어설 때마다 드문 상태로 억제됩니다. 반면 인간 집단(`Ne ≈ 10,000–50,000`)에서는 약하게 해로운 allele이 낮은 빈도로 부동하며 남을 수 있고 common variant는 개별 효과는 작지만 그 효과가 합쳐져 복합 형질(complex trait)의 유전력에 기여합니다. 이러한 빈도 양상은 임상에서 희귀한 pathogenic 후보와 흔한 benign 다형성(benign polymorphism)을 가려내는 중요한 해석 기준이 되며 GWAS와 rare variant 시퀀싱 연구의 statistical power 설계에도 직접적인 지침을 제공합니다(**그림20-3**).
 
 ![분자 수준의 변이 심각성 체, 집단 크기별 유전적 부동 대 정화 선택 및 이배체 allele 집계 원리](../assets/figures/ch20_fig03_cohort_drift_selection_sieve.png)
 
-**그림 20-3. 분자 수준의 변이 심각성에서 집단 내 부동 대 자연선택 역학 및 이배체 allele 집계까지.** (a) 단백질 코딩 변이의 기능적 결과와 집단 빈도를 잇는 분자 심각성 체(sieve) 모식도입니다. Synonymous variant는 온전한 단백질 구조를 유지해 흔한 경우가 많고 missense variant는 아미노산 하나를 바꾸어 중간 빈도에 분포하며 nonsense loss-of-function(LoF) variant는 단백질을 절단해 정화 선택으로 강하게 걸러지므로 거의 항상 드물게 나타납니다(gnomAD의 LoF variant 대부분이 singleton임; Karczewski et al. 2020, *Nature*). (b) 본문 시뮬레이션 비교에 따라 동일한 유해 allele(선택 계수 s = 1%)이 세대(G0에서 Gt)를 거치며 겪는 운명을 대조합니다. 작은 집단(Ne = 25, 1/Ne = 4% > s)에서는 유전적 부동이 지배해 유해 allele 보인자가 우연히 존속하거나 변동하는 반면 큰 집단(Ne = 5,000, 1/Ne = 0.02% < s; 인간 유효 집단 크기 Ne ≈ 10,000–50,000)에서는 정화 선택이 세대에 걸쳐 보인자를 효율적으로 제거합니다. (c) 개인에서 집단 allele 풀(2N)로 이어지는 이배체 allele 집계 원리입니다. 각 개인은 상염색체 사본 2개를 기여합니다(AA = 0개, AT = 1개, TT = 2개의 집계 대상 T 변이 allele). 본문 계산 예시(**표20-1**)의 gnomAD 규모(141,456명 × 2 = 282,912개 allele)에서 이형접합체 1명은 1 / 282,912 = 0.00035%, 이형접합체 2명과 동형접합체 3명은 8 / 282,912 = 0.0028%의 allele 빈도에 해당합니다.
+**그림 20-3. 분자 수준의 변이 심각성에서 집단 내 부동 대 자연선택 역학 및 이배체 allele 집계까지.** (a) 단백질 코딩 변이의 기능적 결과와 집단 빈도를 잇는 분자 심각성 체(sieve) 모식도입니다. Synonymous variant는 온전한 단백질 구조를 유지해 흔한 경우가 많고 missense variant는 아미노산 하나를 바꾸어 중간 빈도에 분포하며 nonsense loss-of-function(LoF) variant는 단백질을 절단해 정화 선택으로 강하게 걸러지므로 거의 항상 드물게 나타납니다(gnomAD의 LoF variant 대부분이 singleton임; Karczewski et al. 2020, *Nature*). (b) 본문 시뮬레이션 비교에 따라 동일한 유해 allele(선택 계수 s = 1%)이 세대(G0에서 Gt)를 거치며 겪는 운명을 대조합니다. 작은 집단(Ne = 25, 1/Ne = 4% > s)에서는 유전적 부동이 지배해 유해 allele 보인자가 우연히 존속하거나 변동하는 반면 큰 집단(Ne = 5,000, 1/Ne = 0.02% < s; 인간 유효 집단 크기 Ne ≈ 10,000–50,000)에서는 정화 선택이 세대에 걸쳐 보인자를 효율적으로 제거합니다. (c) 개인에서 집단 allele 풀(2N)로 이어지는 이배체 allele 집계 원리입니다. 각 개인은 상염색체 copy 2개를 기여합니다(AA = 0개, AT = 1개, TT = 2개의 집계 대상 T 변이 allele). 본문 계산 예시(**표20-1**)의 gnomAD 규모(141,456명 × 2 = 282,912개 allele)에서 이형접합체 1명은 1 / 282,912 = 0.00035%, 이형접합체 2명과 동형접합체 3명은 8 / 282,912 = 0.0028%의 allele 빈도에 해당합니다.
 
 이제 한 가지 중요한 질문이 남습니다. 왜 같은 variant라도 집단에 따라 빈도가 다를까요? 다음 장인 **집단 구조**(21장)에서는 이주, 격리, 유전적 혼합(admixture)이라는 인류 역사가 집단 간 점진적인 빈도 차이를 어떻게 만들었는지, 유전적 계통이 사회적 범주와 어떻게 다른지, 그리고 principal component analysis(주성분 분석, PCA)가 연관 분석에서 유전적 계통에 의한 교란(ancestry confounding)을 어떻게 줄이는지 탐구합니다.
 

@@ -10,17 +10,17 @@
 <script src="player.js"></script>
 <script>
 /*
- * 19장 DCM. 같은 희귀 변이를 지닌 사람들의 침투율이 다유전자 배경에 따라 달라지는 과정.
+ * 19장 DCM. 같은 희귀 변이를 지닌 사람들의 침투율이 양적유전 배경에 따라 달라지는 과정.
  *
- * 두 사람의 상염색체 22쌍에 같은 TTN 절단 변이가 하나씩 있다. 흔한 위험 대립유전자의 수는 다르다. 나이가
+ * 두 사람의 상염색체 22쌍에 같은 TTN 절단 변이가 하나씩 있다. 흔한 위험 allele의 수는 다르다. 나이가
  * 들며 한 사람의 좌심실이 늘어나고 벽이 얇아지고 잘 줄어들지 않는다. 이어서 화면이 물러나 실제 보인자 집단이 된다.
  *
  * 실제 값
  *   염색체 길이와 동원체, TTN의 자리(chr2:178.7 Mb): GRCh38.
- *   보인자 1,546명을 다유전자 점수로 다섯 무리로 나눈 유병률: 위 7.3%, 아래 1.7% (Zheng et al. 2024, UK Biobank).
+ *   보인자 1,546명을 양적유전점수로 다섯 무리로 나눈 유병률: 위 7.3%, 아래 1.7% (Zheng et al. 2024, UK Biobank).
  *   한 무리는 약 309명이므로 확장된 심장은 0.073 * 309 = 23개, 0.017 * 309 = 5개를 그린다.
  * 예시
- *   흔한 변이 80곳의 자리와 두 사람의 대립유전자 수(52, 78), 두 사람의 심장이 변하는 나이.
+ *   흔한 변이 80곳의 자리와 두 사람의 allele 수(52, 78), 두 사람의 심장이 변하는 나이.
  *   수는 80곳의 빈도가 0.4일 때 평균 64, 표준편차 약 6에서 양쪽으로 표준편차 두 배쯤 떨어진 값이다.
  */
 (() => {
@@ -41,12 +41,12 @@
   const END = 31
 
   const RARE_AT = 1.6
-  const DROP = [5.2, 9.6] // 흔한 위험 대립유전자가 나타나는 때
+  const DROP = [5.2, 9.6] // 흔한 위험 allele이 나타나는 때
   const AGE = [11, 18.4]
   const OUT = [19.4, 21.4] // 한 사람에서 집단으로 물러나는 때
   const ILL = [22.6, 26.6]
 
-  // 흔한 변이 80곳. 두 사람이 같은 자리를 쓰고, 지닌 위험 대립유전자의 수만 다르다.
+  // 흔한 변이 80곳. 두 사람이 같은 자리를 쓰고, 지닌 위험 allele의 수만 다르다.
   const loci = (() => {
     const random = seeded(7)
     const total = LEN.reduce((a, b) => a + b)
@@ -156,14 +156,14 @@
       const wide = text(pen, 'TTN', 4, ly, { size: 12, weight: 700, color: RARE, a: on, style: 'italic' })
       text(pen, L('절단 변이', 'truncating variant'), 8 + wide, ly, { size: 12, weight: 600, color: RARE, a: on })
     }
-    // 흔한 위험 대립유전자의 수
+    // 흔한 위험 allele의 수
     const show = phase(time, DROP[0] - 0.3, DROP[0] + 0.2) * a
     if (show > 0) {
       const n = people[who].filter((m) => time >= m.t).length
       const right = P.w - 4
       const y = top + tall + 12
       text(pen, String(n), right, y, { size: 16, weight: 700, color: [160, 106, 0], a: show, align: 'right' })
-      text(pen, L('흔한 위험 대립유전자', 'common risk alleles'), right - 24, y + 0.5, { size: 12, color: [160, 106, 0], weight: 600, a: show, align: 'right' })
+      text(pen, L('흔한 위험 allele', 'common risk alleles'), right - 24, y + 0.5, { size: 12, color: [160, 106, 0], weight: 600, a: show, align: 'right' })
     }
   }
 
@@ -367,7 +367,7 @@
       // 집단의 제목과 유병률
       if (all > 0) {
         const y = P.narrow ? 20 : 26
-        text(pen, who ? L('다유전자 점수 상위 20%인 보인자', 'Carriers in the top fifth of polygenic scores') : L('다유전자 점수 하위 20%인 보인자', 'Carriers in the bottom fifth of polygenic scores'), 4, y, { size: 13.5, weight: 700, a: all })
+        text(pen, who ? L('양적유전점수 상위 20%인 보인자', 'Carriers in the top fifth of polygenic scores') : L('양적유전점수 하위 20%인 보인자', 'Carriers in the bottom fifth of polygenic scores'), 4, y, { size: 13.5, weight: 700, a: all })
         const n = phase(time, ILL[1] - 0.4, ILL[1] + 0.3)
         text(pen, L('모두 희귀 병원성 변이가 있다', 'all have a rare pathogenic variant'), 4, y + 20, { size: 12, a: 0.85 * all })
         text(pen, L('심장 하나가 보인자 한 명', 'one heart = one carrier'), 4, y + 36, { size: 12, a: 0.85 * all })
@@ -380,7 +380,7 @@
 
   function caption(time, { L }) {
     if (time < DROP[0] - 0.4) return L('두 사람의 염색체와 심장이다. 두 사람 모두 심장 근육의 단백질 타이틴을 도중에 끊는 희귀한 TTN 변이를 하나 지녔다.', 'The chromosomes and hearts of two people. Both carry one rare TTN variant that cuts short titin, the scaffold protein of heart muscle.')
-    if (time < AGE[0] - 0.5) return L('나머지 유전체는 다르다. 흔한 위험 대립유전자가 A에는 적고 B에는 많다. 하나하나의 효과는 아주 작다.', 'The rest of their genomes differ. Carrier A has few common risk alleles and carrier B has many. Each one has a tiny effect.')
+    if (time < AGE[0] - 0.5) return L('나머지 유전체는 다르다. 흔한 위험 allele이 A에는 적고 B에는 많다. 하나하나의 효과는 아주 작다.', 'The rest of their genomes differ. Carrier A has few common risk alleles and carrier B has many. Each one has a tiny effect.')
     if (time < OUT[0]) return L('세월이 지난다. B의 좌심실은 늘어나고 벽이 얇아져 잘 줄어들지 못한다. 확장성 심근병증(DCM)이다. A의 심장은 그대로다.', "Years pass. B's left ventricle stretches, its wall thins and it can barely squeeze: dilated cardiomyopathy (DCM). A's heart stays healthy.")
     if (time < ILL[0] - 0.4) return L('두 사람만의 이야기일까? UK Biobank의 희귀 병원성 변이 보인자 가운데 점수가 가장 낮은 5분의 1과 가장 높은 5분의 1을 모았다.', 'Is this true beyond two people? Here are UK Biobank carriers of rare pathogenic variants: the fifth with the lowest scores and the fifth with the highest.')
     if (time < ILL[1] + 0.2) return L('늘어난 심장이 DCM을 진단받은 보인자다.', 'The stretched hearts belong to carriers with a DCM diagnosis.')
@@ -393,7 +393,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('같은 TTN 절단 변이를 지닌 두 사람 가운데 흔한 위험 대립유전자가 많은 사람의 좌심실이 늘어난다. 희귀 변이 보인자 집단에서 DCM은 다유전자 점수 하위 20%의 1.7%, 상위 20%의 7.3%에서 나타난다.', 'Of two people with the same TTN truncating variant, the one with more common risk alleles develops a dilated left ventricle. Among rare-variant carriers, 1.7% of the bottom fifth of polygenic scores and 7.3% of the top fifth have DCM.'),
+    alt: ({ L }) => L('같은 TTN 절단 변이를 지닌 두 사람 가운데 흔한 위험 allele이 많은 사람의 좌심실이 늘어난다. 희귀 변이 보인자 집단에서 DCM은 양적유전점수 하위 20%의 1.7%, 상위 20%의 7.3%에서 나타난다.', 'Of two people with the same TTN truncating variant, the one with more common risk alleles develops a dilated left ventricle. Among rare-variant carriers, 1.7% of the bottom fifth of polygenic scores and 7.3% of the top fifth have DCM.'),
   })
 })()
 </script>

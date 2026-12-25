@@ -284,9 +284,9 @@
   }
 
   function caption(time, { L }) {
-    if (time < WALK[1] + 0.6) return L('한 사람의 염색체를 따라가며 변이 자리를 하나씩 읽는다. 자리마다 지닌 대립유전자에 따라 형질 값이 조금 오르거나 내린다.', 'Follow one person along the chromosomes, one variant at a time. At each, the alleles they carry nudge the trait slightly up or down.')
+    if (time < WALK[1] + 0.6) return L('한 사람의 염색체를 따라가며 변이 자리를 하나씩 읽는다. 자리마다 지닌 allele에 따라 형질 값이 조금 오르거나 내린다.', 'Follow one person along the chromosomes, one variant at a time. At each, the alleles they carry nudge the trait slightly up or down.')
     if (time < REST[1] + 0.8) return L('유전체 전체로 넓히면 한 자리의 효과는 보이지 않을 만큼 작다. 1,000곳의 효과가 더해져 이 사람의 위치가 정해진다. (모의 데이터)', 'Across the whole genome a single step is too small to see. The sum over 1,000 variants decides where this person ends up. (Simulated data)')
-    if (time < DOM[0] - 1) return L('다른 39명도 같은 1,000곳을 읽는다. 저마다 다른 대립유전자를 지녀 서로 멀리 벌어진다.', 'Now 39 more people, read at the same 1,000 variants. Each carries a different set of alleles, and they spread far apart.')
+    if (time < DOM[0] - 1) return L('다른 39명도 같은 1,000곳을 읽는다. 저마다 다른 allele을 지녀 서로 멀리 벌어진다.', 'Now 39 more people, read at the same 1,000 variants. Each carries a different set of alleles, and they spread far apart.')
     if (time < DOM[1] + 0.4) return L('같은 사람, 같은 자리에서 이번에는 이형접합이 직선에서 벗어난 만큼만 더한다. 우성 분산은 본문의 값인 가산 분산의 0.5%로 두었다.', 'Same people, same variants, but now add only the dominance deviations. Their variance is set to 0.5% of the additive variance, the value given in the text.')
     return L('우성 효과도 자리마다 있지만 다 더해도 사람들의 형질 값은 거의 같다. 사람 사이의 차이는 대부분 가산 효과의 합이다.', 'The dominance deviations are there, but even added up they leave everyone with almost the same trait value. Most of the difference between people is the additive sum.')
   }

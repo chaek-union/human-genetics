@@ -1,6 +1,6 @@
 # 31장. 진화 파운데이션 모델과 AI 가상세포
 
-25장에서 30장까지 우리는 하나의 유전적 variant를 첫 통계적 단서에서 분자 기전까지 추적해 왔습니다. 순방향 유전학(forward genetics)은 어떤 locus가 질병과 연관되는지 찾아냅니다. 역방향 유전학(reverse genetics)은 CRISPR로 해당 locus를 편집하거나 CRISPRa로 기능이 보존된 사본의 발현을 높입니다. 후성유전체학(epigenomics)은 특정 조직에서 어떤 인핸서(enhancer)의 chromatin accessibility가 높아지는지 지도화하고 단일세포 QTL 연구는 특정 세포 유형에서 어떤 variant가 RNA나 단백질 수준을 바꾸는지 보여 줍니다. 이러한 방법들은 인간 유전학을 통계적 연관성의 발견을 넘어 분자 기전을 규명하는 학문으로 발전시켰습니다.
+25장에서 30장까지 우리는 하나의 유전적 variant를 첫 통계적 단서에서 분자 기전까지 추적해 왔습니다. 순방향 유전학(forward genetics)은 어떤 locus가 질병과 연관되는지 찾아냅니다. 역방향 유전학(reverse genetics)은 CRISPR로 해당 locus를 편집하거나 CRISPRa로 기능이 보존된 copy의 발현을 높입니다. 후성유전체학(epigenomics)은 특정 조직에서 어떤 인핸서(enhancer)의 chromatin accessibility가 높아지는지 지도화하고 단일세포 QTL 연구는 특정 세포 유형에서 어떤 variant가 RNA나 단백질 수준을 바꾸는지 보여 줍니다. 이러한 방법들은 인간 유전학을 통계적 연관성의 발견을 넘어 분자 기전을 규명하는 학문으로 발전시켰습니다.
 
 그러나 동시에 우리는 거대한 현실적 병목에 직면해 있습니다. 인간 genome에는 약 30억 염기쌍, 수백 가지 세포 유형, 수백만 개의 후보 조절 요소(regulatory element)가 존재합니다. 고처리량 CRISPR 스크리닝(high-throughput CRISPR screening)을 동원하더라도 어떤 연구실도 모든 인간 세포 유형에서 모든 유전적 variant, 인핸서 편집, 약물 조합을 시험할 수는 없으며 발달 단계별 실험은 더욱 어렵습니다. 실험대에 서기 전 유전학자들은 점점 더 예측적 질문을 던지고자 합니다. *특정 DNA variant, 유전적 perturbation(유전자 조작, 약물 처리, 외부 자극 등으로 생물학적 시스템의 상태를 변화시키는 개입), 또는 약물이 주어졌을 때 살아 있는 세포 안에서는 무슨 일이 일어날까요?*
 

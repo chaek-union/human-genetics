@@ -54,7 +54,7 @@
         ;[list[i], list[j]] = [list[j], list[i]]
       }
       if (s === 0 && who === 1) {
-        // 어머니의 처음 네 리드는 모두 참조와 같다(두 사본에서 고르면 16번에 한 번 있는 일).
+        // 어머니의 처음 네 리드는 모두 참조와 같다(두 copy에서 고르면 16번에 한 번 있는 일).
         for (let i = 0; i < FEW; i++) if (list[i]) {
           const j = list.findIndex((v, k) => k >= FEW && !v)
           ;[list[i], list[j]] = [false, true]
@@ -220,7 +220,7 @@
     paint,
     caption(time, { L }) {
       if (time < CHILD[1] + 0.3) return L('아이에게 참조 유전체와 다른 염기가 보이는 네 자리이다. 회색 막대 하나가 리드 하나이고, 가운데의 색칠된 칸이 다른 염기이다.', 'Four positions where the child shows a base unlike the reference. Each gray bar is one read; a colored cell in the middle marks the different base.')
-      if (time < MOTHER[0] - 0.3) return L('두 번째 자리에서는 아이의 리드 30개 가운데 하나만 다르다. 사본 두 개 중 하나의 변이라면 절반쯤이어야 하므로 시퀀싱 오류로 본다.', 'At the second position only 1 of the child’s 30 reads differs. A variant on one of two copies should be in about half, so this is a sequencing error.')
+      if (time < MOTHER[0] - 0.3) return L('두 번째 자리에서는 아이의 리드 30개 가운데 하나만 다르다. copy 두 개 중 하나의 변이라면 절반쯤이어야 하므로 시퀀싱 오류로 본다.', 'At the second position only 1 of the child’s 30 reads differs. A variant on one of two copies should be in about half, so this is a sequencing error.')
       if (time < MOTHER[2] - 0.2) return L('이제 어머니를 읽는다. 첫 번째 자리의 리드 네 개에는 우연히 변이가 없다. 여기서 멈추면 새 변이로 잘못 부른다.', 'Now the mother. Her first four reads at the first position happen to miss the variant. Stopping here would call it de novo by mistake.')
       if (time < FATHER[0] - 0.3) return L('충분히 읽으면 어머니에게도 그 변이가 있다. 물려받은 변이이므로 뺀다.', 'With enough depth, the mother turns out to carry it too. The child inherited it, so it is removed.')
       if (time < JUDGE[3] - 0.3) return L('세 번째 변이는 아버지의 리드 30개 중 3개에 있다. 아버지의 일부 세포에 이미 있던 변이이므로 다음 아이도 물려받을 수 있다.', 'The third variant is in 3 of the father’s 30 reads. Some of his cells already had it, so another child could inherit it as well.')

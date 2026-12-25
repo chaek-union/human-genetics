@@ -12,7 +12,7 @@
 /*
  * 5장. Illumina의 합성하며 읽기(sequencing by synthesis).
  *
- * 왼쪽은 플로 셀에 붙은 클러스터 하나를 옆에서 본 모습이다. 같은 조각의 사본들이 한 주기에 염기를 하나씩만
+ * 왼쪽은 플로 셀에 붙은 클러스터 하나를 옆에서 본 모습이다. 같은 조각의 copy들이 한 주기에 염기를 하나씩만
  * 붙이고, 붙은 염기의 형광을 사진으로 찍은 뒤 형광을 떼어 낸다. 오른쪽 사진은 플로 셀을 위에서 찍은 것이고
  * 점 하나가 클러스터 하나다. 한 점의 색을 주기 순서로 이으면 리드가 된다. 프라이머는 유리에서 먼 끝에 붙고
  * 합성은 유리 쪽으로 나아간다. 주형은 리드의 상보 서열로 계산한다. 서열은 모두 지어낸 것이다.
@@ -345,9 +345,9 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < STARTS[0]) return L('DNA 조각 하나가 플로 셀 위에서 똑같은 사본 수천 개로 늘어나 클러스터를 이룬다. 위에서 보면 클러스터 하나가 점 하나이다.', 'Each DNA fragment has been copied into a cluster of thousands of identical strands on the flow cell. Seen from above, one cluster is one spot.')
-      if (time < at(0, SHOT)) return L('형광 꼬리표가 달린 네 가지 염기를 흘려 준다. 모든 사본에서 주형과 짝이 맞는 염기가 하나씩만 붙는다.', 'Bases carrying fluorescent tags are washed in. On every copy, exactly one base pairs with the template.')
-      if (time < at(0, CLEAVE[0])) return L('사본들이 같은 색으로 함께 빛나므로 카메라가 볼 수 있다. 사진 한 장이 모든 점의 염기를 하나씩 알려 준다.', 'All copies glow in the same color, bright enough for a camera. One photo gives one base for every spot.')
+      if (time < STARTS[0]) return L('DNA 조각 하나가 플로 셀 위에서 똑같은 copy 수천 개로 늘어나 클러스터를 이룬다. 위에서 보면 클러스터 하나가 점 하나이다.', 'Each DNA fragment has been copied into a cluster of thousands of identical strands on the flow cell. Seen from above, one cluster is one spot.')
+      if (time < at(0, SHOT)) return L('형광 꼬리표가 달린 네 가지 염기를 흘려 준다. 모든 copy에서 주형과 짝이 맞는 염기가 하나씩만 붙는다.', 'Bases carrying fluorescent tags are washed in. On every copy, exactly one base pairs with the template.')
+      if (time < at(0, CLEAVE[0])) return L('copy들이 같은 색으로 함께 빛나므로 카메라가 볼 수 있다. 사진 한 장이 모든 점의 염기를 하나씩 알려 준다.', 'All copies glow in the same color, bright enough for a camera. One photo gives one base for every spot.')
       if (time < STARTS[1]) return L('꼬리표를 떼어 내야 다음 염기가 붙을 수 있다. 여기까지가 한 주기이다.', 'The tags are cut off so that the next base can be added. That completes one cycle.')
       if (time < STARTS[2]) return L('다음 주기에도 한 염기를 붙이고, 사진을 찍고, 꼬리표를 떼어 낸다.', 'The next cycle does the same: add one base, take a photo, cut off the tag.')
       if (time < at(CYCLES - 1, 0.97)) return L('주기를 되풀이할 때마다 모든 리드가 한 염기씩 함께 길어진다.', 'With every cycle, all the reads grow by one base at the same time.')
@@ -355,7 +355,7 @@
     },
     alt: ({ L }) =>
       L(
-        '왼쪽에서 클러스터의 똑같은 DNA 사본들이 주기마다 형광 염기를 하나씩 붙인다. 카메라가 플로 셀 전체를 찍고 꼬리표가 떨어진다. 오른쪽에서 점마다 열 장의 사진에 나타난 색이 이어져 열 염기 리드가 된다.',
+        '왼쪽에서 클러스터의 똑같은 DNA copy들이 주기마다 형광 염기를 하나씩 붙인다. 카메라가 플로 셀 전체를 찍고 꼬리표가 떨어진다. 오른쪽에서 점마다 열 장의 사진에 나타난 색이 이어져 열 염기 리드가 된다.',
         'On the left, identical DNA copies in a cluster each add one fluorescent base per cycle, a camera photographs the flow cell, and the tags are removed. On the right, the colors of each spot across ten photos line up into a ten-base read.'
       ),
   })

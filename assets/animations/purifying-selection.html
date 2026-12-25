@@ -218,7 +218,7 @@
 
   function caption(time, { L }) {
     if (time < 4.6) return L('한 줄이 한 세대이고, 선은 부모와 자녀를 잇는다. 두 유전자에서 같은 사람에게 같은 때에 새 PTV(노란 빛)가 생긴다. 모의 데이터다.', 'Each row is one generation, and lines join parents to children. New PTVs (yellow) arise in the same people for both genes. Simulated data.')
-    if (time < 10.2) return L('CFTR는 한 사본으로 충분하므로 PTV를 하나 지닌 사람도 건강하다. 자녀에게 절반의 확률로 PTV가 전해진다(붉은 선).', 'One working copy of CFTR is enough, so carriers stay healthy. Each child has a one-half chance of inheriting the PTV (red lines).')
+    if (time < 10.2) return L('CFTR는 한 copy로 충분하므로 PTV를 하나 지닌 사람도 건강하다. 자녀에게 절반의 확률로 PTV가 전해진다(붉은 선).', 'One working copy of CFTR is enough, so carriers stay healthy. Each child has a one-half chance of inheriting the PTV (red lines).')
     if (time < COUNT - 0.6) return L('SCN2A의 PTV는 심한 발달 질환을 일으켜 지닌 사람이 자녀를 거의 두지 못한다. 붉은 선이 끊기고 변이는 사라진다. 이것이 정화 선택(purifying selection)이다.', 'A PTV in SCN2A causes a severe developmental disorder, and carriers rarely have children. The red line ends and the variant is lost. This is purifying selection.')
     return L('두 유전자에 새로 생긴 PTV는 12개로 같다. CFTR에는 7개가 남고, SCN2A에는 방금 생긴 1개만 있다. CFTR에서 사라진 것은 우연히 전해지지 않은 것이다.', 'Twelve PTVs arose in each gene. Seven are still carried in CFTR, but only one in SCN2A, and it has just arisen. CFTR lost the others by chance.')
   }

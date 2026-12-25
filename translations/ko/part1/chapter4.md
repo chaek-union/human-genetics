@@ -45,7 +45,7 @@ T2T-CHM13은 최초로 완성된 gap이 없는 인간 genome이라는 놀라운 
 - **아시아 집단**: 13%(중국인, 베트남인, 펀자브인)
 - **유럽 계통**: 2%(아슈케나지 유대인 1명)
 
-인간은 이배체(diploid)이므로 각 염색체를 부모에게서 한 사본씩 물려받습니다. 따라서 이 47명의 genome에서 모계와 부계의 서열을 구분하면 총 94개의 **haplotype**(같은 염색체 사본에 함께 존재하는 allele과 서열의 조합), 즉 서로 구분되는 94개의 haplotype별 genome 서열을 구축할 수 있습니다(**그림4-3a**).
+인간은 이배체(diploid)이므로 각 염색체를 부모에게서 한 copy씩 물려받습니다. 따라서 이 47명의 genome에서 모계와 부계의 서열을 구분하면 총 94개의 **haplotype**(같은 염색체 copy에 함께 존재하는 allele과 서열의 조합), 즉 서로 구분되는 94개의 haplotype별 genome 서열을 구축할 수 있습니다(**그림4-3a**).
 
 ![HPRC 초안 pangenome에 포함된 47명의 유전적 다양성과 계통 구성](../assets/figures/Liao2023-Nature-Figure1.png)
 
@@ -132,7 +132,7 @@ Pangenome은 structural variant 검출 성능을 획기적으로 높여 줍니�
 
 ### 핵심 과제: Phasing
 
-염색체 두 사본이 거의 동일한 CHM13과 달리 이 47명은 일반적인 이배체 인간 genome이므로 각 염색체의 서로 다른 두 버전을 지닙니다. 따라서 조립 과정은 다음 세 가지를 달성해야 합니다.
+염색체 두 copy가 거의 동일한 CHM13과 달리 이 47명은 일반적인 이배체 인간 genome이므로 각 염색체의 서로 다른 두 버전을 지닙니다. 따라서 조립 과정은 다음 세 가지를 달성해야 합니다.
 
 1. **두 haplotype의 분리**: 모계 염색체와 부계 염색체를 정확히 구분해야 합니다
 2. **정확도 유지**: 각 haplotype이 정확하게 조립되도록 해야 합니다
@@ -140,7 +140,7 @@ Pangenome은 structural variant 검출 성능을 획기적으로 높여 줍니�
 
 HPRC는 **phased assembly**(haplotype별로 분리된 genome assembly)를 달성해 개인마다 두 haplotype을 성공적으로 구분했습니다. 품질 또한 인상적이어서 대부분의 공백이 동원체(centromere)와 리보솜 DNA 배열(ribosomal DNA array, rDNA 배열) 같은 반복성이 매우 높은 영역에만 남을 정도로 T2T-CHM13에 육박하는 완성도를 보입니다.
 
-아래 애니메이션은 phasing(각 allele이 어느 상동염색체 사본에 함께 존재하는지 결정하는 과정)의 원리를 보여 줍니다. 염색체 두 사본에서 나온 롱리드는 처음에 뒤섞여 있습니다. 두 read가 겹치는 구간에서 두 사본 간 차이가 나는 위치의 염기가 같으면 같은 염색체에, 다르면 다른 상동염색체 사본에 배치합니다. 이 비교를 반복하면 read를 각각의 haplotype에 해당하는 두 집합으로 깔끔하게 분류할 수 있습니다.
+아래 애니메이션은 phasing(각 allele이 어느 상동염색체 copy에 함께 존재하는지 결정하는 과정)의 원리를 보여 줍니다. 염색체 두 copy에서 나온 롱리드는 처음에 뒤섞여 있습니다. 두 read가 겹치는 구간에서 두 copy 간 차이가 나는 위치의 염기가 같으면 같은 염색체에, 다르면 다른 상동염색체 copy에 배치합니다. 이 비교를 반복하면 read를 각각의 haplotype에 해당하는 두 집합으로 깔끔하게 분류할 수 있습니다.
 
 <iframe src="../assets/animations/phasing-reads.html" title="롱리드가 두 haplotype으로 분류되는 과정" loading="lazy" style="display:block;width:100%;height:510px;margin:1.5em 0 1em;border:0">
 

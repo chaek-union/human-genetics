@@ -13,12 +13,12 @@
  * 20장 The Frequency-Function Relationship. 해로운 변이일수록 드물게 남는 과정.
  *
  * 같은 코돈(CAA)에서 염기 하나가 바뀌어 동의, 미스센스, 넌센스 변이가 된다. 종류마다 새 변이 500개가
- * 1,000세대에 걸쳐 고르게 생기고, 저마다 사본 1개(0.1%)에서 시작한다. 선 하나가 변이 하나의 빈도다.
- * 사본이 모두 없어지면 선이 바닥 아래로 떨어진다. 노란 점은 지금 살아 있는 변이다.
+ * 1,000세대에 걸쳐 고르게 생기고, 저마다 copy 1개(0.1%)에서 시작한다. 선 하나가 변이 하나의 빈도다.
+ * copy가 모두 없어지면 선이 바닥 아래로 떨어진다. 노란 점은 지금 살아 있는 변이다.
  *
  * 실제 값: 코돈과 아미노산(CAA Gln, CAG Gln, CGA Arg, TAA Stop), 빈도 구간(본문의 5%와 1%).
  * 모형(모의 데이터)
- *   500명, 사본 1,000개의 Wright-Fisher 모형. 다음 세대의 사본 수를 이항분포(1000, p(1 - s) / (1 - ps))에서
+ *   500명, copy 1,000개의 Wright-Fisher 모형. 다음 세대의 copy 수를 이항분포(1000, p(1 - s) / (1 - ps))에서
  *   뽑는다. s는 0, 2%, 20%로 정한 값이며 실제 변이의 추정값이 아니다. 같은 모형을 80번 돌리면 5%를 넘는
  *   변이가 500개 가운데 평균 8.1, 2.5, 0개다. 난수 씨앗은 그 평균에 가까운 표본으로 골랐다.
  */
@@ -291,7 +291,7 @@
     caption(time, { L }) {
       if (time < 3.4) return L('같은 코돈에서 염기 하나가 바뀐 세 변이다. 아미노산이 그대로이거나, 다른 아미노산으로 바뀌거나, 단백질이 도중에 끊긴다.', 'Three single-base changes in the same codon. One keeps the amino acid, one swaps it, and one cuts the protein short.')
       if (time < RUN[0] + 0.3) return L('모형에서는 해로울수록 다음 세대에 덜 전해지게 했다. 적합도 손해 s는 0, 2%, 20%로 정한 값이다.', 'In this model, the more harmful a variant is, the less often it is passed on. The fitness costs (s) are set to 0, 2% and 20%.')
-      if (time < 11.5) return L('선 하나가 새 변이 하나다. 500명의 사본 1,000개 가운데 1개에서 시작하고, 대부분은 몇 세대 안에 사라진다(바닥으로 떨어지는 선).', 'Each line is one new variant. It starts as 1 of the 1,000 copies in 500 people, and most drop out through the floor within a few generations.')
+      if (time < 11.5) return L('선 하나가 새 변이 하나다. 500명의 copy 1,000개 가운데 1개에서 시작하고, 대부분은 몇 세대 안에 사라진다(바닥으로 떨어지는 선).', 'Each line is one new variant. It starts as 1 of the 1,000 copies in 500 people, and most drop out through the floor within a few generations.')
       if (time < 17.5) return L('새 변이는 세 종류에서 같은 수로 계속 생긴다. 노란 점은 지금 살아 있는 변이다. 해가 없는 동의 변이 가운데 몇 개는 우연히 높이 오른다.', 'New variants keep arising at the same rate in all three groups. Yellow dots are the ones alive now. With no cost, a few synonymous variants drift upward.')
       if (time < SAY) return L('미스센스 변이는 오르다가 선택에 밀려 내려온다. 넌센스 변이는 거의 모두 1%에 이르기 전에 사라진다.', 'Missense variants climb a little and are pushed back by selection. Almost no nonsense variant even reaches 1%.')
       return L('새로 생긴 수는 같아도 해로운 변이일수록 드문 채로 남는다. 그래서 흔한 변이는 대개 큰 해가 없다. 모의 데이터.', 'Equal numbers arose, but the more harmful the variant, the rarer it stayed. That is why common variants seldom do much harm. Simulated data.')

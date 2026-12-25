@@ -26,7 +26,7 @@ Genome 구간에 deletion이나 중복을 일으킬 때 **copy-number variant**(
 
 **Deletion**(DEL)은 DNA 한 구간을 제거합니다. 유전자 일부에 deletion이 일어나면 해당 유전 정보를 잃어 유전자가 만들 수 있는 단백질 양인 유전자 용량(gene dosage)이 줄어듭니다. 예를 들어 이형접합(heterozygous)인 개인에서 deletion이 유전자 카피 하나를 없애면 기능을 유지하는 유전자 카피가 두 개에서 하나로 줄어듭니다.
 
-**중복**(duplication, DUP)은 DNA 구간의 여분 사본을 만듭니다. 해당 서열을 원래보다 더 많이 지니게 되어 유전자 용량이 증가합니다. 일부 중복은 여분 사본이 원본 바로 옆에 나란히 놓이는 tandem 형태이고 다른 중복은 genome의 다른 위치에 삽입됩니다.
+**중복**(duplication, DUP)은 DNA 구간의 여분 copy를 만듭니다. 해당 서열을 원래보다 더 많이 지니게 되어 유전자 용량이 증가합니다. 일부 중복은 여분 copy가 원본 바로 옆에 나란히 놓이는 tandem 형태이고 다른 중복은 genome의 다른 위치에 삽입됩니다.
 
 **Insertion**(INS)은 원래 없던 새로운 DNA를 추가합니다. 대개 스스로를 복사해 새 위치로 이동할 수 있는 DNA 조각인 **이동성 유전요소**(mobile element)에서 유래합니다. 주요 세 유형은 다음과 같습니다.
 - **Alu 요소**: 약 300 bp 길이의 짧은 서열로 우리 genome에서 가장 풍부한 이동성 유전요소입니다.
@@ -35,7 +35,7 @@ Genome 구간에 deletion이나 중복을 일으킬 때 **copy-number variant**(
 
 이러한 이동성 유전요소는 genome에 특징적인 signature를 남기며 아래 집단 데이터에서도 그 특징을 확인할 수 있습니다.
 
-**Multiallelic copy-number variant**(MCNV)는 집단 내에서 여러 copy-number allele이 관찰되어 사람마다 카피 수가 다양하게 나타나는 영역의 변이입니다. 어떤 사람은 특정 영역을 사본 2개, 친구는 사본 3개, 또 다른 사람은 사본 4개 지닐 수 있습니다. 이들은 집단 전반에 걸쳐 복잡한 gene dosage의 변이 양상을 보입니다.
+**Multiallelic copy-number variant**(MCNV)는 집단 내에서 여러 copy-number allele이 관찰되어 사람마다 카피 수가 다양하게 나타나는 영역의 변이입니다. 어떤 사람은 특정 영역을 copy 2개, 친구는 copy 3개, 또 다른 사람은 copy 4개 지닐 수 있습니다. 이들은 집단 전반에 걸쳐 복잡한 gene dosage의 변이 양상을 보입니다.
 
 ### Copy number를 유지하는 SV
 
@@ -99,7 +99,7 @@ gnomAD-SV 데이터셋은 인류 전반에서 SV가 어떻게 분포하는지 �
 
 그러나 가끔 문제가 생깁니다. 수천 염기쌍 떨어진 두 Alu 요소처럼 실제로는 같은 위치가 아닌 두 반복 서열이 잘못 짝을 지으면 그 사이에서 재조합이 일어나 한 염색체에는 deletion이, 다른 염색체에는 중복이 생깁니다. 이것이 **비대립 상동 재조합**(non-allelic homologous recombination, NAHR)입니다. 서로 재조합해서는 안 될 상동 서열들이 세포 내 분자 기구를 속일 만큼 비슷해서 재조합이 일어나 버리는 것입니다.
 
-NAHR은 genome 곳곳에 흩어진 매우 유사한 대형 서열 블록인 **분절 중복**(segmental duplication) 영역에서 가장 빈번합니다. DNA가 끊어졌다가 다시 이어지는 절단점은 이 상동 영역 안에 놓이며 그 결과 생성되는 SV는 대개 deletion, 중복, inversion입니다. 예를 들어 CEPH 1463 가계 구성원들의 phased 롱리드 assembly(haplotype별로 분리하여 구축한 genome assembly)는 13번과 21번 acrocentric chromosome(동원체가 한쪽 끝에 가까이 위치하여 짧은 p arm을 갖는 염색체)이 공유하는 630 kb 분절 중복 영역에서 비대응 위치 사이의 NAHR 교환(ectopic NAHR exchange)이 일어난 것을 직접 포착했습니다([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)). 그러나 같은 4세대 가계 연구는 genome의 단일 사본 영역(single-copy region)에서 중요한 놀라움을 안겨 주었습니다. **진정염색질(euchromatin)에서 새롭게 발생한 *de novo* structural variant 27개 중 단 하나도(27개 중 0개) 감수분열 교차(crossover)와 일치하지 않은 것입니다**([Porubsky et al. 2025, Nature](https://doi.org/10.1038/s41586-025-08922-2)). NAHR은 분절 중복 내부에서는 여전히 핵심 기전이지만 진정염색질에서 새로 생기는 많은 structural variant는 대신 교차를 수반하지 않는 복구(non-crossover repair), 이동성 유전요소, 또는 복제 기반 기전을 통해 기원합니다.
+NAHR은 genome 곳곳에 흩어진 매우 유사한 대형 서열 블록인 **분절 중복**(segmental duplication) 영역에서 가장 빈번합니다. DNA가 끊어졌다가 다시 이어지는 절단점은 이 상동 영역 안에 놓이며 그 결과 생성되는 SV는 대개 deletion, 중복, inversion입니다. 예를 들어 CEPH 1463 가계 구성원들의 phased 롱리드 assembly(haplotype별로 분리하여 구축한 genome assembly)는 13번과 21번 acrocentric chromosome(동원체가 한쪽 끝에 가까이 위치하여 짧은 p arm을 갖는 염색체)이 공유하는 630 kb 분절 중복 영역에서 비대응 위치 사이의 NAHR 교환(ectopic NAHR exchange)이 일어난 것을 직접 포착했습니다([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)). 그러나 같은 4세대 가계 연구는 genome의 단일 copy 영역(single-copy region)에서 중요한 놀라움을 안겨 주었습니다. **진정염색질(euchromatin)에서 새롭게 발생한 *de novo* structural variant 27개 중 단 하나도(27개 중 0개) 감수분열 교차(crossover)와 일치하지 않은 것입니다**([Porubsky et al. 2025, Nature](https://doi.org/10.1038/s41586-025-08922-2)). NAHR은 분절 중복 내부에서는 여전히 핵심 기전이지만 진정염색질에서 새로 생기는 많은 structural variant는 대신 교차를 수반하지 않는 복구(non-crossover repair), 이동성 유전요소, 또는 복제 기반 기전을 통해 기원합니다.
 
 이 애니메이션은 어긋난 교차 사건 하나를 따라갑니다. 거의 동일한 두 반복 서열이 유전자 A의 양옆에 놓여 있습니다. 염색체가 미끄러지면서 한 염색체의 반복 2가 다른 염색체의 반복 1과 짝을 이루고 짝지어진 반복 내부에서 교차가 일어납니다. 결국 한 염색체는 유전자 A의 카피를 두 개 갖게 되고 다른 염색체는 하나도 갖지 못합니다.
 
@@ -123,13 +123,13 @@ NHEJ 매개 SV는 절단점에 **미세상동성**(일치하는 염기쌍 1–10
 
 1. 이동성 유전요소가 RNA로 전사됩니다.
 2. 그 RNA가 다시 DNA로 역전사(reverse transcription)됩니다.
-3. 새 DNA 사본이 genome의 새로운 위치에 삽입됩니다.
+3. 새 DNA copy가 genome의 새로운 위치에 삽입됩니다.
 
 그 결과 원래 없던 DNA가 추가되는 copy number 증가(copy-number gain)가 일어납니다. 이러한 insertion은 insertion을 매개하는 분자 기구가 표적 DNA를 자를 때 형성되어 insertion 양옆을 감싸는 짧은 반복 서열(2–20 bp)인 **표적 부위 중복**(TSD)을 남깁니다.
 
 이동성 유전요소 삽입은 매우 흔해서 우리 각자 수백 개를 지니고 있으며 끊임없이 새로운 유전 변이를 만들어 냅니다. 앞에서 본 SV 크기 분포의 뚜렷한 peak들이 바로 이 insertion에서 직접 비롯된 것입니다.
 
-이 애니메이션은 Alu 요소가 스스로를 복사하는 과정과 표적 부위 중복이 어디서 생기는지 보여 줍니다. 원래 Alu는 제자리에 남고 RNA 사본만 이동합니다. 새 위치에서는 두 DNA 가닥이 몇 염기 간격을 두고 절단됩니다. 역전사효소(reverse transcriptase)가 절단된 끝에서 새 DNA를 합성하고 단일 가닥 공백(single-stranded gap)이 메워지면 두 절단 지점 사이의 염기가 insertion 양쪽에 똑같이 나타납니다.
+이 애니메이션은 Alu 요소가 스스로를 복사하는 과정과 표적 부위 중복이 어디서 생기는지 보여 줍니다. 원래 Alu는 제자리에 남고 RNA copy만 이동합니다. 새 위치에서는 두 DNA 가닥이 몇 염기 간격을 두고 절단됩니다. 역전사효소(reverse transcriptase)가 절단된 끝에서 새 DNA를 합성하고 단일 가닥 공백(single-stranded gap)이 메워지면 두 절단 지점 사이의 염기가 insertion 양쪽에 똑같이 나타납니다.
 
 <iframe src="../assets/animations/retrotransposon-insertion.html" title="Alu 요소가 스스로를 복사해 새 위치에 삽입되는 과정" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
 

@@ -187,7 +187,7 @@
       for (let i = 0; i < n0; i++) {
         const keep = i < primer ? clamp(len - i) : 1 - trim
         base(pen, X(i), top, G(i), keep)
-        // 원래의 짝 가닥은 다른 복사본으로 간다
+        // 원래의 짝 가닥은 다른 copy로 간다
         base(pen, X(i), bottom + 62 * open, PAIR[G(i)], 1 - phase(time, OPEN[0] + 0.7, OPEN[1] + 0.3))
       }
       bone(pen, 0, trim < 1 ? mix(n0, primer, trim) : len, top - hw, TEAL)

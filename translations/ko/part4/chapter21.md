@@ -67,7 +67,7 @@
 
 핀란드 집단은 창시자 효과와 병목 현상의 대표적인 사례입니다. 핀란드 집단은 약 4,000년 전 약 4,000명의 창시자에서 비롯되었고 17세기 대기근 때 인구의 3분의 1이 사망하는 대규모 병목 현상을 겪었습니다([Peltonen et al. 1999, Human Molecular Genetics](https://academic.oup.com/hmg/article/8/10/1913/619654)). 이러한 사건들은 다른 지역보다 핀란드에서 훨씬 흔하게 나타나는 36가지의 주로 열성(recessive)인 유전 질환군인 Finnish Disease Heritage를 형성했습니다([Norio 2003, Human Genetics](https://link.springer.com/article/10.1007/s00439-002-0875-3)). 각 질환은 대개 집단이 팽창하는 과정에서 유전적 부동에 의해 빈도가 높아진 하나의 founder mutation(소수의 창시자에게서 유래하여 후손 집단에 전해진 mutation)에 의해 발생합니다. 이는 창시자 효과가 격리와 결합할 때 집단의 유전적 지형을 얼마나 극적으로 바꿀 수 있는지 보여 줍니다.
 
-아래 애니메이션은 이 과정을 작은 규모로 따라갑니다. 열성 rare variant 여섯 종류를 지닌 원집단에서 여섯 명이 떠나며 그중 두 종류의 variant만 함께 이동합니다. 새 집단이 커지는 동안 우연에 의해 둘 중 하나는 사라지고 나머지 하나는 빈도가 치솟습니다. 결국 새 집단은 원집단만큼 커지지만 variant의 가짓수는 줄어든 대신 한 variant가 훨씬 흔해져 해당 variant를 부모 양쪽에서 하나씩 총 두 사본 물려받는 사람도 생겨납니다.
+아래 애니메이션은 이 과정을 작은 규모로 따라갑니다. 열성 rare variant 여섯 종류를 지닌 원집단에서 여섯 명이 떠나며 그중 두 종류의 variant만 함께 이동합니다. 새 집단이 커지는 동안 우연에 의해 둘 중 하나는 사라지고 나머지 하나는 빈도가 치솟습니다. 결국 새 집단은 원집단만큼 커지지만 variant의 가짓수는 줄어든 대신 한 variant가 훨씬 흔해져 해당 variant를 부모 양쪽에서 하나씩 총 두 copy 물려받는 사람도 생겨납니다.
 
 <iframe src="../assets/animations/founder-effect.html" title="소수의 창시자가 희귀 질환 variant를 흔하게 만드는 과정" loading="lazy" style="display:block;width:100%;height:534px;margin:1.5em 0 1em;border:0">
 
@@ -83,7 +83,7 @@
 
 **유전적 혼합**(admixture)은 이전에 분리되어 있던 집단 사이에서 번식이 이루어져 서로 다른 ancestry의 유전적 구성이 섞이는 현상입니다. 수천 년 동안 격리되어 있던 두 집단 사이에서 번식이 시작되면 자손은 양쪽 ancestry의 allele이 모자이크처럼 섞인 구성을 물려받습니다. 예를 들어 많은 아프리카계 미국인은 역사적 유전적 혼합의 결과로 서아프리카 ancestry와 유럽 ancestry를 모두 지닙니다. 라틴계 집단은 아메리카 원주민, 유럽, 아프리카 ancestry의 혼합 양상을 보이는 경우가 많습니다.
 
-아래 애니메이션은 증조부모가 서로 다른 두 집단 출신인 한 가족에서 염색체 한 쌍을 추적합니다. 서로 다른 집단 출신 부모에게서 태어난 자녀는 각 집단에서 온 온전한 염색체를 한 사본씩 물려받습니다. 그다음 세대부터는 교차(crossover)가 일어나 양쪽 ancestry의 조각이 한 염색체 안에서 이어지며 세대가 지날수록 조각은 점점 짧아집니다. 맨 아래의 네 형제자매는 증조부모가 모두 같지만 각자 다른 모자이크 배열과 다른 ancestry 구성 비율을 지닙니다.
+아래 애니메이션은 증조부모가 서로 다른 두 집단 출신인 한 가족에서 염색체 한 쌍을 추적합니다. 서로 다른 집단 출신 부모에게서 태어난 자녀는 각 집단에서 온 온전한 염색체를 한 copy씩 물려받습니다. 그다음 세대부터는 교차(crossover)가 일어나 양쪽 ancestry의 조각이 한 염색체 안에서 이어지며 세대가 지날수록 조각은 점점 짧아집니다. 맨 아래의 네 형제자매는 증조부모가 모두 같지만 각자 다른 모자이크 배열과 다른 ancestry 구성 비율을 지닙니다.
 
 <iframe src="../assets/animations/ancestry-mosaic.html" title="유전적 혼합이 염색체를 두 ancestry의 모자이크로 바꾸는 과정" loading="lazy" style="display:block;width:100%;height:653px;margin:1.5em 0 1em;border:0">
 

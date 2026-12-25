@@ -148,12 +148,12 @@
 
     if (mode === 'additive') {
       noteEl.textContent = L(
-        `가산적 양식(0 → 1 → 2)에서는 B allele 사본이 늘 때마다 표현형이 일정하게 증가해 이형접합체(AB)가 두 동형접합체의 정확한 중간에 놓입니다. UK Biobank 1,060개 형질 중 약 700개에서 뚜렷한 가산적 유전력이 관찰됩니다.`,
+        `가산적 양식(0 → 1 → 2)에서는 B allele copy가 늘 때마다 표현형이 일정하게 증가해 이형접합체(AB)가 두 동형접합체의 정확한 중간에 놓입니다. UK Biobank 1,060개 형질 중 약 700개에서 뚜렷한 가산적 유전력이 관찰됩니다.`,
         `Under additive inheritance (0 → 1 → 2), each B allele adds a fixed increment so the heterozygote (AB) sits exactly at the midpoint between AA and BB. Roughly 700 of 1,060 UK Biobank traits show clear additive heritability.`
       )
     } else if (mode === 'dominant') {
       noteEl.textContent = L(
-        `완전 우성 양식(0 → 1 → 1)에서는 변이 allele 한 사본만으로 최대 효과가 나타나므로 AB가 가산적 기대선(0.5)보다 +0.5 위로 벗어납니다.`,
+        `완전 우성 양식(0 → 1 → 1)에서는 변이 allele 한 copy만으로 최대 효과가 나타나므로 AB가 가산적 기대선(0.5)보다 +0.5 위로 벗어납니다.`,
         `Under complete dominance (0 → 1 → 1), a single mutant copy reaches the full shift, lifting AB by +0.5 above the additive midpoint (0.5).`
       )
     } else {

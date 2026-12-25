@@ -38,7 +38,7 @@ VP = VA + VD + VI + VEnvironment
 
 **VA**(가산적 유전 분산, additive genetic variance)는 지금까지 다뤄 온 가산적으로 작용하는 allele(additive allele)에서 비롯되는 집단 분산 성분입니다. 각 allele은 각각 작은 효과를 냅니다. 키를 높이는 allele을 많이 지닐수록 키가 크고 적게 지닐수록 키가 작습니다. 가산적 유전 분산은 대부분의 인간 형질에서 유전적 차이로 설명되는 형질 분산의 주요 성분입니다.
 
-**VD**(우성 분산, dominance variance)는 우성(dominance)에서 비롯되는 추가 분산 성분을 포착합니다. 즉 어떤 allele을 한 사본 지닌 이형접합체(heterozygote, AB)의 효과가 AA와 BB의 정확한 중간에 놓이지 않을 때 생기는 분산입니다. 앞 장에서 보았듯이 대부분의 형질에서 우성 효과(dominance effect)는 드물고 약합니다. 분산에 약간의 기여는 하지만 보통 그 비중이 작습니다.
+**VD**(우성 분산, dominance variance)는 우성(dominance)에서 비롯되는 추가 분산 성분을 포착합니다. 즉 어떤 allele을 한 copy 지닌 이형접합체(heterozygote, AB)의 효과가 AA와 BB의 정확한 중간에 놓이지 않을 때 생기는 분산입니다. 앞 장에서 보았듯이 대부분의 형질에서 우성 효과(dominance effect)는 드물고 약합니다. 분산에 약간의 기여는 하지만 보통 그 비중이 작습니다.
 
 **VI**(상위성 분산 또는 상호작용 분산, epistatic or interaction variance)는 한 유전자의 효과가 다른 유전자에서 어떤 allele을 지니는지에 따라 달라지는 유전자 간 상호작용(gene–gene interaction), 즉 **상위성**(epistasis)에 해당하는 분산 성분입니다. 상위성은 분명 존재하지만 집단 수준에서 대부분 형질의 분산을 설명하는 비중은 매우 작습니다. Fisher는 이 사실을 일찍이 간파했습니다.
 
@@ -58,7 +58,7 @@ Fisher는 **가산적 유전 분산**(VA)이 핵심 성분임을 강조했습니
 
 ### 가산적으로 작용하는 allele과 우성 효과가 없다는 가정
 
-Fisher는 놀라울 만큼 정확했던 단순화 가정을 하나 두었습니다. 대부분의 allele이 우성 없이 가산적으로 작용한다고 가정한 것입니다. Allele 사본이 하나 더해질 때마다 형질 값에 일정한 양이 추가됩니다.
+Fisher는 놀라울 만큼 정확했던 단순화 가정을 하나 두었습니다. 대부분의 allele이 우성 없이 가산적으로 작용한다고 가정한 것입니다. Allele copy가 하나 더해질 때마다 형질 값에 일정한 양이 추가됩니다.
 
 다시 키를 예로 들어 봅시다. 키를 높이는 B allele이 있다고 가정해 봅시다. 우성 효과가 없다는 가정(no-dominance assumption) 아래에서는 다음과 같습니다.
 - **AA**(B allele 0개)라면 기준 키로 예를 들어 170 cm입니다.

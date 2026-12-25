@@ -10,13 +10,13 @@
 <script src="player.js"></script>
 <script>
 /*
- * 12장. 보인자 부모의 망가진 사본 두 개가 자녀에게서 만나는 과정.
+ * 12장. 보인자 부모의 망가진 copy 두 개가 자녀에게서 만나는 과정.
  *
- * 세포 하나가 사람 하나를 대표한다. 핵 안에 유전자 X의 사본이 두 벌 있다. 청록은 어머니에게서, 파랑은 아버지에게서
- * 온 사본이다(부모 세포에서는 각자의 두 벌을 한 색으로 그린다). 사본마다 mRNA가 나오고 리보솜이 그것을 읽어
- * 단백질 사슬을 만든다. 정상 사본의 사슬은 끝까지 이어져 접히고, 붉은 변이가 있는 사본의 사슬은 그 자리에서 끊겨 분해된다.
+ * 세포 하나가 사람 하나를 대표한다. 핵 안에 유전자 X의 copy가 두 벌 있다. 청록은 어머니에게서, 파랑은 아버지에게서
+ * 온 copy다(부모 세포에서는 각자의 두 벌을 한 색으로 그린다). copy마다 mRNA가 나오고 리보솜이 그것을 읽어
+ * 단백질 사슬을 만든다. 정상 copy의 사슬은 끝까지 이어져 접히고, 붉은 변이가 있는 copy의 사슬은 그 자리에서 끊겨 분해된다.
  *
- * 자녀 넷은 부모의 사본 두 벌씩이 만나는 2 × 2 = 4가지 경우를 하나씩 그린 것이다. 자녀마다 확률이 4분의 1이다.
+ * 자녀 넷은 부모의 copy 두 벌씩이 만나는 2 × 2 = 4가지 경우를 하나씩 그린 것이다. 자녀마다 확률이 4분의 1이다.
  * 유전자 X는 본문의 가상 유전자다. 엑손 모양과 단백질 개수는 예시다.
  */
 (() => {
@@ -85,7 +85,7 @@
     pen.fillText(str, x, y)
   }
 
-  /** 유전자의 사본 하나: DNA 두 가닥과 엑손. y는 가운데 */
+  /** 유전자의 copy 하나: DNA 두 가닥과 엑손. y는 가운데 */
   const GENE = { x: 32, w: 136, y: [30, 54] }
   function gene(pen, x, y, w, c, a = 1, k = 1) {
     if (a <= 0) return
@@ -152,7 +152,7 @@
     }
   }
 
-  /** 사본 하나에서 단백질까지. u는 0에서 1까지, 0이면 아직, 1이면 다 만든 뒤 */
+  /** copy 하나에서 단백질까지. u는 0에서 1까지, 0이면 아직, 1이면 다 만든 뒤 */
   const ROUNDS = 3
   const LANE = { w: 78, y: 92, rest: 136 }
   function express(pen, c, k, u) {
@@ -253,7 +253,7 @@
     pen.restore()
   }
   const genePlace = ([x, y, s], k) => [x + GENE.x * s, y + GENE.y[k] * s, GENE.w * s, s]
-  /** 사본 하나가 한 세포에서 다른 세포로 건너간다 */
+  /** copy 하나가 한 세포에서 다른 세포로 건너간다 */
   function travel(pen, c, a, b, t) {
     if (t <= 0 || t >= 1) return
     const e = phase(t, 0, 1)
@@ -287,7 +287,7 @@
     const born = phase(time, GIVE - 0.8, GIVE - 0.2)
     const u = progress(time, GROW)
     const names = [
-      ['정상 사본 두 벌', 'Two working copies'],
+      ['정상 copy 두 벌', 'Two working copies'],
       ['보인자', 'Carrier'],
       ['보인자', 'Carrier'],
       ['환자', 'Affected'],
@@ -360,16 +360,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < 3.4) return L('부모는 저마다 유전자 X의 정상 사본 하나와 변이(붉은 표시)로 망가진 사본 하나를 지닌 보인자다.', 'Each parent is a carrier: one working copy of gene X and one broken by a variant (red).')
-      if (time < GIVE - 0.6) return L('망가진 사본의 단백질은 변이가 있는 자리에서 끊겨 분해된다. 정상 사본 하나가 만든 단백질로 충분해 부모는 건강하다.', 'Protein from the broken copy is cut short at the variant and degraded. The working copy makes enough protein, so both parents are healthy.')
-      if (time < GROW[0]) return L('부모는 두 사본 가운데 하나씩을 자녀에게 준다. 네 가지 조합이 생기고, 자녀마다 각 조합의 확률은 4분의 1이다.', 'Each parent gives one of their two copies to a child. Four combinations are possible, and each has a 1 in 4 chance for every child.')
-      if (time < SWAP[0]) return L('망가진 사본을 양쪽에서 받은 자녀만 정상 단백질을 하나도 만들지 못한다.', 'Only the child who received a broken copy from both parents makes no working protein.')
-      if (time < LASTMAKE[1]) return L('다른 가족에서는 어머니와 아버지에게서 온 변이의 자리가 서로 다르다. 그래도 온전한 단백질을 만드는 사본은 없다.', 'In another family, the variants from the mother and the father sit at different positions. Still, neither copy makes a complete protein.')
-      return L('정상 사본이 하나도 없으면 질환이 나타난다. 두 사본의 변이가 서로 같을 필요는 없다.', 'Disease appears when no working copy is left. The variants on the two copies do not have to be the same.')
+      if (time < 3.4) return L('부모는 저마다 유전자 X의 정상 copy 하나와 변이(붉은 표시)로 망가진 copy 하나를 지닌 보인자다.', 'Each parent is a carrier: one working copy of gene X and one broken by a variant (red).')
+      if (time < GIVE - 0.6) return L('망가진 copy의 단백질은 변이가 있는 자리에서 끊겨 분해된다. 정상 copy 하나가 만든 단백질로 충분해 부모는 건강하다.', 'Protein from the broken copy is cut short at the variant and degraded. The working copy makes enough protein, so both parents are healthy.')
+      if (time < GROW[0]) return L('부모는 두 copy 가운데 하나씩을 자녀에게 준다. 네 가지 조합이 생기고, 자녀마다 각 조합의 확률은 4분의 1이다.', 'Each parent gives one of their two copies to a child. Four combinations are possible, and each has a 1 in 4 chance for every child.')
+      if (time < SWAP[0]) return L('망가진 copy를 양쪽에서 받은 자녀만 정상 단백질을 하나도 만들지 못한다.', 'Only the child who received a broken copy from both parents makes no working protein.')
+      if (time < LASTMAKE[1]) return L('다른 가족에서는 어머니와 아버지에게서 온 변이의 자리가 서로 다르다. 그래도 온전한 단백질을 만드는 copy는 없다.', 'In another family, the variants from the mother and the father sit at different positions. Still, neither copy makes a complete protein.')
+      return L('정상 copy가 하나도 없으면 질환이 나타난다. 두 copy의 변이가 서로 같을 필요는 없다.', 'Disease appears when no working copy is left. The variants on the two copies do not have to be the same.')
     },
     alt: ({ L }) =>
       L(
-        '보인자 부모의 세포에서 정상 사본은 온전한 단백질을, 망가진 사본은 끊긴 단백질을 만든다. 자녀 네 가지 조합 가운데 망가진 사본을 두 벌 받은 자녀만 정상 단백질이 없다. 두 사본의 변이가 서로 다른 복합 이형접합에서도 정상 단백질이 없다.',
+        '보인자 부모의 세포에서 정상 copy는 온전한 단백질을, 망가진 copy는 끊긴 단백질을 만든다. 자녀 네 가지 조합 가운데 망가진 copy를 두 벌 받은 자녀만 정상 단백질이 없다. 두 copy의 변이가 서로 다른 복합 이형접합에서도 정상 단백질이 없다.',
         'In the cells of two carrier parents, the working copy makes complete protein and the broken copy makes truncated protein. Of the four possible combinations in a child, only the one with two broken copies has no working protein. A compound heterozygous child, with a different variant on each copy, also has none.'
       ),
   })

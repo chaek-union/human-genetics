@@ -70,7 +70,7 @@
 
 ### 데이터 형식의 이해
 
-VCF에 대한 이해는 유전체 데이터를 다루기 위한 필수 기반입니다. 논문의 연구 방법 절에 minor allele 빈도(minor allele frequency, MAF) < 0.01 기준으로 variant를 걸러냈다고 적혀 있다면 allele 사본 수(allele count, AC)와 전체 allele 사본 수(allele number, AN)가 그 기준값을 어떻게 정의하고 왜 중요한지 알아야 합니다.
+VCF에 대한 이해는 유전체 데이터를 다루기 위한 필수 기반입니다. 논문의 연구 방법 절에 minor allele 빈도(minor allele frequency, MAF) < 0.01 기준으로 variant를 걸러냈다고 적혀 있다면 allele copy 수(allele count, AC)와 전체 allele copy 수(allele number, AN)가 그 기준값을 어떻게 정의하고 왜 중요한지 알아야 합니다.
 
 ### 주목해야 할 핵심 원리
 
@@ -104,8 +104,8 @@ VCF에 대한 이해는 유전체 데이터를 다루기 위한 필수 기반입
 
 - **연관**(linkage, 염색체 위의 물리적 연결) 대 **linkage disequilibrium**(집단에서의 통계적 상관)
 - **교차**(crossover, 양옆 구간 전체를 교환) 대 **비교차**(non-crossover, 짧은 구간만 복사)
-- **Haplotype**(한 염색체 사본에서 phasing된 allele 배열) 대 **genotype**(phasing되지 않은 allele 조합)
-- **Allele 빈도**(allele frequency, 염색체 사본 수 기준) 대 **genotype 빈도**(genotype frequency, 개인 수 기준)
+- **Haplotype**(한 염색체 copy에서 phasing된 allele 배열) 대 **genotype**(phasing되지 않은 allele 조합)
+- **Allele 빈도**(allele frequency, 염색체 copy 수 기준) 대 **genotype 빈도**(genotype frequency, 개인 수 기준)
 - **Reference allele**(0, 참조 서열에 있는 allele) 대 **alternate allele**(1, 참조 서열과 다른 allele): reference allele이 "정상"을 뜻하는 것은 아닙니다
 
 본문을 읽으면서 문맥을 통해 이러한 차이를 자연스럽게 익히게 됩니다.

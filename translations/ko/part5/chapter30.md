@@ -18,7 +18,7 @@ QTL은 양적 형질(quantitative trait)의 개인 간 차이와 통계적으로
 
 ![전통적 개체 수준 QTL과 오믹스 기반 분자 eQTL 및 pQTL 비교, 그리고 100명 참여자 간 조직 APOE eQTL 기본 원리](../assets/figures/ch30_fig01_qtl_classical_to_molecular_apoe.png)
 
-**그림 30-1. 전통적 개체 수준 QTL에서 분자 수준 QTL(eQTL과 pQTL)로의 확장 및 간 조직 *APOE* eQTL 기본 원리.** (a) 오믹스 측정 기술의 발전으로 전통적 가축 육종(산유량, 체중)과 인간 복합 형질(키, 혈압, 지질) 같은 거시적 개체 표현형(오른쪽, 회색)에 쓰이던 양적 형질 locus(QTL) 분석이 중간 분자 층위로 직접 확장되었습니다. 동일한 DNA variant(genotype dosage 0, 1, 2)에서 출발해 RNA-seq으로 전사산물 양을 측정하면 eQTL(남색), 질량분석으로 단백질 양을 측정하면 pQTL(청록색)을 매핑하여 개체 표현형 이전의 세포 수준 기전을 직접 연결할 수 있습니다. (b) 이 장 초반부의 간 조직 *APOE* 예시를 나타낸 기본 eQTL 분석 흐름입니다(시뮬레이션 예시, 참여자 n = 100명). 간 조직 RNA-seq으로 개인별 *APOE* mRNA 발현량을 측정하고 인근 SNP의 genotype을 판정해 AA(G 0사본, n = 28), AG(G 1사본, n = 48), GG(G 2사본, n = 24) 집단으로 나누면 A allele 보유자는 평균 *APOE* 발현량이 높고 G allele 보유자는 낮게 나타나 이 SNP가 간 *APOE*의 eQTL임을 확인할 수 있습니다.
+**그림 30-1. 전통적 개체 수준 QTL에서 분자 수준 QTL(eQTL과 pQTL)로의 확장 및 간 조직 *APOE* eQTL 기본 원리.** (a) 오믹스 측정 기술의 발전으로 전통적 가축 육종(산유량, 체중)과 인간 복합 형질(키, 혈압, 지질) 같은 거시적 개체 표현형(오른쪽, 회색)에 쓰이던 양적 형질 locus(QTL) 분석이 중간 분자 층위로 직접 확장되었습니다. 동일한 DNA variant(genotype dosage 0, 1, 2)에서 출발해 RNA-seq으로 전사산물 양을 측정하면 eQTL(남색), 질량분석으로 단백질 양을 측정하면 pQTL(청록색)을 매핑하여 개체 표현형 이전의 세포 수준 기전을 직접 연결할 수 있습니다. (b) 이 장 초반부의 간 조직 *APOE* 예시를 나타낸 기본 eQTL 분석 흐름입니다(시뮬레이션 예시, 참여자 n = 100명). 간 조직 RNA-seq으로 개인별 *APOE* mRNA 발현량을 측정하고 인근 SNP의 genotype을 판정해 AA(G 0 copy, n = 28), AG(G 1 copy, n = 48), GG(G 2 copy, n = 24) 집단으로 나누면 A allele 보유자는 평균 *APOE* 발현량이 높고 G allele 보유자는 낮게 나타나 이 SNP가 간 *APOE*의 eQTL임을 확인할 수 있습니다.
 
 ---
 
@@ -34,13 +34,13 @@ QTL은 양적 형질(quantitative trait)의 개인 간 차이와 통계적으로
 
 ### Genotype 부호화
 
-Genotype은 보통 이배체 locus에서 기준 서열과 다른 allele인 alternate allele의 사본 수에 따라 0, 1, 2로 부호화(encoding)합니다.
+Genotype은 보통 이배체 locus에서 기준 서열과 다른 allele인 alternate allele의 copy 수에 따라 0, 1, 2로 부호화(encoding)합니다.
 
 - **0** = alternate allele이 없는 reference allele 동형접합(homozygous, 예: AA)
 - **1** = alternate allele이 하나인 이형접합(heterozygous, 예: AG)
 - **2** = alternate allele이 두 개인 동형접합(예: GG)
 
-이 부호화는 alternate allele의 각 사본이 가산적 효과를 낸다고 가정하므로 **가산적 모형**(additive model) 또는 **가산적 부호화**(additive encoding)라고 부릅니다. 사본 하나가 발현을 10% 높이면 사본 두 개는 20% 높입니다.
+이 부호화는 alternate allele의 각 copy가 가산적 효과를 낸다고 가정하므로 **가산적 모형**(additive model) 또는 **가산적 부호화**(additive encoding)라고 부릅니다. Copy 하나가 발현을 10% 높이면 copy 두 개는 20% 높입니다.
 
 ### 분자 표현형 행렬
 
@@ -57,20 +57,20 @@ Genotype은 보통 이배체 locus에서 기준 서열과 다른 allele인 alter
 ```
 
 여기서 각 항의 의미는 다음과 같습니다.
-- **β₁**은 효과 크기(effect size)로, alternate allele 사본 하나당 발현량이 얼마나 변하는지 나타냅니다.
+- **β₁**은 효과 크기(effect size)로, alternate allele copy 하나당 발현량이 얼마나 변하는지 나타냅니다.
 - **β₀**는 회귀모형의 절편(intercept)으로, genotype이 0일 때의 기대 발현량입니다.
 
 β₁이 0과 통계적으로 유의하게 다르면 QTL을 발견한 것입니다.
 
 실제 분석에서는 성별, 나이, 시퀀싱 배치(sequencing batch), 집단 구조(population structure) 같은 교란 요인(confounding factor)을 통제하기 위해 공변량(covariate)을 추가합니다. 이를 보정하지 않으면 허위 연관(spurious association)이 생길 수 있습니다.
 
-<iframe src="../assets/animations/genotype-expression-line.html" title="Allele 사본 수와 발현량으로부터 eQTL 회귀 기울기를 구하는 과정" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/animations/genotype-expression-line.html" title="Allele copy 수와 발현량으로부터 eQTL 회귀 기울기를 구하는 과정" loading="lazy" style="display:block;width:100%;height:599px;margin:1.5em 0 1em;border:0">
 
-![Allele 사본 수와 발현량으로부터 eQTL 회귀 기울기를 구하는 과정](../assets/animations/genotype-expression-line.png)
+![Allele copy 수와 발현량으로부터 eQTL 회귀 기울기를 구하는 과정](../assets/animations/genotype-expression-line.png)
 
 </iframe>
 
-이 애니메이션은 *APOE* 사례에서 genotype이 효과 크기로 이어지는 과정을 따라갑니다. 세 사람의 예시는 숫자 0, 1, 2가 어디에서 오는지 보여 줍니다. 각 염색체 사본은 각자 mRNA를 만들어 내며 이 예에서는 G를 지닌 사본이 더 적은 mRNA를 만듭니다. 이어서 100명을 측정해 최소제곱 직선(least-squares line)을 적합하면 그 기울기가 β₁이 됩니다. 마지막 부분은 우연으로도 같은 기울기가 나올 수 있는지 묻습니다. 개인별 발현량은 그대로 두고 genotype의 배정을 무작위로 섞는 과정을 200번 반복하며 각 순열에서 계산된 회귀 기울기를 모두 기록합니다. 이것이 아래 다중 검정(multiple testing)에서 설명하는 permutation test 기반 임계값(permutation-based threshold)의 기본 원리입니다. 모든 수치는 모의실험 값입니다.
+이 애니메이션은 *APOE* 사례에서 genotype이 효과 크기로 이어지는 과정을 따라갑니다. 세 사람의 예시는 숫자 0, 1, 2가 어디에서 오는지 보여 줍니다. 각 염색체 copy는 각자 mRNA를 만들어 내며 이 예에서는 G를 지닌 copy가 더 적은 mRNA를 만듭니다. 이어서 100명을 측정해 최소제곱 직선(least-squares line)을 적합하면 그 기울기가 β₁이 됩니다. 마지막 부분은 우연으로도 같은 기울기가 나올 수 있는지 묻습니다. 개인별 발현량은 그대로 두고 genotype의 배정을 무작위로 섞는 과정을 200번 반복하며 각 순열에서 계산된 회귀 기울기를 모두 기록합니다. 이것이 아래 다중 검정(multiple testing)에서 설명하는 permutation test 기반 임계값(permutation-based threshold)의 기본 원리입니다. 모든 수치는 모의실험 값입니다.
 
 ### *Cis*-QTL과 *Trans*-QTL
 
@@ -146,7 +146,7 @@ pQTL은 여기서 한 걸음 더 나아갑니다. RNA 대신 주로 질량분석
 
 ## 사례 2: pQTL의 부모 기원 효과
 
-대부분의 유전 분석은 variant가 어머니에게서 왔든 아버지에게서 왔든 효과가 같다고 가정합니다. 그러나 언제나 그렇지는 않습니다. 일부 유전자는 **각인**(imprinted)되어 있어 부모 중 한쪽에서 물려받은 사본만 발현됩니다.
+대부분의 유전 분석은 variant가 어머니에게서 왔든 아버지에게서 왔든 효과가 같다고 가정합니다. 그러나 언제나 그렇지는 않습니다. 일부 유전자는 **각인**(imprinted)되어 있어 부모 중 한쪽에서 물려받은 copy만 발현됩니다.
 
 UK Biobank 자료를 활용해 복합 형질(complex trait) 및 단백질 수준과 연관된 variant가 **부모 기원 효과**(parent-of-origin effect, POE)를 보이는지 검정했습니다([Hofmeister et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09357-5)). POE는 동일한 allele이라도 어머니와 아버지 중 어느 쪽에서 물려받았는지에 따라 단백질 수준이나 질병 위험에 미치는 효과가 달라지는 현상입니다.
 
@@ -166,7 +166,7 @@ UK Biobank 자료를 활용해 복합 형질(complex trait) 및 단백질 수준
 
 </iframe>
 
-이 애니메이션은 같은 AG genotype을 지닌 두 아이를 비교합니다. *IGF2*는 부계 사본만 발현되므로 G는 아버지에게서 물려받았을 때만 단백질 수준을 바꿉니다. 많은 사람을 모아도 같은 현상이 나타납니다. AG 집단은 사실 두 집단이 섞여 있으며 G allele의 사본 수를 설명변수로 사용하여 적합한 회귀직선은 두 집단 사이를 지나갑니다. 부모 기원에 따라 효과 방향이 반대인 locus에서는 집단을 부모 기원별로 나누기 전까지 그 직선이 평평해져 연관이 사라져 버립니다. 자료는 모의실험 값이며 효과 크기는 실제 연구에서 관찰되는 것보다 훨씬 크게 그렸습니다.
+이 애니메이션은 같은 AG genotype을 지닌 두 아이를 비교합니다. *IGF2*는 부계 copy만 발현되므로 G는 아버지에게서 물려받았을 때만 단백질 수준을 바꿉니다. 많은 사람을 모아도 같은 현상이 나타납니다. AG 집단은 사실 두 집단이 섞여 있으며 G allele의 copy 수를 설명변수로 사용하여 적합한 회귀직선은 두 집단 사이를 지나갑니다. 부모 기원에 따라 효과 방향이 반대인 locus에서는 집단을 부모 기원별로 나누기 전까지 그 직선이 평평해져 연관이 사라져 버립니다. 자료는 모의실험 값이며 효과 크기는 실제 연구에서 관찰되는 것보다 훨씬 크게 그렸습니다.
 
 이 결과는 에스토니아 바이오뱅크(약 85,000명)와 노르웨이 MoBa 코호트(약 42,000명 자손)에서 재현되었으며 **검정 가능한 연관의 87%가 확인**되었습니다.
 

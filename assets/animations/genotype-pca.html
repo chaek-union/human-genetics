@@ -230,8 +230,8 @@
       pen.strokeRect(x, ly - 9.5, 10, 10)
       text(pen, x + 13.5, ly, String(g), 1, { size: 12, weight: 600 })
     })
-    if (narrow) text(pen, x0 - 2, ly + 17, L('대체 대립유전자 수', 'alternate alleles'), 1, { size: 11.5 })
-    else text(pen, x0 + 100, ly, L('대체 대립유전자의 수', 'copies of the alternate allele'), 1, { size: 12 })
+    if (narrow) text(pen, x0 - 2, ly + 17, L('대체 allele 수', 'alternate alleles'), 1, { size: 11.5 })
+    else text(pen, x0 + 100, ly, L('대체 allele의 수', 'copies of the alternate allele'), 1, { size: 12 })
 
     // 가중치
     const name = t < 0.02 ? L('무작위 가중치', 'Random weights') : t < 0.98 ? L('더 퍼지는 쪽으로', 'Spreading out') : L('PC1 가중치', 'PC1 weights')
@@ -328,7 +328,7 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < ONE[0] - 0.4) return L('한 줄이 한 사람, 한 칸이 SNP 하나이다. 칸의 0, 1, 2는 그 사람이 가진 대체 대립유전자의 수이다. 집단 이름은 적혀 있지 않다.', 'Each row is one person and each column one SNP. The value 0, 1, or 2 counts alternate alleles. No group names are given.')
+      if (time < ONE[0] - 0.4) return L('한 줄이 한 사람, 한 칸이 SNP 하나이다. 칸의 0, 1, 2는 그 사람이 가진 대체 allele의 수이다. 집단 이름은 적혀 있지 않다.', 'Each row is one person and each column one SNP. The value 0, 1, or 2 counts alternate alleles. No group names are given.')
       if (time < ALL) return L('SNP마다 가중치를 하나씩 둔다. 한 사람의 유전형에 가중치를 곱해 1,000개를 모두 더하면 그 사람의 위치가 하나 정해진다.', 'Give every SNP a weight. Multiply a person’s genotypes by the weights, add up all 1,000 products, and the person gets one position on a line.')
       if (time < TURN[0]) return L('모두 같은 방법으로 놓는다. 가중치가 무작위이면 누구나 비슷한 자리에 모인다.', 'Everyone is placed the same way. With random weights, all people land in almost the same spot.')
       if (time < SECOND[0] - 0.4) return L('PCA는 사람들이 가장 넓게 퍼지는 가중치를 찾는다. 그 가중치로 만든 축이 PC1이다.', 'PCA looks for the weights that spread people out the most. The axis made with those weights is PC1.')

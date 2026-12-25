@@ -249,5 +249,5 @@ Rescue 전략에는 크게 세 가지가 있습니다.
 
 모든 GWAS 신호가 발견되자마자 곧바로 CRISPR 스크리닝으로 해당 GWAS 연관 영역에서 실제로 중요한 유전자를 가려내는 미래를 떠올려 봅시다. 또는 환자에게서 새로운 rare variant가 발견될 때마다 iPSC 유래 세포에서 자동화된 염기 편집 실험이 실행되어 병원성(pathogenicity)을 확정하는 모습도 그려 볼 수 있습니다.
 
-아직 그 단계에 완전히 도달하지는 못했지만 머지않았습니다. 이미 알고 있는 유전자나 variant에서 출발하는 역방향 유전학은 이제 고전적 loss-of-function, gain-of-function, 조건부 실험 논리에 통합 CRISPR–Cas 플랫폼(Cas9 녹아웃, 염기 및 프라임 편집기, 가역적 dCas9 전사 조절인자인 CRISPRa와 CRISPRi, RNA 표적 Cas13)과 genome 규모 pooled 스크리닝, Perturb-seq, MPRA를 결합하고 있습니다. 유전자 상보, 직접 염기 교정, allele 활성화를 통한 기능 회복(functional rescue)으로 variant로 인한 기능적 결함이 회복될 때 통계적 연관은 비로소 인과적 기전으로 확립됩니다. 27장에서는 임상 관련 사례 연구를 통해 이 전체 여정을 따라갑니다. 바로 *SCN2A* haploinsufficiency에서 CRISPRa를 이용해 유전자 용량을 회복함으로써 뉴런의 비정상적인 흥분성과 발작 감수성(seizure susceptibility)을 정상화한 연구입니다.
+아직 그 단계에 완전히 도달하지는 못했지만 머지않았습니다. 이미 알고 있는 유전자나 variant에서 출발하는 역방향 유전학은 이제 고전적 loss-of-function, gain-of-function, 조건부 실험 논리에 CRISPR–Cas 통합 플랫폼(Cas9 녹아웃, 염기 및 프라임 편집기, 가역적 dCas9 전사 조절인자인 CRISPRa와 CRISPRi, RNA 표적 Cas13)과 genome 규모 pooled 스크리닝, Perturb-seq, MPRA를 결합하고 있습니다. 유전자 상보, 직접 염기 교정, allele 활성화를 통한 기능 회복(functional rescue)으로 variant로 인한 기능적 결함이 회복될 때 통계적 연관은 비로소 인과적 기전으로 확립됩니다. 27장에서는 임상 관련 사례 연구를 통해 이 전체 여정을 따라갑니다. 바로 *SCN2A* haploinsufficiency에서 CRISPRa를 이용해 유전자 용량을 회복함으로써 뉴런의 비정상적인 흥분성과 발작 감수성(seizure susceptibility)을 정상화한 연구입니다.
 

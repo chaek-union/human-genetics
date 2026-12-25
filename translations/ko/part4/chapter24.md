@@ -61,9 +61,9 @@ chr1  1234567  rs12345  A  T  99.0  PASS  AC=3;AN=6;AF=0.5  GT:DP  0/1:32
 
 INFO 필드는 집단 수준의 통계량이 저장되는 자리입니다.
 
-**AC**(Allele Count, alternate allele 사본 수)는 전체 시료에서 각 alternate allele 사본이 몇 개 발견되었는지 알려 줍니다. 100명(인간은 이배체(diploid)이므로 상염색체 기준 전체 allele 200개)을 시퀀싱했는데 그중 10개가 alternate allele이라면 AC=10입니다.
+**AC**(Allele Count, alternate allele copy 수)는 전체 시료에서 각 alternate allele copy가 몇 개 발견되었는지 알려 줍니다. 100명(인간은 이배체(diploid)이므로 상염색체 기준 전체 allele 200개)을 시퀀싱했는데 그중 10개가 alternate allele이라면 AC=10입니다.
 
-**AN**(Allele Number, 판정된 전체 allele 사본 수)은 이 위치에서 성공적으로 판정된 모든 allele의 사본 수입니다. 이상적으로는 2 × 시료 수와 같습니다. 일부 시료에서 특정 위치의 시퀀싱 품질이 낮으면 결측(missing, ./.)으로 표시되며 그만큼 AN이 줄어듭니다.
+**AN**(Allele Number, 판정된 전체 allele copy 수)은 이 위치에서 성공적으로 판정된 모든 allele의 copy 수입니다. 이상적으로는 2 × 시료 수와 같습니다. 일부 시료에서 특정 위치의 시퀀싱 품질이 낮으면 결측(missing, ./.)으로 표시되며 그만큼 AN이 줄어듭니다.
 
 **AF**(Allele Frequency, alternate allele 빈도)는 단순히 AC ÷ AN으로 구하는 alternate allele의 비율입니다. AC=10이고 AN=200이면 AF=0.05(5%)입니다.
 
@@ -93,7 +93,7 @@ INFO 필드 다음에는 각 시료에 어떤 정보가 기록되는지 정의�
 
 `0|1`, `0|0`, `1|1`처럼 세로 막대(|)로 표기된 genotype도 볼 수 있습니다. 구분 기호는 phasing(여러 위치의 allele이 어느 haplotype에 함께 존재하는지 결정하는 과정) 여부를 알려 줍니다.
 - **/** (슬래시) = **phasing되지 않은 genotype**(unphased genotype). 어떤 allele들이 존재하는지는 알지만 어느 쪽이 어머니에게서 왔고 어느 쪽이 아버지에게서 왔는지는 알지 못합니다
-- **|** (세로 막대) = **phasing된 genotype**(phased genotype). 어느 allele들이 같은 염색체 사본(haplotype)에 놓여 있는지(그리고 가족 정보 등이 있으면 어느 부모에게서 왔는지) 알고 있습니다
+- **|** (세로 막대) = **phasing된 genotype**(phased genotype). 어느 allele들이 같은 염색체 copy(haplotype)에 놓여 있는지(그리고 가족 정보 등이 있으면 어느 부모에게서 왔는지) 알고 있습니다
 
 Alternate allele이 여러 개인 경우(예: REF=A, ALT=T,G)에는 0/2(reference allele과 두 번째 alternate allele), 1/2(첫 번째와 두 번째 alternate allele), 2/2(두 allele 모두 두 번째 alternate allele) 같은 표기도 나타날 수 있습니다.
 
@@ -232,7 +232,7 @@ VCF의 확장은 특정 genome 구간의 변이 데이터를 내려받는 htsget
 현재 논의되는 확장 해법은 서로 연관된 세 가지 접근법으로 크게 나눌 수 있습니다.
 
 **첫째: VCF 명세 개선**으로 시료 수에 대해 선형(linear) 또는 선형보다 느리게 증가하도록(sublinear) 만드는 방식입니다. 대표적인 예는 다음과 같습니다.
-- Sparse Allele Vectors(SAV): 매우 큰 규모의 genotype과 haplotype dosage(특정 haplotype의 사본 수 또는 그 기대값)를 저장하는 형식으로 파일 크기가 작고 빠른 연관 분석(association analysis)에 최적화되어 있습니다
+- Sparse Allele Vectors(SAV): 매우 큰 규모의 genotype과 haplotype dosage(특정 haplotype의 copy 수 또는 그 기대값)를 저장하는 형식으로 파일 크기가 작고 빠른 연관 분석(association analysis)에 최적화되어 있습니다
 - Scalable Variant Call Representation(SVCR): 참조 블록 압축을 활용해 시료 수에 비례하는 선형 확장을 보장하는 형식입니다
 - Sparse Project VCF(spVCF): 엔트로피가 높은(high-entropy) 품질 관리 정보(quality control information)를 선택적으로 축소하고 reference genotype으로 판정되는 구간의 coverage 정보를 런렝스 부호화(run-length encoding)하는 방식으로 작동합니다
 
@@ -256,7 +256,7 @@ GA4GH Future of VCF 워킹 그룹은 연구자와 데이터 서비스 제공자�
 
 ## VCF의 의의와 정리
 
-VCF는 현대 집단유전체학(population genomics)의 상호운용성을 가능하게 하는 공통 데이터 구조입니다. VCF가 생기기 전에는 연구실과 도구마다 variant를 제각각 표현해 연구 간 비교가 번거롭고 재현성(reproducibility)을 확보하기 어려웠습니다. 정렬된 read를 표준화된 행으로 변환하여 각 행마다 variant 위치 좌표(`CHROM`, `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`), 집단 수준 `INFO` 요약(`AC`, `AN`, `AF`), 시료별 `FORMAT` 지표(`GT`, `DP`, `AD`)를 짝지음으로써 VCF는 개인의 genotype(`0/0`, `0/1`, `1/1`, `./.`, phasing되지 않은 `/` 또는 phasing된 `|`)과 집단 수준 variant 기록을 명확히 구분합니다. 여기에 확인된 reference allele 동형접합 판정(`0/0`)과 read가 없는 결측 위치(`./.`)를 구분해 주는 joint genotyping이 결합되면 코호트 규모와 무관하게 정확한 전체 allele 사본 수와 allele 빈도를 산출할 수 있습니다.
+VCF는 현대 집단유전체학(population genomics)의 상호운용성을 가능하게 하는 공통 데이터 구조입니다. VCF가 생기기 전에는 연구실과 도구마다 variant를 제각각 표현해 연구 간 비교가 번거롭고 재현성(reproducibility)을 확보하기 어려웠습니다. 정렬된 read를 표준화된 행으로 변환하여 각 행마다 variant 위치 좌표(`CHROM`, `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`), 집단 수준 `INFO` 요약(`AC`, `AN`, `AF`), 시료별 `FORMAT` 지표(`GT`, `DP`, `AD`)를 짝지음으로써 VCF는 개인의 genotype(`0/0`, `0/1`, `1/1`, `./.`, phasing되지 않은 `/` 또는 phasing된 `|`)과 집단 수준 variant 기록을 명확히 구분합니다. 여기에 확인된 reference allele 동형접합 판정(`0/0`)과 read가 없는 결측 위치(`./.`)를 구분해 주는 joint genotyping이 결합되면 코호트 규모와 무관하게 정확한 전체 allele copy 수와 allele 빈도를 산출할 수 있습니다.
 
 gnomAD와 ClinVar 같은 데이터베이스는 전 세계에 수백만 개의 variant를 VCF로 배포하고 임상 검사실은 진단 판정을 VCF로 보고하며 거의 모든 전장 유전체 연관 분석(genome-wide association study, GWAS) 도구와 variant 주석(variant annotation) 도구가 VCF를 직접 입력으로 받습니다. 바이오뱅크가 수십만 개에서 수백만 개의 genome으로 확장되면서 중복되는 `0/0` 항목 때문에 밀집 다중 시료 VCF가 초선형으로 커지자 참조 블록 기반 희소 표현(gVCF, SVCR, spVCF, Hail VDS), 압축 이진 벡터(SAV), GA4GH API 프로토콜이 대규모에서도 정확한 variant 및 coverage 요약을 보존해 줍니다. 단일 A→T 치환을 기록하든 100만 genome 규모의 바이오뱅크를 저장하든 VCF는 인간의 유전적 다양성을 **0/0**, **0/1**, **1/1**이라는 간결한 디지털 언어로 옮겨 주며 집단 내 유전적 변이를 목록화하는 작업을 넘어 생물학적 기전(biological mechanism)을 실험적으로 검증하는 5부로 나아갈 준비를 갖추어 줍니다.
 

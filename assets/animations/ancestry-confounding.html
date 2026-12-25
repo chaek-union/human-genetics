@@ -14,7 +14,7 @@
  *
  * 변이의 빈도는 집단 A에서 60%, 집단 B에서 20%이고 병과는 관계가 없다. 환자군에는 A가, 대조군에는 B가
  * 많이 들어왔다. 모두 합쳐 비교하면 환자군에서 변이가 많아 보이지만, 같은 집단끼리 비교하면 차이가 없다.
- * 사람마다 염색체 사본 둘을 그리고 비율은 사본을 세어 구한다. P값은 사본 수의 2x2 표에 대한 카이제곱 검정이다.
+ * 사람마다 염색체 copy 둘을 그리고 비율은 copy를 세어 구한다. P값은 copy 수의 2x2 표에 대한 카이제곱 검정이다.
  * 집단 안의 유전형 수는 하디-바인베르크 비율에 맞춰 정했다.
  */
 (() => {
@@ -34,7 +34,7 @@
   const AGAIN = 18.8
   const END = 28
 
-  // [집단][환자군 0, 대조군 1] = 변이 사본이 2, 1, 0개인 사람 수
+  // [집단][환자군 0, 대조군 1] = 변이 copy가 2, 1, 0개인 사람 수
   const PEOPLE = [[[16, 22, 7], [5, 8, 2]], [[1, 4, 10], [2, 14, 29]]]
 
   const data = (() => {
@@ -190,7 +190,7 @@
       })
     })
 
-    // 사람과 염색체 두 사본. 변이가 있는 사본이 하나씩 세어져 막대로 간다.
+    // 사람과 염색체 두 copy. 변이가 있는 copy가 하나씩 세어져 막대로 간다.
     const plot = plots[0]
     const flights = []
     const grown = [0, 0]
@@ -241,7 +241,7 @@
     const ly = H - (narrow ? 0 : 18)
     if (!narrow) {
       chromo(pen, 24, ly - 4, 1, 1)
-      text(pen, 34, ly, L('검은 띠: 조사하는 변이가 있는 염색체 사본', 'Dark band: a chromosome copy with the tested variant'), 1, { size: 12 })
+      text(pen, 34, ly, L('검은 띠: 조사하는 변이가 있는 염색체 copy', 'Dark band: a chromosome copy with the tested variant'), 1, { size: 12 })
     }
   }
 
@@ -252,8 +252,8 @@
     paint,
     caption(time, { L }) {
       const { pooled, split } = data
-      if (time < COUNT[0] - 0.2) return L('2형 당뇨병 환자 60명과 병이 없는 60명이 있다. 사람마다 염색체 사본이 둘이고, 검은 띠가 조사하는 변이이다.', 'Here are 60 people with type 2 diabetes and 60 without. Each has two chromosome copies, and the dark band is the variant being tested.')
-      if (time < CLAIM) return L('변이가 있는 사본을 군마다 120개 가운데서 센다.', 'Count the copies that carry the variant, out of 120 in each group.')
+      if (time < COUNT[0] - 0.2) return L('2형 당뇨병 환자 60명과 병이 없는 60명이 있다. 사람마다 염색체 copy가 둘이고, 검은 띠가 조사하는 변이이다.', 'Here are 60 people with type 2 diabetes and 60 without. Each has two chromosome copies, and the dark band is the variant being tested.')
+      if (time < CLAIM) return L('변이가 있는 copy를 군마다 120개 가운데서 센다.', 'Count the copies that carry the variant, out of 120 in each group.')
       if (time < COLOR) return L(`환자군은 ${pc(pooled[0])}, 대조군은 ${pc(pooled[1])}이다. 이 변이가 당뇨병과 연관된 것처럼 보인다.`, `The variant is on ${pc(pooled[0])} of copies in cases but ${pc(pooled[1])} in controls. It looks associated with diabetes.`)
       if (time < SORT[0]) return L('조상에 따라 색을 칠하면 까닭이 보인다. 환자군에는 집단 A(파랑)가, 대조군에는 집단 B(붉은색)가 많이 들어왔다.', 'Color everyone by ancestry and the reason appears. Cases are mostly from population A (blue), controls mostly from population B (red).')
       if (time < AGAIN) return L('같은 조상끼리 다시 모아 비교한다.', 'Regroup people so that each comparison stays within one ancestry.')

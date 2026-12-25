@@ -307,7 +307,7 @@
       genotype(pen, mix(gx, cell(s)[0], e), mix(gy, cell(s)[1], e), p.gt, 1, mix(gs, size + 0.5, e))
     })
 
-    // 대립유전자를 하나씩 세어 INFO를 채운다.
+    // allele을 하나씩 세어 INFO를 채운다.
     const info = at.INFO
     const tally = (list, t0, slot) => {
       let n = 0
@@ -382,7 +382,7 @@
       if (time < AWAY[0]) return L(`이 자리에서는 리드 ${a.dp}개 중 ${a.ad[0]}개가 ${REF}이고 ${a.ad[1]}개가 ${ALT}이다. 두 염기를 하나씩 지닌 이형접합 0/1이다.`, `Here ${a.ad[0]} of ${a.dp} reads carry ${REF} and ${a.ad[1]} carry ${ALT}. Alice has one copy of each: heterozygous, 0/1.`)
       if (time < DROP[1][0] - 0.6) return L('이 자리가 VCF의 한 줄이 된다. 0은 REF의 염기, 1은 ALT의 염기를 가리킨다.', 'This site becomes one row of the VCF file. In the genotype, 0 points to the REF allele and 1 to the ALT allele.')
       if (time < INFO[0] - 0.4) return L(`같은 자리에서 Bob의 리드는 ${b.dp}개 모두 ${ALT}여서 1/1이고, Carol의 리드는 ${d.dp}개 모두 ${REF}여서 0/0이다. 줄은 그대로이고 열만 늘어난다.`, `At the same site, all ${b.dp} of Bob's reads carry ${ALT} (1/1) and all ${d.dp} of Carol's carry ${REF} (0/0). The row stays; only columns are added.`)
-      if (time < CLOSE - 0.2) return L(`INFO는 세 사람의 유전형에서 센다. 1이 ${AC}개여서 AC=${AC}, 대립유전자가 모두 ${AN}개여서 AN=${AN}, AF=${AC}/${AN}=${AF}이다.`, `INFO is counted from the genotypes: ${AC} alternate alleles (AC=${AC}) among ${AN} alleles in total (AN=${AN}), so AF=${AC}/${AN}=${AF}.`)
+      if (time < CLOSE - 0.2) return L(`INFO는 세 사람의 유전형에서 센다. 1이 ${AC}개여서 AC=${AC}, allele이 모두 ${AN}개여서 AN=${AN}, AF=${AC}/${AN}=${AF}이다.`, `INFO is counted from the genotypes: ${AC} alternate alleles (AC=${AC}) among ${AN} alleles in total (AN=${AN}), so AF=${AC}/${AN}=${AF}.`)
       return L('변이는 집단에서 달라지는 자리 하나이고 유전형은 사람마다 하나씩이다. 모의 데이터.', 'A variant is a site that differs in the population. A genotype belongs to one person. Simulated data.')
     },
     alt: ({ L }) =>

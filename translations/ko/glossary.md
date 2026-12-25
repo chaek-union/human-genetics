@@ -7,12 +7,12 @@
 ## A
 
 - **Adaptive introgression** (적응적 유전자 이입): 고대 유전적 혼합을 통해 다른 고인류나 근연 계통으로부터 유리한 allele을 획득하는 현상입니다. 티베트 고원 거주민의 데니소바인 유래 *EPAS1* haplotype이 대표적입니다(21장).
-- **Additive allele** (가산적 allele): 한 locus의 allele dosage(allele 사본 수 0, 1, 2)에 따라 표현형 효과가 선형으로 증가해 사본이 하나 늘 때마다 형질이 일정한 폭으로 변하는 유전적 variant입니다(14장).
+- **Additive allele** (가산적 allele): 한 locus의 allele dosage(allele copy 수 0, 1, 2)에 따라 표현형 효과가 선형으로 증가해 copy가 하나 늘 때마다 형질이 일정한 폭으로 변하는 유전적 variant입니다(14장).
 - **Additive baseline** (가산적 기준선): 개별 단일 유전자 perturbation에서 측정한 효과를 단순 합산해 조합 유전적 perturbation을 예측하는 기준 예측기로서 복잡한 가상세포 모형을 평가하는 필수 기준점을 제공합니다(31장).
 - **Additive genetic variance (VA)** (가산적 유전 분산): 표현형 분산 중 개별 allele의 선형적이고 독립적인 효과에서 비롯되는 부분으로 부모와 자손의 닮음과 자연선택에 대한 진화적 반응을 결정합니다(16장).
 - **Admixture** (유전적 혼합): 이전에 분리되어 있던 집단 사이의 교배로 인해 후손의 염색체가 여러 기원 집단에서 물려받은 분절의 모자이크로 이루어지는 현상입니다(21장).
 - **AI Virtual Cell (AIVC)** (AI 가상세포): 분자, 세포, 조직 수준의 다중 척도 보편 표현(Universal Representations)과 Decoder 및 Manipulator 가상 기구(Virtual Instruments)를 결합해 세포 상태와 perturbation 반응을 *in silico*로 모의실험하는 개념적, 계산적 아키텍처입니다(31장).
-- **Allele frequency** (allele 빈도): 한 집단 내 특정 locus의 전체 유전자 카피 중 특정 allele을 지닌 카피의 비율로 이배체 생물에서는 해당 allele 사본 수를 개체 수의 2배로 나누어 계산합니다(20장).
+- **Allele frequency** (allele 빈도): 한 집단 내 특정 locus의 전체 유전자 카피 중 특정 allele을 지닌 카피의 비율로 이배체 생물에서는 해당 allele copy 수를 개체 수의 2배로 나누어 계산합니다(20장).
 - **Allele frequency filtering** (allele 빈도 필터링): 희귀한 원인 allele을 집중 선별하기 위해 gnomAD 같은 집단 참조 자료에서 질환 유병률 임계치를 초과하는 variant를 제거하는 임상 유전체학 단계입니다(10장).
 - **Allelic heterogeneity** (allele 이질성): 같은 유전자 안의 서로 다른 여러 원인 variant가 유사하거나 단계적인 임상 표현형을 일으키는 현상입니다(19장).
 - **AlphaGenome / AlphaGenome 2**: 1-Mb 범위와 1-bp 해상도로 11개 modality(데이터 유형, 스플라이싱 접합부 포함)에 걸친 수천 개의 bulk 및 단일세포 기능 유전체 트랙, 640개 조건의 전장 유전체 인핸서-유전자 연결, 510개 세포 상태의 효과 방향 variant 점수를 예측하는 통합 조절 서열-기능 모형입니다(18장, 29장, 31장).
@@ -27,7 +27,7 @@
 ## B
 
 - **Bacterial artificial chromosome (BAC)** (세균 인공 염색체): GRCh38 같은 초기 인간 reference genome을 조립하기 위해 세균 벡터에 클로닝한 뒤 클론별로 시퀀싱한 대형(100–200 kb) 인간 DNA 단편입니다(3장).
-- **Bag-of-transcripts objective**: TranscriptFormer에서 다음 유전자 식별 정보(범주형)와 전사산물 수(영절단 포아송 분포)를 함께 예측해 세포 내 순서 없는 mRNA 집합을 모형화하는 생성형 단일세포 학습 공식입니다(31장).
+- **Bag-of-transcripts objective**: TranscriptFormer에서 다음 유전자 식별 정보(범주형)와 전사산물 수(zero-truncated Poisson (ZT-Poisson) 분포)를 함께 예측해 세포 내 순서 없는 mRNA 집합을 모형화하는 생성형 단일세포 학습 공식입니다(31장).
 - **BAM file** (BAM 파일): Reference genome의 좌표 위치에 정렬된 시퀀싱 read를 저장하는 SAM(Sequence Alignment/Map)의 바이너리 형식(Binary SAM format) 파일입니다(6장).
 - **Base editor** (염기 편집기): 이중 가닥 절단을 일으키지 않고 한 DNA 뉴클레오타이드를 다른 염기(예: C에서 T, A에서 G)로 화학적 변환하는 탈아미노효소를 CRISPR–Cas9 니케이스에 융합한 도구입니다(26장).
 - **Behavioral mediation** (행동 매개): 자폐에서의 편식처럼 유전적 또는 임상적 형질이 행동을 변화시키고 그 행동이 다시 하위의 환경적 또는 미생물 측정값을 바꾸는 간접 인과 경로입니다(17장).
@@ -62,7 +62,7 @@
 - **Complete hydatidiform mole (CHM)** (완전 포상기태): 모계 DNA가 없는 난자에 정자가 수정된 뒤 정자의 반수체 genome이 복제되어 형성되는 희귀한 임신 조직으로 이배체이지만 거의 동형접합인 부계 genome을 지닙니다(3장).
 - **Composite genetic architecture** (복합 유전적 조성): 희귀한 고영향 variant, 흔한 양적유전 위험, 조절 인자, 환경적 exposure(노출)가 함께 작용하는 복합 형질 및 질환의 다층적 유전적 조성입니다(19장).
 - **Compound heterozygote**: 같은 유전자의 서로 다른 부모 유래 allele에 각기 다른 두 병원성 variant를 지녀 동형접합 없이도 양쪽 allele의 loss of function을 일으키는 개인입니다(12장).
-- **Consanguinity** (근친혼): 사촌이나 육촌 등 부모 사이의 생물학적 혈연관계로 자손이 공통 조상에서 유래한 희귀한 열성 allele의 동일한 사본 두 개를 물려받을 확률을 높입니다(12장).
+- **Consanguinity** (근친혼): 사촌이나 육촌 등 부모 사이의 생물학적 혈연관계로 자손이 공통 조상에서 유래한 희귀한 열성 allele의 동일한 copy 두 개를 물려받을 확률을 높입니다(12장).
 - **Copy-number variant (CNV)**: 유전체 분절의 copy number(카피 수)를 바꾸는 structural variant로 deletion, 중복, 다중 allele copy number 변화를 포함합니다(13장).
 - **Copy-number variation**: 침샘 아밀레이스 유전자 AMY1처럼 개인과 집단 사이에서 DNA 분절이나 유전자의 copy number(카피 수)가 달라지는 현상입니다(4장).
 - **CPM, FPKM, and TPM**: 시퀀싱 깊이와(FPKM 및 TPM의 경우) 유전자 길이에 대해 raw read count를 보정하는 RNA-seq 정규화 지표인 백만 당 카운트(CPM), 백만 및 킬로베이스 당 단편 수(FPKM), 백만 당 전사산물 수(TPM)입니다(29장).
@@ -82,7 +82,7 @@
 - **Dead Cas9 (dCas9)** (불활성 Cas9): 두 DNA 가닥 중 어느 쪽도 절단하지 않으면서 가이드 RNA가 지시하는 DNA 결합 능력은 유지해 전사 또는 후성유전 조절 인자의 프로그래밍 가능한 지지체로 쓰이는 촉매 불활성 Cas9 변이체입니다(27장).
 - **Differential expression**: 생물학적 조건이나 세포 집단 사이에서 정규화된 RNA-seq 카운트를 DESeq2나 edgeR 같은 도구로 통계 비교해 발현이 유의하게 달라진 유전자를 찾는 분석입니다(29장).
 - **Dominance LDSC (d-LDSC)**: GWAS 요약 통계량을 이용해 직교화된 우성 효과에서 비롯되는 형질 분산을 가산적 유전 분산과 분리해 정량화하는 linkage disequilibrium score 회귀의 확장 방법입니다(15장).
-- **Dominant allele** (우성 allele): 이형접합 상태의 단일 사본만으로도 야생형 사본의 기능을 덮거나 방해해 뚜렷한 표현형 효과를 나타내는 유전적 variant입니다(14장).
+- **Dominant allele** (우성 allele): 이형접합 상태의 단일 copy만으로도 야생형 copy의 기능을 덮거나 방해해 뚜렷한 표현형 효과를 나타내는 유전적 variant입니다(14장).
 - **Dominant-negative effect**: 변형된 단백질이나 RNA 산물이 온전한 allele에서 만들어진 정상 산물의 기능을 능동적으로 방해하는 우성 분자 기전입니다(10장).
 - **Dosage restoration therapy** (용량 복원 치료): Haploinsufficiency 질환에서 기능성 단백질 수준을 되살리기 위해 CRISPRa 등을 이용해 온전한 야생형 allele의 발현을 높이는 치료 접근법입니다(27장).
 - **Double Holliday junction (dHJ)** (이중 홀리데이 접합): 이중 가닥 절단의 양쪽 끝이 상동 염색체와 결합할 때 형성되는 네 가닥 DNA 재조합 중간체로 주로 교차로 해소되지만 일부는 비교차로도 해소됩니다(23장).
@@ -119,7 +119,7 @@
 - **Foundation model** (파운데이션 모델): 다양한 하위 유전 예측 과제에 전이할 수 있는 일반 표현을 학습하기 위해 수조 개의 DNA 염기나 수억 개의 단일세포 같은 방대한 생물학 데이터셋으로 사전 학습한 대형 신경망입니다(31장).
 - **Founder effect** (창시자 효과): 핀란드 질환 유산(Finnish Disease Heritage)에서 볼 수 있듯 소수의 개체가 새로운 고립 집단을 세울 때 유전적 다양성이 줄고 allele 빈도가 치우치는 현상입니다(21장).
 - **Frameshift variant**: 단백질 코딩 엑손 안에서 3의 배수가 아닌 수의 뉴클레오타이드가 insertion 또는 deletion되어 뒤따르는 모든 코돈의 해독틀이 뒤섞이고 대개 조기 종결 코돈이 생기는 variant입니다(8장).
-- **Functionally haploid** (기능적 반수체): CHM13(46,XX)이 대표하는 genome 상태로 이배체 수인 46개 염색체를 지니지만 복제된 부계 사본들이 거의 동일해(이형접합도 0.01% 미만) 조립 과정에서 단일 haplotype처럼 거동합니다(3장).
+- **Functionally haploid** (기능적 반수체): CHM13(46,XX)이 대표하는 genome 상태로 이배체 수인 46개 염색체를 지니지만 복제된 부계 copy들이 거의 동일해(이형접합도 0.01% 미만) 조립 과정에서 단일 haplotype처럼 거동합니다(3장).
 
 ---
 
@@ -152,7 +152,7 @@
 - **H3K4me3**: 히스톤 H3의 4번 라이신 삼중 메틸화로 활성 유전자 프로모터에 날카롭게 집중되는 대표적인 히스톤 변형입니다(29장).
 - **Haploinsufficiency**: 두 번째 allele이 불활성화되었을 때 남은 하나의 온전한 유전자 카피만으로는 정상적인 세포 또는 개체 생리를 유지할 만큼 충분한 기능성 단백질을 만들지 못하는 용량 민감성 상태입니다(11장, 27장).
 - **Haplosufficiency**: 두 번째 allele에서 loss of function이 일어나도 하나의 기능성 유전자 카피만으로 정상적인 생물학적 기능을 유지할 수 있는 능력입니다(11장).
-- **Haplotype** (하플로타입): 한쪽 부모로부터 물려받은 단일 염색체 사본 위에 함께 실려 있는 연관 allele들의 블록으로 그 경계에는 재조합과 집단 ancestry의 역사가 기록되어 있습니다(4장, 23장).
+- **Haplotype** (하플로타입): 한쪽 부모로부터 물려받은 단일 염색체 copy 위에 함께 실려 있는 연관 allele들의 블록으로 그 경계에는 재조합과 집단 ancestry의 역사가 기록되어 있습니다(4장, 23장).
 - **Hayflick limit** (헤이플릭 한계): 정상 인간 체세포가 점진적인 텔로미어 단축으로 세포 노화가 촉발되기 전까지 거칠 수 있는 유한한 분열 횟수(보통 40–60회)입니다(3장).
 - **Heritability** (유전력): 개인의 유전적 숙명이 아니라 특정 집단과 환경에서 개인 간 표현형 분산 중 유전적 차이에서 비롯되는 비율을 측정하는 통계량입니다(16장).
 - **Heterozygosity** (이형접합성): 모계와 부계 상동 염색체의 한 locus에 서로 다른 두 allele이 존재하는 상태로 반복 영역을 조립할 때 서열 모호성을 일으킵니다(3장).
@@ -165,7 +165,7 @@
 
 ## I
 
-- **Identity by descent (IBD)** (공통 조상 유래 일치): 중간 재조합 없이 최근의 공통 조상으로부터 동일한 사본으로 물려받은 DNA 분절로 생물학적 혈연관계가 멀어질수록 체계적으로 줄어듭니다(9장).
+- **Identity by descent (IBD)** (공통 조상 유래 일치): 중간 재조합 없이 최근의 공통 조상으로부터 동일한 copy로 물려받은 DNA 분절로 생물학적 혈연관계가 멀어질수록 체계적으로 줄어듭니다(9장).
 - **In-frame indel**: 단백질 코딩 엑손 안에서 3의 배수 길이만큼 뉴클레오타이드가 insertion 또는 deletion되어 하위 해독틀을 깨뜨리지 않고 온전한 아미노산을 추가하거나 제거하는 indel입니다(8장).
 - **Indel**: DNA 서열에서 1염기쌍에서 수십 염기쌍에 이르는 작은 insertion 또는 deletion입니다(7장).
 - **Independent assortment** (독립의 법칙): 서로 다른 염색체에 있거나 같은 염색체 위에서 멀리 떨어진 유전자들의 allele이 감수분열 I 동안 독립적으로 분리된다는 멘델의 제2법칙입니다(22장).
@@ -175,7 +175,7 @@
 
 ## J
 
-- **Joint genotyping**: 확정된 reference allele 동형접합 판정(0/0)을 시퀀싱되지 않은 결측 위치(./.)와 구분하고 전체 allele 사본 수가 정확히 유지되도록 코호트 내 모든 시료에서 동시에 variant calling을 수행하는 절차입니다(24장).
+- **Joint genotyping**: 확정된 reference allele 동형접합 판정(0/0)을 시퀀싱되지 않은 결측 위치(./.)와 구분하고 전체 allele copy 수가 정확히 유지되도록 코호트 내 모든 시료에서 동시에 variant calling을 수행하는 절차입니다(24장).
 
 ---
 
@@ -206,7 +206,7 @@
 - **Marker-assisted polishing** (마커 보조 조립 서열 보정): Tandem repeat 안에 드물게 존재하는 고유한 k-mer 마커(예: 21 bp 서열)를 이용해 롱리드를 정확한 실제 반복 카피에 배치하는 조립 정밀화 전략입니다(2장).
 - **Massively parallel reporter assay (MPRA)**: 수천 개의 합성 후보 조절 DNA 서열이나 variant allele을 고유한 전사 바코드에 연결한 뒤 RNA 대 DNA 바코드 수를 비교해 조절 활성을 정량화하는 고속 대량 실험 기법입니다(26장).
 - **Mendelian randomization**: 특정 분자 또는 생리 형질을 바꾸는 것이 질환 위험에 인과적 영향을 미치는지 검정하기 위해 해당 형질과 연관된 유전적 variant를 자연적 도구 변수로 활용하는 인과 추론 방법입니다(30장).
-- **Mendelian segregation** (멘델의 분리): 감수분열 중 부모의 두 상동 염색체 사본 중 하나가 각 locus에서 무작위로 전달되는 과정으로 시퀀싱 read에서 직접 관찰할 수 있는 예측 가능한 50% allele 전달 확률을 낳습니다(9장).
+- **Mendelian segregation** (멘델의 분리): 감수분열 중 부모의 두 상동 염색체 copy 중 하나가 각 locus에서 무작위로 전달되는 과정으로 시퀀싱 read에서 직접 관찰할 수 있는 예측 가능한 50% allele 전달 확률을 낳습니다(9장).
 - **Microbiome-association index (b²)** (마이크로바이옴 연관 지수): 유전력과 유사한 정량 지표로 숙주 형질의 분산 중 장내 마이크로바이옴 조성의 변이로 설명되는 비율을 추정합니다(17장).
 - **Minor allele frequency (MAF)**: 집단 내 두 allele이 존재하는 locus에서 덜 흔한 allele이 차지하는 빈도로 common variant(MAF > 5%)부터 rare variant(1% 미만), 극희귀변이(0.1% 미만)까지 variant를 분류하는 데 널리 쓰입니다(14장, 20장).
 - **Missense variant**: 한 아미노산을 다른 아미노산으로 치환하는 단백질 코딩 영역의 단일 염기 변화로 잔기의 화학적 성질과 단백질 도메인 맥락에 따라 benign(비병원성)에서 심각한 병원성까지 다양한 효과를 냅니다(8장).
@@ -232,7 +232,7 @@
 
 ## O
 
-- **Orthogonalized dominance encoding** (직교화된 우성 부호화): 우성 효과가 가산적 allele dosage(allele 사본 수 0–1–2)와 통계적으로 독립이 되도록 이형접합체의 편차를 분리하는 genotype 부호화 방식(동일한 allele 빈도에서는 0–1–0, 그 외에는 allele 빈도에 따라 보정)입니다(15장).
+- **Orthogonalized dominance encoding** (직교화된 우성 부호화): 우성 효과가 가산적 allele dosage(allele copy 수 0–1–2)와 통계적으로 독립이 되도록 이형접합체의 편차를 분리하는 genotype 부호화 방식(동일한 allele 빈도에서는 0–1–0, 그 외에는 allele 빈도에 따라 보정)입니다(15장).
 - **Overdominance** (초우성): 이형접합체가 어느 쪽 동형접합체보다도 더 극단적인 표현형 값을 보이는 유전 작용 양식입니다(15장).
 
 ---
@@ -243,10 +243,10 @@
 - **Parameter-free baseline (scTOP)** (매개변수 없는 기준선): 대형 트랜스포머보다 세포당 10⁴–10⁵배 적은 연산량(FLOPs)만 사용하면서도 종 내 세포 유형 분류에서 대형 파운데이션 모델에 근접한 성능을 보이는 경량 선형 투영 방법입니다(31장).
 - **Parent-of-origin effect (POE)** (부모 기원 효과): 대개 유전체 각인 locus에서 나타나며 allele이 분자 형질이나 복합 표현형에 미치는 영향이 어머니에게서 물려받았는지 아버지에게서 물려받았는지에 따라 달라지는 유전 효과입니다(30장).
 - **Paternal age effect** (paternal age 효과): 사춘기 이후 지속되는 정원줄기세포 분열로 인해 수태 시 아버지의 나이(paternal age)가 많을수록 생식세포 *de novo* mutation이 크게 증가하는 현상(아이슬란드 트리오에서 연당 +1.51개 mutation)입니다(9장).
-- **Perturb-seq**: 각 세포가 자신이 받은 가이드 RNA와 그에 따른 전사체 전반의 유전자 발현 변화를 함께 보고하도록 통합 CRISPR perturbation과 단일세포 RNA 시퀀싱을 결합한 고속 대량 기능 분석 기법입니다(26장).
+- **Perturb-seq**: 각 세포가 자신이 받은 가이드 RNA와 그에 따른 전사체 전반의 유전자 발현 변화를 함께 보고하도록 pooled CRISPR perturbation과 단일세포 RNA 시퀀싱을 결합한 고속 대량 기능 분석 기법입니다(26장).
 - **Perturbscape**: Fine-mapping된 GWAS locus, rare-variant burden gene, *trans*-조절 경로를 연결하기 위해 대조 유전자 프로그램과 형질 관련 점수(Trait Relevance Scores)를 통해 단일세포 CRISPR Perturb-seq 스크리닝과 GWAS 유전력 지도 작성을 결합한 분석 틀(Turhan et al. 2026)입니다(19장).
 - **Phased assembly**: 모계와 부계 상동 염색체를 하나의 컨센서스 서열로 합치지 않고 두 개의 구별되는 연속 haplotype 서열로 분리해 복원하는 이배체 genome 재구성 방식입니다(4장).
-- **Phased genotype**: Phasing되지 않은(unphased) 슬래시 표기(0/1)와 대조적으로 어느 allele들이 같은 모계 또는 부계 염색체 사본 위에 함께 놓여 있는지를 VCF에서 세로막대 구분자(예: 0|1)로 나타낸 genotype입니다(24장).
+- **Phased genotype**: Phasing되지 않은(unphased) 슬래시 표기(0/1)와 대조적으로 어느 allele들이 같은 모계 또는 부계 염색체 copy 위에 함께 놓여 있는지를 VCF에서 세로막대 구분자(예: 0|1)로 나타낸 genotype입니다(24장).
 - **Phenotypic variance (VP)** (표현형 분산): 집단 전체에서 관찰되는 양적 형질의 총 변이로 피셔의 모형에서 가산적(VA), 우성(VD), 상위성(VI), 환경(VEnvironment) 성분으로 분할됩니다(16장).
 - **Polygenic model** (양적유전 모형): 연속적인 형질 변이가 수많은 멘델 locus의 작은 가산적 효과가 합쳐져 만들어진다는 사실을 1918년 R. A. Fisher가 보인 양적 유전학의 틀입니다(16장).
 - **Polygenic score (PGS)**: 개인이 수천에서 수백만 개의 variant에 걸쳐 지닌 effect allele에 GWAS 효과 크기를 가중해 합산한 개인 수준 정량 지표로 질환 결과에서는 polygenic risk score(PRS)라고도 부릅니다(18장).
@@ -305,7 +305,7 @@
 - **Single-Molecule Real-Time (SMRT) sequencing** (단일 분자 실시간 시퀀싱): Zero-mode waveguide(ZMW) 안에 고정된 단일 DNA 중합효소가 뉴클레오타이드를 결합할 때 발생하는 빛 신호를 실시간으로 기록하는 PacBio 롱리드 시퀀싱 기술입니다(5장).
 - **Single-nucleotide polymorphism (SNP)** (단일 염기 다형성): 유전적 표지와 연관 분석에 쓰이는 집단 내 개인 간 단일 염기 DNA 서열 차이(보통 흔한 다형성)입니다(1장).
 - **Single-nucleotide variant (SNV)**: 집단 내 빈도와 무관하게 reference genome 대비 확인되는 모든 단일 염기쌍 치환입니다(7장, 8장).
-- **Singleton**: 시퀀싱된 코호트에서 단 하나의 염색체 사본에서만 관찰되는(allele 사본 수 AC = 1) private variant로 대개 최근에 발생했으며 강하게 유해한 loss-of-function variant에 풍부합니다(20장).
+- **Singleton**: 시퀀싱된 코호트에서 단 하나의 염색체 copy에서만 관찰되는(allele copy 수 AC = 1) private variant로 대개 최근에 발생했으며 강하게 유해한 loss-of-function variant에 풍부합니다(20장).
 - **Small nuclear RNA (snRNA)** (소핵 RNA): 스플라이소솜을 조립하며 우성 신경발달 질환 variant를 지닐 수 있는 비코딩 RNA 분자군으로 *RNU4-2*, *RNU5B-1*, *RNU5A-1*이 코딩하는 U4와 U5 등이 대표적입니다(10장).
 - **Sparse autoencoder** (희소 오토인코더): 조밀한 신경망 활성값을 엑손 경계, 전사인자 결합 motif, 해독틀 이동처럼 사람이 해석할 수 있는 희소 특징으로 분해하는 해석 가능성 기법입니다(31장).
 - **State (State Embedding and State Transition)**: Tahoe-100M, Parse-PBMC, Replogle-Nadig perturbation 데이터셋으로 학습한 에너지 거리 집합 트랜스포머에 ESM-2 기반 600M 매개변수 아틀라스 인코더(167M개 세포)를 결합한 perturbation 가상세포 아키텍처입니다(31장).

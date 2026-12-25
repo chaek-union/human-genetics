@@ -34,7 +34,7 @@
     { at: 230, pos: 1234707, ref: 'G', alt: 'A' },
     { at: 370, pos: 1234847, ref: 'C', alt: 'T' },
   ]
-  // 두 염색체 사본이 지닌 대립유전자(0은 REF, 1은 ALT). Bob의 둘째 자리는 리드가 닿지 않는다.
+  // 두 염색체 copy가 지닌 allele(0은 REF, 1은 ALT). Bob의 둘째 자리는 리드가 닿지 않는다.
   // seed는 아래 조건에 맞는 표본을 미리 찾아 둔 난수 씨앗이다.
   const PEOPLE = [
     { name: 'Alice', copies: [[0, 0, 0], [1, 0, 0]], want: '0/1 0/0 0/0', seed: 85858 },

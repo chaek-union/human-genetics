@@ -97,7 +97,7 @@ WES는 실제로 엑손만 골라 시퀀싱하는 것이 아닙니다. 그렇게
 
 ![온전한 엑손의 혼성화와 다중 엑손 deletion으로 인한 WES zero-read dropout의 비교](../assets/figures/ch06_fig03_target_capture.png)
 
-**그림 6-3. 표적 포획이 작동하는 원리와 실패하는 이유.** (a) 엑손이 온전하면 바이오틴 포획 프로브가 효율적으로 혼성화(hybridization)되어 모든 표적 엑손에서 높은 read depth의 WES 데이터를 생성합니다. (b) Structural deletion으로 엑손 2–3이 소실되면 프로브가 결합할 대상이 줄거나 사라져 zero-read dropout(두 사본 모두 결실된 경우 read가 전혀 검출되지 않는 현상)이나 read depth 감소가 나타나며 WES만으로는 이를 단순 포획 불량과 구별하기 어렵습니다. 이러한 한계 때문에 WES는 WGS가 검출할 수 있는 병원성 variant의 5–10%를 놓칩니다.
+**그림 6-3. 표적 포획이 작동하는 원리와 실패하는 이유.** (a) 엑손이 온전하면 바이오틴 포획 프로브가 효율적으로 혼성화(hybridization)되어 모든 표적 엑손에서 높은 read depth의 WES 데이터를 생성합니다. (b) Structural deletion으로 엑손 2–3이 소실되면 프로브가 결합할 대상이 줄거나 사라져 zero-read dropout(두 copy 모두 결실된 경우 read가 전혀 검출되지 않는 현상)이나 read depth 감소가 나타나며 WES만으로는 이를 단순 포획 불량과 구별하기 어렵습니다. 이러한 한계 때문에 WES는 WGS가 검출할 수 있는 병원성 variant의 5–10%를 놓칩니다.
 
 Agilent SureSelect, Illumina TruSeq, Twist Bioscience 같은 회사에서 공급하는 **상용 포획 키트**는 제품마다 겨냥하는 엑손 범위와 포획 효율(capture efficiency)이 조금씩 다릅니다. 모든 엑손이 똑같이 잘 포획되는 것은 아니어서 GC 함량이 극단적이거나 반복 서열, 복잡한 이차 구조(secondary structure)를 지닌 구간에는 coverage 공백이 자주 생기며 엑손 deletion이 발생하면 프로브 결합 자체가 사라집니다(**그림6-3**).
 
@@ -340,7 +340,7 @@ Nanopore 라이브러리 제작은 가장 단순하고 빠르며 ultra-long read
 | **Read 길이** | 150–300 bp | 10–20 kb | 10–100+ kb |
 | **정확도** | >99.9% | >99.9% | 95–99% |
 | **PCR 증폭** | 있음(보통) | 없음(보통) | 없음 |
-| **최적 활용** | WES, 고처리량 WGS | Structural variant, phasing(각 allele이 어느 염색체 사본에 속하는지 결정하는 과정) | Ultra-long read, genome assembly |
+| **최적 활용** | WES, 고처리량 WGS | Structural variant, phasing(각 allele이 어느 염색체 copy에 속하는지 결정하는 과정) | Ultra-long read, genome assembly |
 | **단편화** | 필수 | 제어된 단편화 | 최소화 또는 생략 |
 | **핵심 특징** | WES용 표적 포획 | SMRTbell 원형 주형 | 모터 단백질, 휴대성 |
 

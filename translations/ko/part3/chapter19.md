@@ -68,7 +68,7 @@ Allele 빈도와 odds ratio (OR) 공간에 위험 variant를 배치하면 복합
 
 </iframe>
 
-이 애니메이션은 *TTN* 한 사본에 동일한 유형의 rare variant인 protein-truncating variant(PTV, 정상적인 전장 단백질의 생성을 방해하는 variant)를 지녔지만 양적유전 배경이 서로 다른 두 사람으로 시작합니다. 두 사람과 risk allele 수, common variant 위치는 이해를 돕기 위한 예시입니다. 마지막 두 집단의 수치는 실제 발표된 자료를 사용했습니다. DCM 유전자의 병원성 rare variant를 지닌 UK Biobank 참여자 1,546명 가운데 polygenic score 하위 20% 집단에서는 1.7%만 DCM을 보인 반면 상위 20% 집단에서는 7.3%가 DCM을 보였습니다([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). 이들 보유자의 대부분은 *TTN*의 protein-truncating variant를 가지고 있었습니다.
+이 애니메이션은 *TTN* 한 copy에 동일한 유형의 rare variant인 protein-truncating variant(PTV, 정상적인 전장 단백질의 생성을 방해하는 variant)를 지녔지만 양적유전 배경이 서로 다른 두 사람으로 시작합니다. 두 사람과 risk allele 수, common variant 위치는 이해를 돕기 위한 예시입니다. 마지막 두 집단의 수치는 실제 발표된 자료를 사용했습니다. DCM 유전자의 병원성 rare variant를 지닌 UK Biobank 참여자 1,546명 가운데 polygenic score 하위 20% 집단에서는 1.7%만 DCM을 보인 반면 상위 20% 집단에서는 7.3%가 DCM을 보였습니다([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y)). 이들 보유자의 대부분은 *TTN*의 protein-truncating variant를 가지고 있었습니다.
 
 일부 DCM 환자는 서로 다른 심근병증 관련 유전자에 **여러 개의 rare variant**를 동시에 지니기도 합니다([Hershberger et al. 2021, Circulation Research](https://pmc.ncbi.nlm.nih.gov/articles/PMC8158434/)). 한 번의 큰 타격이 아니라 여러 번의 작은 타격이 쌓이는 multi-hit model 방식입니다. 각 variant 하나만으로는 질환을 일으키기에 부족하지만 함께 모여 역치를 넘어섭니다.
 
@@ -98,9 +98,9 @@ Allele 빈도와 odds ratio (OR) 공간에 위험 variant를 배치하면 복합
 
 ### *APOE* ε4 allele
 
-60대, 70대 이후에 나타나는 흔한 형태인 후기 발병 AD(late-onset AD)에서 가장 큰 유전적 위험 요인은 *APOE* ε4 allele입니다. *APOE*에는 ε2, ε3, ε4 세 가지 주요 형태가 있습니다. ε4 allele은 **한 사본을 지니면 약 3배**, **두 사본을 지니면 약 12배**까지 AD 위험을 높입니다.
+60대, 70대 이후에 나타나는 흔한 형태인 후기 발병 AD(late-onset AD)에서 가장 큰 유전적 위험 요인은 *APOE* ε4 allele입니다. *APOE*에는 ε2, ε3, ε4 세 가지 주요 형태가 있습니다. ε4 allele은 **한 copy를 지니면 약 3배**, **두 copy를 지니면 약 12배**까지 AD 위험을 높입니다.
 
-*APOE* ε4는 common allele입니다. 유럽 유전적 계통(European ancestry) 집단에서 전체 *APOE* allele의 약 15%를 차지하므로 대략 네 명 중 한 명이 최소 한 사본을 지닙니다([gnomAD](https://gnomad.broadinstitute.org/variant/19-44908684-T-C?dataset=gnomad_r4)). 희귀한 *APP*, *PSEN1*, *PSEN2* mutation과 달리 ε4는 발병을 확정 짓지 않습니다. ε4를 지니고도 평생 알츠하이머병에 걸리지 않는 사람이 많고 ε4가 없는데도 발병하는 사람도 많습니다. 결정론적 원인이 아니라 강력한 위험 요인입니다.
+*APOE* ε4는 common allele입니다. 유럽 유전적 계통(European ancestry) 집단에서 전체 *APOE* allele의 약 15%를 차지하므로 대략 네 명 중 한 명이 최소 한 copy를 지닙니다([gnomAD](https://gnomad.broadinstitute.org/variant/19-44908684-T-C?dataset=gnomad_r4)). 희귀한 *APP*, *PSEN1*, *PSEN2* mutation과 달리 ε4는 발병을 확정 짓지 않습니다. ε4를 지니고도 평생 알츠하이머병에 걸리지 않는 사람이 많고 ε4가 없는데도 발병하는 사람도 많습니다. 결정론적 원인이 아니라 강력한 위험 요인입니다.
 
 ### 양적유전 배경
 
@@ -224,7 +224,7 @@ Common SNP는 집단 내 자폐 **liability**(질환 발생의 기저에 존재�
 
 ![확장성 심근병증, 알츠하이머병, 자폐의 복합 유전적 조성과 생물학적 수렴](../assets/figures/ch19_fig06_heterogeneity_convergence.png)
 
-**그림 19-6. 세 복합 질환에서 서로 다른 유전적 경로가 공통된 생물학적 경로로 수렴하는 양상.** (a) 세 질환의 복합 유전적 조성: 확장성 심근병증(DCM, 임상 검사로 약 20–35%에서 유전적 원인 규명, 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 또는 중등도 단일 유전자 근거를 갖춤, 80개 GWAS 연관 영역에서 양적유전 위험 상위 1%는 중간 40–60백분위 대비 약 3.8배, 최하위 1% 대비 약 7배의 오즈를 보이며 병원성 rare DCM 유전자 variant 보유자 1,546명에서 유병률(prevalence)이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 상승), 알츠하이머병(유럽 유전적 계통 집단에서 *APOE* ε4가 전체 *APOE* allele의 약 15%를 차지해 대략 4명 중 1명이 1개 이상 지니며 1사본일 때 약 3배, 2사본일 때 약 12배 위험 상승), 자폐스펙트럼장애(ASD, *de novo* 및 부모에게서 물려받은 rare variant, *FMR1*, *MECP2*, *TSC1*/*TSC2* 같은 증후군성 유전자, Grove et al. 2019의 약 12%에서 Gaugler et al. 2014의 약 49%에 이르는 common SNP 기반 유전력 추정치, 약 4:1의 남녀 진단 비율). (b) 각 질환에서 이질적인 variant들이 공통된 생물학적 허브로 수렴하는 기능적 수렴입니다.
+**그림 19-6. 세 복합 질환에서 서로 다른 유전적 경로가 공통된 생물학적 경로로 수렴하는 양상.** (a) 세 질환의 복합 유전적 조성: 확장성 심근병증(DCM, 임상 검사로 약 20–35%에서 유전적 원인 규명, 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 또는 중등도 단일 유전자 근거를 갖춤, 80개 GWAS 연관 영역에서 양적유전 위험 상위 1%는 중간 40–60백분위 대비 약 3.8배, 최하위 1% 대비 약 7배의 오즈를 보이며 병원성 rare DCM 유전자 variant 보유자 1,546명에서 유병률(prevalence)이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 상승), 알츠하이머병(유럽 유전적 계통 집단에서 *APOE* ε4가 전체 *APOE* allele의 약 15%를 차지해 대략 4명 중 1명이 1개 이상 지니며 1 copy일 때 약 3배, 2 copy일 때 약 12배 위험 상승), 자폐스펙트럼장애(ASD, *de novo* 및 부모에게서 물려받은 rare variant, *FMR1*, *MECP2*, *TSC1*/*TSC2* 같은 증후군성 유전자, Grove et al. 2019의 약 12%에서 Gaugler et al. 2014의 약 49%에 이르는 common SNP 기반 유전력 추정치, 약 4:1의 남녀 진단 비율). (b) 각 질환에서 이질적인 variant들이 공통된 생물학적 허브로 수렴하는 기능적 수렴입니다.
 
 한 걸음 물러나 전체 패턴을 살펴봅시다(**그림19-6**). DCM, 알츠하이머병, 자폐 세 질환 모두 서로 다른 환자가 서로 다른 원인 유전자나 variant를 지녔는데도 임상적으로 비슷한 결과에 도달하는 **유전적 이질성**(genetic heterogeneity)을 보입니다.
 
@@ -261,7 +261,7 @@ DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 양적�
 
 **시간적 맥락**(temporal context): 유전자가 언제 작용하는가가 중요합니다. 많은 자폐 유전자처럼 태아 발달기에 중요한 유전자도 있고 알츠하이머병 위험 유전자처럼 성인기와 노년기에 작용하는 유전자도 있습니다. 작용 시기가 표현형을 결정짓습니다.
 
-**성별 차이**: 남성과 여성의 유전적 취약성이 다를 수 있습니다. 자폐의 여성 보호 효과가 대표적입니다. 성호르몬, X 염색체 dosage(X 염색체 유전자의 사본 수와 기능적 발현량에 관련된 효과), 기타 요인이 유전적 위험에 영향을 미칩니다.
+**성별 차이**: 남성과 여성의 유전적 취약성이 다를 수 있습니다. 자폐의 여성 보호 효과가 대표적입니다. 성호르몬, X 염색체 dosage(X 염색체 유전자의 copy 수와 기능적 발현량에 관련된 효과), 기타 요인이 유전적 위험에 영향을 미칩니다.
 
 **침투도와 modifier**: 병원성 mutation을 가졌다고 해서 반드시 질환이 발병하지는 않습니다. Genotype이 표현형으로 이어질 확률인 침투도는 양적유전 배경, 다른 rare variant, 환경 요인의 영향을 받습니다.
 
@@ -273,7 +273,7 @@ DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 양적�
 
 ![ASD, DCM, 알츠하이머병의 생애주기 작용 시기, 장기-세포 수렴 및 다중 요인 침투도 조절](../assets/figures/ch19_fig07_organ_lifespan_architecture.png)
 
-**그림 19-7. 세 복합 질환의 생애주기 작용 시기, 장기-세포 수렴 및 다중 요인 침투도 조절.** (a) 자폐스펙트럼장애(ASD, 남색), 확장성 심근병증(DCM, 산호색), 알츠하이머병(AD, 청록색)에 걸쳐 작용 시기, 이질적인 유전 및 환경 입력, 표적 장기, 수렴 세포 및 세포 내 허브를 위에서 아래로 대응시킨 도식입니다. ASD에서는 *de novo* PTV 및 CNV, 부모 유래 rare variant, 증후군성 유전자(*FMR1*, *MECP2*, *TSC1*/*TSC2*), common SNP 기반 양적유전 소인(Grove et al. 2019 약 12%에서 Gaugler et al. 2014 약 49%)이 태아 중기 대뇌피질 발달 시기(Willsey et al. 2013)의 태아기 피질 신경세포, 시냅스 신호 전달, 염색질 조절로 수렴합니다. 성인기 DCM에서는 *TTN*, *LMNA*, *DSP*, *FLNC* 등의 영향력이 큰 rare variant(임상 유전 검사 규명률 약 20–35%, Hershberger et al. 2021; 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 중등도 단일 유전자 근거, Jordan et al. 2021), 80개 GWAS 연관 영역(Zheng et al. 2024), 바이러스 감염 및 음주 같은 환경 촉발 요인이 성인 심장의 심근세포와 섬유아세포에서 근절 구조, 세포 접착, 세포외기질(ECM)로 수렴합니다. 노년기(60–70대 이후 발병; <1%는 *APP*, *PSEN1*, *PSEN2*에 의한 65세 미만 조기 발병 가족성) 알츠하이머병에서는 *APOE* ε4(유럽 계통 allele의 약 15%, 대략 4명 중 1명 보유, 1사본 약 3배 및 2사본 약 12배 위험), *TREM2*, 양적유전 GWAS 위험, 고혈압과 당뇨병 등 혈관 요인이 노화 뇌의 microglia efferocytosis, 아밀로이드-β(Aβ) 제거 및 리소좀 지질 대사로 수렴합니다(Andrews et al. 2023). (b) 동일한 1차 위험 variant(호박색 별표)를 지닌 인간 코호트에서의 다중 요인 침투도 및 역치 조절을 각 질환 열 아래에 정렬했습니다. ASD(왼쪽)에서는 동일한 유전 rare variant 조합을 지닌 남매가 성별에 따른 역치 차이로 서로 다른 결과에 놓이며(남녀 진단 비율 약 4:1, 더 높은 여성 역치, 넓은 남성 분포 또는 진단 차이 반영) DCM(가운데)에서는 병원성 rare DCM 유전자 variant(주로 *TTN* protein-truncating variant) 보유자 1,546명에서 유병률이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 높아지고(Zheng et al. 2024) 알츠하이머병(오른쪽)에서는 K-ROAD 코호트의 *APOE* ε4 보유자에서 높은 PGS 또는 구조 변이(SV)가 더해지면 Aβ 축적이 증가하고 높은 PGS가 동반되면 기억력 저하가 더욱 심화됩니다(Kim et al. 2025).
+**그림 19-7. 세 복합 질환의 생애주기 작용 시기, 장기-세포 수렴 및 다중 요인 침투도 조절.** (a) 자폐스펙트럼장애(ASD, 남색), 확장성 심근병증(DCM, 산호색), 알츠하이머병(AD, 청록색)에 걸쳐 작용 시기, 이질적인 유전 및 환경 입력, 표적 장기, 수렴 세포 및 세포 내 허브를 위에서 아래로 대응시킨 도식입니다. ASD에서는 *de novo* PTV 및 CNV, 부모 유래 rare variant, 증후군성 유전자(*FMR1*, *MECP2*, *TSC1*/*TSC2*), common SNP 기반 양적유전 소인(Grove et al. 2019 약 12%에서 Gaugler et al. 2014 약 49%)이 태아 중기 대뇌피질 발달 시기(Willsey et al. 2013)의 태아기 피질 신경세포, 시냅스 신호 전달, 염색질 조절로 수렴합니다. 성인기 DCM에서는 *TTN*, *LMNA*, *DSP*, *FLNC* 등의 영향력이 큰 rare variant(임상 유전 검사 규명률 약 20–35%, Hershberger et al. 2021; 약 51개 패널 유전자 중 약 19개가 확정적, 강력, 중등도 단일 유전자 근거, Jordan et al. 2021), 80개 GWAS 연관 영역(Zheng et al. 2024), 바이러스 감염 및 음주 같은 환경 촉발 요인이 성인 심장의 심근세포와 섬유아세포에서 근절 구조, 세포 접착, 세포외기질(ECM)로 수렴합니다. 노년기(60–70대 이후 발병; <1%는 *APP*, *PSEN1*, *PSEN2*에 의한 65세 미만 조기 발병 가족성) 알츠하이머병에서는 *APOE* ε4(유럽 계통 allele의 약 15%, 대략 4명 중 1명 보유, 1 copy 약 3배 및 2 copy 약 12배 위험), *TREM2*, 양적유전 GWAS 위험, 고혈압과 당뇨병 등 혈관 요인이 노화 뇌의 microglia efferocytosis, 아밀로이드-β(Aβ) 제거 및 리소좀 지질 대사로 수렴합니다(Andrews et al. 2023). (b) 동일한 1차 위험 variant(호박색 별표)를 지닌 인간 코호트에서의 다중 요인 침투도 및 역치 조절을 각 질환 열 아래에 정렬했습니다. ASD(왼쪽)에서는 동일한 유전 rare variant 조합을 지닌 남매가 성별에 따른 역치 차이로 서로 다른 결과에 놓이며(남녀 진단 비율 약 4:1, 더 높은 여성 역치, 넓은 남성 분포 또는 진단 차이 반영) DCM(가운데)에서는 병원성 rare DCM 유전자 variant(주로 *TTN* protein-truncating variant) 보유자 1,546명에서 유병률이 PGS 하위 20% 집단 1.7%에서 상위 20% 집단 7.3%로 높아지고(Zheng et al. 2024) 알츠하이머병(오른쪽)에서는 K-ROAD 코호트의 *APOE* ε4 보유자에서 높은 PGS 또는 구조 변이(SV)가 더해지면 Aβ 축적이 증가하고 높은 PGS가 동반되면 기억력 저하가 더욱 심화됩니다(Kim et al. 2025).
 
 ### Perturbation 실험을 통한 유전자 프로그램의 수렴 양상 규명
 

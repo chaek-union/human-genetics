@@ -112,7 +112,7 @@
     let allShare = 0
     for (let i = 0; i < PAIRS; i++) {
       const two = make[kind.key]()
-      // 자리마다 난수 하나의 비트가 조상 염색체 여덟 개의 대립유전자(+1, -1)다
+      // 자리마다 난수 하나의 비트가 조상 염색체 여덟 개의 allele(+1, -1)다
       const allele = LOCI.map((list) => list.map(() => Math.floor(random() * 256)))
       const z = two.map((haps) => {
         let g = 0
