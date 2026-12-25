@@ -7,9 +7,9 @@
 ## A
 
 - **Adaptive introgression** (적응적 유전자 이입): 고대 유전적 혼합을 통해 다른 고인류나 근연 계통으로부터 유리한 allele을 획득하는 현상입니다. 티베트 고원 거주민의 데니소바인 유래 *EPAS1* haplotype이 대표적입니다(21장).
-- **Additive allele** (가법 allele): 한 locus의 allele dosage(allele 사본 수 0, 1, 2)에 따라 표현형 효과가 선형으로 증가해 사본이 하나 늘 때마다 형질이 일정한 폭으로 변하는 유전적 variant입니다(14장).
-- **Additive baseline** (가법 기준선): 개별 단일 유전자 perturbation에서 측정한 효과를 단순 합산해 조합 유전적 perturbation을 예측하는 기준 예측기로서 복잡한 가상세포 모형을 평가하는 필수 기준점을 제공합니다(31장).
-- **Additive genetic variance (VA)** (가법 유전 분산): 표현형 분산 중 개별 allele의 선형적이고 독립적인 효과에서 비롯되는 부분으로 부모와 자손의 닮음과 자연선택에 대한 진화적 반응을 결정합니다(16장).
+- **Additive allele** (가산적 allele): 한 locus의 allele dosage(allele 사본 수 0, 1, 2)에 따라 표현형 효과가 선형으로 증가해 사본이 하나 늘 때마다 형질이 일정한 폭으로 변하는 유전적 variant입니다(14장).
+- **Additive baseline** (가산적 기준선): 개별 단일 유전자 perturbation에서 측정한 효과를 단순 합산해 조합 유전적 perturbation을 예측하는 기준 예측기로서 복잡한 가상세포 모형을 평가하는 필수 기준점을 제공합니다(31장).
+- **Additive genetic variance (VA)** (가산적 유전 분산): 표현형 분산 중 개별 allele의 선형적이고 독립적인 효과에서 비롯되는 부분으로 부모와 자손의 닮음과 자연선택에 대한 진화적 반응을 결정합니다(16장).
 - **Admixture** (유전적 혼합): 이전에 분리되어 있던 집단 사이의 교배로 인해 후손의 염색체가 여러 기원 집단에서 물려받은 분절의 모자이크로 이루어지는 현상입니다(21장).
 - **AI Virtual Cell (AIVC)** (AI 가상세포): 분자, 세포, 조직 수준의 다중 척도 보편 표현(Universal Representations)과 Decoder 및 Manipulator 가상 기구(Virtual Instruments)를 결합해 세포 상태와 perturbation 반응을 *in silico*로 모의실험하는 개념적, 계산적 아키텍처입니다(31장).
 - **Allele frequency** (allele 빈도): 한 집단 내 특정 locus의 전체 유전자 카피 중 특정 allele을 지닌 카피의 비율로 이배체 생물에서는 해당 allele 사본 수를 개체 수의 2배로 나누어 계산합니다(20장).
@@ -35,7 +35,7 @@
 - **Biallelic variation** (양쪽 allele 변이): 열성 질환 발현에 필요한 조건으로 상염색체 유전자의 모계와 부계 카피 모두가 동형접합에서 동일하게 또는 compound heterozygote에서 서로 다른 두 mutation으로 손상되는 현상입니다(12장).
 - **Biobank** (바이오뱅크): UK Biobank, All of Us, KOVA, FinnGen, ToMMo처럼 수만 명에서 수십만 명에 이르는 참여자의 유전체 데이터를 장기간 추적된 임상 및 건강 기록과 연결한 대규모 저장소입니다(7장).
 - **Biological convergence** (생물학적 수렴): 서로 다른 locus에 흩어진 유전적으로 이질적인 variant들이 같은 임상 표현형을 일으키는 소수의 공통 분자 경로, 세포 과정, 발달 시기로 모여드는 현상입니다(19장).
-- **Broad-sense heritability (H²)** (광의의 유전력): 집단 내 전체 표현형 분산 중 가법, 우성, 상위성 등 모든 유전 분산 성분을 합한 비율로 H² = (VA + VD + VI) / VP로 계산합니다(16장).
+- **Broad-sense heritability (H²)** (광의의 유전력): 집단 내 전체 표현형 분산 중 가산적, 우성, 상위성 등 모든 유전 분산 성분을 합한 비율로 H² = (VA + VD + VI) / VP로 계산합니다(16장).
 - **Burden test** (burden 검정): 환자군과 대조군의 전체 mutational burden을 비교하기 위해 각 유전자 안의 희귀한 유해 variant(nonsense, frameshift, splice-site 또는 유해 예측 missense mutation 등)를 모아 검정하는 유전자 단위 연관 검정입니다(25장).
 
 ---
@@ -58,7 +58,7 @@
 - **Cohesin** (코헤신): 마주 보는 방향으로 배열된 CTCF 단백질에 막힐 때까지 염색질 고리를 양방향으로 밀어내며 삼차원 핵 공간에서 인핸서와 프로모터를 조직하는 고리 모양의 구조 단백질 복합체입니다(28장).
 - **Colocalization**: GWAS 질환 신호와 분자 QTL(eQTL이나 3′aQTL 등)이 linkage disequilibrium 때문에 우연히 겹친 것이 아니라 실제로 같은 원인 variant를 공유하는지 평가하는 통계 검정입니다(18장, 30장).
 - **Combinatorial logic** (조합 논리): 특정 조합의 전사인자가 동시에 결합할 때만 인핸서가 활성화되어 세포 유형 특이적 유전자 발현을 보장하는 조절 설계 원리입니다(28장).
-- **Common variant**: 집단에서 minor allele 빈도 1% 초과(MAF > 1%)로 관찰되는 유전적 variant로 보통 복합 형질에 작은 가법 효과를 기여합니다(14장).
+- **Common variant**: 집단에서 minor allele 빈도 1% 초과(MAF > 1%)로 관찰되는 유전적 variant로 보통 복합 형질에 작은 가산적 효과를 기여합니다(14장).
 - **Complete hydatidiform mole (CHM)** (완전 포상기태): 모계 DNA가 없는 난자에 정자가 수정된 뒤 정자의 반수체 genome이 복제되어 형성되는 희귀한 임신 조직으로 이배체이지만 거의 동형접합인 부계 genome을 지닙니다(3장).
 - **Composite genetic architecture** (복합 유전적 조성): 희귀한 고영향 variant, 흔한 다유전자 위험, 조절 인자, 환경적 exposure(노출)가 함께 작용하는 복합 형질 및 질환의 다층적 유전적 조성입니다(19장).
 - **Compound heterozygote**: 같은 유전자의 서로 다른 부모 유래 allele에 각기 다른 두 병원성 variant를 지녀 동형접합 없이도 양쪽 allele의 loss of function을 일으키는 개인입니다(12장).
@@ -81,7 +81,7 @@
 - **De novo variant**: 생식세포 형성 과정이나 초기 배아 발생 중에 새로 생겨나 자손에게는 존재하지만 두 생물학적 부모의 체세포 genome에는 없는 유전적 mutation입니다(9장).
 - **Dead Cas9 (dCas9)** (불활성 Cas9): 두 DNA 가닥 중 어느 쪽도 절단하지 않으면서 가이드 RNA가 지시하는 DNA 결합 능력은 유지해 전사 또는 후성유전 조절 인자의 프로그래밍 가능한 지지체로 쓰이는 촉매 불활성 Cas9 변이체입니다(27장).
 - **Differential expression**: 생물학적 조건이나 세포 집단 사이에서 정규화된 RNA-seq 카운트를 DESeq2나 edgeR 같은 도구로 통계 비교해 발현이 유의하게 달라진 유전자를 찾는 분석입니다(29장).
-- **Dominance LDSC (d-LDSC)**: GWAS 요약 통계량을 이용해 직교화된 우성 효과에서 비롯되는 형질 분산을 가법 유전 분산과 분리해 정량화하는 linkage disequilibrium score 회귀의 확장 방법입니다(15장).
+- **Dominance LDSC (d-LDSC)**: GWAS 요약 통계량을 이용해 직교화된 우성 효과에서 비롯되는 형질 분산을 가산적 유전 분산과 분리해 정량화하는 linkage disequilibrium score 회귀의 확장 방법입니다(15장).
 - **Dominant allele** (우성 allele): 이형접합 상태의 단일 사본만으로도 야생형 사본의 기능을 덮거나 방해해 뚜렷한 표현형 효과를 나타내는 유전적 variant입니다(14장).
 - **Dominant-negative effect**: 변형된 단백질이나 RNA 산물이 온전한 allele에서 만들어진 정상 산물의 기능을 능동적으로 방해하는 우성 분자 기전입니다(10장).
 - **Dosage restoration therapy** (용량 복원 치료): Haploinsufficiency 질환에서 기능성 단백질 수준을 되살리기 위해 CRISPRa 등을 이용해 온전한 야생형 allele의 발현을 높이는 치료 접근법입니다(27장).
@@ -100,7 +100,7 @@
 - **Enhancer** (인핸서): 세포 유형 특이적 전사인자와 결합해 삼차원 염색질 공간을 가로지르는 고리를 형성함으로써 최대 수 메가베이스 떨어진 표적 프로모터의 전사를 촉진하는 원거리 *cis*-조절 DNA 요소입니다(28장).
 - **Enhancer RNA (eRNA)** (인핸서 RNA): 활성 인핸서에서 합성되는 짧고 주로 양방향성이며 불안정한 비코딩 RNA 전사산물로 그 생성량이 인핸서 활성과 상관됩니다(28장).
 - **Epigenomic map** (후성유전체 지도): 활성, poised, 억제 상태의 조절 요소를 분류하기 위해 chromatin accessibility, 히스톤 변형, 전사인자 결합, 발현 데이터를 하나로 통합한 전장 유전체 주석입니다(29장).
-- **Epistasis** (상위성): 한 locus의 variant가 나타내는 표현형 효과가 다른 locus에 지닌 allele에 따라 달라지는 비가법적 유전자 간 상호작용입니다(16장).
+- **Epistasis** (상위성): 한 locus의 variant가 나타내는 표현형 효과가 다른 locus에 지닌 allele에 따라 달라지는 비가산적 유전자 간 상호작용입니다(16장).
 - **Euchromatic region** (진정염색질 영역): 인간 유전체 프로젝트가 중점적으로 완성한, 유전자가 풍부하고 덜 응축된 염색체 부분(인간 genome의 약 92%)입니다(1장).
 - **Evo 2**: 제로샷 variant 효과 점수화와 서열 모형화를 위해 세균, 고세균, 진핵생물, 파지에 걸친 9조(9 trillion) 염기쌍 이상을 1-Mb 단일 염기 문맥으로 학습한 StripedHyena 2 genomic language model(매개변수 7B와 40B)입니다(31장).
 - **Exome**: 한 genome의 단백질 코딩 엑손 전체 집합(인간 DNA의 약 30–50 Mb, 즉 1–2%)으로 알려진 멘델 질환 원인 mutation의 약 85%가 여기에 자리합니다(6장).
@@ -218,7 +218,7 @@
 ## N
 
 - **Nanopore sequencing** (나노포어 시퀀싱): Native DNA를 막에 삽입된 단백질 구멍으로 통과시키며 이온 전류 변화로 서열과 염기 변형을 실시간 해독해 1 Mb를 넘는 ultra-long read까지 얻는 단일 분자 시퀀싱 기술(Oxford Nanopore)입니다(5장).
-- **Narrow-sense heritability (h²)** (협의의 유전력): 집단 내 전체 표현형 분산 중 특히 가법 유전 분산에서 비롯되는 비율로 h² = VA / VP로 계산합니다(16장).
+- **Narrow-sense heritability (h²)** (협의의 유전력): 집단 내 전체 표현형 분산 중 특히 가산적 유전 분산에서 비롯되는 비율로 h² = VA / VP로 계산합니다(16장).
 - **Next-generation sequencing (NGS)** (차세대 시퀀싱): 수백만에서 수십억 개의 DNA 단편을 동시에 읽는 대규모 병렬 DNA 시퀀싱 기술로 genome당 시퀀싱 비용을 100,000배 이상 낮추었습니다(5장).
 - **Non-allelic homologous recombination (NAHR)** (비대립 상동 재조합): 분절 중복처럼 서로 다른 위치에 있지만 매우 유사한 반복 서열 사이에 어긋난 교차가 일어나 상호 deletion, 중복, inversion을 생성하는 과정입니다(13장).
 - **Non-coding DNA** (비코딩 DNA): 단백질을 코딩하지 않는 유전체 DNA(인간 genome의 약 98.5%)로 조절 요소, 비코딩 RNA, 구조 서열, 반복 배열을 포괄합니다(1장).
@@ -232,7 +232,7 @@
 
 ## O
 
-- **Orthogonalized dominance encoding** (직교화된 우성 부호화): 우성 효과가 가법 allele dosage(allele 사본 수 0–1–2)와 통계적으로 독립이 되도록 이형접합체의 편차를 분리하는 genotype 부호화 방식(동일한 allele 빈도에서는 0–1–0, 그 외에는 allele 빈도에 따라 보정)입니다(15장).
+- **Orthogonalized dominance encoding** (직교화된 우성 부호화): 우성 효과가 가산적 allele dosage(allele 사본 수 0–1–2)와 통계적으로 독립이 되도록 이형접합체의 편차를 분리하는 genotype 부호화 방식(동일한 allele 빈도에서는 0–1–0, 그 외에는 allele 빈도에 따라 보정)입니다(15장).
 - **Overdominance** (초우성): 이형접합체가 어느 쪽 동형접합체보다도 더 극단적인 표현형 값을 보이는 유전 작용 양식입니다(15장).
 
 ---
@@ -247,10 +247,10 @@
 - **Perturbscape**: Fine-mapping된 GWAS locus, rare-variant burden gene, *trans*-조절 경로를 연결하기 위해 대조 유전자 프로그램과 형질 관련 점수(Trait Relevance Scores)를 통해 단일세포 CRISPR Perturb-seq 스크리닝과 GWAS 유전력 지도 작성을 결합한 분석 틀(Turhan et al. 2026)입니다(19장).
 - **Phased assembly**: 모계와 부계 상동 염색체를 하나의 컨센서스 서열로 합치지 않고 두 개의 구별되는 연속 haplotype 서열로 분리해 복원하는 이배체 genome 재구성 방식입니다(4장).
 - **Phased genotype**: Phasing되지 않은(unphased) 슬래시 표기(0/1)와 대조적으로 어느 allele들이 같은 모계 또는 부계 염색체 사본 위에 함께 놓여 있는지를 VCF에서 세로막대 구분자(예: 0|1)로 나타낸 genotype입니다(24장).
-- **Phenotypic variance (VP)** (표현형 분산): 집단 전체에서 관찰되는 양적 형질의 총 변이로 피셔의 모형에서 가법(VA), 우성(VD), 상위성(VI), 환경(VEnvironment) 성분으로 분할됩니다(16장).
-- **Polygenic model** (다유전자 모형): 연속적인 형질 변이가 수많은 멘델 locus의 작은 가법 효과가 합쳐져 만들어진다는 사실을 1918년 R. A. Fisher가 보인 양적 유전학의 틀입니다(16장).
+- **Phenotypic variance (VP)** (표현형 분산): 집단 전체에서 관찰되는 양적 형질의 총 변이로 피셔의 모형에서 가산적(VA), 우성(VD), 상위성(VI), 환경(VEnvironment) 성분으로 분할됩니다(16장).
+- **Polygenic model** (다유전자 모형): 연속적인 형질 변이가 수많은 멘델 locus의 작은 가산적 효과가 합쳐져 만들어진다는 사실을 1918년 R. A. Fisher가 보인 양적 유전학의 틀입니다(16장).
 - **Polygenic score (PGS)**: 개인이 수천에서 수백만 개의 variant에 걸쳐 지닌 effect allele에 GWAS 효과 크기를 가중해 합산한 개인 수준 정량 지표로 질환 결과에서는 polygenic risk score(PRS)라고도 부릅니다(18장).
-- **Polygenic trait** (다유전자 형질): 단일 유전자가 아니라 genome 전반에 분포한 수백에서 수천 개 유전적 variant의 작은 가법 효과가 누적되어 형성되는 복합 표현형입니다(15장).
+- **Polygenic trait** (다유전자 형질): 단일 유전자가 아니라 genome 전반에 분포한 수백에서 수천 개 유전적 variant의 작은 가산적 효과가 누적되어 형성되는 복합 표현형입니다(15장).
 - **Polymorphism** (다형성): 집단에서 allele 빈도가 1%를 넘는 흔한 유전적 variant로 보통 benign(비병원성)이거나 정상 형질 및 복합 질환 위험과 연관됩니다(8장).
 - **popEVE**: 서로 다른 인간 유전자 사이에서 점수를 직접 비교할 수 있도록 딥러닝 기반 진화적 적합도 모형(EVE와 ESM-1v)과 인간 집단 변이를 가우스 과정으로 결합한 전체 단백질체(proteome-wide) missense 영향도 예측 모형입니다(11장).
 - **Population bottleneck** (집단 병목 현상): 집단 크기가 일시적으로 급감하면서 희귀 allele이 우연히 소실되고 다양성 감소와 확장된 linkage disequilibrium이라는 지속적인 signature를 남기는 현상입니다(21장).

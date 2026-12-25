@@ -11,7 +11,7 @@
   <div class="cw-header">
     <div class="cw-header-text">
       <h3 class="cw-title" data-ko="유전형별 작용 양식: AA, AB, BB 비교" data-en="Single-Locus Genotype Effects: AA, AB, and BB">Single-Locus Genotype Effects: AA, AB, and BB</h3>
-      <p class="cw-subtitle" data-ko="가법, 우성, 초우성 양식을 전환해 이형접합체(AB)가 가법 기대선에서 어떻게 벗어나거나 일치하는지 비교합니다." data-en="Switch between additive, dominant, and overdominant modes to compare the heterozygote (AB) against the additive midpoint.">Switch between additive, dominant, and overdominant modes to compare the heterozygote (AB) against the additive midpoint.</p>
+      <p class="cw-subtitle" data-ko="가산적, 우성, 초우성 양식을 전환해 이형접합체(AB)가 가산적 기대선에서 어떻게 벗어나거나 일치하는지 비교합니다." data-en="Switch between additive, dominant, and overdominant modes to compare the heterozygote (AB) against the additive midpoint.">Switch between additive, dominant, and overdominant modes to compare the heterozygote (AB) against the additive midpoint.</p>
     </div>
     <div class="cw-header-right">
       <span class="cw-badge" data-ko="단일 locus 모형" data-en="Single-locus modes">Single-locus modes</span>
@@ -20,14 +20,14 @@
 
   <div class="cw-controls">
     <div class="cw-tabs" id="mode-tabs" role="tablist">
-      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-mode="additive" data-ko="가법 (0 → 1 → 2)" data-en="Additive (0 → 1 → 2)">Additive (0 → 1 → 2)</button>
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-mode="additive" data-ko="가산적 (0 → 1 → 2)" data-en="Additive (0 → 1 → 2)">Additive (0 → 1 → 2)</button>
       <button type="button" class="cw-tab" role="tab" aria-selected="false" data-mode="dominant" data-ko="완전 우성 (0 → 1 → 1)" data-en="Dominant (0 → 1 → 1)">Dominant (0 → 1 → 1)</button>
       <button type="button" class="cw-tab" role="tab" aria-selected="false" data-mode="overdominant" data-ko="초우성 (0 → 1.5 → 1)" data-en="Overdominant (0 → 1.5 → 1)">Overdominant (0 → 1.5 → 1)</button>
     </div>
   </div>
 
   <div class="cw-stage">
-    <canvas id="plot" role="img" data-ko-aria="AA, AB, BB 유전형별 표현형 효과 막대그래프와 가법 기대선 비교" data-en-aria="Bar chart comparing AA, AB, and BB genotype trait values against the additive expectation line"></canvas>
+    <canvas id="plot" role="img" data-ko-aria="AA, AB, BB 유전형별 표현형 효과 막대그래프와 가산적 기대선 비교" data-en-aria="Bar chart comparing AA, AB, and BB genotype trait values against the additive expectation line"></canvas>
   </div>
 
   <div class="cw-metrics" id="metrics"></div>
@@ -141,19 +141,19 @@
     pen.beginPath(); pen.moveTo(padL, padT); pen.lineTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
 
     metricsEl.innerHTML = `
-      <div class="cw-metric"><span class="cw-metric-label">${L('가법 기대값 (AB)', 'Additive midpoint (AB)')}</span><span class="cw-metric-value is-blue">${midpoint.toFixed(2)}</span><span class="cw-metric-sub">(AA + BB) / 2</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('가산적 기대값 (AB)', 'Additive midpoint (AB)')}</span><span class="cw-metric-value is-blue">${midpoint.toFixed(2)}</span><span class="cw-metric-sub">(AA + BB) / 2</span></div>
       <div class="cw-metric"><span class="cw-metric-label">${L('실제 AB 값', 'Observed AB')}</span><span class="cw-metric-value ${mode === 'dominant' ? 'is-coral' : mode === 'overdominant' ? 'is-amber' : 'is-teal'}">${vals[1].toFixed(2)}</span><span class="cw-metric-sub">${L('이형접합체 표현형', 'Heterozygote value')}</span></div>
-      <div class="cw-metric"><span class="cw-metric-label">${L('이형접합체 편차', 'Dominance deviation')}</span><span class="cw-metric-value ${Math.abs(dev) > 0 ? 'is-coral' : 'is-teal'}">${dev > 0 ? '+' : ''}${ChaekWidget.fmt(dev, 2)}</span><span class="cw-metric-sub">${Math.abs(dev) < 0.01 ? L('직선 위 정확히 일치', 'Exactly on straight line') : L('가법 직선에서 이탈', 'Deviates from line')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('이형접합체 편차', 'Dominance deviation')}</span><span class="cw-metric-value ${Math.abs(dev) > 0 ? 'is-coral' : 'is-teal'}">${dev > 0 ? '+' : ''}${ChaekWidget.fmt(dev, 2)}</span><span class="cw-metric-sub">${Math.abs(dev) < 0.01 ? L('직선 위 정확히 일치', 'Exactly on straight line') : L('가산적 직선에서 이탈', 'Deviates from line')}</span></div>
     `
 
     if (mode === 'additive') {
       noteEl.textContent = L(
-        `가법 양식(0 → 1 → 2)에서는 B allele 사본이 늘 때마다 표현형이 일정하게 증가해 이형접합체(AB)가 두 동형접합체의 정확한 중간에 놓입니다. UK Biobank 1,060개 형질 중 약 700개에서 뚜렷한 가법 유전력이 관찰됩니다.`,
+        `가산적 양식(0 → 1 → 2)에서는 B allele 사본이 늘 때마다 표현형이 일정하게 증가해 이형접합체(AB)가 두 동형접합체의 정확한 중간에 놓입니다. UK Biobank 1,060개 형질 중 약 700개에서 뚜렷한 가산적 유전력이 관찰됩니다.`,
         `Under additive inheritance (0 → 1 → 2), each B allele adds a fixed increment so the heterozygote (AB) sits exactly at the midpoint between AA and BB. Roughly 700 of 1,060 UK Biobank traits show clear additive heritability.`
       )
     } else if (mode === 'dominant') {
       noteEl.textContent = L(
-        `완전 우성 양식(0 → 1 → 1)에서는 변이 allele 한 사본만으로 최대 효과가 나타나므로 AB가 가법 기대선(0.5)보다 +0.5 위로 벗어납니다.`,
+        `완전 우성 양식(0 → 1 → 1)에서는 변이 allele 한 사본만으로 최대 효과가 나타나므로 AB가 가산적 기대선(0.5)보다 +0.5 위로 벗어납니다.`,
         `Under complete dominance (0 → 1 → 1), a single mutant copy reaches the full shift, lifting AB by +0.5 above the additive midpoint (0.5).`
       )
     } else {

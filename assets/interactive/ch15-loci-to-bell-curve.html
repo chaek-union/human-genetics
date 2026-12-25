@@ -11,7 +11,7 @@
   <div class="cw-header">
     <div class="cw-header-text">
       <h3 class="cw-title" data-ko="이산적 멘델 비율에서 연속 종 모양 곡선으로의 수렴" data-en="From Discrete Mendelian Ratios to a Continuous Bell Curve">From Discrete Mendelian Ratios to a Continuous Bell Curve</h3>
-      <p class="cw-subtitle" data-ko="가법 locus 수를 1개에서 1,000개까지 늘려 1:2:1 분포가 정규분포로 바뀌는 과정을 확인합니다." data-en="Increase the number of additive loci from 1 to 1,000 to see a discrete 1:2:1 ratio converge to a normal bell curve.">Increase the number of additive loci from 1 to 1,000 to see a discrete 1:2:1 ratio converge to a normal bell curve.</p>
+      <p class="cw-subtitle" data-ko="가산적 locus 수를 1개에서 1,000개까지 늘려 1:2:1 분포가 정규분포로 바뀌는 과정을 확인합니다." data-en="Increase the number of additive loci from 1 to 1,000 to see a discrete 1:2:1 ratio converge to a normal bell curve.">Increase the number of additive loci from 1 to 1,000 to see a discrete 1:2:1 ratio converge to a normal bell curve.</p>
     </div>
     <div class="cw-header-right">
       <span class="cw-badge" data-ko="Binomial 모형" data-en="Binomial model">Binomial model</span>
@@ -21,7 +21,7 @@
   <div class="cw-controls">
     <label class="cw-control">
       <span class="cw-control-head">
-        <span class="cw-label" data-ko="독립 가법 locus 수" data-en="Independent additive loci">Independent additive loci</span>
+        <span class="cw-label" data-ko="독립 가산적 locus 수" data-en="Independent additive loci">Independent additive loci</span>
         <span class="cw-value" id="loci-val">1 locus (1 : 2 : 1)</span>
       </span>
       <input type="range" id="loci-slider" min="0" max="7" step="1" value="0">
@@ -36,7 +36,7 @@
   </div>
 
   <div class="cw-stage">
-    <canvas id="plot" role="img" data-ko-aria="가법 locus 수 증가에 따른 표현형 분포 변화 막대그래프 및 정규분포 곡선" data-en-aria="Phenotype distribution shifting from discrete binomial bars to a smooth normal curve as additive loci increase"></canvas>
+    <canvas id="plot" role="img" data-ko-aria="가산적 locus 수 증가에 따른 표현형 분포 변화 막대그래프 및 정규분포 곡선" data-en-aria="Phenotype distribution shifting from discrete binomial bars to a smooth normal curve as additive loci increase"></canvas>
   </div>
 
   <div class="cw-metrics" id="metrics"></div>
@@ -174,7 +174,7 @@
     pen.fillText(L('증가 allele 보유 개수', 'Count of trait-increasing alleles'), padL + pw / 2, H - 4)
 
     metricsEl.innerHTML = `
-      <div class="cw-metric"><span class="cw-metric-label">${L('가법 locus 수', 'Additive loci')}</span><span class="cw-metric-value is-teal">${nl.toLocaleString()}</span><span class="cw-metric-sub">${L('이배체 allele 2N개', '2N diploid alleles')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('가산적 locus 수', 'Additive loci')}</span><span class="cw-metric-value is-teal">${nl.toLocaleString()}</span><span class="cw-metric-sub">${L('이배체 allele 2N개', '2N diploid alleles')}</span></div>
       <div class="cw-metric"><span class="cw-metric-label">${L('유전형 표현 계급', 'Phenotypic classes')}</span><span class="cw-metric-value is-blue">${classes.toLocaleString()}</span><span class="cw-metric-sub">${nl <= 3 ? ratioStr(nl) : L('매끄러운 연속 곡선', 'Smooth bell curve')}</span></div>
       <div class="cw-metric"><span class="cw-metric-label">${L('분포 양상', 'Distribution regime')}</span><span class="cw-metric-value is-amber">${nl <= 2 ? L('이산형', 'Discrete') : nl <= 10 ? L('전이 단계', 'Transitional') : L('다유전자 연속', 'Continuous')}</span><span class="cw-metric-sub">${L('중심극한정리', 'Central limit theorem')}</span></div>
     `
@@ -196,7 +196,7 @@
       )
     } else {
       noteEl.textContent = L(
-        `${nl.toLocaleString()}개 이상의 가법 locus에 환경 변이까지 더해지면 키, BMI, 혈압처럼 매끄러운 연속 종 모양 분포가 만들어집니다.`,
+        `${nl.toLocaleString()}개 이상의 가산적 locus에 환경 변이까지 더해지면 키, BMI, 혈압처럼 매끄러운 연속 종 모양 분포가 만들어집니다.`,
         `At ${nl.toLocaleString()} or more additive loci combined with environmental variation, discrete Mendelian inheritance produces the smooth bell curves of height, BMI, and blood pressure.`
       )
     }

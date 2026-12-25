@@ -10,8 +10,8 @@
 <div class="cw-card">
   <div class="cw-header">
     <div class="cw-header-text">
-      <h3 class="cw-title" data-ko="가법 allele 대 단일 유전자 우성 mutation의 키 효과" data-en="Additive Alleles vs Single-Gene Dominant Mutations in Height">Additive Alleles vs Single-Gene Dominant Mutations in Height</h3>
-      <p class="cw-subtitle" data-ko="가법 allele 수 슬라이더와 FGFR3 또는 FBN1 우성 mutation을 전환해 연속 분포 속 미세 이동과 수십 cm 이동을 비교합니다." data-en="Compare small cumulative shifts from additive alleles against large single-gene dominant shifts from FGFR3 or FBN1.">Compare small cumulative shifts from additive alleles against large single-gene dominant shifts from FGFR3 or FBN1.</p>
+      <h3 class="cw-title" data-ko="가산적 allele 대 단일 유전자 우성 mutation의 키 효과" data-en="Additive Alleles vs Single-Gene Dominant Mutations in Height">Additive Alleles vs Single-Gene Dominant Mutations in Height</h3>
+      <p class="cw-subtitle" data-ko="가산적 allele 수 슬라이더와 FGFR3 또는 FBN1 우성 mutation을 전환해 연속 분포 속 미세 이동과 수십 cm 이동을 비교합니다." data-en="Compare small cumulative shifts from additive alleles against large single-gene dominant shifts from FGFR3 or FBN1.">Compare small cumulative shifts from additive alleles against large single-gene dominant shifts from FGFR3 or FBN1.</p>
     </div>
     <div class="cw-header-right">
       <span class="cw-badge" data-ko="성인 남성 모형" data-en="Adult male scale">Adult male scale</span>
@@ -21,7 +21,7 @@
   <div class="cw-controls">
     <label class="cw-control">
       <span class="cw-control-head">
-        <span class="cw-label" data-ko="순 가법 allele 수 (각 ±0.10 cm)" data-en="Net additive alleles (±0.10 cm each)">Net additive alleles (±0.10 cm each)</span>
+        <span class="cw-label" data-ko="순 가산적 allele 수 (각 ±0.10 cm)" data-en="Net additive alleles (±0.10 cm each)">Net additive alleles (±0.10 cm each)</span>
         <span class="cw-value" id="add-val">0</span>
       </span>
       <input type="range" id="add-slider" min="-50" max="50" step="1" value="0">
@@ -34,7 +34,7 @@
   </div>
 
   <div class="cw-stage">
-    <canvas id="plot" role="img" data-ko-aria="인간 성인 남성 키 분포에서 가법 allele과 FGFR3 및 FBN1 우성 mutation의 이동 비교" data-en-aria="Adult male height bell curve comparing additive allele shifts against FGFR3 and FBN1 dominant mutations"></canvas>
+    <canvas id="plot" role="img" data-ko-aria="인간 성인 남성 키 분포에서 가산적 allele과 FGFR3 및 FBN1 우성 mutation의 이동 비교" data-en-aria="Adult male height bell curve comparing additive allele shifts against FGFR3 and FBN1 dominant mutations"></canvas>
   </div>
 
   <div class="cw-metrics" id="metrics"></div>
@@ -174,17 +174,17 @@
       ? L('우성 (FGFR3)', 'Dominant (FGFR3)')
       : dom === 'marfan'
         ? L('우성 (FBN1)', 'Dominant (FBN1)')
-        : L('다유전자 가법', 'Polygenic additive')
+        : L('다유전자 가산적', 'Polygenic additive')
 
     metricsEl.innerHTML = `
       <div class="cw-metric"><span class="cw-metric-label">${L('예측 키', 'Modeled height')}</span><span class="cw-metric-value ${dom === 'achondroplasia' ? 'is-coral' : dom === 'marfan' ? 'is-blue' : 'is-teal'}">${heightCm.toFixed(1)} cm</span><span class="cw-metric-sub">${L('기준 평균 175.0 cm', 'Mean baseline 175.0 cm')}</span></div>
-      <div class="cw-metric"><span class="cw-metric-label">${L('가법 누적 효과', 'Additive sum')}</span><span class="cw-metric-value is-amber">${addStr}</span><span class="cw-metric-sub">${L('개별 SNP당 ±0.10 cm', '±0.10 cm per SNP')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('가산적 누적 효과', 'Additive sum')}</span><span class="cw-metric-value is-amber">${addStr}</span><span class="cw-metric-sub">${L('개별 SNP당 ±0.10 cm', '±0.10 cm per SNP')}</span></div>
       <div class="cw-metric"><span class="cw-metric-label">${L('우성 단일 유전자 이동', 'Dominant shift')}</span><span class="cw-metric-value ${domShift < 0 ? 'is-coral' : domShift > 0 ? 'is-blue' : ''}">${domStr}</span><span class="cw-metric-sub">${regimeTxt}</span></div>
     `
 
     if (dom === 'none') {
       noteEl.textContent = L(
-        `각 가법 SNP는 키를 1 cm 미만(여기서는 예시로 ±0.10 cm)만 움직입니다. 540만 명 GWAS에서 규명된 12,111개 독립 SNP처럼 수천 개 변이가 합산되어 157–183 cm 중심의 연속 종 모양 분포를 만듭니다.`,
+        `각 가산적 SNP는 키를 1 cm 미만(여기서는 예시로 ±0.10 cm)만 움직입니다. 540만 명 GWAS에서 규명된 12,111개 독립 SNP처럼 수천 개 변이가 합산되어 157–183 cm 중심의 연속 종 모양 분포를 만듭니다.`,
         `Each additive SNP nudges stature by a fraction of a centimeter (illustrated here as ±0.10 cm). Across 12,111 independent SNPs from the 5.4M-person height GWAS, thousands of tiny increments sum into the continuous bell curve.`
       )
     } else if (dom === 'achondroplasia') {

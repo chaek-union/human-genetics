@@ -40,7 +40,7 @@ Genotype은 보통 이배체 locus에서 기준 서열과 다른 allele인 alter
 - **1** = alternate allele이 하나인 이형접합(heterozygous, 예: AG)
 - **2** = alternate allele이 두 개인 동형접합(예: GG)
 
-이 부호화는 alternate allele의 각 사본이 가법적 효과를 낸다고 가정하므로 **가법 모형**(additive model) 또는 **가법 부호화**(additive encoding)라고 부릅니다. 사본 하나가 발현을 10% 높이면 사본 두 개는 20% 높입니다.
+이 부호화는 alternate allele의 각 사본이 가산적 효과를 낸다고 가정하므로 **가산적 모형**(additive model) 또는 **가산적 부호화**(additive encoding)라고 부릅니다. 사본 하나가 발현을 10% 높이면 사본 두 개는 20% 높입니다.
 
 ### 분자 표현형 행렬
 
@@ -158,7 +158,7 @@ UK Biobank 자료를 활용해 복합 형질(complex trait) 및 단백질 수준
 
 특히 주목할 점은 **이러한 POE 중 3분의 1 이상이 정반대 방향의 효과**를 보였다는 사실입니다. 모계 allele과 부계 allele이 형질을 서로 반대 방향으로 밀었습니다. 예를 들어 특정 locus에서는 모계 allele이 중성지방을 높인 반면 부계 allele은 낮추었습니다.
 
-표준 가법 모형은 이러한 효과를 놓치기 때문에 이 발견은 중요합니다. 모계와 부계 기여를 평균해 버리면 유전이 설명하는 실제 분산을 과소평가하게 됩니다.
+표준 가산적 모형은 이러한 효과를 놓치기 때문에 이 발견은 중요합니다. 모계와 부계 기여를 평균해 버리면 유전이 설명하는 실제 분산을 과소평가하게 됩니다.
 
 <iframe src="../assets/animations/parent-of-origin.html" title="부모 기원에 따라 같은 genotype에서 달라지는 단백질 수준" loading="lazy" style="display:block;width:100%;height:591px;margin:1.5em 0 1em;border:0">
 
@@ -299,7 +299,7 @@ DNA variant → RNA 발현량(eQTL) → 단백질 수준(pQTL) → 경로 활성
 
 ![다층적 variant-질환 QTL 연쇄 경로와 GWAS-QTL 인과 해석](../assets/figures/ch30_fig04_qtl_gwas_cascade.png)
 
-**그림 30-4. DNA variant에서 질병 위험까지의 다층 QTL 효과 전파와 GWAS 연관 영역의 인과적 해석.** (a) 대부분 non-coding 영역에 위치한 DNA variant의 genotype을 가법 방식(0, 1, 2)으로 부호화하는 단계에서 시작하여 mRNA eQTL(남색; *cis* ±1 Mb는 발현 분산의 5–20%, *trans*는 1% 미만 설명; 49개 인간 조직 GTEx에서 GWAS 연관의 43%가 *cis*-eQTL과 colocalization)과 전사 후 조절에 의한 효과의 선별 및 변화(호박색; 번역 효율, 단백질 반감기, 번역 후 조절 때문에 eQTL 중 40–60%만 상응하는 pQTL로 이어짐)를 거쳐 혈장 및 뇌 pQTL(청록색; 보통 분산의 1–5% 설명, 개별 효과는 최대 30배; Hofmeister et al. 2025에서 59개 복합 형질과 14,000개 이상 pQTL에 걸친 30개 초과의 전체 부모 기원 효과 중 알려진 pQTL 4개가 유의한 POE를 보임)과 이후 단계의 질병 연관성(산호색; Niu et al. 2025의 33개 형질 41개 혈장 유전자, Wingo et al. 2025의 119개 뇌 세 요소 간 연결)으로 이어지는 시스템 생물학(systems biology) 연쇄 경로입니다. (b) 이 장의 인과 해석 절을 종합한 모식도입니다. 왼쪽은 알츠하이머병 GWAS 연관 영역(예: 8번 염색체)을 조직이 일치하는 astrocyte eQTL/pQTL(예: *CLU*)과 colocalization 및 Mendelian randomization(APOE 같은 단백질 수준 변화가 질병 위험을 바꾸는지 검정)으로 통합해 원인 유전자 후보의 우선순위를 정하는 과정을 보여 줍니다. 오른쪽은 연관이 인과를 증명하지 않음을 나타내며 *FTO* locus의 비만 GWAS tag SNP가 *FTO* 자체가 아니라 에너지 대사 유전자 *IRX3*을 조절하는 원거리 인핸서를 표시하고 있음을 보여 줍니다.
+**그림 30-4. DNA variant에서 질병 위험까지의 다층 QTL 효과 전파와 GWAS 연관 영역의 인과적 해석.** (a) 대부분 non-coding 영역에 위치한 DNA variant의 genotype을 가산적 방식(0, 1, 2)으로 부호화하는 단계에서 시작하여 mRNA eQTL(남색; *cis* ±1 Mb는 발현 분산의 5–20%, *trans*는 1% 미만 설명; 49개 인간 조직 GTEx에서 GWAS 연관의 43%가 *cis*-eQTL과 colocalization)과 전사 후 조절에 의한 효과의 선별 및 변화(호박색; 번역 효율, 단백질 반감기, 번역 후 조절 때문에 eQTL 중 40–60%만 상응하는 pQTL로 이어짐)를 거쳐 혈장 및 뇌 pQTL(청록색; 보통 분산의 1–5% 설명, 개별 효과는 최대 30배; Hofmeister et al. 2025에서 59개 복합 형질과 14,000개 이상 pQTL에 걸친 30개 초과의 전체 부모 기원 효과 중 알려진 pQTL 4개가 유의한 POE를 보임)과 이후 단계의 질병 연관성(산호색; Niu et al. 2025의 33개 형질 41개 혈장 유전자, Wingo et al. 2025의 119개 뇌 세 요소 간 연결)으로 이어지는 시스템 생물학(systems biology) 연쇄 경로입니다. (b) 이 장의 인과 해석 절을 종합한 모식도입니다. 왼쪽은 알츠하이머병 GWAS 연관 영역(예: 8번 염색체)을 조직이 일치하는 astrocyte eQTL/pQTL(예: *CLU*)과 colocalization 및 Mendelian randomization(APOE 같은 단백질 수준 변화가 질병 위험을 바꾸는지 검정)으로 통합해 원인 유전자 후보의 우선순위를 정하는 과정을 보여 줍니다. 오른쪽은 연관이 인과를 증명하지 않음을 나타내며 *FTO* locus의 비만 GWAS tag SNP가 *FTO* 자체가 아니라 에너지 대사 유전자 *IRX3*을 조절하는 원거리 인핸서를 표시하고 있음을 보여 줍니다.
 
 Bulk 및 단일핵 eQTL, 세포 맥락에 따른 ieQTL, 전사 후 3′aQTL, 발달기 pQTL, 유전체 각인과 관련된 pQTL, 다양한 ancestry의 pQTL에 이르는 모든 층위를 종합해 보면 분자 QTL mapping은 정적인 "유전자 → 질병" 도식을 기전적인 "variant → 조절 → 분자 형질 → 질병" 연쇄 경로로 바꾸어 놓습니다. 개별 *cis*-QTL과 *trans*-QTL은 대체로 분산의 작은 몫을 설명하고 RNA 수준의 변화가 단백질 양의 변화로 그대로 이어지지는 않지만 colocalization과 Mendelian randomization은 통계적 GWAS 신호에서 우선 검증할 원인 유전자와 약물 표적 후보를 도출합니다(**그림30-5**).
 

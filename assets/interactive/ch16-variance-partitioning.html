@@ -11,7 +11,7 @@
   <div class="cw-header">
     <div class="cw-header-text">
       <h3 class="cw-title" data-ko="표현형 분산 분할과 유전력 (VP = VA + VD + VI + VEnv)" data-en="Partitioning Phenotypic Variance (VP = VA + VD + VI + VEnv)">Partitioning Phenotypic Variance (VP = VA + VD + VI + VEnv)</h3>
-      <p class="cw-subtitle" data-ko="가법, 우성, 상위성, 환경 분산을 조절해 좁은 의미 유전력(h²)과 넓은 의미 유전력(H²) 변화를 확인합니다." data-en="Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.">Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.</p>
+      <p class="cw-subtitle" data-ko="가산적, 우성, 상위성, 환경 분산을 조절해 좁은 의미 유전력(h²)과 넓은 의미 유전력(H²) 변화를 확인합니다." data-en="Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.">Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.</p>
     </div>
     <div class="cw-header-right">
       <span class="cw-badge" data-ko="Fisher 분산 분해" data-en="Fisher decomposition">Fisher decomposition</span>
@@ -21,7 +21,7 @@
   <div class="cw-controls">
     <label class="cw-control">
       <span class="cw-control-head">
-        <span class="cw-label" data-ko="VA (가법 유전)" data-en="VA (Additive)">VA (Additive)</span>
+        <span class="cw-label" data-ko="VA (가산적 유전)" data-en="VA (Additive)">VA (Additive)</span>
         <span class="cw-value" id="va-val">55</span>
       </span>
       <input type="range" id="va-slider" min="0" max="100" step="1" value="55">
@@ -84,7 +84,7 @@
     const H2 = (va + vd + vi) / total
     const cols = [C.primary, C.blue, C.purple, C.amber]
     const names = [
-      L('VA (가법)', 'VA (Additive)'),
+      L('VA (가산적)', 'VA (Additive)'),
       L('VD (우성)', 'VD (Dominance)'),
       L('VI (상위성)', 'VI (Epistasis)'),
       L('VEnv (환경)', 'VEnv (Environment)'),
@@ -169,17 +169,17 @@
       )
     } else if (fracs[0] > 0.6) {
       noteEl.textContent = L(
-        `가법 유전 분산이 지배적입니다(h² = ${h2.toFixed(2)}). 영양이 균일한 집단의 키처럼 개인 간 차이의 대부분이 가법 allele의 합으로 설명됩니다.`,
+        `가산적 유전 분산이 지배적입니다(h² = ${h2.toFixed(2)}). 영양이 균일한 집단의 키처럼 개인 간 차이의 대부분이 가산적 allele의 합으로 설명됩니다.`,
         `Additive genetic variance dominates (h² = ${h2.toFixed(2)}), resembling human height in well-nourished populations where Fisher's additive model captures most trait variance.`
       )
     } else if (fracs[1] > 0.15) {
       noteEl.textContent = L(
-        `우성 분산이 ${(fracs[1] * 100).toFixed(0)}%로 매우 높게 설정되어 있습니다. 실제 UK Biobank 대규모 분석에서 우성 분산은 평균적으로 가법 분산의 1% 미만이므로 현실 복합 형질에서는 이례적인 경우입니다.`,
+        `우성 분산이 ${(fracs[1] * 100).toFixed(0)}%로 매우 높게 설정되어 있습니다. 실제 UK Biobank 대규모 분석에서 우성 분산은 평균적으로 가산적 분산의 1% 미만이므로 현실 복합 형질에서는 이례적인 경우입니다.`,
         `Dominance variance is set unusually high (${(fracs[1] * 100).toFixed(0)}%). Across UK Biobank complex traits, dominance averages less than 1% of additive variance.`
       )
     } else {
       noteEl.textContent = L(
-        `가법 유전(${(fracs[0] * 100).toFixed(0)}%)과 환경(${(fracs[3] * 100).toFixed(0)}%)이 함께 작용하는 혼합 상태입니다. 좁은 의미 유전력 h² = ${h2.toFixed(2)}는 집단 내 개인 간 분산 중 ${(h2 * 100).toFixed(0)}%가 가법 유전 차이에서 비롯함을 뜻합니다.`,
+        `가산적 유전(${(fracs[0] * 100).toFixed(0)}%)과 환경(${(fracs[3] * 100).toFixed(0)}%)이 함께 작용하는 혼합 상태입니다. 좁은 의미 유전력 h² = ${h2.toFixed(2)}는 집단 내 개인 간 분산 중 ${(h2 * 100).toFixed(0)}%가 가산적 유전 차이에서 비롯함을 뜻합니다.`,
         `A mixed regime with VA = ${(fracs[0] * 100).toFixed(0)}% and VEnv = ${(fracs[3] * 100).toFixed(0)}%. Narrow-sense h² = ${h2.toFixed(2)} means ${(h2 * 100).toFixed(0)}% of population variation reflects additive genetic differences.`
       )
     }

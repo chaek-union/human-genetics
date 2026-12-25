@@ -16,7 +16,7 @@ GWAS가 어떤 형질(trait)과 연관된 수백 개, 심지어 수천 개의 �
 
 **Variant 유형**: 모든 유전적 변화가 똑같지 않습니다. 한 글자가 바뀌는 single-nucleotide variant(SNV), DNA 구간의 중복이나 deletion인 copy-number variant(CNV), 작은 insertion이나 deletion인 indel, 더 큰 규모의 structural variant가 있습니다. 각 유형은 유전자에 서로 다른 방식으로 영향을 미칩니다.
 
-**효과 크기**(effect size): 앞서 살펴본 연골무형성증을 일으키는 *FGFR3* mutation처럼 표현형에 매우 큰 영향을 미치는 variant도 있습니다. 반면 수백 개의 다른 variant와 합쳐져야 비로소 의미가 생기는 아주 작은 가법 효과(additive effect)를 내는 variant도 있습니다. 유전적 조성은 이 스펙트럼의 양 끝을 모두 포함합니다.
+**효과 크기**(effect size): 앞서 살펴본 연골무형성증을 일으키는 *FGFR3* mutation처럼 표현형에 매우 큰 영향을 미치는 variant도 있습니다. 반면 수백 개의 다른 variant와 합쳐져야 비로소 의미가 생기는 아주 작은 가산적 효과(additive effect)를 내는 variant도 있습니다. 유전적 조성은 이 스펙트럼의 양 끝을 모두 포함합니다.
 
 **Allele 빈도**(allele frequency): 전체 사람의 0.1% 미만에서 나타나는 rare variant인지, 아니면 10% 이상에서 발견되는 common variant인지에 따라 특성이 다릅니다. 질환에 큰 유해 효과를 미치는 variant는 음성 선택(negative selection)의 영향을 받아 낮은 빈도로 존재하는 경우가 많습니다. 반면 common variant는 대개 효과가 작지만 보유자가 많아 연구하기가 수월합니다.
 
@@ -172,7 +172,7 @@ Microglia를 뇌의 청소부로 생각해 보십시오. 뇌를 순찰하며 손
 
 많은 자폐인은 부모에게서 물려받은 **rare variant**(inherited rare variant), 즉 missense mutation이나 regulatory variant를 지니고 있습니다. 이러한 variant를 전달한 부모 자신에게는 자폐 특성이 나타나지 않을 수도 있습니다. 각 variant는 홀로 질환을 일으키기에는 부족하지만 위험을 조금씩 높일 수 있습니다.
 
-이를 흔히 "가법 rare variant 모형(additive rare-variant model)"이라고 부릅니다. 양쪽 부모에게서 위험 variant를 몇 개씩 물려받아 효과가 쌓이면서 역치를 넘으면 ASD가 나타납니다.
+이를 흔히 "가산적 rare variant 모형(additive rare-variant model)"이라고 부릅니다. 양쪽 부모에게서 위험 variant를 몇 개씩 물려받아 효과가 쌓이면서 역치를 넘으면 ASD가 나타납니다.
 
 ### 다유전자 위험
 

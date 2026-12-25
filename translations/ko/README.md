@@ -43,7 +43,7 @@
 
 ### 3부. 다유전자 유전학과 복합 형질
 * [들어가며](part3/introduction.md)
-* [14장. 가법 allele과 우성 allele](part3/chapter14.md)
+* [14장. 가산적 allele과 우성 allele](part3/chapter14.md)
 * [15장. 형질의 다유전자 모형](part3/chapter15.md)
 * [16장. 유전력](part3/chapter16.md)
 * [17장. 분산 분할: 실제 연구 사례를 통한 이해](part3/chapter17.md)
