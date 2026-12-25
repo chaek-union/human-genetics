@@ -64,9 +64,9 @@ CRISPR는 판도를 완전히 바꾸어 놓았습니다. 녹아웃용 시스템,
 
 핵심 원리는 단순합니다. 가이드 RNA(guide RNA, gRNA)가 Cas 단백질을 특정 DNA 서열로 안내하며 그다음 어떤 변화가 일어나는지는 어떤 버전의 Cas를 쓰느냐에 달려 있습니다(**그림26-1**).
 
-![CRISPR-Cas 염기 편집, 프라임 편집, 후성유전체 편집, CRISPRa/CRISPRi, Cas13 RNA 편집의 개요](../assets/figures/Zhang2025-GenProtBio-Figure2.jpg)
+![유전체, 후성유전체, 전사 조절 및 전사체 RNA 편집을 아우르는 다섯 가지 CRISPR-Cas 기술 모식도](../assets/figures/ch26_fig01_crispr_cas_innovations.png)
 
-**그림 26-1. CRISPR–Cas 시스템의 기술적 혁신 개요.** CRISPR 도구 모음은 단순한 DNA 절단을 넘어 비약적으로 확장되었습니다. (A) 염기 편집기(base editor)는 DNA 두 가닥 중 한 가닥만 절단하는 Cas9 nickase(nCas9)에 탈아미노효소(deaminase)를 융합해 이중 가닥 절단(double-strand break)을 만들지 않고 특정 뉴클레오타이드 염기를 직접 전환합니다. (B) 프라임 편집기(prime editor)는 nCas9과 역전사효소(reverse transcriptase, RT)를 결합해 특수 프라임 편집 가이드 RNA(prime editing guide RNA, pegRNA) 주형을 바탕으로 정밀한 insertion, deletion 또는 염기 치환(base substitution)을 수행합니다. (C) 후성유전체 편집(epigenome editing)에서는 촉매 활성이 제거된 Cas9(catalytically dead Cas9, dCas9)에 DNA 메틸전달효소(DNA methyltransferase)나 히스톤 변형 효소(histone-modifying enzyme)를 융합해 DNA 서열 자체를 바꾸지 않고 유전자 발현을 변경하며 유전자 발현 억제(CRISPRoff)와 활성화(CRISPRon)를 모두 구현합니다. (D) CRISPR 억제(CRISPR interference, CRISPRi)와 CRISPR 활성화(CRISPR activation, CRISPRa) 시스템은 dCas9에 KRAB 같은 전사 억제인자(transcriptional repressor)나 VP64 같은 전사 활성인자(transcriptional activator)를 융합해 유전자 발현을 가역적으로 제어합니다. (E) 마지막으로 RNA를 표적으로 삼는 Cas13 시스템은 RNA 서열을 직접 분해하거나 염기 편집해 영구적인 genome 변화 없이 일시적인 변형을 제공합니다. Source: Zhang, X. et al. (2025). CRISPR Technology and Its Emerging Applications. *Genomics, Proteomics & Bioinformatics*, 23(3):qzaf034 ([DOI](https://doi.org/10.1093/gpbjnl/qzaf034)). License: CC BY 4.0.
+**그림 26-1. CRISPR–Cas 시스템 기술 혁신 개관.** 고전적 Cas9 이중가닥 DNA 절단(DSB)을 넘어 확장된 다섯 가지 주요 유전자 perturbation 기법입니다. (a) 염기 편집기(base editor)는 nickase Cas9(nCas9, 연한 남색)에 탈아미노효소(deaminase, 호박색)를 융합해 이중가닥 절단 없이 좁은 편집 구간에서 표적 단일 염기 치환(C>T, A>G)을 유도합니다. (b) 프라임 편집기(prime editor)는 nCas9에 역전사효소(RT, 산호색)와 pegRNA를 결합해 이중가닥 절단 없이 모든 염기 치환, insertion, deletion을 기록합니다. (c) 후성유전체 편집기(epigenome editor)는 촉매 활성을 없앤 Cas9(dCas9, 회색)에 DNA 메틸화/탈메틸화 효소나 히스톤 변형 효소(청록색)를 연결해 유전되는 후성유전적 침묵(CRISPRoff) 또는 활성화(CRISPRon)를 일으킵니다. (d) 전사 조절 도구(CRISPRi/CRISPRa)는 dCas9에 KRAB(CRISPRi, 연한 산호색) 또는 VP64(CRISPRa, 연한 청록색) 조절 도메인을 융합해 프로모터와 인핸서를 가역적으로 제어합니다. (e) 전사체(RNA) 편집기는 RNA 유도 Cas13(연한 산호색)으로 표적 RNA를 분해하거나 dCas13에 탈아미노효소(호박색)를 융합해 DNA를 자르지 않고 일시적 RNA 염기 치환을 수행합니다. 출처: Zhang, Y. et al. (2025). CRISPR–Cas system: Revolutionary technology in biological research and medical applications. *Genomics, Proteomics & Bioinformatics*, 23(1):qzaf008 ([DOI](https://doi.org/10.1093/gpbjnl/qzaf008)) 기반으로 재작도. License: CC BY 4.0.
 
 ### CRISPR 녹아웃: DNA 절단
 
@@ -235,7 +235,11 @@ Rescue 전략에는 크게 세 가지가 있습니다.
 - **Rescue**: 야생형 *CHD8*을 다시 도입하자 정상 기능이 회복되었습니다.
 - **기전**: Perturb-seq 결과 *CHD8*이 염색질 리모델링(chromatin remodeling)과 뉴런 분화(neuronal differentiation)에 관여하는 수백 개의 유전자를 조절함이 드러났습니다.
 
-이처럼 통계적 신호에서 출발해 질환의 기전적 이해에 도달할 수 있습니다.
+이처럼 통계적 신호에서 출발해 질환의 기전적 이해에 도달할 수 있습니다(**그림26-5**).
+
+![역방향 유전학 모델 시스템 스펙트럼, 녹아웃 표현형, 세 가지 생물학적 rescue 경로](../assets/figures/ch26_fig05_reverse_genetics_models_rescue.png)
+
+**그림 26-5. 역방향 유전학의 모델 시스템 스펙트럼, 녹아웃 표현형 및 세 가지 생물학적 기능 회복(rescue) 경로.** (a) 이 장에서 제시한 세 범주 순서대로 배치한 실험 및 계산 플랫폼입니다. (1) 인간 세포 모델(배양접시의 2D 인간 유도만능줄기세포[iPSC] 유래 신경세포 및 뉴런과 3D 오가노이드), (2) 동물 모델(마우스, 제브라피시, 비인간 영장류 및 초파리 같은 고전 모델 생물), (3) 계산 예측 모델을 나란히 보여 줍니다. (b) Perturbation에서 표현형 판독까지의 과정으로 온전한 야생형 상태(중립 검정 윤곽)와 대비해 인간 iPSC 유래 뉴런의 *SCN2A* CRISPR–Cas9 녹아웃(산호색)과 마우스 뉴런의 고전적 *Scn2a* 녹아웃은 뉴런 나트륨 통로 소실에 따른 나트륨 전류와 활동전위 상실을 유발하며 인간 뉴런의 *CHD8* CRISPR–Cas9 녹아웃은 비정상 유전자 발현과 시냅스 결함을 일으킵니다. (c) 인과관계를 입증하는 세 가지 생물학적 rescue 경로로 유전자 상보(남색; *scn2a* 변이 제브라피시 배아에 야생형 *SCN2A* mRNA를 미세주입해 정상 뇌 발달을 회복시키며 인간 뉴런의 safe harbor 야생형 *CHD8* 복원과 상응), 직접 유전자 교정(호박색; 염기 편집 또는 프라임 편집으로 본래 유전체 맥락에서 환자의 C>T 단일 염기 variant를 T>C로 되돌려 직접 수복), 그리고 allele 활성화(청록색; DNA를 절단하지 않는 dCas9–CRISPRa로 haploinsufficiency 뉴런의 온전한 *SCN2A* allele을 상향 조절해 나트륨 전류를 복원)가 모두 표현형 회복을 통해 인과적 증거로 수렴합니다.
 
 ---
 

@@ -14,7 +14,11 @@ QTL은 양적 형질(quantitative trait)의 개인 간 차이와 통계적으로
 
 기본 원리를 살펴봅시다. 100명의 참여자가 있다고 가정해 봅시다. RNA-seq으로 이들의 간 조직에서 *APOE* 유전자의 발현량을 측정합니다. 어떤 사람은 *APOE* 발현이 높고 어떤 사람은 낮습니다. 이제 인근 SNP의 genotype을 판정합니다. 이때 **A** allele을 가진 사람들은 평균적으로 *APOE* 발현이 높고 **G** allele을 가진 사람들은 발현이 낮다는 사실을 발견합니다.
 
-그렇다면 그 SNP는 *APOE*의 **eQTL**입니다. 개인 간 *APOE* mRNA 수준의 차이와 연관되어 있기 때문입니다.
+그렇다면 그 SNP는 *APOE*의 **eQTL**입니다. 개인 간 *APOE* mRNA 수준의 차이와 연관되어 있기 때문입니다(**그림30-1**).
+
+![전통적 개체 수준 QTL과 오믹스 기반 분자 eQTL 및 pQTL 비교, 그리고 100명 참여자 간 조직 APOE eQTL 기본 원리](../assets/figures/ch30_fig01_qtl_classical_to_molecular_apoe.png)
+
+**그림 30-1. 전통적 개체 수준 QTL에서 분자 수준 QTL(eQTL과 pQTL)로의 확장 및 간 조직 *APOE* eQTL 기본 원리.** (a) 오믹스 측정 기술의 발전으로 전통적 가축 육종(산유량, 체중)과 인간 복합 형질(키, 혈압, 지질) 같은 거시적 개체 표현형(오른쪽, 회색)에 쓰이던 양적 형질 locus(QTL) 분석이 중간 분자 층위로 직접 확장되었습니다. 동일한 DNA variant(genotype dosage 0, 1, 2)에서 출발해 RNA-seq으로 전사산물 양을 측정하면 eQTL(남색), 질량분석으로 단백질 양을 측정하면 pQTL(청록색)을 매핑하여 개체 표현형 이전의 세포 수준 기전을 직접 연결할 수 있습니다. (b) 이 장 초반부의 간 조직 *APOE* 예시를 나타낸 기본 eQTL 분석 흐름입니다(시뮬레이션 예시, 참여자 n = 100명). 간 조직 RNA-seq으로 개인별 *APOE* mRNA 발현량을 측정하고 인근 SNP의 genotype을 판정해 AA(G 0사본, n = 28), AG(G 1사본, n = 48), GG(G 2사본, n = 24) 집단으로 나누면 A allele 보유자는 평균 *APOE* 발현량이 높고 G allele 보유자는 낮게 나타나 이 SNP가 간 *APOE*의 eQTL임을 확인할 수 있습니다.
 
 ---
 
@@ -82,7 +86,7 @@ QTL은 두 가지 유형으로 나뉩니다.
 
 </iframe>
 
-이 애니메이션은 genome 전반의 지도에서 *cis*-QTL과 *trans*-QTL이 왜 전혀 다르게 보이는지 보여 줍니다. *Cis* variant와 표적 유전자는 거의 같은 위치를 공유하므로 점이 대각선 위에 놓입니다. 반면 전사인자 유전자의 variant는 위치가 하나지만 여러 염색체의 유전자에 영향을 미치므로 점들이 수직 기둥을 이룹니다. 축과 색상은 이 장 뒤쪽의 **그림30-1b**와 일치합니다. 염색체 길이는 실제 값이며 유전자, variant, QTL 위치는 모의실험 값입니다.
+이 애니메이션은 genome 전반의 지도에서 *cis*-QTL과 *trans*-QTL이 왜 전혀 다르게 보이는지 보여 줍니다. *Cis* variant와 표적 유전자는 거의 같은 위치를 공유하므로 점이 대각선 위에 놓입니다. 반면 전사인자 유전자의 variant는 위치가 하나지만 여러 염색체의 유전자에 영향을 미치므로 점들이 수직 기둥을 이룹니다. 축과 색상은 이 장 뒤쪽의 **그림30-2b**와 일치합니다. 염색체 길이는 실제 값이며 유전자, variant, QTL 위치는 모의실험 값입니다.
 
 ### 다중 검정
 
@@ -132,11 +136,11 @@ pQTL은 여기서 한 걸음 더 나아갑니다. RNA 대신 주로 질량분석
 
 유전적 variant를 자연 실험으로 활용하는 통계 방법인 **Mendelian randomization**을 적용한 결과 이 연구는 **41개의 원인 유전자**(causal gene)를 콜레스테롤, 혈당, 염증 표지자 같은 **33개의 심대사 형질**(cardiometabolic trait)에 연결했습니다.
 
-핵심 발견은 무엇일까요? 단백질 수준의 유전적 조절은 생애 초기에 확립되어 성인기까지 이어집니다. 성인 집단에서 분석을 재현했을 때도 동일한 pQTL 효과가 관찰되었습니다. 즉 어린 시절의 대사와 면역을 형성하는 유전적 variant가 평생 건강에 계속 영향을 미칩니다(**그림30-1**).
+핵심 발견은 무엇일까요? 단백질 수준의 유전적 조절은 생애 초기에 확립되어 성인기까지 이어집니다. 성인 집단에서 분석을 재현했을 때도 동일한 pQTL 효과가 관찰되었습니다. 즉 어린 시절의 대사와 면역을 형성하는 유전적 variant가 평생 건강에 계속 영향을 미칩니다(**그림30-2**).
 
 ![소아 및 청소년 혈장 pQTL의 genome 전반 분포, cis-QTL과 trans-QTL의 구성, variant 유형](../assets/figures/Niu2025-NatGenet-Fig3.png)
 
-**그림 30-1. 소아 및 청소년에서 동정된 genome 전반의 pQTL.** (a) 모든 염색체에 걸친 primary pQTL 분포로, 각 점은 단백질 수준과의 연관을 검정한 유전적 variant이며 높을수록 연관이 강합니다. (b) 표적 단백질을 코딩하는 유전자 대비 pQTL의 위치로, 대부분의 pQTL이 해당 유전자 근처 대각선상에 모이는 것(*cis*-pQTL)을 보여 줍니다. (c) Variant consequence(variant의 위치 및 예상 기능적 영향에 따른 주석 유형)별 pQTL 분류로, 대부분이 인트론이나 유전자 간 영역의 non-coding variant이며 단백질 서열을 바꾸는 missense mutation은 3%에 불과합니다. (e) *Cis*-pQTL(유전자에서 ±1 Mb 이내의 variant)과 *trans*-pQTL(다른 염색체나 유전자에서 멀리 떨어진 variant)의 구분으로, 인접 영역에서의 *cis* 조절이 지배적임을 보여 줍니다. Source: Niu, L. et al. (2025). Plasma proteome variation and its genetic determinants in children and adolescents. *Nature Genetics*, 57(3):635–646 ([DOI](https://doi.org/10.1038/s41588-025-02089-2)). License: CC BY 4.0.
+**그림 30-2. 소아 및 청소년에서 동정된 genome 전반의 pQTL.** (a) 모든 염색체에 걸친 primary pQTL 분포로, 각 점은 단백질 수준과의 연관을 검정한 유전적 variant이며 높을수록 연관이 강합니다. (b) 표적 단백질을 코딩하는 유전자 대비 pQTL의 위치로, 대부분의 pQTL이 해당 유전자 근처 대각선상에 모이는 것(*cis*-pQTL)을 보여 줍니다. (c) Variant consequence(variant의 위치 및 예상 기능적 영향에 따른 주석 유형)별 pQTL 분류로, 대부분이 인트론이나 유전자 간 영역의 non-coding variant이며 단백질 서열을 바꾸는 missense mutation은 3%에 불과합니다. (e) *Cis*-pQTL(유전자에서 ±1 Mb 이내의 variant)과 *trans*-pQTL(다른 염색체나 유전자에서 멀리 떨어진 variant)의 구분으로, 인접 영역에서의 *cis* 조절이 지배적임을 보여 줍니다. Source: Niu, L. et al. (2025). Plasma proteome variation and its genetic determinants in children and adolescents. *Nature Genetics*, 57(3):635–646 ([DOI](https://doi.org/10.1038/s41588-025-02089-2)). License: CC BY 4.0.
 
 ---
 
@@ -184,11 +188,11 @@ UK Biobank 자료를 활용해 복합 형질(complex trait) 및 단백질 수준
 
 중요하게도 **ancestry 특이적 신호**가 발견되었습니다. 예를 들어 알코올 사용 장애와 연관된 새로운 영역이 아프리카계 ancestry 자료에서만 나타났습니다. 이는 유전적 조성이 보편적이지 않으며 일부 조절 variant가 집단 특이적임을 강조합니다.
 
-한 ancestry에서 학습한 예측 모델은 다른 ancestry에서도 대체로 잘 작동했지만 완벽하지는 않았습니다. 따라서 유전자 조절의 전체 그림을 포착하려면 다양한 ancestry를 포함한 연구가 필수적입니다(**그림30-2**).
+한 ancestry에서 학습한 예측 모델은 다른 ancestry에서도 대체로 잘 작동했지만 완벽하지는 않았습니다. 따라서 유전자 조절의 전체 그림을 포착하려면 다양한 ancestry를 포함한 연구가 필수적입니다(**그림30-3**).
 
 ![아프리카계 미국인 특이적 DDX58 뇌 pQTL과 다양한 ancestry에서 공유되는 PPIL3 뇌 pQTL을 비교하는 LocusZoom 플롯](../assets/figures/Wingo2025-NatGenet-Fig2.png)
 
-**그림 30-2. Ancestry에 따른 집단 특이적 뇌 pQTL과 공유 뇌 pQTL.** LocusZoom 플롯은 집단별 유전자 조절 양상을 보여 줍니다. (a) 9번 염색체의 *DDX58* locus에서는 아프리카계 미국인(AA) 기증자에게 특이적인 pQTL(보라색 마름모)이 나타나 AA 기증자의 DDX58 단백질 수준과 강하게 연관되지만 히스패닉이나 비히스패닉 백인(NHW) 기증자에서는 연관되지 않습니다. (b) 2번 염색체의 *PPIL3* locus에서는 세 집단 모두에서 pQTL이 공유되어 여러 ancestry에 걸친 공유 조절을 보여 줍니다. 각 점은 genome상의 위치(x축)와 연관 강도(−log₁₀ p-value, y축)에 따라 표시한 유전적 variant이며 색상은 대표 원인 variant(lead causal variant, 보라색 마름모)와의 linkage disequilibrium(r²)을 나타냅니다. Source: Wingo, A. P. et al. (2025). Multiancestry brain pQTL fine-mapping and integration with genome-wide association studies of 21 neurologic and psychiatric conditions. *Nature Genetics*, 57(9):2156–2165 ([DOI](https://doi.org/10.1038/s41588-025-02291-2)). License: CC BY 4.0.
+**그림 30-3. Ancestry에 따른 집단 특이적 뇌 pQTL과 공유 뇌 pQTL.** LocusZoom 플롯은 집단별 유전자 조절 양상을 보여 줍니다. (a) 9번 염색체의 *DDX58* locus에서는 아프리카계 미국인(AA) 기증자에게 특이적인 pQTL(보라색 마름모)이 나타나 AA 기증자의 DDX58 단백질 수준과 강하게 연관되지만 히스패닉이나 비히스패닉 백인(NHW) 기증자에서는 연관되지 않습니다. (b) 2번 염색체의 *PPIL3* locus에서는 세 집단 모두에서 pQTL이 공유되어 여러 ancestry에 걸친 공유 조절을 보여 줍니다. 각 점은 genome상의 위치(x축)와 연관 강도(−log₁₀ p-value, y축)에 따라 표시한 유전적 variant이며 색상은 대표 원인 variant(lead causal variant, 보라색 마름모)와의 linkage disequilibrium(r²)을 나타냅니다. Source: Wingo, A. P. et al. (2025). Multiancestry brain pQTL fine-mapping and integration with genome-wide association studies of 21 neurologic and psychiatric conditions. *Nature Genetics*, 57(9):2156–2165 ([DOI](https://doi.org/10.1038/s41588-025-02291-2)). License: CC BY 4.0.
 
 ---
 
@@ -291,13 +295,17 @@ DNA variant → RNA 발현량(eQTL) → 단백질 수준(pQTL) → 경로 활성
 - **공유 조절**: 같은 variant에 의해 공동 조절되는 유전자 모듈
 - **경로 수준 효과**: Variant가 개별 유전자뿐 아니라 생물학적 과정 전체에 미치는 영향
 
-예를 들어 면역 유전자의 variant는 종종 하나의 locus가 수십 개의 면역 반응 유전자에 영향을 미치는 *trans*-eQTL hotspot(빈번하게 연관 신호가 집중되는 영역)을 형성합니다. 이는 각 유전자에 독립적으로 작용하기보다 공유된 면역 경로를 조절함을 시사합니다(**그림30-3**).
+예를 들어 면역 유전자의 variant는 종종 하나의 locus가 수십 개의 면역 반응 유전자에 영향을 미치는 *trans*-eQTL hotspot(빈번하게 연관 신호가 집중되는 영역)을 형성합니다. 이는 각 유전자에 독립적으로 작용하기보다 공유된 면역 경로를 조절함을 시사합니다(**그림30-4**).
 
-![다층적 variant-질환 QTL 연쇄 경로와 GWAS-QTL 인과 해석](../assets/figures/ch30_fig03_qtl_gwas_cascade.png)
+![다층적 variant-질환 QTL 연쇄 경로와 GWAS-QTL 인과 해석](../assets/figures/ch30_fig04_qtl_gwas_cascade.png)
 
-**그림 30-3. DNA variant에서 질병 위험까지의 다층 QTL 효과 전파와 GWAS 연관 영역의 인과적 해석.** (a) 대부분 non-coding 영역에 위치한 DNA variant의 genotype을 가법 방식(0, 1, 2)으로 부호화하는 단계에서 시작하여 mRNA eQTL(남색; *cis* ±1 Mb는 발현 분산의 5–20%, *trans*는 1% 미만 설명; 49개 인간 조직 GTEx에서 GWAS 연관의 43%가 *cis*-eQTL과 colocalization)과 전사 후 조절에 의한 효과의 선별 및 변화(호박색; 번역 효율, 단백질 반감기, 번역 후 조절 때문에 eQTL 중 40–60%만 상응하는 pQTL로 이어짐)를 거쳐 혈장 및 뇌 pQTL(청록색; 보통 분산의 1–5% 설명, 개별 효과는 최대 30배; Hofmeister et al. 2025에서 59개 복합 형질과 14,000개 이상 pQTL에 걸친 30개 초과의 전체 부모 기원 효과 중 알려진 pQTL 4개가 유의한 POE를 보임)과 이후 단계의 질병 연관성(산호색; Niu et al. 2025의 33개 형질 41개 혈장 유전자, Wingo et al. 2025의 119개 뇌 세 요소 간 연결)으로 이어지는 시스템 생물학(systems biology) 연쇄 경로입니다. (b) 이 장의 인과 해석 절을 종합한 모식도입니다. 왼쪽은 알츠하이머병 GWAS 연관 영역(예: 8번 염색체)을 조직이 일치하는 astrocyte eQTL/pQTL(예: *CLU*)과 colocalization 및 Mendelian randomization(APOE 같은 단백질 수준 변화가 질병 위험을 바꾸는지 검정)으로 통합해 원인 유전자 후보의 우선순위를 정하는 과정을 보여 줍니다. 오른쪽은 연관이 인과를 증명하지 않음을 나타내며 *FTO* locus의 비만 GWAS tag SNP가 *FTO* 자체가 아니라 에너지 대사 유전자 *IRX3*을 조절하는 원거리 인핸서를 표시하고 있음을 보여 줍니다.
+**그림 30-4. DNA variant에서 질병 위험까지의 다층 QTL 효과 전파와 GWAS 연관 영역의 인과적 해석.** (a) 대부분 non-coding 영역에 위치한 DNA variant의 genotype을 가법 방식(0, 1, 2)으로 부호화하는 단계에서 시작하여 mRNA eQTL(남색; *cis* ±1 Mb는 발현 분산의 5–20%, *trans*는 1% 미만 설명; 49개 인간 조직 GTEx에서 GWAS 연관의 43%가 *cis*-eQTL과 colocalization)과 전사 후 조절에 의한 효과의 선별 및 변화(호박색; 번역 효율, 단백질 반감기, 번역 후 조절 때문에 eQTL 중 40–60%만 상응하는 pQTL로 이어짐)를 거쳐 혈장 및 뇌 pQTL(청록색; 보통 분산의 1–5% 설명, 개별 효과는 최대 30배; Hofmeister et al. 2025에서 59개 복합 형질과 14,000개 이상 pQTL에 걸친 30개 초과의 전체 부모 기원 효과 중 알려진 pQTL 4개가 유의한 POE를 보임)과 이후 단계의 질병 연관성(산호색; Niu et al. 2025의 33개 형질 41개 혈장 유전자, Wingo et al. 2025의 119개 뇌 세 요소 간 연결)으로 이어지는 시스템 생물학(systems biology) 연쇄 경로입니다. (b) 이 장의 인과 해석 절을 종합한 모식도입니다. 왼쪽은 알츠하이머병 GWAS 연관 영역(예: 8번 염색체)을 조직이 일치하는 astrocyte eQTL/pQTL(예: *CLU*)과 colocalization 및 Mendelian randomization(APOE 같은 단백질 수준 변화가 질병 위험을 바꾸는지 검정)으로 통합해 원인 유전자 후보의 우선순위를 정하는 과정을 보여 줍니다. 오른쪽은 연관이 인과를 증명하지 않음을 나타내며 *FTO* locus의 비만 GWAS tag SNP가 *FTO* 자체가 아니라 에너지 대사 유전자 *IRX3*을 조절하는 원거리 인핸서를 표시하고 있음을 보여 줍니다.
 
-Bulk 및 단일핵 eQTL, 세포 맥락에 따른 ieQTL, 전사 후 3′aQTL, 발달기 pQTL, 유전체 각인과 관련된 pQTL, 다양한 ancestry의 pQTL에 이르는 모든 층위를 종합해 보면 분자 QTL mapping은 정적인 "유전자 → 질병" 도식을 기전적인 "variant → 조절 → 분자 형질 → 질병" 연쇄 경로로 바꾸어 놓습니다. 개별 *cis*-QTL과 *trans*-QTL은 대체로 분산의 작은 몫을 설명하고 RNA 수준의 변화가 단백질 양의 변화로 그대로 이어지지는 않지만 colocalization과 Mendelian randomization은 통계적 GWAS 신호에서 우선 검증할 원인 유전자와 약물 표적 후보를 도출합니다.
+Bulk 및 단일핵 eQTL, 세포 맥락에 따른 ieQTL, 전사 후 3′aQTL, 발달기 pQTL, 유전체 각인과 관련된 pQTL, 다양한 ancestry의 pQTL에 이르는 모든 층위를 종합해 보면 분자 QTL mapping은 정적인 "유전자 → 질병" 도식을 기전적인 "variant → 조절 → 분자 형질 → 질병" 연쇄 경로로 바꾸어 놓습니다. 개별 *cis*-QTL과 *trans*-QTL은 대체로 분산의 작은 몫을 설명하고 RNA 수준의 변화가 단백질 양의 변화로 그대로 이어지지는 않지만 colocalization과 Mendelian randomization은 통계적 GWAS 신호에서 우선 검증할 원인 유전자와 약물 표적 후보를 도출합니다(**그림30-5**).
+
+![장기와 맥락 특이적 분자 QTL 지도, 인간 뇌 단일핵 QTL 해상도 및 eQTL에서 pQTL로의 물리적 분자 선별 과정](../assets/figures/ch30_fig05_tissue_celltype_molecular_qtls.png)
+
+**그림 30-5. 장기 및 맥락 특이적 분자 QTL 지도, 인간 뇌 단일핵 QTL 해상도 및 eQTL에서 pQTL로의 물리적 분자 선별 과정.** (a) 인체 장기 및 세포 맥락별 QTL 지도입니다. 뇌에서는 1,362명 다인종 기증자의 단백체 분석으로 119개 pQTL-단백질-형질 삼중 연결이 규명되었고(Wingo et al. 2025, 청록색) astrocyte *CLU* eQTL/pQTL이 알츠하이머병 GWAS 신호와 colocalization하며(산호색) 간의 *APOE* eQTL은 콜레스테롤 대사에 영향을 미칩니다(남색). 소아 및 청소년 2,147명의 혈장 단백체에서는 1,216개 단백질 중 3분의 1에서 최대 30배 효과의 발달기 pQTL이 확인되었고(*IGF1*, *CRP*, *ANGPTL3*, *APOE* 등; Niu et al. 2025, 청록색) T세포의 *IL2RA* eQTL은 사이토카인 자극 이후에만 면역 활성화에 영향을 미칩니다(남색). (b) 전전두피질(PFC) bulk 분석에서 상쇄되는 신호(회색 점선)를 주요 뇌 세포 유형으로 분리하면 2026년 단일핵 및 전사 후 QTL 세 층위가 드러납니다. 1,384명 560만(5.6 million) 세포핵의 단일핵 eQTL(sn-eQTL, astrocyte *RERE*–*AUTS2* *trans* 허브와 노화 eQTL; Zeng et al. 2026, 남색), 2,443명에서 36개 뇌 표현형과 연결된 세포 맥락 상호작용 eQTL(ieQTL, 9,306개 ieGene과 3,763개 ieLncRNA; Jia et al. 2026, 남색), 그리고 379명 200만(2 million) 세포에서 4,288개 유전자와 168개 GWAS locus를 연결한 3′ 대체 폴리아데닐화 QTL(3′aQTL, 파킨슨병에서 *SNCA* 3′ UTR isoform과 전사산물 위치를 바꾸는 변이 포함; Nan et al. 2026, 하늘색)입니다. (c) eQTL 중 40–60%만 상응하는 pQTL로 이어지는 물리적 분자 경로입니다. mRNA 양에 작용하는 유전 효과(*cis*-eQTL, 분산의 5–20%; 남색)는 리보솜 번역 효율, 단백질 반감기와 빠른 분해, 번역 후 조절 및 분비(호박색 관문)를 거치며 일치하는 pQTL(locus당 분산 1–5%, 개별 효과 최대 30배; 청록색)과 완충 및 불일치 단백질 출력(회색)으로 갈라집니다.
 
 그러나 수백만 세포핵 규모의 QTL 지도, 후성유전체 프로필(epigenomic profile), genome 전반의 Perturb-seq 스크리닝조차 가능한 모든 유전적 variant, 세포 상태, 화학적 또는 유전적 perturbation(유전자 조작, 약물 처리, 외부 자극 등으로 생물학적 상태를 변화시키는 개입)의 아주 작은 단면만 표본으로 삼을 뿐입니다. 이 책 전체에서 배운 진화적 DNA 및 단백질 서열 보존, 염색질의 조절 문법(regulatory chromatin grammar), 단일세포 전사체 지도(single-cell transcriptomic atlas), 실험적 perturbation을 살아 있는 세포를 예측하는 계산 모델 안에 하나로 통합할 수 있을까요? 31장은 그 최전선인 진화 파운데이션 모델과 AI 가상세포(AI virtual cell)를 살펴보며 이 책을 마무리합니다.
 

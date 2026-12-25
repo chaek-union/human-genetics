@@ -219,7 +219,11 @@ The animation below shows how such a false positive arises, using invented numbe
 
 ### Tracing Human History
 
-Genetic patterns reveal migration routes, admixture events, and ancient population splits. By comparing allele frequencies and genomic segments, researchers can reconstruct who migrated where and when. Population structure is a record of human history written in DNA.
+Genetic patterns reveal migration routes, admixture events, and ancient population splits. By comparing allele frequencies and genomic segments, researchers can reconstruct who migrated where and when. Population structure is a record of human history written in DNA (**Figure 21-4**).
+
+![Anatomical, cellular, and chromosomal mechanisms of human local adaptation at LCT, HBB, and EPAS1](../assets/figures/ch21_fig04_local_adaptation_organs.png)
+
+**Figure 21-4. Anatomical, cellular, and chromosomal mechanisms of human local adaptation.** Three documented regional adaptations from this chapter anchored to their physiological sites in the human body. (a) Lactase persistence (*LCT*): the regulatory variant rs4988235, located 14 kb upstream of *LCT*, maintains adult intestinal lactase expression, reaching 70–90% in Northern Europe (reflecting recent positive selection ~8,000–9,000 years ago alongside dairy farming, with independent variants evolving convergently in African pastoralists) compared with <10% in East Asia (Bersaglieri et al. 2004; Tishkoff et al. 2007). (b) Malaria resistance (*HBB* HbS balanced polymorphism): compared with HbAA homozygotes (normal biconcave erythrocytes without HbS protection) and HbSS homozygotes (sickled erythrocytes causing severe sickle-cell disease), HbAS heterozygotes gain substantial protection against severe *Plasmodium falciparum* malaria while avoiding severe sickle-cell disease, maintaining the *HBB* HbS allele at 10–20% in malaria-endemic sub-Saharan Africa while remaining nearly absent elsewhere (Piel et al. 2010; Elguero et al. 2015). (c) High-altitude oxygen adaptation (>4,000 m): one *EPAS1* (HIF-2α) variant reaches ~87% allele frequency in Tibetans versus ~9% in Han Chinese on a Tibetan *EPAS1* haplotype likely inherited from archaic Denisovans through ancient admixture (alongside selection at *EGLN1*), associated with lower hemoglobin concentrations in Tibetans that avoid the excess red blood cells (polycythemia) causing altitude sickness in lowlanders (Beall et al. 2010; Simonson et al. 2010; Yi et al. 2010; Huerta-Sánchez et al. 2014).
 
 ### Improving Medical Genetics
 

@@ -308,7 +308,11 @@ NGS의 파급력은 20년에 걸쳐 가파르게 떨어진 시퀀싱 비용 추�
 
 **정렬에 어떤 reference genome을 사용했을까요?** GRCh38에 정렬한 결과는 특히 복잡한 영역에서 T2T-CHM13이나 pangenome을 사용한 결과와 다를 수 있습니다.
 
-시퀀싱 플랫폼, read depth(인간 WGS에서는 일반적으로 평균 30× 이상이며 Q30은 염기 판정 정확도 99.9%에 해당), 시퀀싱 대상 영역의 선택 전략, reference assembly라는 네 가지 기본 요소를 이해하면 원시 시퀀싱 데이터를 해석 가능한 근거로 바꿀 수 있습니다. 순차적인 생어 반응을 대규모 병렬화로 대체한 NGS는 인간 genome 시퀀싱 비용을 약 3억 달러(USD 300 million)에서 약 USD 500–1,000 수준으로 낮추면서 상호 보완적인 기술 생태계로 분화했습니다. 일상적인 임상 및 집단 variant calling을 담당하는 고처리량 Illumina 숏리드(150–300 bp)와 더불어 반복 서열을 가로지르고 structural variant를 규명하며 native DNA의 메틸화까지 직접 읽어 내는 단일 분자 PacBio HiFi(약 15–20 kb, >99.9% 정확도)와 Oxford Nanopore(1 Mb 초과도 가능, 실시간 및 휴대형) 롱리드가 그 축을 이룹니다.
+시퀀싱 플랫폼, read depth(인간 WGS에서는 일반적으로 평균 30× 이상이며 Q30은 염기 판정 정확도 99.9%에 해당), 시퀀싱 대상 영역의 선택 전략, reference assembly라는 네 가지 기본 요소를 이해하면 원시 시퀀싱 데이터를 해석 가능한 근거로 바꿀 수 있습니다. 순차적인 생어 반응을 대규모 병렬화로 대체한 NGS는 인간 genome 시퀀싱 비용을 약 3억 달러(USD 300 million)에서 약 USD 500–1,000 수준으로 낮추면서 상호 보완적인 기술 생태계로 분화했습니다. 일상적인 임상 및 집단 variant calling을 담당하는 고처리량 Illumina 숏리드(150–300 bp)와 더불어 반복 서열을 가로지르고 structural variant를 규명하며 native DNA의 메틸화까지 직접 읽어 내는 단일 분자 PacBio HiFi(약 15–20 kb, >99.9% 정확도)와 Oxford Nanopore(1 Mb 초과도 가능, 실시간 및 휴대형) 롱리드가 그 축을 이룹니다(**그림5-10**).
+
+![Illumina, PacBio Revio, Oxford Nanopore 시퀀싱의 생물물리학적 감지 기전, 원시 신호 판독, read 길이 산출물 비교](../assets/figures/ch05_fig10_ngs_platform_mechanisms.png)
+
+**그림 5-10. 주요 차세대 시퀀싱(NGS) 플랫폼의 생물물리학적 감지 기전, 원시 신호 판독 및 read 산출물 비교.** (a) Illumina 광학 합성 시퀀싱(SBS): 평면 플로셀(flow cell) 위에서 DNA 단편을 클론 PCR 클러스터로 증폭한 뒤 형광 표지 가역 종결 뉴클레오타이드(A, C, G, T)를 한 주기마다 한 염기씩 결합시켜 광학 촬영함으로써 고처리량 150–300 bp 숏리드(정확도 ~99.9% Q30, genome당 USD 600–1,000)를 생성합니다. (b) PacBio Revio 단일 분자 실시간(SMRT) HiFi 시퀀싱: 2,500만 개(25 million)의 제로모드 도파관(ZMW)이 배열된 SMRT Cell 바닥에 고정된 단일 DNA 중합효소가 PCR 없이 원형 SMRTbell 주형을 반복 회전하며 실시간 형광 펄스를 방출해 15–20 kb HiFi 합의 롱리드(정확도 >99.9% Q30), 직접 DNA 메틸화 정보, 정가 약 USD 500 수준의 시퀀싱을 제공합니다. (c) Oxford Nanopore 전기 신호 시퀀싱: 모터 단백질이 PCR 없이 본래 이중가닥 DNA를 풀어 막에 삽입된 나노포어로 단일 가닥을 통과시키면 이온 전류의 단계적 변화(pA)가 실시간으로 해독되어 USB 크기의 MinION 같은 휴대형 장비에서도 1 Mb를 넘는 ultra-long read(정확도 ~95–99%, 지속 개선 중)를 산출합니다.
 
 시퀀싱 플랫폼을 고르고 나면 다음 전략적 결정이 기다립니다. 32억 염기쌍(3.2 billion bp) 전체를 읽을 것인지 아니면 단백질 코딩 엑손(exon)만 읽을 것인지 선택하고 원시 read를 필터링된 variant call set으로 변환하는 과정을 6장에서 살펴봅니다.
 

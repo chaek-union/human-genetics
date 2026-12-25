@@ -240,7 +240,11 @@ VCF의 확장은 특정 genome 구간의 변이 데이터를 내려받는 htsget
 
 **둘째: 새로운 이진 파일 형식**(binary file format)을 설계해 대규모 데이터셋과 다양한 질의 연산(예: 한 시료의 모든 데이터 조회, 또는 모든 시료에서 특정 구간 조회)을 지원하는 방식입니다. SAV는 VCF의 이진 형식인 BCF의 확장입니다. 이 접근법은 여러 커뮤니티 라이브러리가 지원을 구현해야 하므로 널리 채택되기까지 어려움이 따를 수 있습니다.
 
-**셋째: API 기반 해법**으로 데이터를 가져오는 프로토콜과 반환되는 데이터 형식을 규정하며 어떤 VCF 형식이든 뒷받침할 수 있습니다. VCF 명세 개선과 VCF와 상호작용하는 프로토콜 개발을 병행하는 혼합 접근법으로 향후 가장 유망한 방향으로 평가됩니다.
+**셋째: API 기반 해법**으로 데이터를 가져오는 프로토콜과 반환되는 데이터 형식을 규정하며 어떤 VCF 형식이든 뒷받침할 수 있습니다. VCF 명세 개선과 VCF와 상호작용하는 프로토콜 개발을 병행하는 혼합 접근법으로 향후 가장 유망한 방향으로 평가됩니다(**그림24-2**).
+
+![인간 코호트 시퀀싱에서 바이오뱅크 규모 희소 VCF 형식 및 GA4GH 가상 코호트까지의 확장 구조](../assets/figures/ch24_fig02_cohort_to_biobank_vcf_scaling.png)
+
+**그림 24-2. 인간 코호트 시퀀싱에서 바이오뱅크 VCF 확장 전략 및 GA4GH 가상 코호트까지의 구조.** (a) 4단계 생물학적 및 디지털 variant calling 파이프라인으로 인간 코호트(Alice, Bob, Carol 예시)의 혈액 DNA를 Illumina 100–150 bp 숏리드로 시퀀싱한 뒤 BWA 또는 Bowtie2로 GRCh38 reference genome에 정렬하여 BAM/CRAM pileup(이형접합 0/1[DP = 32, AD = 16,16, 남색], alternate 동형접합 1/1[호박색], reference 동형접합 0/0[연한 남색], coverage 결측 ./.[회색])을 얻고 variant caller(GATK, DeepVariant, FreeBayes)로 VCF를 생성합니다. 시료별 genomic VCF(gVCF; 예: GATK HaplotypeCaller 또는 BCFtools)는 variant 위치와 참조 coverage 블록(연한 청록색)을 함께 기록해 joint genotyping의 입력으로 제공됩니다. (b) 코호트 규모가 N = 3에서 N = 500,000명 이상(예: UK Biobank, gnomAD)으로 커질 때의 2차원 확장 대비입니다. 밀집 다중 시료 VCF(msVCF, 산호색)는 시료 열과 새로 관측되는 rare variant 행이 동시에 불어나 초선형으로 팽창하며 10명 보유 rare variant에서 500,000칸 중 499,990칸을 중복된 0/0(연한 남색)으로 채우는 반면(gnomAD 페타바이트 규모 내보내기 병목) 희소 접근법(청록색)은 SVCR, spVCF, Hail VDS의 참조 블록 압축과 BCF 확장 이진 희소 allele 벡터(SAV)의 보유자 중심 저장을 통해 INFO 요약(AC, AN, AF)을 정확히 유지하면서 선형으로 확장됩니다. (c) GA4GH의 세 가지 확장 접근법(VCF 명세 개선, BCF/SAV 같은 이진 파일 형식, API 기반 검색 프로토콜)이 htsget, Beacon, CRAM/SAM/BAM 표준과의 상호운용성을 유지하며 대규모 유전체 사업(유럽 1+ Million Genomes, All of Us, Australian Genomics)을 희귀질환 연구용 다기관 가상 코호트(virtual cohort)로 연결하는 구조를 보여 줍니다.
 
 ### VCF 확장의 중요성
 
