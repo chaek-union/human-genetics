@@ -185,7 +185,7 @@
       }
     }
     const intro = 1 - phase(time, START - 0.6, START)
-    for (let a = 0; a < 4; a++) text(pen, X(0) + 8, Y(a * 3 + 1) + 4, L(`조상 일배체형 ${a + 1}`, `Ancestral haplotype ${a + 1}`), intro, { size: narrow ? 11.5 : 12.5, weight: 600, color: [255, 255, 255] })
+    for (let a = 0; a < 4; a++) text(pen, X(0) + 8, Y(a * 3 + 1) + 4, L(`유전적 계통 ${a + 1} haplotype`, `Ancestral haplotype ${a + 1}`), intro, { size: narrow ? 11.5 : 12.5, weight: 600, color: [255, 255, 255] })
 
     // 블록
     const look = phase(time, LOOK, LOOK + 0.7)
@@ -218,7 +218,7 @@
         line()
         text(pen, X(s), y + 41, `SNP ${i + 1}`, v, { size: narrow ? 11.5 : 12.5, weight: 700, align: 'center' })
       })
-      text(pen, X(0), y + 60, L('조상이 같은 염색체', narrow ? 'Same ancestor' : 'Same ancestor on'), phase(time, NEAR + 1, NEAR + 1.4), { size: narrow ? 11 : 12.5, weight: 600 })
+      text(pen, X(0), y + 60, L(narrow ? '같은 계통 염색체' : '유전적 계통이 같은 염색체', narrow ? 'Same ancestor' : 'Same ancestor on'), phase(time, NEAR + 1, NEAR + 1.4), { size: narrow ? 11 : 12.5, weight: 600 })
       for (const [p, q, list, t] of [[0, 1, near, NEAR], [1, 2, far, FAR]]) {
         list.forEach((ok, r) => {
           const v = phase(time, t + r * 0.09, t + r * 0.09 + 0.25)
@@ -252,16 +252,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < START - 0.3) return L('한 집단의 염색체 열두 개에서 같은 200 kb 구간을 본다. 처음에는 네 조상의 일배체형이 온전하고, 색이 조상을 나타낸다.', 'The same 200 kb stretch on twelve chromosomes in a population. At first, four ancestral haplotypes are intact. Color shows the ancestor.')
-      if (time < FAST[0]) return L('교차가 일어나면 두 염색체가 그 자리의 한쪽을 통째로 맞바꾼다. 교차는 대부분 핫스팟에서 일어난다.', 'At each cross-over, two chromosomes swap everything on one side of the break. Most breaks fall in hotspots.')
-      if (time < LOOK) return L('여러 세대에 걸쳐 교차가 쌓인다. 염색체는 조상 조각의 모자이크가 되고, 이음매는 핫스팟에 줄지어 선다.', 'Over many generations, cross-overs pile up. Each chromosome becomes a mosaic, and the seams line up at the hotspots.')
-      if (time < NEAR - 0.6) return L('핫스팟 사이는 거의 잘리지 않았다. 함께 전해진 이 구간이 일배체형 블록이다.', 'Between hotspots the DNA has rarely been cut. These stretches, inherited together, are haplotype blocks.')
-      if (time < FAR - 0.6) return L(`같은 블록의 SNP 1과 SNP 2는 염색체 ${ROWS}개 중 ${count(DATA.near)}개에서 아직 같은 조상의 것이다. 강하게 연관되어 있다.`, `SNP 1 and SNP 2 share a block. They still come from the same ancestor on ${count(DATA.near)} of ${ROWS} chromosomes: strong linkage.`)
-      return L(`핫스팟 건너편의 SNP 3은 가까이 있어도 SNP 2와 ${ROWS}개 중 ${count(DATA.far)}개에서만 조상이 같다. 모의 데이터.`, `SNP 3 is just as close, but across a hotspot. It shares its ancestor with SNP 2 on only ${count(DATA.far)} of ${ROWS} chromosomes. Simulated data.`)
+      if (time < START - 0.3) return L('한 집단의 염색체 12개에서 같은 200 kb 구간을 살펴보겠습니다. 처음에는 4개 유전적 계통의 haplotype이 온전하게 놓여 있다고 가정해 보겠습니다. 각 색이 유전적 계통을 나타냅니다.', 'The same 200 kb stretch on twelve chromosomes in a population. At first, four ancestral haplotypes are intact. Color shows the ancestor.')
+      if (time < FAST[0]) return L('교차가 일어나면 염색체 2개가 그 자리의 한쪽을 통째로 맞바꿉니다. 교차는 대부분 핫스팟에서 일어납니다.', 'At each cross-over, two chromosomes swap everything on one side of the break. Most breaks fall in hotspots.')
+      if (time < LOOK) return L('여러 세대에 걸쳐 교차가 쌓입니다. 염색체는 서로 다른 유전적 계통 조각의 모자이크가 되고 이음매는 핫스팟에 줄지어 섭니다.', 'Over many generations, cross-overs pile up. Each chromosome becomes a mosaic, and the seams line up at the hotspots.')
+      if (time < NEAR - 0.6) return L('핫스팟 사이는 거의 잘리지 않았습니다. 함께 전해진 이 구간이 haplotype 블록입니다.', 'Between hotspots the DNA has rarely been cut. These stretches, inherited together, are haplotype blocks.')
+      if (time < FAR - 0.6) return L(`같은 블록의 SNP 1과 SNP 2는 염색체 ${ROWS}개 중 ${count(DATA.near)}개에서 아직 같은 유전적 계통에서 왔습니다. 강하게 연관되어 있습니다.`, `SNP 1 and SNP 2 share a block. They still come from the same ancestor on ${count(DATA.near)} of ${ROWS} chromosomes: strong linkage.`)
+      return L(`핫스팟 건너편의 SNP 3은 가까이 있어도 SNP 2와 ${ROWS}개 중 ${count(DATA.far)}개에서만 유전적 계통이 같습니다. 모의 데이터입니다.`, `SNP 3 is just as close, but across a hotspot. It shares its ancestor with SNP 2 on only ${count(DATA.far)} of ${ROWS} chromosomes. Simulated data.`)
     },
     alt: ({ L }) =>
       L(
-        `네 조상의 일배체형으로 시작한 염색체 열두 개가 교차를 거듭하며 조각을 맞바꾼다. 이음매가 핫스팟 세 곳에 몰려 그 사이에 일배체형 블록 네 개가 남는다. 같은 블록의 두 SNP는 ${count(DATA.near)}개 염색체에서, 핫스팟 양쪽의 두 SNP는 ${count(DATA.far)}개 염색체에서 조상이 같다.`,
+        `4개 유전적 계통의 haplotype으로 시작한 염색체 12개가 교차를 거듭하며 조각을 맞바꿉니다. 이음매가 핫스팟 3곳에 몰려 그 사이에 haplotype 블록 4개가 남습니다. 같은 블록의 두 SNP는 ${count(DATA.near)}개 염색체에서 유전적 계통이 같고 핫스팟 양쪽의 두 SNP는 ${count(DATA.far)}개 염색체에서만 같습니다.`,
         `Twelve chromosomes that start as four ancestral haplotypes trade pieces through repeated cross-overs. The seams gather at three hotspots and leave four haplotype blocks between them. Two SNPs in one block share an ancestor on ${count(DATA.near)} chromosomes, and two SNPs on opposite sides of a hotspot on ${count(DATA.far)}.`
       ),
   })

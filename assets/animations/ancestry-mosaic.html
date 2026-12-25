@@ -213,7 +213,7 @@
       })
     })
 
-    const names = [L('증조부모', 'Great-grandparents'), L('조부모', 'Grandparents'), L('부모', 'Parents'), L('네 형제자매', 'Four siblings')]
+    const names = [L('증조부모', 'Great-grandparents'), L('조부모', 'Grandparents'), L('부모', 'Parents'), L('형제자매 4명', 'Four siblings')]
     family.forEach((people, gen) => {
       const seen = (i) => (gen ? phase(time, BORN[gen][i] - 0.2, BORN[gen][i] + 0.4) : 1)
       const y = rows[gen]
@@ -290,18 +290,18 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < BORN[1][0]) return L('오래 떨어져 살던 두 집단 A와 B의 사람들이 만났다. 사람마다 같은 염색체 한 쌍을 그렸다.', 'People from two long-separated populations, A and B, have met. One pair of chromosomes is drawn for each person.')
-      if (time < BORN[2][0]) return L('A와 B 사이에서 태어난 아이는 A에서 온 copy 하나와 B에서 온 copy 하나를 가진다.', 'A child of an A parent and a B parent has one whole copy from each population.')
-      if (time < BORN[3][0]) return L('다음 세대부터 섞인다. 부모의 두 copy는 노란 자리에서 교차하고, 이어 붙은 copy 하나가 아이에게 간다.', 'Mixing starts in the next generation. A parent’s two copies cross over at the yellow marks, and one joined copy goes to the child.')
-      if (time < RESULT) return L('같은 부모라도 아이마다 교차 자리와 받는 조각이 다르다. 세대가 지날수록 조상 조각은 짧아진다.', 'The same parents pass on different pieces each time. With every generation, the ancestry segments get shorter.')
+      if (time < BORN[1][0]) return L('오래 떨어져 살던 집단 A와 B의 사람들이 만났다고 가정해 보겠습니다. 사람마다 같은 염색체 1쌍을 그렸습니다.', 'People from two long-separated populations, A and B, have met. One pair of chromosomes is drawn for each person.')
+      if (time < BORN[2][0]) return L('집단 A와 B 사이에서 태어난 아이는 A에서 온 copy 1개와 B에서 온 copy 1개를 물려받습니다.', 'A child of an A parent and a B parent has one whole copy from each population.')
+      if (time < BORN[3][0]) return L('다음 세대부터 유전적 계통이 섞입니다. 부모의 copy 2개는 노란 자리에서 교차하고 이어 붙은 copy 1개가 아이에게 전달됩니다.', 'Mixing starts in the next generation. A parent’s two copies cross over at the yellow marks, and one joined copy goes to the child.')
+      if (time < RESULT) return L('같은 부모에게서 태어나도 아이마다 교차 자리와 물려받는 조각이 다릅니다. 세대가 지날수록 유전적 계통 조각은 짧아집니다.', 'The same parents pass on different pieces each time. With every generation, the ancestry segments get shorter.')
       return L(
-        `네 형제자매의 증조부모는 똑같이 A 5명, B 3명(A ${tree}%)이지만, 이 염색체 쌍에서 A의 비율은 ${Math.min(...percent)}%에서 ${Math.max(...percent)}%까지 다르다. 조상은 비율로 나타내는 것이지 사람을 나누는 칸이 아니다. 모의 데이터.`,
+        `형제자매 4명의 증조부모는 똑같이 A 5명, B 3명(A ${tree}%)이지만 이 염색체 쌍에서 A의 비율은 ${Math.min(...percent)}%에서 ${Math.max(...percent)}%까지 다릅니다. 유전적 계통(ancestry)은 연속적인 비율로 나타내는 개념이며 사람을 나누는 고정된 칸이 아닙니다. 모의 데이터입니다.`,
         `All four siblings have the same great-grandparents, five from A and three from B (${tree}% A). Yet on this chromosome pair, their A ancestry ranges from ${Math.min(...percent)}% to ${Math.max(...percent)}%. Ancestry is a proportion, not a box. Simulated data.`
       )
     },
     alt: ({ L }) =>
       L(
-        `집단 A에서 온 다섯 명과 집단 B에서 온 세 명의 염색체가 세 세대를 거쳐 네 형제자매에게 전해진다. 교차로 섞여 저마다 다른 모자이크가 되고, A의 비율은 ${percent.join('%, ')}%이다.`,
+        `집단 A에서 온 5명과 집단 B에서 온 3명의 염색체가 3세대를 거쳐 형제자매 4명에게 전해지는 모의 데이터입니다. 교차로 섞여 각각 다른 모자이크가 되고 A의 비율은 ${percent.join('%, ')}%입니다.`,
         `Chromosomes of five great-grandparents from population A and three from population B pass through three generations to four siblings. Crossovers turn them into different mosaics with ${percent.join('%, ')}% A ancestry.`
       ),
   })

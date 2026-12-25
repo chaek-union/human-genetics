@@ -238,11 +238,11 @@
   }
 
   function caption(time, { L }) {
-    if (time < BORN[1] - 0.5) return L('할아버지에게 우성 질환이 있다. 같은 번호의 염색체 두 개를 빨간색과 파란색으로 칠했다. 어느 유전자가 원인인지는 아직 모른다.', 'The grandfather has a dominant disease. His two copies of one chromosome are painted red and blue. Nobody knows yet which gene is at fault.')
-    if (time < LINE - 0.5) return L('자녀에게 갈 때마다 두 염색체가 한 자리에서 바뀌어 이어진다. 그래서 자손은 저마다 빨간색의 다른 부분을 받는다.', 'Each time a chromosome is passed on, the two copies swap at some point. Every descendant therefore inherits a different part of the red copy.')
-    if (time < CHECK - 0.3) return L('병이 있는 사람의 염색체를 하나씩 나란히 놓는다. 사람이 늘 때마다 모두가 빨간색인 구간(노란 띠)이 좁아진다.', 'Line up the chromosomes of the affected relatives. With each new person, the stretch that is red in all of them (yellow band) gets shorter.')
-    if (time < 25.2) return L('병이 없는 친척도 빨간색 조각을 지녔지만 이 구간은 받지 않았다. 병과 늘 함께 전해진 곳은 여기뿐이다.', 'Unaffected relatives carry red pieces too, but never this stretch. It is the only place that always travels with the disease.')
-    return L('원인 유전자는 이 구간에 있을 가능성이 크다. 한 가족의 재조합 횟수에는 끝이 있어서 연관 분석은 유전자 하나가 아니라 구간을 알려 준다.', 'The disease gene probably lies in here. One family offers only so many crossovers, so linkage analysis points to a region, not to a single gene.')
+    if (time < BORN[1] - 0.5) return L('할아버지에게 우성 질환이 있다고 가정해 보겠습니다. 같은 번호의 염색체 2개를 빨간색과 파란색으로 표시했습니다. 어느 유전자가 원인인지는 아직 모릅니다.', 'The grandfather has a dominant disease. His two copies of one chromosome are painted red and blue. Nobody knows yet which gene is at fault.')
+    if (time < LINE - 0.5) return L('자녀에게 전해질 때마다 염색체 2개가 한 자리에서 교차해 이어집니다. 그래서 자손은 각각 빨간색 염색체의 서로 다른 부분을 물려받습니다.', 'Each time a chromosome is passed on, the two copies swap at some point. Every descendant therefore inherits a different part of the red copy.')
+    if (time < CHECK - 0.3) return L('질환이 있는 사람의 염색체를 1명씩 나란히 놓습니다. 사람이 늘 때마다 모두가 빨간색을 공유하는 구간(노란 띠)이 좁아집니다.', 'Line up the chromosomes of the affected relatives. With each new person, the stretch that is red in all of them (yellow band) gets shorter.')
+    if (time < 25.2) return L('질환이 없는 친척도 빨간색 조각을 지녔지만 이 구간은 물려받지 않았습니다. 질환과 늘 함께 전해진 곳은 여기뿐입니다.', 'Unaffected relatives carry red pieces too, but never this stretch. It is the only place that always travels with the disease.')
+    return L('원인 유전자는 이 구간에 있을 가능성이 큽니다. 한 가족의 재조합 횟수에는 한계가 있어 연관 분석은 단일 유전자가 아니라 후보 구간을 알려 줍니다.', 'The disease gene probably lies in here. One family offers only so many crossovers, so linkage analysis points to a region, not to a single gene.')
   }
 
   conceptAnimation({
@@ -251,7 +251,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L(`세 세대 가족의 염색체. 병이 있는 일곱 명이 할아버지의 염색체 가운데 ${Math.round((LAST[1] - LAST[0]) * 100)}% 구간을 함께 지녔고, 병이 없는 친척 세 명은 그 구간을 지니지 않았다. 예시 가족이다.`, `Chromosomes in a three-generation family. All seven affected members share one stretch, ${Math.round((LAST[1] - LAST[0]) * 100)}% of the grandfather's chromosome, and the three unaffected descendants lack it. Example family.`),
+    alt: ({ L }) => L(`3세대 가족의 염색체 비교입니다. 질환이 있는 7명이 할아버지의 염색체 가운데 ${Math.round((LAST[1] - LAST[0]) * 100)}% 구간을 함께 지녔고 질환이 없는 친척 3명은 그 구간을 지니지 않았습니다. 설명을 위한 예시 가족입니다.`, `Chromosomes in a three-generation family. All seven affected members share one stretch, ${Math.round((LAST[1] - LAST[0]) * 100)}% of the grandfather's chromosome, and the three unaffected descendants lack it. Example family.`),
   })
 })()
 </script>

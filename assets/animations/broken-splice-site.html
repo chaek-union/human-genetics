@@ -47,7 +47,7 @@
     { from: 0, bind: 1.8, loop: 3.2, cuts: [[DON1, ACC1], [DON2, ACC2]], name: ['정상', 'Normal'] },
     { from: 8.4, bind: 12.2, loop: 13.2, cuts: [[DON1, ACC2]], bad: true, name: ['엑손 2가 빠짐', 'Exon 2 skipped'] },
     { from: 18, bind: 18.7, loop: 19.7, cuts: [[DON1, ACC1]], bad: true, name: ['인트론 2가 남음', 'Intron 2 retained'] },
-    { from: 24.4, bind: 25.3, loop: 26.3, cuts: [[DON1, ACC1], [CRYPTIC, ACC2]], bad: true, cryptic: true, name: ['숨은 자리를 씀', 'Cryptic site used'] },
+    { from: 24.4, bind: 25.3, loop: 26.3, cuts: [[DON1, ACC1], [CRYPTIC, ACC2]], bad: true, cryptic: true, name: ['숨은 자리 사용', 'Cryptic site used'] },
   ]
   for (const a of ACTS) {
     a.join = a.loop + 1.7 // 엑손이 이어지는 때
@@ -312,13 +312,13 @@
 
   function caption(time, { L }) {
     const [ok, skip, keep, cryptic] = ACTS
-    if (time < ok.loop) return L('방금 전사된 RNA다. 인트론은 공여 자리 GU로 시작해 수용 자리 AG로 끝난다(DNA에서는 GT와 AG).', 'A freshly transcribed RNA. Each intron starts at a donor site, GU, and ends at an acceptor site, AG (GT and AG in the DNA).')
-    if (time < skip.from) return L('인트론의 첫머리가 잘려 끝 가까이의 A에 붙고 고리가 된다. 양쪽 엑손이 이어지면 고리는 떨어져 나간다.', 'The start of each intron is cut and joins an A near its end, forming a loop. The exons are then joined and the loop is released.')
-    if (time < skip.bind) return L('DNA에서 염기 하나가 바뀌어 인트론 2가 GU 대신 AU로 시작한다. 이 자리는 더 이상 공여 자리로 쓰이지 않는다.', 'One base changes in the DNA, and intron 2 now starts with AU instead of GU. This site no longer works as a donor.')
-    if (time < keep.from) return L('엑손 1 뒤의 공여 자리가 엑손 3 앞의 수용 자리와 이어지기도 한다. 그러면 엑손 2가 인트론과 함께 빠져나간다.', 'Splicing may go from the donor after exon 1 straight to the acceptor before exon 3. Exon 2 then leaves with the introns.')
-    if (time < cryptic.from) return L('인트론 1만 빠지고 인트론 2가 그대로 남기도 한다.', 'Or only intron 1 is removed, and intron 2 stays in the mRNA.')
-    if (time < cryptic.end) return L('평소에는 쓰이지 않던 인트론 속의 다른 GU에서 잘리기도 한다. 그 앞쪽 인트론 조각은 mRNA에 남는다.', 'Or splicing uses a cryptic site, another GU inside the intron that is normally ignored. The intron sequence before it stays in the mRNA.')
-    return L('염기 하나가 바뀌었을 뿐인데 mRNA에서 엑손 하나가 사라지거나 인트론이 끼어든다. 대개 단백질은 기능을 잃는다.', 'One changed base removes a whole exon from the mRNA or adds intron sequence to it. The protein usually loses its function.')
+    if (time < ok.loop) return L('방금 전사된 pre-mRNA가 있다고 가정해 보겠습니다. 인트론은 공여 자리 GU로 시작해 수용 자리 AG로 끝납니다(DNA에서는 GT와 AG).', 'A freshly transcribed RNA. Each intron starts at a donor site, GU, and ends at an acceptor site, AG (GT and AG in the DNA).')
+    if (time < skip.from) return L('인트론의 첫머리가 잘려 끝 가까이의 A에 붙으면서 고리를 이룹니다. 양쪽 엑손이 이어지면 고리는 떨어져 나갑니다.', 'The start of each intron is cut and joins an A near its end, forming a loop. The exons are then joined and the loop is released.')
+    if (time < skip.bind) return L('DNA에서 염기 1개가 바뀌어 인트론 2가 GU 대신 AU로 시작한다고 해 봅시다. 이 자리는 이제 공여 자리로 쓰이지 않습니다.', 'One base changes in the DNA, and intron 2 now starts with AU instead of GU. This site no longer works as a donor.')
+    if (time < keep.from) return L('엑손 1 뒤의 공여 자리가 엑손 3 앞의 수용 자리와 바로 이어지기도 합니다. 그러면 엑손 2가 인트론과 함께 빠져나갑니다.', 'Splicing may go from the donor after exon 1 straight to the acceptor before exon 3. Exon 2 then leaves with the introns.')
+    if (time < cryptic.from) return L('인트론 1만 제거되고 인트론 2가 그대로 남기도 합니다.', 'Or only intron 1 is removed, and intron 2 stays in the mRNA.')
+    if (time < cryptic.end) return L('평소에는 쓰이지 않던 인트론 속의 다른 GU에서 잘리기도 합니다. 이때 그 앞쪽 인트론 조각은 mRNA에 남습니다.', 'Or splicing uses a cryptic site, another GU inside the intron that is normally ignored. The intron sequence before it stays in the mRNA.')
+    return L('염기 1개가 바뀌었을 뿐인데 mRNA에서 엑손 1개가 통째로 빠지거나 인트론이 끼어듭니다. 대개 단백질은 기능을 잃습니다.', 'One changed base removes a whole exon from the mRNA or adds intron sequence to it. The protein usually loses its function.')
   }
 
   conceptAnimation({
@@ -327,7 +327,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('인트론 2의 첫머리 GT가 AT로 바뀌면 정상 mRNA 대신 엑손 2가 빠지거나, 인트론 2가 남거나, 숨은 스플라이스 자리가 쓰여 인트론 일부가 남은 mRNA가 생긴다.', 'When the GT at the start of intron 2 becomes AT, the mRNA may lose exon 2, keep intron 2, or keep part of intron 2 because a cryptic splice site is used.'),
+    alt: ({ L }) => L('인트론 2의 첫머리 GT가 AT로 바뀌면 정상 mRNA 대신 엑손 2가 빠지거나 인트론 2가 남거나 숨은 스플라이스 자리가 쓰여 인트론 일부가 남은 mRNA가 만들어집니다.', 'When the GT at the start of intron 2 becomes AT, the mRNA may lose exon 2, keep intron 2, or keep part of intron 2 because a cryptic splice site is used.'),
   })
 })()
 </script>

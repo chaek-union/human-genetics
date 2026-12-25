@@ -248,7 +248,7 @@
       const sx = (v) => X(v.g) + (v.g === 1 ? (v.p ? shift : -shift) * u : 0)
       paper(pen, x0, y0, P.pw, P.ph, on)
       text(pen, n ? L('중성지방', 'Triglycerides') : L('IGF2 단백질', 'IGF2 protein'), x0, y0 - 30, { size: 13, weight: 700, a: on })
-      text(pen, n ? L('두 copy의 효과가 반대', 'opposite effects') : L('아버지의 copy만 발현', "only father's copy is active"), x0, y0 - 13, { size: 11, a: on })
+      text(pen, n ? L('Copy 2개의 효과가 반대', 'opposite effects') : L('아버지의 copy만 발현', "only father's copy is active"), x0, y0 - 13, { size: 11, a: on })
       for (let g = 0; g < 3; g++) text(pen, String(g), X(g), y0 + P.ph + 13, { size: 13, weight: 700, a: on, align: 'center' })
       text(pen, L('G의 수', 'Copies of G'), x0 + P.pw / 2, y0 + P.ph + 30, { size: 12, weight: 600, a: on, align: 'center' })
 
@@ -310,16 +310,16 @@
       dot(pen, lx + w + 30, ly, 4, rgba(DAD, sa))
       text(pen, L('아버지의 G', 'G from father'), lx + w + 38, ly + 0.5, { size: 12, weight: 600, color: DAD, a: sa })
     }
-    text(pen, L('점 하나가 한 사람, 모의 데이터', 'one dot = one person, simulated data'), P.W - 8, P.narrow ? P.H - 10 : P.H - 11, { size: 11, a: 0.75 * phase(time, T.dots[0], T.dots[0] + 0.5), align: 'right' })
+    text(pen, L('점 1개 = 1명, 모의 데이터', 'one dot = one person, simulated data'), P.W - 8, P.narrow ? P.H - 10 : P.H - 11, { size: 11, a: 0.75 * phase(time, T.dots[0], T.dots[0] + 0.5), align: 'right' })
   }
 
   function caption(time, { L }) {
-    if (time < T.kid[1]) return L('IGF2는 각인된 유전자다. 어머니에게서 받은 copy는 꺼져 있고 아버지에게서 받은 copy만 쓰인다. 이 아이의 G는 아버지에게서 왔다.', "IGF2 is imprinted: the copy from the mother is silent and only the father's copy is used. This child's G came from the father.")
-    if (time < T.dots[0]) return L('이 아이도 유전형은 AG지만 G를 어머니에게서 받았다. G가 꺼진 copy에 있으므로 단백질의 양이 다르다.', 'This child is also AG, but the G came from the mother. It sits on the silent copy, so the protein level differs.')
-    if (time < T.split) return L('여러 사람을 재고 G의 수에 직선을 맞춘다. AG인 사람들은 위아래로 넓게 퍼져 있는데 직선은 그 가운데를 지난다. (모의 데이터)', 'Measure many people and fit a line to the number of G copies. People with AG spread widely, and the line runs through their middle. (Simulated data)')
-    if (time < T.second - 0.8) return L('AG를 G를 준 부모에 따라 나누면 두 무리가 갈라진다. 발현 차이 가운데 유전으로 설명되는 몫도 커진다.', 'Split the AG group by the parent who passed on G, and two groups appear. Genetics now explains more of the variation.')
-    if (time < T.split2) return L('어머니의 G는 값을 올리고 아버지의 G는 값을 내리는 자리도 있다. 두 효과가 상쇄되어 직선이 평평해지므로 보통의 검정은 이 자리를 놓친다.', "At some loci, a G from the mother raises the trait and a G from the father lowers it. The effects cancel, the line is flat, and a standard test misses the locus.")
-    return L('부모를 나누면 숨어 있던 반대 방향의 효과가 드러난다. 같은 유전형이라도 누구에게서 받았는지에 따라 결과가 다르다. (모의 데이터)', 'Splitting by parent reveals the hidden, opposite effects. The same genotype can act differently depending on who passed it on. (Simulated data)')
+    if (time < T.kid[1]) return L('IGF2는 각인된 유전자입니다. 어머니에게서 받은 copy는 꺼져 있고 아버지에게서 받은 copy만 쓰입니다. 이 아이는 G를 아버지에게서 받았다고 가정해 보겠습니다.', "IGF2 is imprinted: the copy from the mother is silent and only the father's copy is used. This child's G came from the father.")
+    if (time < T.dots[0]) return L('다른 아이도 유전형은 AG지만 G를 어머니에게서 받았습니다. G가 꺼진 copy에 있으므로 단백질의 양이 다릅니다.', 'This child is also AG, but the G came from the mother. It sits on the silent copy, so the protein level differs.')
+    if (time < T.split) return L('여러 사람을 재고 G의 수에 직선을 맞춥니다. AG인 사람들은 위아래로 넓게 퍼져 있는데 직선은 그 가운데를 지납니다. 모의 데이터입니다.', 'Measure many people and fit a line to the number of G copies. People with AG spread widely, and the line runs through their middle. (Simulated data)')
+    if (time < T.second - 0.8) return L('AG를 G를 준 부모에 따라 나누면 2개 무리로 갈라집니다. 발현 차이 가운데 유전으로 설명되는 몫도 커집니다.', 'Split the AG group by the parent who passed on G, and two groups appear. Genetics now explains more of the variation.')
+    if (time < T.split2) return L('어머니의 G는 값을 올리고 아버지의 G는 값을 내리는 자리도 있습니다. 2개 효과가 상쇄되어 직선이 평평해지므로 보통의 검정은 이 자리를 놓칩니다.', "At some loci, a G from the mother raises the trait and a G from the father lowers it. The effects cancel, the line is flat, and a standard test misses the locus.")
+    return L('부모를 나누면 숨어 있던 반대 방향의 효과가 드러납니다. 같은 유전형이라도 누구에게서 받았는지에 따라 결과가 다릅니다. 모의 데이터입니다.', 'Splitting by parent reveals the hidden, opposite effects. The same genotype can act differently depending on who passed it on. (Simulated data)')
   }
 
   conceptAnimation({
@@ -328,7 +328,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('유전형이 AG로 같은 두 아이 가운데 G를 아버지에게서 받은 아이만 IGF2 단백질이 많다. 많은 사람의 자료에서 AG를 G를 준 부모에 따라 나누면 두 무리가 갈라지고, 효과가 반대인 자리에서는 평평하던 직선 뒤에 숨은 차이가 드러난다.', 'Two children share genotype AG, but only the one whose G came from the father has more IGF2 protein. In many people, splitting AG by the parent who passed on G separates two groups, including at a locus where opposite effects had left the line flat.'),
+    alt: ({ L }) => L('유전형이 AG로 같은 아이 2명 가운데 G를 아버지에게서 받은 아이만 IGF2 단백질이 많습니다. 많은 사람의 자료에서 AG를 G를 준 부모에 따라 나누면 2개 무리로 갈라지고 효과가 반대인 자리에서는 평평하던 직선 뒤에 숨은 차이가 드러납니다.', 'Two children share genotype AG, but only the one whose G came from the father has more IGF2 protein. In many people, splitting AG by the parent who passed on G separates two groups, including at a locus where opposite effects had left the line flat.'),
   })
 })()
 </script>

@@ -329,7 +329,7 @@
       pen.restore()
     })
     text(pen, X(first[3]) + (narrow ? 22 : 62), y + (narrow ? 62 : 68), 'Tn5', span(T.come + 0.4, T.cut[2]), { ...small, color: dark(TN5) })
-    text(pen, X(first[3]) + (narrow ? -10 : 18), y + r + 22, L('드러난 DNA만 자른다', narrow ? 'cuts exposed DNA only' : 'only exposed DNA is cut'), span(T.cut[2] + 0.2, T.drop + 0.5), { ...small, align: narrow ? 'center' : 'left', halo: true })
+    text(pen, X(first[3]) + (narrow ? -10 : 18), y + r + 22, L('드러난 DNA만 절단', narrow ? 'cuts exposed DNA only' : 'only exposed DNA is cut'), span(T.cut[2] + 0.2, T.drop + 0.5), { ...small, align: narrow ? 'center' : 'left', halo: true })
 
     // 위치로 놓기
     const seat = phase(time, T.many[0] - 0.9, T.many[0] - 0.2)
@@ -396,9 +396,9 @@
     if (name > 0) {
       const top = axis - (narrow ? 146 : 142)
       const at = narrow ? [66, 222, 432] : [80, 215, 410]
-      const word = [L('뉴클레오솜 없음', narrow ? 'none' : 'no nucleosome'), L('하나', narrow ? 'one' : 'one nucleosome'), L('둘', narrow ? 'two' : 'two nucleosomes')]
+      const word = [L('뉴클레오솜 없음', narrow ? 'none' : 'no nucleosome'), L('1개', narrow ? 'one' : 'one nucleosome'), L('2개', narrow ? 'two' : 'two nucleosomes')]
       if (narrow && view.lang === 'ko') word[0] = '없음'
-      text(pen, LX(0) - (narrow ? 4 : 0), top - (narrow ? 26 : 24), L('두 절단 사이의 뉴클레오솜', 'Nucleosomes between the two cuts'), name, { ...small, weight: 700 })
+      text(pen, LX(0) - (narrow ? 4 : 0), top - (narrow ? 26 : 24), L('절단 2곳 사이의 뉴클레오솜', 'Nucleosomes between the two cuts'), name, { ...small, weight: 700 })
       at.forEach((len, i) => {
         const half = narrow ? [15, 24, 38][i] : [18, 32, 52][i]
         const x = LX(len)
@@ -422,16 +422,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < T.come) return L('DNA는 대부분 뉴클레오솜에 감겨 있고, 뉴클레오솜 하나가 빠진 자리에서는 DNA가 드러난다.', 'Most DNA is wrapped around nucleosomes. Where one is missing, the DNA is exposed.')
-      if (time < T.drop - 0.1) return L('Tn5는 드러난 DNA를 자르고 잘린 끝에 어댑터(주황)를 붙인다. 뉴클레오솜에 감긴 DNA는 자르지 못한다.', 'Tn5 cuts exposed DNA and attaches adapters (orange) to the ends. It cannot cut the DNA wrapped around a nucleosome.')
-      if (time < T.many[0] - 0.4) return L('그래서 조각의 길이는 두 절단 사이에 무엇이 있었는지에 달려 있다. 뉴클레오솜이 없으면 짧고, 하나나 둘이 있으면 그만큼 길다.', 'So the length of a fragment depends on what lay between its two cuts. With no nucleosome it is short, and each nucleosome adds to it.')
-      if (time < T.sort[0] - 0.2) return L('많은 세포의 조각을 유전체의 제자리에 놓으면 열린 자리가 봉우리가 된다. 짧은 조각(청록)은 한가운데에 모인다.', 'Placed on the genome, fragments from many cells form a peak where the DNA is open. The short ones (teal) gather at its center.')
-      if (time < T.name) return L('같은 조각을 이번에는 길이에 따라 다시 놓는다.', 'Now the same fragments are arranged by length instead.')
-      return L('위치는 염색질이 열린 자리를, 길이는 그 둘레에 뉴클레오솜이 놓인 모습을 알려 준다. 모의 데이터.', 'Position shows where chromatin is open, and length shows how nucleosomes sit around it. Simulated data.')
+      if (time < T.come) return L('DNA는 대부분 뉴클레오솜에 감겨 있고 뉴클레오솜 1개가 빠진 자리에서는 DNA가 드러납니다.', 'Most DNA is wrapped around nucleosomes. Where one is missing, the DNA is exposed.')
+      if (time < T.drop - 0.1) return L('Tn5는 드러난 DNA를 자르고 잘린 끝에 어댑터(주황)를 붙입니다. 뉴클레오솜에 감긴 DNA는 자르지 못합니다.', 'Tn5 cuts exposed DNA and attaches adapters (orange) to the ends. It cannot cut the DNA wrapped around a nucleosome.')
+      if (time < T.many[0] - 0.4) return L('그래서 조각의 길이는 양쪽 절단 사이에 무엇이 있었는지에 달려 있습니다. 뉴클레오솜이 없으면 짧고 1개나 2개가 있으면 그만큼 깁니다.', 'So the length of a fragment depends on what lay between its two cuts. With no nucleosome it is short, and each nucleosome adds to it.')
+      if (time < T.sort[0] - 0.2) return L('많은 세포의 조각을 유전체의 제자리에 놓으면 열린 자리가 봉우리가 됩니다. 짧은 조각(청록)은 한가운데에 모입니다.', 'Placed on the genome, fragments from many cells form a peak where the DNA is open. The short ones (teal) gather at its center.')
+      if (time < T.name) return L('같은 조각을 이번에는 길이에 따라 다시 놓습니다.', 'Now the same fragments are arranged by length instead.')
+      return L('위치는 염색질이 열린 자리를 알려 주고 길이는 그 둘레에 뉴클레오솜이 놓인 모습을 보여 줍니다. 모의 데이터입니다.', 'Position shows where chromatin is open, and length shows how nucleosomes sit around it. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        'Tn5가 드러난 DNA를 잘라 나온 조각이 유전체에서 열린 자리에 봉우리를 만든다. 같은 조각을 길이로 놓으면 뉴클레오솜이 없는 짧은 조각, 하나가 낀 약 200염기 조각, 둘이 낀 약 400염기 조각으로 무리가 갈린다.',
+        'Tn5가 드러난 DNA를 잘라 나온 조각이 유전체에서 열린 자리에 봉우리를 만듭니다. 같은 조각을 길이로 놓으면 뉴클레오솜이 없는 짧은 조각, 1개가 낀 약 200염기 조각, 2개가 낀 약 400염기 조각으로 무리가 갈립니다.',
         'Fragments cut by Tn5 from exposed DNA form a peak where the chromatin is open. Arranged by length, the same fragments separate into short ones with no nucleosome, ones of about 200 bp with one nucleosome, and ones of about 400 bp with two.'
       ),
   })

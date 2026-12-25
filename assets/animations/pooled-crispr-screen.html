@@ -218,7 +218,7 @@
 
     const live = CELLS.filter((c) => c.bornAt <= time && (c.dieAt === null || time < c.dieAt + 0.9)).length
     const hy = P.narrow ? 20 : 34
-    text(pen, cx, hy, L(`배양 접시 — ${day}일째 (세포 ${live}개)`, `Culture dish — Day ${day} (${live} cells)`), { size: P.narrow ? 12.5 : 13.5, weight: 700, align: 'center' })
+    text(pen, cx, hy, L(`배양 접시: ${day}일째 (세포 ${live}개)`, `Culture dish — Day ${day} (${live} cells)`), { size: P.narrow ? 12.5 : 13.5, weight: 700, align: 'center' })
 
     const infect = phase(time, T.infect, T.infect + 1.8)
     for (const c of CELLS) {
@@ -382,12 +382,12 @@
   }
 
   function caption(time, { L }) {
-    if (time < T.day0) return L('배양 접시 하나의 세포 16개에 가이드 RNA 네 종류(A, B, C, D)를 하나씩 넣는다. 각 세포는 유전자 하나만 잃는다.', 'Sixteen cells in one dish each receive a single guide RNA (A, B, C, or D), so each cell knocks out one gene.')
-    if (time < T.w1) return L('0일째에 일부를 시퀀싱하면 네 가이드의 비율이 25%씩 같다. 이것이 출발 기준선이다.', 'Sequencing at Day 0 confirms that all four guides start at an equal 25% share—the baseline.')
-    if (time < T.w2) return L('세포가 자라기 시작한다. 필수 유전자를 끈 A 세포는 죽어 사라지고, B와 C는 보통 속도로, D는 더 빠르게 분열한다.', 'As the pool grows, cells carrying guide A (an essential gene) die off, B and C divide normally, and D divides faster.')
-    if (time < T.day14) return L('14일째에는 32개 세포가 남는다. 유전자별로 접시를 나누지 않아도 생존 차이가 세포 수의 차이로 쌓인다.', 'By Day 14, 32 cells remain. Even in one shared dish, fitness differences accumulate into different cell counts.')
-    if (time < T.judge) return L('살아남은 세포에서 가이드 RNA 바코드를 한꺼번에 시퀀싱해 센다. 세포 수가 그대로 가이드 비율이 된다.', 'Sequencing the surviving guide barcodes turns cell survival directly into guide proportions.')
-    return L('A는 25%에서 3%로 줄어(log2FC −3.0) 필수 유전자로, D는 47%로 늘어(+0.9) 증식 억제 유전자로 드러난다. 모의 데이터.', 'Guide A drops from 25% to 3% (log2FC −3.0, essential gene) while D climbs to 47% (+0.9, growth brake). Simulated data.')
+    if (time < T.day0) return L('배양 접시 1개의 세포 16개에 가이드 RNA 4종류(A, B, C, D)를 1개씩 넣는다고 가정해 보겠습니다. 각 세포는 유전자 1개만 잃습니다.', 'Sixteen cells in one dish each receive a single guide RNA (A, B, C, or D), so each cell knocks out one gene.')
+    if (time < T.w1) return L('0일째에 일부를 시퀀싱하면 4개 가이드의 비율이 25%씩 같습니다. 이것이 출발 기준선입니다.', 'Sequencing at Day 0 confirms that all four guides start at an equal 25% share—the baseline.')
+    if (time < T.w2) return L('세포가 자라기 시작합니다. 필수 유전자를 끈 A 세포는 죽어 사라지고 B와 C는 보통 속도로, D는 더 빠르게 분열합니다.', 'As the pool grows, cells carrying guide A (an essential gene) die off, B and C divide normally, and D divides faster.')
+    if (time < T.day14) return L('14일째에는 32개 세포가 남습니다. 유전자별로 접시를 나누지 않아도 생존 차이가 세포 수의 차이로 쌓입니다.', 'By Day 14, 32 cells remain. Even in one shared dish, fitness differences accumulate into different cell counts.')
+    if (time < T.judge) return L('살아남은 세포에서 가이드 RNA 바코드를 한꺼번에 시퀀싱해 셉니다. 세포 수가 그대로 가이드 비율이 됩니다.', 'Sequencing the surviving guide barcodes turns cell survival directly into guide proportions.')
+    return L('A는 25%에서 3%로 줄어(log2FC −3.0) 필수 유전자로, D는 47%로 늘어(+0.9) 증식 억제 유전자로 드러납니다. 모의 데이터입니다.', 'Guide A drops from 25% to 3% (log2FC −3.0, essential gene) while D climbs to 47% (+0.9, growth brake). Simulated data.')
   }
 
   window.checkScene = () => ({ DAY0, DAY14, PCT0, PCT14, LFC: LFC.map((v) => +v.toFixed(2)) })
@@ -400,7 +400,7 @@
     caption,
     alt: ({ L }) =>
       L(
-        '한 접시에 A, B, C, D 가이드 RNA를 4개 세포(25%)씩 넣고 14일 키운 뒤 시퀀싱하면, 필수 유전자 A는 3%(log2FC -3.0)로 줄고 비필수 B와 C는 25%(0.0)를 유지하며 증식 억제 유전자 D는 47%(+0.9)로 늘어난다.',
+        '접시 1개에 A, B, C, D 가이드 RNA를 4개 세포(25%)씩 넣고 14일 키운 뒤 시퀀싱하면 필수 유전자 A는 3%(log2FC -3.0)로 줄고 비필수 B와 C는 25%(0.0)를 유지하며 증식 억제 유전자 D는 47%(+0.9)로 늘어납니다. 모의 데이터입니다.',
         'Four guide RNAs (A, B, C, D) start at 4 cells (25%) each in one dish. After 14 days, sequencing shows essential guide A depleted to 3% (log2FC -3.0), neutral B and C steady at 25% (0.0), and growth-brake D enriched to 47% (+0.9).'
       ),
   })

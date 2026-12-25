@@ -177,7 +177,7 @@
       const on = k === 0 ? 1 : phase(time, SHRINK[1] - 0.5, SHRINK[1])
       const x0 = P.x0[k]
       card(pen, x0, P.top, P.w, on)
-      const names = k === 0 ? [L('가산 변이', 'Additive variant'), '0–1–2'] : [L('우성 변이', 'Dominant variant'), '0–1–1']
+      const names = k === 0 ? [L('가산적 변이', 'Additive variant'), '0–1–2'] : [L('우성 변이', 'Dominant variant'), '0–1–1']
       text(pen, names[0], x0 + 1, P.top[0] - 17, { size: P.title, weight: 600, a: on })
       const shown = phase(time, MEANS, MEANS + 0.6)
       text(pen, names[1], x0 + P.w - 1, P.top[0] - 17, { size: P.title, weight: 700, a: on * shown, align: 'right' })
@@ -266,20 +266,20 @@
         for (const x of [0, 1, 2]) pen.lineTo(colX(k, x), flatY(v.mean[x] - v.fit(x)))
         pen.stroke()
         pen.setLineDash([])
-        const words = k === 0 ? L('남는 것이 없다', 'Nothing left') : L('AB만 높다', 'AB stands above')
+        const words = k === 0 ? L('남는 차이 없음', 'Nothing left') : L('AB만 높게 남음', 'AB stands above')
         text(pen, words, P.narrow ? x0 + 8 : x0 + P.w - 8, P.bottom[0] + (P.narrow ? 29 : 13), { size: 12, weight: 700, color: k ? UP : INK, a: left, align: P.narrow ? 'left' : 'right' })
       }
     })
   }
 
   function caption(time, { L }) {
-    if (time < 4.6) return L('이 사람은 A 하나와 B 하나를 지녀 유전자형이 AB다. 서 있는 높이가 이 사람의 형질 값이다.', 'This person carries one A and one B, so the genotype is AB. How high they stand is their trait value.')
-    if (time < MEANS) return L('B를 0개, 1개, 2개 지닌 사람을 나누어 세운다. 왼쪽과 오른쪽은 서로 다른 변이다. (모의 데이터)', 'People line up by how many copies of B they carry: 0, 1 or 2. Left and right are two different variants. (Simulated data)')
-    if (time < TILT[0] - 0.4) return L('가로 막대는 유전자형마다의 평균이다. 왼쪽은 B마다 같은 만큼 오르고, 오른쪽은 B 하나로 이미 다 오른다.', 'The bars mark the average of each genotype. On the left every B adds the same amount. On the right one B is already enough.')
-    if (time < GAP - 0.2) return L('모든 사람에게 가장 가까운 직선을 맞춘다. 이 직선이 가산 효과다. 우성 변이에서도 직선은 위로 기운다.', 'Fit the straight line that comes closest to everyone. This line is the additive effect, and it rises even for the dominant variant.')
-    if (time < DROP[0] - 0.4) return L('왼쪽 직선은 세 평균을 모두 지난다. 오른쪽에서는 AB가 직선보다 위에, AA와 BB가 아래에 있다.', 'On the left the line passes through all three averages. On the right AB lies above the line, and AA and BB lie below it.')
-    if (time < LEFT) return L('각 사람의 값에서 직선의 높이를 뺀다. 가산 효과로 설명되는 만큼이 사라진다.', 'Subtract the height of the line from every person. Everything the additive effect explains is gone.')
-    return L('왼쪽에는 차이가 남지 않는다. 오른쪽에는 AB가 AA와 BB보다 높은 모양이 남고, 이것이 우성 효과로 재는 부분이다.', 'On the left no difference remains. On the right AB still stands above both AA and BB, and that is what gets measured as the dominance effect.')
+    if (time < 4.6) return L('A 1개와 B 1개를 지녀 유전형이 AB인 사람이 있다고 가정해 보겠습니다. 서 있는 높이가 이 사람의 형질 값입니다.', 'This person carries one A and one B, so the genotype is AB. How high they stand is their trait value.')
+    if (time < MEANS) return L('B를 0개, 1개, 2개 지닌 사람들을 나누어 세웁니다. 왼쪽과 오른쪽은 서로 다른 변이입니다. 모의 데이터입니다.', 'People line up by how many copies of B they carry: 0, 1 or 2. Left and right are two different variants. (Simulated data)')
+    if (time < TILT[0] - 0.4) return L('가로 막대는 각 유전형의 평균입니다. 왼쪽은 B가 1개 늘 때마다 같은 만큼 오르고 오른쪽은 B 1개만으로 이미 다 오릅니다.', 'The bars mark the average of each genotype. On the left every B adds the same amount. On the right one B is already enough.')
+    if (time < GAP - 0.2) return L('모든 사람에게 가장 가까운 직선을 맞춥니다. 이 직선이 가산적 효과입니다. 우성 변이에서도 직선은 위로 기웁니다.', 'Fit the straight line that comes closest to everyone. This line is the additive effect, and it rises even for the dominant variant.')
+    if (time < DROP[0] - 0.4) return L('왼쪽 직선은 유전형 3개의 평균을 모두 지납니다. 오른쪽에서는 AB가 직선보다 위에 있고 AA와 BB가 아래에 있습니다.', 'On the left the line passes through all three averages. On the right AB lies above the line, and AA and BB lie below it.')
+    if (time < LEFT) return L('각 사람의 값에서 직선의 높이를 뺍니다. 가산적 효과로 설명되는 부분이 사라집니다.', 'Subtract the height of the line from every person. Everything the additive effect explains is gone.')
+    return L('왼쪽에는 차이가 남지 않습니다. 오른쪽에는 AB가 AA와 BB보다 높은 모양이 남고 이것이 우성 효과로 측정하는 부분입니다.', 'On the left no difference remains. On the right AB still stands above both AA and BB, and that is what gets measured as the dominance effect.')
   }
 
   conceptAnimation({
@@ -288,7 +288,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('유전자형 AA, AB, BB별 형질 값에 직선을 맞춘다. 가산 변이는 직선을 빼면 차이가 남지 않고, 우성 변이는 AB가 AA와 BB보다 높게 남는다.', 'A straight line is fitted to trait values for genotypes AA, AB and BB. After the line is removed, nothing is left at the additive variant, while AB stays above AA and BB at the dominant variant.'),
+    alt: ({ L }) => L('유전형 AA, AB, BB별 형질 값에 직선을 맞춥니다. 가산적 변이는 직선을 빼면 차이가 남지 않고 우성 변이는 AB가 AA와 BB보다 높게 남습니다.', 'A straight line is fitted to trait values for genotypes AA, AB and BB. After the line is removed, nothing is left at the additive variant, while AB stays above AA and BB at the dominant variant.'),
   })
 })()
 </script>

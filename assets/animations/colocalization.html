@@ -232,8 +232,8 @@
 
       paper(pen, x0, P.top, w, h)
       paper(pen, x0, P.bot, w, h, e1)
-      text(pen, P.narrow ? L('질병 GWAS (−log₁₀ P)', 'Disease GWAS (−log₁₀ P)') : L('질병의 GWAS (−log₁₀ P)', 'GWAS of a disease (−log₁₀ P)'), x0, P.top - 12, { size: P.narrow ? 12 : 13, weight: 600, color: RED })
-      if (!c || !P.narrow) text(pen, P.narrow ? L('점 하나가 SNP 하나', '') : L('점 하나가 SNP 하나', 'one dot = one SNP'), x0 + w, P.top - 12, { size: 11, a: P.narrow ? 0 : 0.85, align: 'right' })
+      text(pen, P.narrow ? L('질환 GWAS (−log₁₀ P)', 'Disease GWAS (−log₁₀ P)') : L('질환의 GWAS (−log₁₀ P)', 'GWAS of a disease (−log₁₀ P)'), x0, P.top - 12, { size: P.narrow ? 12 : 13, weight: 600, color: RED })
+      if (!c || !P.narrow) text(pen, P.narrow ? L('점 1개 = SNP 1개', '') : L('점 1개 = SNP 1개', 'one dot = one SNP'), x0 + w, P.top - 12, { size: 11, a: P.narrow ? 0 : 0.85, align: 'right' })
       text(pen, L(`유전자 ${name}의 eQTL`, `eQTL of gene ${name}`), x0, P.bot + h + 14, { size: 13, weight: 600, color: BLUE, a: e1 })
 
       // 염색체의 이 구역과 두 유전자
@@ -318,7 +318,7 @@
           if (cause > 0) dot(pen, X(i), P.dna, 11, rgba(MARK, 0.9 * cause))
           diamond(pen, X(i), P.dna, mix(14, 7.5, cause), color, cause)
         }
-        const s = c ? L('인과 변이가 둘', 'two causal variants') : L('인과 변이가 하나', 'one causal variant')
+        const s = c ? L('인과 변이 2개', 'two causal variants') : L('인과 변이 1개', 'one causal variant')
         pen.font = `700 13px ${P.font}`
         const tw = pen.measureText(s).width
         const tx = P.narrow ? x0 : x0 + w - tw
@@ -326,16 +326,16 @@
         text(pen, s, tx, ty, { size: 13, weight: 700, a: cause })
       }
     })
-    if (P.narrow) text(pen, L('점 하나가 SNP 하나', 'one dot = one SNP'), P.W - 8, 12, { size: 11, a: 0.85, align: 'right' })
+    if (P.narrow) text(pen, L('점 1개 = SNP 1개', 'one dot = one SNP'), P.W - 8, 12, { size: 11, a: 0.85, align: 'right' })
     text(pen, L('모의 데이터', 'Simulated data'), P.W - 8, P.H - 9, { size: 11, a: 0.7, align: 'right' })
   }
 
   function caption(time, { L }) {
-    if (time < T.eqtl - 0.4) return L('질병 GWAS의 봉우리다. 이 구역에는 유전자 A와 B가 있지만 GWAS만으로는 어느 유전자가 관여하는지 알 수 없다. (왼쪽과 오른쪽은 같은 자료다)', 'A peak from a disease GWAS. Genes A and B both lie here, and GWAS alone cannot say which one matters. (Left and right show the same data.)')
-    if (time < T.scan - 0.8) return L('같은 SNP들로 두 유전자의 발현도 검정한다. 둘 다 이 구역에 eQTL 봉우리가 있어서 겹쳐 보인다.', 'Test the same SNPs against expression of each gene. Both genes have an eQTL peak here, so both seem to overlap the GWAS peak.')
-    if (time < T.lead) return L('SNP마다 두 신호의 세기를 견준다. 위아래의 높이를 읽어 아래 그림의 점 하나로 옮긴다.', 'Compare the two signals SNP by SNP. The height above and the depth below become one dot in the lower plot.')
-    if (time < T.cause) return L('유전자 A에서는 GWAS에서 가장 강한 SNP가 eQTL에서도 가장 강하다. 유전자 B에서는 서로 다른 SNP가 가장 강하고 점들이 두 갈래로 갈라진다.', 'For gene A, the strongest GWAS SNP is also the strongest eQTL. For gene B, different SNPs come first and the dots split into two arms.')
-    return L('A의 두 신호는 한 변이에서 나왔고, B의 신호는 LD로 이어진 다른 변이에서 나왔다. colocalization은 이 둘을 구별해 A를 후보로 남긴다. (모의 데이터)', 'One variant drives both signals for A. For B, a different variant in LD drives the eQTL. Colocalization tells these apart and keeps A as the candidate gene. (Simulated data)')
+    if (time < T.eqtl - 0.4) return L('질환 GWAS에서 봉우리가 나타난 구역을 보겠습니다. 이 구역에는 유전자 A와 B가 있지만 GWAS만으로는 어느 유전자가 관여하는지 알 수 없습니다. 왼쪽과 오른쪽은 같은 자료입니다.', 'A peak from a disease GWAS. Genes A and B both lie here, and GWAS alone cannot say which one matters. (Left and right show the same data.)')
+    if (time < T.scan - 0.8) return L('같은 SNP들로 유전자 2개의 발현도 검정합니다. 2개 모두 이 구역에 eQTL 봉우리가 있어서 겹쳐 보입니다.', 'Test the same SNPs against expression of each gene. Both genes have an eQTL peak here, so both seem to overlap the GWAS peak.')
+    if (time < T.lead) return L('SNP마다 2개 신호의 세기를 비교합니다. 위아래의 높이를 읽어 아래 그림의 점 1개로 옮깁니다.', 'Compare the two signals SNP by SNP. The height above and the depth below become one dot in the lower plot.')
+    if (time < T.cause) return L('유전자 A에서는 GWAS에서 가장 강한 SNP가 eQTL에서도 가장 강합니다. 유전자 B에서는 서로 다른 SNP가 가장 강하고 점들이 양 갈래로 갈라집니다.', 'For gene A, the strongest GWAS SNP is also the strongest eQTL. For gene B, different SNPs come first and the dots split into two arms.')
+    return L('유전자 A의 2개 신호는 변이 1개에서 나왔고 유전자 B의 신호는 LD로 이어진 다른 변이에서 나왔습니다. Colocalization은 이 차이를 구별해 A를 후보로 남깁니다. 모의 데이터입니다.', 'One variant drives both signals for A. For B, a different variant in LD drives the eQTL. Colocalization tells these apart and keeps A as the candidate gene. (Simulated data)')
   }
 
   conceptAnimation({
@@ -344,7 +344,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('같은 GWAS 봉우리를 두 유전자의 eQTL 신호와 견준다. 유전자 A에서는 같은 SNP가 두 신호에서 가장 강하고 점들이 한 줄로 놓인다. 유전자 B에서는 서로 다른 SNP가 가장 강하고 점들이 두 갈래로 갈라진다.', 'One GWAS peak compared with the eQTL signals of two genes. For gene A the same SNP is strongest in both and the dots follow one line. For gene B different SNPs are strongest and the dots split into two arms.'),
+    alt: ({ L }) => L('같은 GWAS 봉우리를 유전자 2개의 eQTL 신호와 비교합니다. 유전자 A에서는 같은 SNP가 2개 신호에서 가장 강하고 점들이 한 줄로 놓입니다. 유전자 B에서는 서로 다른 SNP가 가장 강하고 점들이 양 갈래로 갈라집니다.', 'One GWAS peak compared with the eQTL signals of two genes. For gene A the same SNP is strongest in both and the dots follow one line. For gene B different SNPs are strongest and the dots split into two arms.'),
   })
 })()
 </script>

@@ -302,7 +302,7 @@
       pen.lineWidth = 1
       pen.strokeRect(x1, y - 7, w, 14)
       const pct = Math.round((100 * share) / LEN)
-      const done = L(`250 Mb 가운데 ${share} Mb가 같다: ${pct}%`, `${share} of 250 Mb shared: ${pct}%`)
+      const done = L(`250 Mb 중 ${share} Mb 공유: ${pct}%`, `${share} of 250 Mb shared: ${pct}%`)
       text(pen, x1, y - 16, done, 1, { size: 13.5, weight: 700 })
     }
   }
@@ -314,17 +314,17 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < MEI[0].t) return L('어머니의 1번 염색체는 두 개다. 하나는 외할머니에게서, 하나는 외할아버지에게서 왔다.', 'The mother has two copies of chromosome 1, one from each of her own parents.')
-      if (time < MEI[0].pair[0]) return L('난자를 만드는 세포에서 두 염색체가 저마다 복제되고 나란히 짝짓는다.', 'In a cell that will form an egg, each copy is duplicated and the two line up side by side.')
-      if (time < MEI[0].pick[0]) return L('안쪽의 두 염색분체가 50 Mb와 200 Mb에서 엇갈린 뒤, 끊어져 상대편과 이어진다. 이것이 재조합이다.', 'The two inner chromatids cross at 50 and 200 Mb, break there, and join to each other. This is recombination.')
-      if (time < MEI[1].t) return L('염색분체 넷 가운데 하나만 난자에 들어간다. 첫째 아이는 외할머니와 외할아버지의 조각이 이어진 염색체를 받는다.', 'Only one of the four chromatids enters the egg. Child 1 receives a single chromosome pieced together from both grandparents.')
-      if (time < REST[1]) return L('다음 난자는 처음부터 다시 만들어진다. 교차하는 자리와 뽑히는 염색분체가 달라서 둘째 아이는 다른 조합을 받는다.', 'The next egg starts over. The crossover falls elsewhere and a different chromatid is drawn, so Child 2 receives another combination.')
-      if (time < COMPARE[1] + 0.3) return L('두 아이를 같은 자리끼리 견준다. 색이 같은 구간은 한 조부모의 같은 DNA를 물려받은 곳, 곧 동일 유래(IBD)이다.', 'Compare the children position by position. Where the colors match, both inherited the same grandparent’s DNA: identity by descent (IBD).')
-      return L(`이 염색체에서는 ${PCT}%가 같다. 교차 자리는 난자와 정자마다 달라서 남매가 나누는 비율은 평균 50% 둘레에서 달라진다.`, `Here ${PCT}% is shared. Every egg and sperm is a new draw, so siblings share about 50% on average, and each pair differs a little.`)
+      if (time < MEI[0].t) return L('어머니에게는 1번 염색체 copy 2개가 있습니다. 1개는 외할머니에게서, 다른 1개는 외할아버지에게서 물려받았습니다.', 'The mother has two copies of chromosome 1, one from each of her own parents.')
+      if (time < MEI[0].pair[0]) return L('난자를 만드는 세포에서 두 염색체가 각각 복제되고 나란히 짝을 짓습니다.', 'In a cell that will form an egg, each copy is duplicated and the two line up side by side.')
+      if (time < MEI[0].pick[0]) return L('안쪽의 염색분체 2개가 50 Mb와 200 Mb에서 엇갈린 뒤 끊어져 서로 이어진다고 가정해 보겠습니다. 이것이 재조합입니다.', 'The two inner chromatids cross at 50 and 200 Mb, break there, and join to each other. This is recombination.')
+      if (time < MEI[1].t) return L('염색분체 4개 중 1개만 난자에 들어갑니다. 첫째 아이는 외할머니와 외할아버지의 조각이 이어진 염색체를 물려받습니다.', 'Only one of the four chromatids enters the egg. Child 1 receives a single chromosome pieced together from both grandparents.')
+      if (time < REST[1]) return L('다음 난자는 처음부터 다시 만들어집니다. 교차하는 자리와 선택되는 염색분체가 달라서 둘째 아이는 다른 조합을 물려받습니다.', 'The next egg starts over. The crossover falls elsewhere and a different chromatid is drawn, so Child 2 receives another combination.')
+      if (time < COMPARE[1] + 0.3) return L('두 아이의 염색체를 같은 자리끼리 비교합니다. 색이 같은 구간은 같은 조부모의 DNA를 함께 물려받은 곳으로 동일 유래(IBD)입니다.', 'Compare the children position by position. Where the colors match, both inherited the same grandparent’s DNA: identity by descent (IBD).')
+      return L(`이 예시의 1번 염색체에서는 ${PCT}%가 같습니다. 교차 자리는 난자와 정자마다 달라서 형제자매가 공유하는 비율은 평균 50% 안팎에서 달라집니다.`, `Here ${PCT}% is shared. Every egg and sperm is a new draw, so siblings share about 50% on average, and each pair differs a little.`)
     },
     alt: ({ L }) =>
       L(
-        `어머니의 1번 염색체 두 개가 난자를 만드는 세포에서 복제되고 교차하여, 외할머니와 외할아버지의 조각이 섞인 염색체가 된다. 두 아이는 서로 다른 조합을 받고, 이 염색체의 ${PCT}%에서 같은 조부모의 DNA를 나눈다.`,
+        `어머니의 1번 염색체 copy 2개가 난자를 만드는 세포에서 복제되고 교차해 외할머니와 외할아버지의 조각이 섞인 염색체가 됩니다. 두 아이는 서로 다른 조합을 물려받고 이 염색체의 ${PCT}%에서 같은 조부모의 DNA를 공유합니다.`,
         `The mother’s two copies of chromosome 1 are duplicated and cross over in an egg-forming cell, giving a chromosome with pieces from both grandparents. Her two children receive different combinations and share the same grandparent’s DNA over ${PCT}% of this chromosome.`
       ),
   })

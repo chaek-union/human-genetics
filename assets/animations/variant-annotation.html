@@ -274,7 +274,7 @@
     pen.translate(0, P.grow * s)
     // 네 질문
     const names = [L('위치', 'Location'), L('영향', 'Function'), L('빈도', 'Population'), L('임상', 'Clinical')]
-    const notes = [null, null, L('gnomAD, 칸 하나가 유전자 한 벌', 'gnomAD, one square is one gene copy'), 'ClinVar']
+    const notes = [null, null, L('1칸 = copy 1개 (gnomAD)', 'gnomAD, one square is one gene copy'), 'ClinVar']
     const shown = [done(time, 0), done(time, 0), phase(time, COUNT, COUNT + 0.4), phase(time, CLIN, CLIN + 0.4)]
     names.forEach((s, n) => {
       if (P.narrow) {
@@ -293,7 +293,7 @@
         text(pen, s, P.x0 - 8, P.rows[n], { size: 13, weight: 600, color: TEAL, a: shown[n] })
         if (n === 2) {
           text(pen, 'gnomAD', P.x0 - 8, P.rows[n] + 17, { size: 11, a: 0.75 * shown[n] })
-          text(pen, L('칸 하나가 한 벌', 'square = 1 copy'), P.x0 - 8, P.rows[n] + 32, { size: 11, a: 0.75 * shown[n] })
+          text(pen, L('1칸 = copy 1개', 'square = 1 copy'), P.x0 - 8, P.rows[n] + 32, { size: 11, a: 0.75 * shown[n] })
         }
         if (n === 3) text(pen, 'ClinVar', P.x0 - 8, P.rows[n] + 16, { size: 11, a: 0.75 * shown[n] })
       }
@@ -371,9 +371,9 @@
         const end = phase(time, start + 0.9, start + 1.2)
         const size2 = P.narrow ? 11 : 13
         if (P.narrow) {
-          text(pen, n === 2 ? L('10,000벌 중', '4 in') : L('100벌 중', `${v.copies} in`), x, P.num, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
-          text(pen, n === 2 ? L('4벌', '10,000') : L(`${v.copies}벌`, '100'), x, P.num + 14, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
-        } else text(pen, n === 2 ? L('10,000벌 중 4벌', '4 in 10,000 copies') : L(`100벌 중 ${v.copies}벌`, `${v.copies} in 100 copies`), x, P.num, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
+          text(pen, n === 2 ? L('10,000개 중', '4 in') : L('100개 중', `${v.copies} in`), x, P.num, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
+          text(pen, n === 2 ? L('4개', '10,000') : L(`${v.copies}개`, '100'), x, P.num + 14, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
+        } else text(pen, n === 2 ? L('Copy 10,000개 중 4개', '4 in 10,000 copies') : L(`Copy 100개 중 ${v.copies}개`, `${v.copies} in 100 copies`), x, P.num, { size: size2, weight: 600, color: n === 2 ? RED : INK, a: end, align: 'center' })
       }
       // ClinVar
       const at = CLIN + 0.3 + n * 0.35
@@ -403,14 +403,14 @@
   }
 
   function caption(time, { L }) {
-    if (time < DROP) return L('기준 유전체와 다른 네 곳을 적은 파일이다. 줄마다 위치 하나와 글자 하나의 차이뿐이라 뜻을 알 수 없다.', 'A file lists four differences from the reference genome. Each line is only a position and a change of one letter.')
-    if (time < ZOOM[0]) return L('네 변이를 CFTR 유전자 위에 놓는다. 굵은 띠가 엑손이고 가는 선이 인트론이다.', 'Place the four variants on the CFTR gene. The bars are exons and the thin line between them is intron.')
-    if (time < ZOOM[1]) return L('첫 변이는 엑손에서 멀리 떨어진 인트론 안에 있다. 단백질의 아미노산을 정하는 코돈이 아니다.', 'The first variant lies deep in an intron. No codon is there, so no amino acid changes.')
-    if (time < ZOOM[2]) return L('두 번째 변이는 엑손의 코돈을 바꾼다. 470번 아미노산이 Val에서 Met으로 바뀌는 missense variant다.', 'The second changes a codon in an exon. Amino acid 470 turns from valine to methionine: a missense variant.')
-    if (time < ZOOM[3]) return L('세 번째 변이는 Gly의 코돈을 정지 코돈으로 바꾼다. 아미노산 1,480개짜리 단백질이 541개에서 끊긴다.', 'The third turns a glycine codon into a stop. A protein of 1,480 amino acids is cut off after 541.')
-    if (time < COUNT) return L('네 번째 변이도 코돈을 바꾸지만 두 코돈이 모두 Thr을 뜻한다. 단백질은 그대로인 synonymous variant다.', 'The fourth also changes a codon, but both codons mean threonine. The protein stays the same: a synonymous variant.')
-    if (time < CLIN) return L('gnomAD에서 얼마나 흔한지 센다. 작은 칸 하나가 유전자 한 벌이다. 세 변이는 흔하고, stop-gain은 10,000벌 중 4벌뿐이다.', 'Now count how common each one is in gnomAD. One small square is one copy of the gene. Three are common, but the stop-gain is in only 4 of 10,000.')
-    return L('ClinVar는 stop-gain을 낭성 섬유증의 원인(Pathogenic)으로 적는다. 파일에서 비슷해 보이던 네 줄의 뜻이 모두 달라졌다.', 'ClinVar lists the stop-gain as Pathogenic for cystic fibrosis. Four lines that looked alike now have four different meanings.')
+    if (time < DROP) return L('기준 유전체와 다른 4곳을 적은 파일입니다. 줄마다 위치 1곳과 염기 1개의 차이만 적혀 있어 아직 뜻을 알 수 없습니다.', 'A file lists four differences from the reference genome. Each line is only a position and a change of one letter.')
+    if (time < ZOOM[0]) return L('변이 4개를 CFTR 유전자 위에 놓아 봅니다. 굵은 띠가 엑손이고 가는 선이 인트론입니다.', 'Place the four variants on the CFTR gene. The bars are exons and the thin line between them is intron.')
+    if (time < ZOOM[1]) return L('첫 번째 변이는 엑손에서 멀리 떨어진 인트론 안에 있습니다. 단백질의 아미노산을 정하는 코돈이 아닙니다.', 'The first variant lies deep in an intron. No codon is there, so no amino acid changes.')
+    if (time < ZOOM[2]) return L('두 번째 변이는 엑손의 코돈을 바꿉니다. 470번 아미노산이 Val에서 Met으로 바뀌는 missense variant입니다.', 'The second changes a codon in an exon. Amino acid 470 turns from valine to methionine: a missense variant.')
+    if (time < ZOOM[3]) return L('세 번째 변이는 Gly의 코돈을 정지 코돈으로 바꿉니다. 아미노산 1,480개짜리 단백질이 541개에서 끊깁니다.', 'The third turns a glycine codon into a stop. A protein of 1,480 amino acids is cut off after 541.')
+    if (time < COUNT) return L('네 번째 변이도 코돈을 바꾸지만 두 코돈이 모두 Thr을 뜻합니다. 단백질은 그대로인 synonymous variant입니다.', 'The fourth also changes a codon, but both codons mean threonine. The protein stays the same: a synonymous variant.')
+    if (time < CLIN) return L('인구 자료인 gnomAD에서 각 변이가 얼마나 흔한지 셉니다. 작은 칸 1개가 유전자 copy 1개입니다. 변이 3개는 흔하고 stop-gain 변이는 copy 10,000개 중 4개뿐입니다.', 'Now count how common each one is in gnomAD. One small square is one copy of the gene. Three are common, but the stop-gain is in only 4 of 10,000.')
+    return L('ClinVar에서는 stop-gain 변이를 낭성 섬유증의 원인(Pathogenic)으로 분류합니다. 파일에서 비슷해 보이던 4줄의 뜻이 모두 달라졌습니다.', 'ClinVar lists the stop-gain as Pathogenic for cystic fibrosis. Four lines that looked alike now have four different meanings.')
   }
 
   conceptAnimation({
@@ -419,7 +419,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('CFTR 유전자의 변이 네 개. 인트론 변이, Val470Met missense, Gly542stop stop-gain, Thr854Thr synonymous다. gnomAD에서 앞의 하나와 둘째, 넷째는 100벌 중 25, 44, 34벌이고 stop-gain은 10,000벌 중 4벌이며 ClinVar에서 Pathogenic이다.', 'Four variants in the CFTR gene: an intron variant, the missense Val470Met, the stop-gain Gly542stop and the synonymous Thr854Thr. In gnomAD they are found in 25, 44, 0.04 and 34 of 100 gene copies. ClinVar lists the stop-gain as Pathogenic.'),
+    alt: ({ L }) => L('CFTR 유전자의 변이 4개를 비교한 그림입니다. 각각 인트론 변이, Val470Met missense variant, Gly542stop stop-gain 변이, Thr854Thr synonymous variant입니다. 인구 자료인 gnomAD에서 첫째, 둘째, 넷째 변이는 copy 100개 중 각각 25개, 44개, 34개이고 stop-gain 변이는 copy 10,000개 중 4개이며 ClinVar에서 Pathogenic으로 분류됩니다.', 'Four variants in the CFTR gene: an intron variant, the missense Val470Met, the stop-gain Gly542stop and the synonymous Thr854Thr. In gnomAD they are found in 25, 44, 0.04 and 34 of 100 gene copies. ClinVar lists the stop-gain as Pathogenic.'),
   })
 })()
 </script>

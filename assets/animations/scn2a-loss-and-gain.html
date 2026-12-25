@@ -78,9 +78,9 @@
   }
 
   const CASES = [
-    { name: ['두 copy 모두 정상', 'Both copies normal'], sim: simulate(0.5, 0.5, 0), kind: 'normal', color: TEAL },
-    { name: ['한 copy에 C959X(자폐): 통로가 생기지 않는다', 'C959X in one copy (autism): no channel is made'], short: ['한 copy에 C959X(자폐)', 'C959X in one copy (autism)'], sim: simulate(0.5, 0, 0), kind: 'missing', color: INK },
-    { name: ['한 copy에 I1473M(뇌전증성 뇌병증): 너무 쉽게 열린다', 'I1473M in one copy (epileptic encephalopathy): opens too easily'], short: ['한 copy에 I1473M(뇌전증성 뇌병증)', 'I1473M in one copy (epileptic encephalopathy)'], sim: simulate(0.5, 0.5, SHIFT), kind: 'gain', color: RED },
+    { name: ['정상 copy 2개', 'Both copies normal'], sim: simulate(0.5, 0.5, 0), kind: 'normal', color: TEAL },
+    { name: ['C959X 변이 copy 1개(자폐): 채널 미생성', 'C959X in one copy (autism): no channel is made'], short: ['C959X 변이 copy 1개(자폐)', 'C959X in one copy (autism)'], sim: simulate(0.5, 0, 0), kind: 'missing', color: INK },
+    { name: ['I1473M 변이 copy 1개(뇌전증성 뇌병증): 쉽게 열림', 'I1473M in one copy (epileptic encephalopathy): opens too easily'], short: ['I1473M 변이 copy 1개(뇌전증성 뇌병증)', 'I1473M in one copy (epileptic encephalopathy)'], sim: simulate(0.5, 0.5, SHIFT), kind: 'gain', color: RED },
   ]
   const random = seeded(12)
   const levels = Array.from({ length: HALF }, (_, i) => 0.012 + 0.006 * ((i * 3) % HALF)) // 통로마다 조금씩 다른 열림 문턱
@@ -333,11 +333,11 @@
   }
 
   function caption(time, { L }) {
-    if (time < PLAY[0][0] - 0.4) return L('신경세포의 막에는 SCN2A의 두 copy에서 만들어진 나트륨 통로가 섞여 있다. 쉴 때는 모두 닫혀 있다.', 'A neuron’s membrane mixes sodium channels made from both copies of SCN2A. At rest they are all closed.')
-    if (time < PLAY[1][0] - 0.7) return L('자극 전류가 전압을 올리면 통로가 열리고 Na⁺가 쏟아져 들어와 스파이크가 생긴다. 통로는 곧 안쪽 마개로 막혔다가 다시 준비된다.', 'Input current raises the voltage, the channels open, and Na⁺ rushes in to make a spike. A plug on the inside then blocks each channel until it resets.')
-    if (time < PLAY[2][0] - 0.7) return L('C959X는 단백질을 도중에 끊어 그 copy에서는 통로가 나오지 않는다. 통로가 절반이면 같은 자극에도 스파이크가 적다.', 'C959X cuts the protein short, so that copy makes no channel. With half the channels, the same input produces fewer spikes.')
-    if (time < PARK) return L('I1473M 통로(붉은색)는 더 낮은 전압에서 먼저 열린다. 일찍 들어온 Na⁺가 정상 통로까지 열어 스파이크가 잦아진다.', 'I1473M channels (red) open at a lower voltage. The Na⁺ they let in early opens the normal channels too, so spikes come too often.')
-    return L('두 변이 모두 copy 하나만으로 신경세포를 바꾸지만 방향은 반대다. 스파이크 수는 모의 계산의 결과다.', 'Either variant changes the neuron from a single copy, but in opposite directions. Spike counts come from a simulation.')
+    if (time < PLAY[0][0] - 0.4) return L('신경세포의 막에는 SCN2A의 copy 2개에서 만들어진 나트륨 채널이 섞여 있습니다. 쉴 때는 이온 채널이 모두 닫혀 있습니다.', 'A neuron’s membrane mixes sodium channels made from both copies of SCN2A. At rest they are all closed.')
+    if (time < PLAY[1][0] - 0.7) return L('자극 전류가 전압을 올리면 채널이 열리고 Na⁺가 쏟아져 들어와 스파이크가 생깁니다. 채널은 곧 안쪽 마개로 막혔다가 다시 준비됩니다.', 'Input current raises the voltage, the channels open, and Na⁺ rushes in to make a spike. A plug on the inside then blocks each channel until it resets.')
+    if (time < PLAY[2][0] - 0.7) return L('C959X는 단백질을 조기 종결시켜 그 copy에서는 채널이 만들어지지 않습니다. 채널이 절반으로 줄면 같은 자극에도 스파이크가 적게 발생합니다.', 'C959X cuts the protein short, so that copy makes no channel. With half the channels, the same input produces fewer spikes.')
+    if (time < PARK) return L('I1473M 채널(붉은색)은 더 낮은 전압에서 먼저 열립니다. 일찍 들어온 Na⁺가 정상 채널까지 열어 스파이크가 잦아집니다.', 'I1473M channels (red) open at a lower voltage. The Na⁺ they let in early opens the normal channels too, so spikes come too often.')
+    return L('두 변이 모두 copy 1개만으로 신경세포의 반응을 바꾸지만 방향은 반대입니다. 스파이크 수는 모의 계산 결과입니다.', 'Either variant changes the neuron from a single copy, but in opposite directions. Spike counts come from a simulation.')
   }
 
   conceptAnimation({
@@ -346,7 +346,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('같은 자극에 두 copy가 정상인 신경세포는 스파이크를 5번 낸다. C959X가 있으면 통로가 절반이라 3번, I1473M이 있으면 변이 통로가 먼저 열려 11번 낸다.', 'With the same input, a neuron with two normal copies of SCN2A fires 5 spikes. With C959X it has half the channels and fires 3. With I1473M the variant channels open first and it fires 11.'),
+    alt: ({ L }) => L('같은 자극에 SCN2A copy 2개가 모두 정상인 신경세포는 스파이크를 5번 냅니다. C959X가 있으면 나트륨 채널이 절반으로 줄어 3번, I1473M이 있으면 변이 채널이 먼저 열려 11번 냅니다.', 'With the same input, a neuron with two normal copies of SCN2A fires 5 spikes. With C959X it has half the channels and fires 3. With I1473M the variant channels open first and it fires 11.'),
   })
   window.__cases = CASES.map((c) => [c.sim.spikes.length, c.park, c.sim.rows[c.park]?.t])
 })()

@@ -225,7 +225,7 @@
     pen.save()
     pen.translate(0, dy)
     const lit = n ? mix(0.35, 1, phase(time, t0 - 0.8, t0)) : 1
-    text(pen, n ? L('n.64_65insT가 있는 U4', 'U4 with n.64_65insT') : L('정상 U4', 'Normal U4'), x0, 18, { size: 14, weight: 600, a: lit, color: n ? DARKRED : INK })
+    text(pen, n ? L('변이 U4 (n.64_65insT)', 'U4 with n.64_65insT') : L('정상 U4', 'Normal U4'), x0, 18, { size: 14, weight: 600, a: lit, color: n ? DARKRED : INK })
 
     pen.save()
     pen.translate(x0, 0)
@@ -280,7 +280,7 @@
     text(pen, 'U6', 0, STEM - 17, { size: 12, weight: 600, a: lit, color: TEAL })
     text(pen, 'U4', 0, STEM + 41, { size: 12, weight: 600, a: lit * bind })
     text(pen, 'ACAGAGA', 22.8 * c, BOX + 2, { size: 11, weight: 600, a: lit, color: n && grow > 0.5 ? DARKRED : TEAL, align: 'right' })
-    if (n) text(pen, L('U가 하나 더 있다', 'one extra U'), 9.6 * c, STEM + 43, { size: 12, weight: 600, a: grow, color: DARKRED, align: 'center' })
+    if (n) text(pen, L('U 1개 추가', 'one extra U'), 9.6 * c, STEM + 43, { size: 12, weight: 600, a: grow, color: DARKRED, align: 'center' })
     pen.restore()
 
     /* MAP4K4 mRNA 전구체가 내려와 ACAGAGA에 놓인다 */
@@ -321,7 +321,7 @@
     const done = phase(time, LAST + 0.6, LAST + 1.4)
     if (n && done > 0) {
       const yy = top + 6 + 5 * 16 + 17
-      text(pen, L('엑손에 24염기가 더 붙었다', '24 extra bases kept in the exon'), x0 + 118, yy, { size: 12, weight: 600, a: done, color: DARKRED })
+      text(pen, L('엑손에 24염기 추가', '24 extra bases kept in the exon'), x0 + 118, yy, { size: 12, weight: 600, a: done, color: DARKRED })
     }
     pen.restore()
   }
@@ -335,11 +335,11 @@
 
   function caption(time, { L }) {
     const [a, b] = START
-    if (time < a + 3) return L('스플라이소솜이 처음 조립될 때 U4 snRNA는 U6 snRNA와 짝을 지어 U6의 ACAGAGA를 제자리에 붙들어 둔다.', 'As the spliceosome assembles, U4 snRNA pairs with U6 snRNA and holds the ACAGAGA sequence of U6 in position.')
-    if (time < b - 0.8) return L('MAP4K4 mRNA 전구체에서 엑손이 끝나는 자리가 ACAGAGA에 맞물린다. 여기가 잘리고 다음 엑손이 이어진다.', 'The end of an exon in MAP4K4 pre-mRNA docks on ACAGAGA. The RNA is cut there, and the next exon is joined on.')
-    if (time < b + 4.4) return L('n.64_65insT는 U4의 고리에 U를 하나 더 넣는다. 고리가 달라지면 ACAGAGA를 제자리에 붙들지 못하는 것으로 보인다.', 'n.64_65insT adds one U to a loop in U4. The altered loop is thought to lose its hold on ACAGAGA.')
-    if (time < LAST) return L('그러면 원래 자리 대신 24염기 뒤의 자리가 쓰이는 일이 늘어난다. 셋째 염기가 A가 아니라 U인 자리다.', 'A site 24 bases downstream is then used more often in place of the usual one. Its third intron base is U instead of A.')
-    return L('정상 U4가 다른 copy에서 계속 나와도 변이 U4가 든 스플라이소솜은 다른 자리를 더 자주 자른다. 같은 일이 많은 유전자에서 일어난다. 개수는 설명을 위한 것이다.', 'The other gene copy still makes normal U4, but spliceosomes carrying the variant U4 choose other sites more often, in many genes. The counts are illustrative.')
+    if (time < a + 3) return L('스플라이소솜이 처음 조립될 때 U4 snRNA는 U6 snRNA와 짝을 지어 U6의 ACAGAGA 서열을 제자리에 붙들어 둡니다.', 'As the spliceosome assembles, U4 snRNA pairs with U6 snRNA and holds the ACAGAGA sequence of U6 in position.')
+    if (time < b - 0.8) return L('MAP4K4 mRNA 전구체에서 엑손이 끝나는 자리가 ACAGAGA에 맞물립니다. 이 자리가 잘리고 다음 엑손이 이어집니다.', 'The end of an exon in MAP4K4 pre-mRNA docks on ACAGAGA. The RNA is cut there, and the next exon is joined on.')
+    if (time < b + 4.4) return L('변이 n.64_65insT는 U4의 고리에 U 1개를 더 넣습니다. 고리 구조가 달라지면 ACAGAGA를 제자리에 붙들지 못하는 것으로 보입니다.', 'n.64_65insT adds one U to a loop in U4. The altered loop is thought to lose its hold on ACAGAGA.')
+    if (time < LAST) return L('그러면 원래 자리 대신 24염기 뒤의 자리가 쓰이는 일이 늘어납니다. 원래 자리의 A와 달리 셋째 염기가 U인 자리입니다.', 'A site 24 bases downstream is then used more often in place of the usual one. Its third intron base is U instead of A.')
+    return L('정상 U4가 다른 copy에서 계속 만들어져도 변이 U4가 든 스플라이소솜은 다른 자리를 더 자주 자릅니다. 같은 일이 많은 유전자에서 일어납니다. 개수는 설명을 위한 모의 예시입니다.', 'The other gene copy still makes normal U4, but spliceosomes carrying the variant U4 choose other sites more often, in many genes. The counts are illustrative.')
   }
 
   conceptAnimation({
@@ -348,7 +348,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('정상 U4는 U6의 ACAGAGA를 붙들어 MAP4K4가 원래 자리에서 잘린다. n.64_65insT가 있는 U4에서는 ACAGAGA가 밀려나고 24염기 뒤의 자리가 쓰여 일부 mRNA가 길어진다.', 'Normal U4 holds the ACAGAGA box of U6, and MAP4K4 is cut at its usual site. With n.64_65insT the box shifts, a site 24 bases downstream is used, and some mRNAs are longer.'),
+    alt: ({ L }) => L('정상 U4는 U6의 ACAGAGA를 제자리에 붙들어 MAP4K4가 원래 자리에서 잘립니다. 변이 n.64_65insT가 있는 U4에서는 ACAGAGA가 밀려나고 24염기 뒤의 자리가 쓰여 일부 mRNA가 길어집니다.', 'Normal U4 holds the ACAGAGA box of U6, and MAP4K4 is cut at its usual site. With n.64_65insT the box shifts, a site 24 bases downstream is used, and some mRNAs are longer.'),
   })
 })()
 </script>

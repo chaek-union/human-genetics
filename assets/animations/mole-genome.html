@@ -335,10 +335,10 @@
     if (!mole) {
       text(pen, left + n * pitch - 2, top + 20, L('어머니', 'mother'), 1, { ...small, align: 'right', color: MOM.map((v) => v * 0.85) })
       text(pen, left + n * pitch - 2, (y1 + y2) / 2 + 4, L('아버지', 'father'), 1, { ...small, align: 'right', color: DAD.map((v) => v * 0.8) })
-      text(pen, x0, under, L('한 염기가 다르다', 'One base differs'), done, label)
+      text(pen, x0, under, L('염기 1개가 다릅니다', 'One base differs'), done, label)
     } else {
       text(pen, left + n * pitch - 2, top + 20, L('아버지', 'father'), 1, { ...small, align: 'right', color: DAD.map((v) => v * 0.8) })
-      text(pen, x0, under, L('모든 염기가 같다', 'Every base matches'), done, label)
+      text(pen, x0, under, L('모든 염기가 같습니다', 'Every base matches'), done, label)
     }
     pen.restore()
   }
@@ -408,18 +408,18 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < EMPTY[0] - 0.2) return L('난자에는 어머니의 염색체 23개가 한 벌 들어 있다.', 'An egg carries one set of 23 chromosomes from the mother.')
-      if (time < SWIM[0]) return L('오른쪽 난자는 핵을 잃었다. 어머니의 DNA가 하나도 남지 않는다.', 'The egg on the right has lost its nucleus. No maternal DNA is left.')
-      if (time < SHEET - 0.4) return L('정자가 아버지의 염색체 23개를 가지고 들어간다. 왼쪽은 46개가 되고 오른쪽은 23개뿐이다.', 'A sperm brings in 23 chromosomes from the father. The left cell now has 46, the right cell only 23.')
-      if (time < COPY[0]) return L('두 세포에서 15번 염색체의 같은 자리를 들여다본다. 왼쪽에는 두 벌이 있고 오른쪽에는 한 벌이 있다.', 'Look at the same stretch of chromosome 15 in both cells. The left cell has two copies, the right cell has one.')
-      if (time < PART[0]) return L('오른쪽 세포는 나뉘지 않은 채 염색체를 복제한다. 두 가닥이 풀리고, 가닥마다 짝이 맞는 염기가 붙어 두 벌이 된다.', 'The right cell copies its chromosomes without dividing. The strands open, and each one is paired base by base to make a second copy.')
-      if (time < SCAN[0] - 0.4) return L('이제 두 세포 모두 염색체가 46개이다.', 'Both cells now have 46 chromosomes.')
-      if (time < SCAN[1] + 0.2) return L('두 벌을 한 염기씩 견준다.', 'Now compare the two copies base by base.')
-      return L('왼쪽의 두 벌은 부모가 달라서 서열이 다르다. 오른쪽의 두 벌은 한 정자에서 복제되어 거의 같다. 이런 세포에서 CHM13 세포주가 나왔다.', 'On the left the copies come from two parents and differ. On the right both were copied from one sperm and are almost the same. CHM13 comes from cells like these.')
+      if (time < EMPTY[0] - 0.2) return L('난자에는 어머니의 염색체 23개가 유전체 한 벌로 들어 있습니다.', 'An egg carries one set of 23 chromosomes from the mother.')
+      if (time < SWIM[0]) return L('오른쪽 난자는 핵을 잃었습니다. 어머니의 DNA가 하나도 남지 않습니다.', 'The egg on the right has lost its nucleus. No maternal DNA is left.')
+      if (time < SHEET - 0.4) return L('정자가 아버지의 염색체 23개를 가지고 들어갑니다. 왼쪽은 46개가 되고 오른쪽은 23개뿐입니다.', 'A sperm brings in 23 chromosomes from the father. The left cell now has 46, the right cell only 23.')
+      if (time < COPY[0]) return L('두 세포에서 15번 염색체의 같은 자리를 들여다보겠습니다. 왼쪽에는 copy 2개가 있고 오른쪽에는 copy 1개가 있습니다.', 'Look at the same stretch of chromosome 15 in both cells. The left cell has two copies, the right cell has one.')
+      if (time < PART[0]) return L('오른쪽 세포는 나뉘지 않은 채 염색체를 복제합니다. 두 가닥이 풀리고 가닥마다 짝이 맞는 염기가 붙어 copy 2개가 됩니다.', 'The right cell copies its chromosomes without dividing. The strands open, and each one is paired base by base to make a second copy.')
+      if (time < SCAN[0] - 0.4) return L('이제 두 세포 모두 염색체가 46개입니다.', 'Both cells now have 46 chromosomes.')
+      if (time < SCAN[1] + 0.2) return L('이제 두 copy를 한 염기씩 비교해 보겠습니다.', 'Now compare the two copies base by base.')
+      return L('왼쪽의 copy 2개는 부모가 달라서 서열이 다릅니다. 오른쪽의 copy 2개는 하나의 정자에서 복제되어 거의 같습니다. 이런 세포에서 CHM13 세포주가 나왔습니다.', 'On the left the copies come from two parents and differ. On the right both were copied from one sperm and are almost the same. CHM13 comes from cells like these.')
     },
     alt: ({ L }) =>
       L(
-        '보통의 수정에서는 난자와 정자의 염색체가 23개씩 모여 46개가 되고, 15번 염색체의 두 벌은 한 염기가 다르다. 완전 포상기태에서는 핵 없는 난자에 들어간 정자의 23개가 복제되어 46개가 되고, 두 벌의 모든 염기가 같다.',
+        '보통의 수정에서는 난자와 정자의 염색체가 23개씩 모여 46개가 되고 15번 염색체의 copy 2개는 염기 1개가 다릅니다. 완전 포상기태에서는 핵 없는 난자에 들어간 정자의 염색체 23개가 복제되어 46개가 되고 두 copy의 모든 염기가 같습니다.',
         'In fertilization, 23 chromosomes from the egg and 23 from the sperm make 46, and the two copies of chromosome 15 differ at one base. In a complete hydatidiform mole, the 23 chromosomes of the sperm are copied inside an egg without a nucleus to make 46, and every base of the two copies matches.'
       ),
   })

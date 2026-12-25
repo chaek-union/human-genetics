@@ -225,11 +225,11 @@
   }
 
   function caption(time, { L }) {
-    if (time < LUCK[0] - 0.2) return L('환경이 모두 똑같다고 하자. 키의 차이는 모두 유전자에서 오고 유전율은 1이다(모의 데이터).', 'Suppose everyone had exactly the same environment. All height differences come from genes, and heritability is 1 (simulated data).')
-    if (time < COPY) return L('실제로는 충분히 먹어도 병치레 같은 환경이 키를 조금씩 바꾼다. 분산 가운데 유전자의 몫은 0.68이 된다.', 'In reality, illness and other factors shift each height a little even when food is plentiful. Genes now account for 0.68 of the variance.')
-    if (time < HUNGER[0] - 0.2) return L('유전자가 똑같은 사람들이 다시 자란다고 하자. 청록 눈금은 위와 같은 높이에 있다.', 'Now imagine people with the very same genes growing up again. Their teal marks sit at the same heights.')
-    if (time < SAME) return L('이번에는 먹는 양이 사람마다 다르다. 못 먹은 사람일수록 키가 덜 자라고 환경에서 오는 분산이 커진다.', 'This time, food is unequal. The less a person eats, the further they fall short, and the environmental variance grows.')
-    return L('유전자에서 오는 분산 VA는 두 줄에서 똑같다. 전체 분산이 커져서 그 몫인 유전율만 0.68에서 0.35로 내려갔다.', 'The genetic variance, VA, is identical in both rows. Only the total grew, so the genetic share, heritability, fell from 0.68 to 0.35.')
+    if (time < LUCK[0] - 0.2) return L('모든 사람의 환경이 똑같다고 가정해 보겠습니다. 키의 차이는 모두 유전자에서 오며 유전력은 1이 됩니다. 모의 데이터입니다.', 'Suppose everyone had exactly the same environment. All height differences come from genes, and heritability is 1 (simulated data).')
+    if (time < COPY) return L('실제로는 충분히 먹어도 병치레 같은 환경 요인이 키를 조금씩 바꿉니다. 전체 분산 가운데 유전자가 차지하는 몫은 0.68이 됩니다.', 'In reality, illness and other factors shift each height a little even when food is plentiful. Genes now account for 0.68 of the variance.')
+    if (time < HUNGER[0] - 0.2) return L('이제 유전자가 똑같은 사람들이 다시 자란다고 가정해 보겠습니다. 청록 눈금은 위와 같은 높이에 놓여 있습니다.', 'Now imagine people with the very same genes growing up again. Their teal marks sit at the same heights.')
+    if (time < SAME) return L('이번에는 먹는 양이 사람마다 다릅니다. 덜 먹은 사람일수록 키가 덜 자라고 환경에서 오는 분산이 커집니다.', 'This time, food is unequal. The less a person eats, the further they fall short, and the environmental variance grows.')
+    return L('유전자에서 오는 분산 VA는 위아래 2개 줄에서 똑같습니다. 전체 분산이 커지면서 그 비율인 유전력만 0.68에서 0.35로 내려갔습니다.', 'The genetic variance, VA, is identical in both rows. Only the total grew, so the genetic share, heritability, fell from 0.68 to 0.35.')
   }
 
   conceptAnimation({
@@ -238,7 +238,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('유전자가 같은 사람들을 두 줄로 세웠다. 모두 충분히 먹으면 유전율이 0.68이고, 음식이 고르지 않으면 유전 분산은 그대로인데 환경 분산이 커져 0.35가 된다.', 'Two rows of simulated people with the same genes. With enough food for everyone, heritability is 0.68. With unequal food, the genetic variance is unchanged but the environmental variance grows, and heritability falls to 0.35.'),
+    alt: ({ L }) => L('유전자가 같은 사람들을 2개 줄로 세운 모의 데이터입니다. 모두 충분히 먹으면 유전력이 0.68이고 음식이 고르지 않으면 유전 분산은 그대로인데 환경 분산이 커져 유전력이 0.35가 됩니다.', 'Two rows of simulated people with the same genes. With enough food for everyone, heritability is 0.68. With unequal food, the genetic variance is unchanged but the environmental variance grows, and heritability falls to 0.35.'),
   })
 })()
 </script>

@@ -64,9 +64,9 @@
     })
   }
   const KINDS = [
-    { ko: '동의 변이', en: 'Synonymous', to: 'CAG', at: 2, aa: 'Gln', s: 0, seed: 57, color: [92, 126, 178] },
-    { ko: '미스센스 변이', en: 'Missense', to: 'CGA', at: 1, aa: 'Arg', s: 0.02, seed: 22, color: [150, 112, 168] },
-    { ko: '넌센스 변이', en: 'Nonsense', to: 'TAA', at: 0, aa: 'Stop', s: 0.2, seed: 1, color: [196, 72, 52] },
+    { ko: 'Synonymous', en: 'Synonymous', to: 'CAG', at: 2, aa: 'Gln', s: 0, seed: 57, color: [92, 126, 178] },
+    { ko: 'Missense', en: 'Missense', to: 'CGA', at: 1, aa: 'Arg', s: 0.02, seed: 22, color: [150, 112, 168] },
+    { ko: 'Nonsense', en: 'Nonsense', to: 'TAA', at: 0, aa: 'Stop', s: 0.2, seed: 1, color: [196, 72, 52] },
   ].map((kind) => {
     const variants = simulate(kind.seed, kind.s)
     return { ...kind, variants, top: Math.max(...variants.flatMap((v) => v.n)) / COPIES }
@@ -200,9 +200,9 @@
     if (first) {
       const s = P.narrow ? 11 : 12.5
       for (const [mid, name, range] of [
-        [(C.y + y5) / 2, L('흔한 변이', 'Common'), '> 5%'],
+        [(C.y + y5) / 2, L('Common', 'Common'), '> 5%'],
         [(y5 + y1) / 2, L('저빈도', P.narrow ? 'Low-freq.' : 'Low-frequency'), '1–5%'],
-        [(y1 + C.y + C.h) / 2, L('희귀 변이', 'Rare'), '< 1%'],
+        [(y1 + C.y + C.h) / 2, L('Rare', 'Rare'), '< 1%'],
       ]) {
         text(pen, name, C.x - 8, mid - 7, { size: s, weight: 600, align: 'right' })
         text(pen, range, C.x - 8, mid + 7, { size: 11, align: 'right' })
@@ -258,10 +258,10 @@
     const top = 100 * kind.top
     const best = L(`가장 높았던 빈도 ${top.toFixed(top < 10 ? 1 : 0)}%`, `highest: ${top.toFixed(top < 10 ? 1 : 0)}%`)
     if (P.narrow) {
-      text(pen, L(`흔해진 변이 ${common}/${NEW}`, `${common} of ${NEW} became common`), C.x, 56, { size: 12, weight: 700, a: say })
+      text(pen, L(`5% 초과 ${common}/${NEW}`, `${common} of ${NEW} became common`), C.x, 56, { size: 12, weight: 700, a: say })
       text(pen, best, C.x, foot, { size: 11, a: end })
     } else {
-      text(pen, L(`${NEW}개 중 ${common}개가 흔해졌다`, `${common} of ${NEW} became common`), C.x, C.y + C.h + 45, { size: 13.5, weight: 700, a: say })
+      text(pen, L(`${NEW}개 중 ${common}개가 5% 초과`, `${common} of ${NEW} became common`), C.x, C.y + C.h + 45, { size: 13.5, weight: 700, a: say })
       text(pen, best, C.x, C.y + C.h + 64, { size: 12, a: end })
     }
     pen.restore()
@@ -289,16 +289,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < 3.4) return L('같은 코돈에서 염기 하나가 바뀐 세 변이다. 아미노산이 그대로이거나, 다른 아미노산으로 바뀌거나, 단백질이 도중에 끊긴다.', 'Three single-base changes in the same codon. One keeps the amino acid, one swaps it, and one cuts the protein short.')
-      if (time < RUN[0] + 0.3) return L('모형에서는 해로울수록 다음 세대에 덜 전해지게 했다. 적합도 손해 s는 0, 2%, 20%로 정한 값이다.', 'In this model, the more harmful a variant is, the less often it is passed on. The fitness costs (s) are set to 0, 2% and 20%.')
-      if (time < 11.5) return L('선 하나가 새 변이 하나다. 500명의 copy 1,000개 가운데 1개에서 시작하고, 대부분은 몇 세대 안에 사라진다(바닥으로 떨어지는 선).', 'Each line is one new variant. It starts as 1 of the 1,000 copies in 500 people, and most drop out through the floor within a few generations.')
-      if (time < 17.5) return L('새 변이는 세 종류에서 같은 수로 계속 생긴다. 노란 점은 지금 살아 있는 변이다. 해가 없는 동의 변이 가운데 몇 개는 우연히 높이 오른다.', 'New variants keep arising at the same rate in all three groups. Yellow dots are the ones alive now. With no cost, a few synonymous variants drift upward.')
-      if (time < SAY) return L('미스센스 변이는 오르다가 선택에 밀려 내려온다. 넌센스 변이는 거의 모두 1%에 이르기 전에 사라진다.', 'Missense variants climb a little and are pushed back by selection. Almost no nonsense variant even reaches 1%.')
-      return L('새로 생긴 수는 같아도 해로운 변이일수록 드문 채로 남는다. 그래서 흔한 변이는 대개 큰 해가 없다. 모의 데이터.', 'Equal numbers arose, but the more harmful the variant, the rarer it stayed. That is why common variants seldom do much harm. Simulated data.')
+      if (time < 3.4) return L('같은 코돈에서 염기 1개가 바뀐 3가지 변이입니다. 아미노산이 그대로 유지되거나 다른 아미노산으로 바뀌거나 단백질이 조기 종결됩니다.', 'Three single-base changes in the same codon. One keeps the amino acid, one swaps it, and one cuts the protein short.')
+      if (time < RUN[0] + 0.3) return L('이 모형에서는 변이가 해로울수록 다음 세대에 덜 전해지도록 설정했습니다. 적합도 손해 s는 각각 0, 2%, 20%로 정했습니다.', 'In this model, the more harmful a variant is, the less often it is passed on. The fitness costs (s) are set to 0, 2% and 20%.')
+      if (time < 11.5) return L('선 1개가 새로 생긴 변이 1개를 나타냅니다. 500명의 copy 1,000개 가운데 1개에서 시작하며 대부분은 몇 세대 안에 바닥으로 떨어져 사라집니다.', 'Each line is one new variant. It starts as 1 of the 1,000 copies in 500 people, and most drop out through the floor within a few generations.')
+      if (time < 17.5) return L('새 변이는 3종류에서 같은 수로 계속 생깁니다. 노란 점은 지금 살아 있는 변이입니다. 해가 없는 synonymous variant 가운데 몇 개는 우연히 높은 빈도까지 올라갑니다.', 'New variants keep arising at the same rate in all three groups. Yellow dots are the ones alive now. With no cost, a few synonymous variants drift upward.')
+      if (time < SAY) return L('Missense variant는 빈도가 오르다가 선택에 밀려 내려옵니다. Nonsense variant는 거의 모두 1%에 이르기 전에 사라집니다.', 'Missense variants climb a little and are pushed back by selection. Almost no nonsense variant even reaches 1%.')
+      return L('새로 생기는 수는 같아도 해로운 변이일수록 rare variant로 남습니다. 그래서 common variant는 대개 큰 해가 없습니다. 모의 데이터입니다.', 'Equal numbers arose, but the more harmful the variant, the rarer it stayed. That is why common variants seldom do much harm. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        `종류마다 새 변이 500개를 1,000세대 동안 따라간 모의 결과. 5%를 넘어 흔해진 변이는 동의 변이 ${counts[0]}개, 미스센스 변이 ${counts[1]}개, 넌센스 변이 ${counts[2]}개다.`,
+        `종류마다 새 변이 500개를 1,000세대 동안 추적한 모의 결과입니다. 5%를 넘어 common variant가 된 수는 synonymous variant ${counts[0]}개, missense variant ${counts[1]}개, nonsense variant ${counts[2]}개입니다.`,
         `Simulation of 500 new variants of each type over 1,000 generations. ${counts[0]} synonymous, ${counts[1]} missense and ${counts[2]} nonsense variants rose above 5% and became common.`
       ),
   })

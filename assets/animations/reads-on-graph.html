@@ -203,12 +203,12 @@
         duplex(pen, X(cut[g]) + gapNow + off, y(g), (cut[g + 1] - cut[g]) * k, HUE[g], g === 1 ? 1 : 1 - phase(time, JOIN + 0.9, JOIN + 1.3))
       }
       const label = phase(time, COME + 1, COME + 1.8) * (1 - phase(time, AGAIN[0] - 0.7, AGAIN[0] - 0.2))
-      text(pen, narrow ? X(cut[3]) : W / 2, up - 16, L('다른 사람의 일배체형', "another person's haplotype"), label, { ...small, align: narrow ? 'right' : 'center', halo: true })
+      text(pen, narrow ? X(cut[3]) : W / 2, up - 16, L('다른 사람의 haplotype', "another person's haplotype"), label, { ...small, align: narrow ? 'right' : 'center', halo: true })
     }
     duplex(pen, halfRef[0], ref, FL * k, HUE[0])
     duplex(pen, halfRef[1], ref, FL * k, HUE[2])
     text(pen, X(0) + slide(0, open), ref + 25, L('기준 서열', 'Reference'), 1 - phase(time, OPEN, OPEN + 0.5), small)
-    text(pen, X(0) - c, ref + 25, L('판게놈 그래프', 'Pangenome graph'), join, small)
+    text(pen, X(0) - c, ref + 25, L('Pangenome 그래프', 'Pangenome graph'), join, small)
     if (join > 0) {
       const nm = L('기준의 길', narrow ? 'reference path' : 'reference path: no extra sequence')
       text(pen, X(FL + INS / 2), ref + 18, nm, join, { size: narrow ? 11.5 : 12, align: 'center' })
@@ -289,16 +289,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < RAIN[0] - 0.3) return L('이 사람의 DNA에는 기준 서열에 없는 서열이 끼어 있다. 같은 색은 같은 서열이다.', "This person's DNA carries an inserted sequence that the reference lacks. The same color means the same sequence.")
-      if (time < LOOK) return L('막대 하나가 150염기 리드 하나이다. 리드는 기준에서 같은 서열을 찾아 놓인다.', 'Each bar is one 150-base read. A read is placed where the reference has the same sequence.')
-      if (time < OPEN) return L('끼어든 서열에서 나온 리드는 붙을 자리가 없고, 경계에 걸친 리드는 한쪽만 맞는다. 기준에 없는 서열이라 삽입을 놓치기 쉽다.', 'Reads from the insertion find no place, and reads at its edges fit only in part. The insertion is easy to miss.')
-      if (time < AGAIN[0]) return L('판게놈에는 같은 삽입을 가진 다른 사람의 일배체형이 있다. 그 서열을 더하면 기준에 갈래가 하나 생긴다.', "The pangenome includes another person's haplotype with the same insertion. Adding it gives the reference a second path.")
-      if (time < COUNT) return L('같은 리드를 그래프에 다시 맞춘다. 붙지 못하던 리드가 새 갈래에서 제자리를 찾는다.', 'Align the same reads to the graph. Those that had no place now fit on the new branch.')
-      return L('모든 리드가 끝까지 맞고, 이 사람이 삽입을 가졌다는 것이 드러난다. 모의 데이터.', 'Now every read aligns from end to end, and the insertion this person carries is visible. Simulated data.')
+      if (time < RAIN[0] - 0.3) return L('이 사람의 DNA에는 기준 서열에 없는 서열이 끼어 있다고 가정해 보겠습니다. 같은 색은 같은 서열을 뜻합니다.', "This person's DNA carries an inserted sequence that the reference lacks. The same color means the same sequence.")
+      if (time < LOOK) return L('막대 1개가 150염기 리드 1개입니다. 리드는 기준에서 같은 서열을 찾아 놓입니다.', 'Each bar is one 150-base read. A read is placed where the reference has the same sequence.')
+      if (time < OPEN) return L('끼어든 서열에서 나온 리드는 붙을 자리가 없고 경계에 걸친 리드는 한쪽만 맞습니다. 기준에 없는 서열이라 삽입을 놓치기 쉽습니다.', 'Reads from the insertion find no place, and reads at its edges fit only in part. The insertion is easy to miss.')
+      if (time < AGAIN[0]) return L('Pangenome에는 같은 삽입을 가진 다른 사람의 haplotype이 있습니다. 그 서열을 더하면 기준에 갈래가 1개 생깁니다.', "The pangenome includes another person's haplotype with the same insertion. Adding it gives the reference a second path.")
+      if (time < COUNT) return L('같은 리드를 그래프에 다시 맞춥니다. 붙지 못하던 리드가 새 갈래에서 제자리를 찾습니다.', 'Align the same reads to the graph. Those that had no place now fit on the new branch.')
+      return L('모든 리드가 끝까지 맞고 이 사람이 삽입을 가졌다는 사실이 드러납니다. 모의 데이터입니다.', 'Now every read aligns from end to end, and the insertion this person carries is visible. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '기준 서열에 없는 삽입에서 나온 리드는 선형 기준에 붙지 못한다. 같은 삽입을 가진 다른 사람의 일배체형이 더해져 그래프에 갈래가 생기면 같은 리드가 모두 그 갈래에 붙는다.',
+        '기준 서열에 없는 삽입에서 나온 리드는 선형 기준에 붙지 못합니다. 같은 삽입을 가진 다른 사람의 haplotype이 더해져 그래프에 갈래가 생기면 같은 리드가 모두 그 갈래에 붙습니다.',
         'Reads from an insertion that the reference lacks cannot align to the linear reference. Once a haplotype with the same insertion adds a branch to the graph, the same reads all align along that branch.'
       ),
   })

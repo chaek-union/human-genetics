@@ -223,7 +223,7 @@
     const cell = CELLS[n]
     const S = SHAPE[n]
     const w = text(pen, cell.gene, 4, 18, { size: 15, weight: 600, style: 'italic' })
-    text(pen, n ? L('기도 상피세포의 염화 이온 통로', 'chloride channel, airway cell') : L('신경세포의 나트륨 통로', 'sodium channel, neuron'), 4 + w + 8, 18.5, { size: 12.5 })
+    text(pen, n ? L('기도 상피세포의 염화 이온 채널', 'chloride channel, airway cell') : L('신경세포의 나트륨 채널', 'sodium channel, neuron'), 4 + w + 8, 18.5, { size: 12.5 })
     body(pen, n)
 
     const hit = phase(time, HIT, HIT + 0.5)
@@ -301,14 +301,14 @@
       pen.fill()
       stop(pen, gx, mix(gy - 40, gy, fall), 8, fall)
       const [x, y, r] = S.nucleus
-      text(pen, L('한 copy에 PTV', 'PTV in one copy'), x + (n ? 0 : 7), y + r + 10, { size: 11, weight: 700, color: RED, a: hit, align: 'center' })
+      text(pen, L('Copy 1개에 PTV', 'PTV in one copy'), x + (n ? 0 : 7), y + r + 10, { size: 11, weight: 700, color: RED, a: hit, align: 'center' })
     }
 
     /* 처음에 두 copy를 가리키는 이름 */
     const intro = phase(time, 0.4, 0.9) * (1 - phase(time, 4.4, 4.9))
     if (intro > 0) {
       const [x, y, r] = S.nucleus
-      text(pen, L('copy 두 벌', 'two copies'), x, y + r + 10, { size: 11, weight: 600, a: intro, align: 'center' })
+      text(pen, L('Copy 2개', 'two copies'), x, y + r + 10, { size: 11, weight: 600, a: intro, align: 'center' })
     }
   }
 
@@ -322,7 +322,7 @@
     const X = (t) => x0 + (Math.min(t, VERDICT) / VERDICT) * w
     pen.fillStyle = 'rgba(255,255,255,0.8)'
     pen.fillRect(x0, y, w, h)
-    text(pen, L('일하는 통로', 'working channels'), 4, y - 12, { size: 12, weight: 600 })
+    text(pen, L('작동하는 채널', 'working channels'), 4, y - 12, { size: 12, weight: 600 })
 
     /* 세포가 필요로 하는 양 */
     const need = phase(time, NEED, NEED + 0.8)
@@ -370,7 +370,7 @@
     const end = phase(time, VERDICT, VERDICT + 0.7)
     if (end > 0) {
       const ok = n === 1
-      text(pen, ok ? L('반으로 충분하다', 'half is enough') : L('반으로는 모자란다', 'half is not enough'), x0 + w, y + h + 15, { size: 14, weight: 700, color: ok ? TEAL : RED, a: end, align: 'right' })
+      text(pen, ok ? L('절반으로 충분', 'half is enough') : L('절반으로는 부족', 'half is not enough'), x0 + w, y + h + 15, { size: 14, weight: 700, color: ok ? TEAL : RED, a: end, align: 'right' })
       text(pen, ok ? 'haplosufficient' : 'haploinsufficient', x0, y + h + 15, { size: 14, weight: 600, a: end })
     }
   }
@@ -389,11 +389,11 @@
   }
 
   function caption(time, { L }) {
-    if (time < NEED - 0.2) return L('신경세포와 기도 상피세포다. 부모에게서 하나씩 받은 두 copy가 모두 mRNA를 내어 통로 단백질을 만든다. 통로의 색은 그것을 만든 copy의 색이다.', 'A neuron and a cell lining the airway. Both gene copies, one from each parent, send out mRNA to make channels. A channel has the color of the copy that made it.')
-    if (time < HIT - 0.3) return L('낡은 통로가 사라지는 만큼 새 통로가 들어와 수가 유지된다. 점선은 세포가 제 일을 하는 데 필요한 양이다.', 'New channels replace old ones, so the number stays steady. The dashed line is the amount the cell needs to do its job.')
-    if (time < 13.2) return L('두 세포에서 copy 하나에 단백질 절단 변이(PTV)가 생겼다. 그 copy의 mRNA에서는 단백질이 도중에 끊겨 통로가 되지 못한다.', 'In each cell, one copy now has a protein-truncating variant (PTV). Protein made from its mRNA stops short and never becomes a channel.')
-    if (time < VERDICT) return L('남은 copy는 제 몫만 만든다. 낡은 통로가 사라지면서 두 세포 모두 통로가 절반으로 줄어든다.', 'The other copy makes only its own share. As old channels wear out, both cells drop to half.')
-    return L('똑같이 절반이 되었지만 신경세포에는 모자라고 기도 세포에는 충분하다. 차이는 세포가 필요로 하는 양에 있다. 점선의 높이는 예시다.', 'Both cells lost the same half. It is too little for the neuron but enough for the airway cell. What differs is the amount each needs (line heights are illustrative).')
+    if (time < NEED - 0.2) return L('신경세포와 기도 상피세포입니다. 부모에게서 1개씩 물려받은 copy 2개가 모두 mRNA를 만들어 채널 단백질을 생성합니다. 각 채널의 색은 그 채널을 만든 copy의 색을 따릅니다.', 'A neuron and a cell lining the airway. Both gene copies, one from each parent, send out mRNA to make channels. A channel has the color of the copy that made it.')
+    if (time < HIT - 0.3) return L('낡은 채널이 사라지는 만큼 새 채널이 들어와 전체 수가 유지됩니다. 점선은 세포가 제 기능을 하는 데 필요한 양입니다.', 'New channels replace old ones, so the number stays steady. The dashed line is the amount the cell needs to do its job.')
+    if (time < 13.2) return L('이제 두 세포의 copy 1개에 protein-truncating variant (PTV)가 생겼다고 가정해 보겠습니다. 이 copy의 mRNA에서는 단백질이 중간에 끊겨 채널이 되지 못합니다.', 'In each cell, one copy now has a protein-truncating variant (PTV). Protein made from its mRNA stops short and never becomes a channel.')
+    if (time < VERDICT) return L('남은 정상 copy는 원래 자기 몫만 만듭니다. 낡은 채널이 사라지면서 두 세포 모두 채널 수가 절반으로 줄어듭니다.', 'The other copy makes only its own share. As old channels wear out, both cells drop to half.')
+    return L('채널이 똑같이 절반으로 줄었지만 신경세포에는 모자라고 기도 상피세포에는 충분합니다. 차이는 각 세포가 필요로 하는 양에 있습니다. 점선의 높이는 설명을 위한 예시입니다.', 'Both cells lost the same half. It is too little for the neuron but enough for the airway cell. What differs is the amount each needs (line heights are illustrative).')
   }
 
   conceptAnimation({
@@ -402,7 +402,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('SCN2A와 CFTR에서 copy 하나에 PTV가 생기면 통로가 모두 절반으로 줄어든다. 절반은 신경세포가 필요로 하는 양보다 적고 기도 상피세포가 필요로 하는 양보다는 많다.', 'A PTV in one copy halves the channels made from SCN2A and from CFTR. Half is below what the neuron needs but above what the airway cell needs.'),
+    alt: ({ L }) => L('SCN2A와 CFTR에서 copy 1개에 PTV가 생기면 두 세포 모두 채널 수가 절반으로 줄어듭니다. 절반은 신경세포가 필요로 하는 양보다 적고 기도 상피세포가 필요로 하는 양보다는 많습니다.', 'A PTV in one copy halves the channels made from SCN2A and from CFTR. Half is below what the neuron needs but above what the airway cell needs.'),
   })
 })()
 </script>

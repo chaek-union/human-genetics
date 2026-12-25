@@ -401,7 +401,7 @@
       pen.stroke()
       pen.globalAlpha = 1
       text(pen, x + 12, y - 2, L('hTERT 없음', 'without hTERT'), stop, { ...small, color: STOP.map((v) => v * 0.82) })
-      text(pen, x + 12, y + (narrow ? 12 : 13), L('분열을 멈춘다', 'stops dividing'), stop, { ...small, color: STOP.map((v) => v * 0.82) })
+      text(pen, x + 12, y + (narrow ? 12 : 13), L('분열을 멈춥니다', 'stops dividing'), stop, { ...small, color: STOP.map((v) => v * 0.82) })
     }
     text(pen, cx(150), cy(LONG) - 11, L('hTERT 있음', 'with hTERT'), phase(time, ON[1] - 0.8, ON[1]), { ...small, align: 'right', color: TEAL })
   }
@@ -471,18 +471,18 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < OPEN[0]) return L('염색체의 끝은 텔로미어이다. TTAGGG가 수천 번 되풀이된다.', 'A chromosome ends in a telomere, where TTAGGG is repeated thousands of times.')
-      if (time < PEEL[0] - 0.2) return L('세포가 나뉘기 전에 DNA를 복제한다. DNA 중합효소는 짧은 RNA 프라이머에서만 시작할 수 있고, 끝에서 안쪽으로 새 가닥을 만든다.', 'Before a cell divides, it copies its DNA. DNA polymerase can only start from a short RNA primer, and here it builds the new strand inward from the end.')
-      if (time < TRIM[0]) return L('프라이머가 떨어져 나가면 맨 끝은 채울 수 없다. 새 가닥이 조금 짧아진다.', 'When the primer comes off, the very end cannot be filled in. The new strand is a little shorter.')
-      if (time < LAPSE[1]) return L('분열할 때마다 텔로미어가 50~200염기쌍씩 짧아진다.', 'With every division the telomere loses another 50–200 base pairs.')
-      if (time < HTERT - 0.3) return L('40~60번 나뉘면 텔로미어가 너무 짧아져 세포가 분열을 멈춘다.', 'After 40–60 divisions the telomeres are too short, and the cell stops dividing.')
-      if (time < LEAVE[0]) return L('hTERT를 넣은 세포는 텔로머라아제를 만든다. 이 효소는 가지고 있는 RNA 주형을 베껴 끝에 여섯 염기씩 붙인다.', 'A cell given hTERT makes telomerase. The enzyme carries its own RNA template and copies it onto the end, six bases at a time.')
-      if (time < ON[0]) return L('길어진 가닥을 따라 짝 가닥이 채워진다. 복제로 잃은 길이를 되찾는다.', 'The other strand is then filled in along the longer one. The length lost in copying is restored.')
-      return L('그래서 CHM13hTERT 세포는 텔로미어 길이를 지키며 계속 나뉘고, 같은 DNA를 여러 해 동안 얻을 수 있다. 그래프는 개념도이다.', 'So CHM13hTERT cells keep their telomeres and go on dividing, and the same DNA can be collected for years. The graph is a sketch.')
+      if (time < OPEN[0]) return L('염색체의 끝은 텔로미어입니다. TTAGGG 서열이 수천 번 되풀이됩니다.', 'A chromosome ends in a telomere, where TTAGGG is repeated thousands of times.')
+      if (time < PEEL[0] - 0.2) return L('세포가 나뉘기 전에 DNA를 복제합니다. DNA 중합효소는 짧은 RNA 프라이머에서만 시작할 수 있고 끝에서 안쪽으로 새 가닥을 만듭니다.', 'Before a cell divides, it copies its DNA. DNA polymerase can only start from a short RNA primer, and here it builds the new strand inward from the end.')
+      if (time < TRIM[0]) return L('프라이머가 떨어져 나가면 맨 끝은 채울 수 없습니다. 그래서 새 가닥이 조금 짧아집니다.', 'When the primer comes off, the very end cannot be filled in. The new strand is a little shorter.')
+      if (time < LAPSE[1]) return L('분열할 때마다 텔로미어가 50~200염기쌍씩 짧아집니다.', 'With every division the telomere loses another 50–200 base pairs.')
+      if (time < HTERT - 0.3) return L('40~60번 나뉘면 텔로미어가 너무 짧아져 세포가 분열을 멈춥니다.', 'After 40–60 divisions the telomeres are too short, and the cell stops dividing.')
+      if (time < LEAVE[0]) return L('반면 hTERT를 넣은 세포는 텔로머라아제를 만듭니다. 이 효소는 가지고 있는 RNA 주형을 베껴 끝에 염기 6개씩 붙입니다.', 'A cell given hTERT makes telomerase. The enzyme carries its own RNA template and copies it onto the end, six bases at a time.')
+      if (time < ON[0]) return L('길어진 가닥을 따라 짝 가닥이 채워집니다. 복제로 잃은 길이를 되찾습니다.', 'The other strand is then filled in along the longer one. The length lost in copying is restored.')
+      return L('그래서 CHM13hTERT 세포는 텔로미어 길이를 지키며 계속 나뉘고 같은 DNA를 여러 해 동안 얻을 수 있습니다. 아래 그래프는 개념도입니다.', 'So CHM13hTERT cells keep their telomeres and go on dividing, and the same DNA can be collected for years. The graph is a sketch.')
     },
     alt: ({ L }) =>
       L(
-        'hTERT가 없는 세포는 복제할 때마다 염색체 끝을 채우지 못해 텔로미어가 짧아지고 40~60번 뒤에 분열을 멈춘다. hTERT를 넣은 세포는 텔로머라아제가 RNA 주형을 베껴 끝에 염기를 붙이므로 텔로미어 길이를 지키며 계속 분열한다.',
+        '유전자 hTERT가 없는 세포는 복제할 때마다 염색체 끝을 채우지 못해 텔로미어가 짧아지고 40~60번 뒤에 분열을 멈춥니다. 반면 hTERT를 넣은 세포는 텔로머라아제가 RNA 주형을 베껴 끝에 염기를 붙이므로 텔로미어 길이를 지키며 계속 분열합니다.',
         'Without hTERT, the end of the chromosome is left uncopied at each division, the telomere shortens, and the cell stops after 40 to 60 divisions. With hTERT, telomerase copies its RNA template onto the end, so the telomere keeps its length and the cell goes on dividing.'
       ),
   })

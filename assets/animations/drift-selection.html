@@ -261,7 +261,7 @@
     paint,
     caption(time, { L }) {
       if (time < birth[1]) return L('여기에는 총 10명의 사람이 있습니다. 이들에게 관찰되는 allele의 copy는 20개입니다. T가 8개, A가 12개입니다. 여기서 T는 이롭지도 해롭지도 않다고 가정해 보겠습니다.', 'There are 10 people in total, carrying 20 allele copies: 8 T and 12 A. Suppose T is neither helpful nor harmful.')
-      if (time < birth[2]) return L('다음 세대의 copy는 저마다 앞 세대의 copy 하나를 우연히 물려받습니다. 여러 번 전해지는 copy도 있고 흐려진 copy처럼 전해지지 못하는 것도 있습니다.', 'Each copy in the next generation comes from one randomly chosen copy in the last. Some are passed on several times, and the faded ones not at all.')
+      if (time < birth[2]) return L('다음 세대의 copy는 각각 앞 세대의 copy 1개를 우연히 물려받습니다. 여러 번 전해지는 copy도 있고 흐려진 copy처럼 전해지지 못하는 것도 있습니다.', 'Each copy in the next generation comes from one randomly chosen copy in the last. Some are passed on several times, and the faded ones not at all.')
       if (time < TWO - 0.4) return L('세대마다 우연이 되풀이되면 T의 빈도가 이리저리 움직입니다. 이것이 유전적 표류입니다.', 'Chance repeats every generation, so the frequency of T wanders. This is genetic drift.')
       if (time < RUN[0]) return L('이제 T가 해롭다고 가정해 보겠습니다. T는 A보다 1% 덜 전해집니다(s = 1%). 작은 집단과 큰 집단이 모두 T 40%에서 시작합니다.', 'Now suppose T is harmful: it is passed on 1% less often than A (s = 1%). A small and a large population both start with 40% T.')
       if (time < RUN[0] + (RUN[1] - RUN[0]) * 0.58) return L('네모 안에는 그 세대의 모든 allele copy가 들어 있습니다. 아래에는 T의 빈도를 세대마다 이어 그립니다.', 'Each block holds every allele copy in the current generation. Below it, the frequency of T is traced from one generation to the next.')
@@ -271,7 +271,7 @@
     },
     alt: ({ L }) =>
       L(
-        `s가 1%인 해로운 allele T를 40%에서 시작해 300세대 동안 10번씩 돌린 모의 결과입니다. 25명의 집단에서는 ${fixedSmall}번은 100%가 되고 나머지는 사라졌습니다. 5,000명의 집단에서는 10번 모두 꾸준히 줄었습니다.`,
+        `선택 계수 s가 1%인 해로운 allele T를 40%에서 시작해 300세대 동안 10번씩 돌린 모의 결과입니다. 25명의 집단에서는 ${fixedSmall}번은 100%가 되고 나머지는 사라졌습니다. 5,000명의 집단에서는 10번 모두 꾸준히 줄었습니다.`,
         `Ten simulated runs of 300 generations for a harmful allele T with s = 1%, starting at 40%. In a population of 25 people T reached 100% in ${fixedSmall} runs and was lost in the others. In a population of 5,000 it declined steadily in all ten.`
       ),
   })

@@ -316,7 +316,7 @@
       pen.roundRect(c.x + 14, ly - 8, c.w - 28, 86, 6)
       pen.fill()
       const items = [
-        [SLATE, false, L('비섭동 세포 (Unperturbed)', 'Unperturbed cells')],
+        [SLATE, false, L('Perturbation 전 세포 (Unperturbed)', 'Unperturbed cells')],
         [BLUE, true, L('초기 예측 (점선)', 'Initial prediction (dashed)')],
         [MINT, true, L('되먹임 갱신 예측 (점선)', 'Updated prediction (dashed)')],
         [CORAL, false, L('CRISPR 실측 세포 (실선)', 'Observed CRISPR (solid)')],
@@ -377,11 +377,11 @@
     const pl = P.plot
     card(pen, c)
 
-    text(pen, c.x + 14, c.y + 22, L('섭동 세포 분포 공간 (State)', 'Perturbation cell space (State)'), {
+    text(pen, c.x + 14, c.y + 22, L('Perturbation 세포 분포 공간 (State)', 'Perturbation cell space (State)'), {
       size: P.narrow ? 12.5 : 13.5,
       weight: 700,
     })
-    text(pen, c.x + c.w - 14, c.y + (P.narrow ? 40 : 22), L('점 하나가 세포 하나', 'One dot = one cell'), {
+    text(pen, c.x + c.w - 14, c.y + (P.narrow ? 40 : 22), L('점 1개 = 세포 1개', 'One dot = one cell'), {
       size: 11,
       weight: 600,
       color: SLATE,
@@ -420,7 +420,7 @@
     // 1) 항상 비섭동 출발 구름 표시 (약하게 배경 유지)
     const unpA = inCtxB ? 0.35 : 0.72
     drawCloud(pen, C_UNP, pl, SLATE, unpA, 0.45, false, rDot, time)
-    text(pen, pl.x + 0.22 * pl.w, pl.y + 0.93 * pl.h, L('비섭동', 'Unperturbed'), {
+    text(pen, pl.x + 0.22 * pl.w, pl.y + 0.93 * pl.h, L('Perturbation 전', 'Unperturbed'), {
       size: 11,
       weight: 600,
       color: SLATE,
@@ -440,7 +440,7 @@
       pen.moveTo(mx - 6, my - 6); pen.lineTo(mx + 6, my + 6)
       pen.moveTo(mx + 6, my - 6); pen.lineTo(mx - 6, my + 6)
       pen.stroke()
-      text(pen, Math.min(mx, pl.x + pl.w - 86), my - 16, L('평균 점 하나 (이질성 손실)', 'Single mean (loses spread)'), {
+      text(pen, Math.min(mx, pl.x + pl.w - 86), my - 16, L('평균 점 1개 (이질성 손실)', 'Single mean (loses spread)'), {
         size: 11,
         weight: 700,
         color: SLATE,
@@ -592,7 +592,7 @@
     if (P.narrow) {
       const ly = pl.y + pl.h + 38
       const items = [
-        [SLATE, false, L('비섭동', 'Unp.'), 0],
+        [SLATE, false, L('처리 전', 'Unp.'), 0],
         [BLUE, true, L('초기예측', 'Init.'), 66],
         [MINT, true, L('갱신', 'Upd.'), 148],
         [CORAL, false, L('실측', 'Obs.'), 224],
@@ -630,30 +630,30 @@
   function caption(time, { L }) {
     if (time < T.shiftA) {
       return L(
-        '유전자 섭동은 세포 집단을 한 점으로 옮기지 않는다. 평균 벡터 하나만 예측하면 세포마다 다른 반응의 퍼짐(이질성)을 잃는다.',
+        '유전자 perturbation은 세포 집단을 한 점으로 옮기지 않습니다. 평균 벡터 1개만 예측하면 세포마다 다른 반응의 퍼짐(이질성)을 잃습니다.',
         'Perturbing a gene does not collapse cells onto one point. Predicting only a single mean vector loses the heterogeneity of the cell population.'
       )
     }
     if (time < T.rewire) {
       return L(
-        'State Transition은 비섭동 세포 구름(점 하나가 세포 하나) 전체를 이동시켜 예측 구름과 실측 구름의 에너지 거리를 줄인다. 훈련된 맥락 A에서는 분포가 잘 맞는다.',
+        'State Transition은 perturbation 전 세포 구름(점 1개가 세포 1개) 전체를 이동시켜 예측 구름과 실측 구름의 에너지 거리를 줄입니다. 훈련된 맥락 A에서는 분포가 잘 맞습니다.',
         'State Transition shifts the entire unperturbed cell cloud (one dot = one cell) to minimize energy distance to observed cells, matching the distribution in trained context A.'
       )
     }
     if (time < T.obsB) {
       return L(
-        '새로운 세포 맥락 B로 옮기면 전사인자 단백질은 보존되어도 원거리 인핸서가 E1에서 E2로 재배선된다. 단백질만 본 초기 예측은 여전히 Gene B 방향을 가리킨다.',
+        '새로운 세포 맥락 B로 옮긴다고 가정해 보겠습니다. 전사인자 단백질은 보존되어도 원거리 인핸서가 E1에서 E2로 재배선됩니다. 단백질만 본 초기 예측은 여전히 Gene B 방향을 가리킵니다.',
         'In a new context B, the transcription factor protein stays conserved while distal enhancer wiring switches from E1 to E2. The zero-shot prediction still points toward Gene B.'
       )
     }
     if (time < T.loopIn) {
       return L(
-        '그러나 실제 CRISPR 실험 세포들은 재배선된 인핸서 E2 때문에 Gene C 방향으로 이동한다. 예측 구름과 실측 구름 사이에 큰 에너지 거리 괴리가 드러난다.',
+        '그러나 실제 CRISPR 실험 세포들은 재배선된 인핸서 E2 때문에 Gene C 방향으로 이동합니다. 예측 구름과 실측 구름 사이에 큰 에너지 거리 괴리가 드러납니다.',
         'In real CRISPR experiments, rewired enhancer E2 shifts cells toward Gene C instead, opening a wide energy-distance gap between prediction and observation.'
       )
     }
     return L(
-      'CRISPR 실측 분포를 모델에 되먹임하는 lab-in-the-loop 순환을 거치면 예측 구름이 실측 분포에 수렴하며 에너지 거리가 줄어든다. 모의 데이터.',
+      'CRISPR 실측 분포를 모델에 되먹임하는 lab-in-the-loop 순환을 거치면 예측 구름이 실측 분포에 수렴하며 에너지 거리가 줄어듭니다. 모의 데이터입니다.',
       'Feeding the wet-lab CRISPR distribution back into the model in a lab-in-the-loop cycle pulls the predicted cloud onto the observed cells and drops energy distance. Simulated data.'
     )
   }
@@ -672,7 +672,7 @@
     caption,
     alt: ({ L }) =>
       L(
-        '섭동 가상세포(State)가 비섭동 세포 구름(점 하나가 세포 하나) 전체를 이동시켜 훈련된 맥락 A에서는 실측 CRISPR 분포와 낮은 에너지 거리로 일치하지만, 맥락 B에서 전사인자 단백질은 보존된 채 인핸서가 E1에서 E2로 재배선되면 초기 예측이 Gene B 방향으로 어긋나고, 실측 결과를 되먹임하는 lab-in-the-loop 순환을 거쳐 Gene C 방향의 실측 구름에 수렴한다.',
+        'Perturbation 가상세포(State)가 perturbation 전 세포 구름(점 1개가 세포 1개) 전체를 이동시켜 훈련된 맥락 A에서는 실측 CRISPR 분포와 낮은 에너지 거리로 일치합니다. 맥락 B에서 전사인자 단백질은 보존된 채 인핸서가 E1에서 E2로 재배선되면 초기 예측이 Gene B 방향으로 어긋나고 실측 결과를 되먹임하는 lab-in-the-loop 순환을 거쳐 Gene C 방향의 실측 구름에 수렴합니다.',
         'A perturbation virtual cell shifts an entire unperturbed cell cloud (one dot = one cell) to match observed CRISPR cells with low energy distance in trained context A; in context B, where the TF protein is conserved but enhancer wiring switches from E1 to E2, the initial prediction misses toward Gene B until lab-in-the-loop feedback aligns it with the observed Gene C shift.'
       ),
   })

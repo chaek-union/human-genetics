@@ -194,7 +194,7 @@
     const y = [t1 - 5 * apart, t2 - 2 * apart, t3 + 2 * apart, t4 + 5 * apart]
     const a = on * off
     if (a > 0) {
-      text(pen, L('어미의 X 염색체 두 개. 저마다 복제되어 있다', P.narrow ? 'The mother’s two X chromosomes, copied' : 'The mother’s two X chromosomes, each already copied'), P.x0 + LEFT * P.u + 34, t1 - 44, { size: P.narrow ? 11.5 : 13, weight: 600, a })
+      text(pen, L('복제된 어미의 X 염색체 2개', P.narrow ? 'The mother’s two X chromosomes, copied' : 'The mother’s two X chromosomes, each already copied'), P.x0 + LEFT * P.u + 34, t1 - 44, { size: P.narrow ? 11.5 : 13, weight: 600, a })
       fly(pen, P.x0 + LEFT * P.u + 13, t1 - 44, 0.95, a)
       for (const k of [0, 3]) piece(pen, P.x0, y[k], P.u, P.tube, { from: LEFT, to: RIGHT, color: k ? RED : TEAL }, a, 1)
     }
@@ -261,7 +261,7 @@
       }
     }
     for (const [name, v] of Object.entries(GENE)) pin(pen, name, gx(v), y, a)
-    text(pen, L('선 하나가 교차 한 번', 'One line = one crossover'), gx(LEFT) + 4, 30, { size: 13, weight: 600, a })
+    text(pen, L('선 1개 = 교차 1회', 'One line = one crossover'), gx(LEFT) + 4, 30, { size: 13, weight: 600, a })
     // 구간마다 쌓인 수
     const by = y + 32
     pen.strokeStyle = rgba(INK, 0.6 * a)
@@ -395,13 +395,13 @@
   }
 
   function caption(time, { L }) {
-    if (time < 3.4) return L('어미의 난자가 만들어질 때 두 X 염색체가 짝을 짓는다. 교차가 일어나면 염색분체 두 개가 같은 자리에서 끊겨 끝 조각을 맞바꾼다.', 'As a mother fly makes eggs, her two X chromosomes pair up. In a crossover, two chromatids break at the same place and swap their ends.')
-    if (time < 6) return L('염색분체 넷 가운데 둘은 그대로이고 둘은 재조합되었다. 그중 하나가 난자에 들어가 파리 한 마리가 된다.', 'Two of the four chromatids are unchanged and two are recombinant. One of the four goes into an egg and becomes part of a fly.')
-    if (time < 13.7) return L('교차가 일어나는 자리는 난자마다 다르다. O와 P 사이는 길어서 교차가 자주 떨어지고, P와 R 사이는 짧아서 드물다.', 'Crossovers fall in different places in different eggs. The long stretch from O to P is hit often, and the short one from P to R only rarely.')
-    if (time < JOIN) return L('Sturtevant는 유전자의 자리를 볼 수 없었다. 대신 두 유전자가 서로 다른 X 염색체에서 온 파리를 세었다. 그 비율이 거리가 된다.', 'Sturtevant could not see where the genes sit. He counted the flies whose two genes came from different X chromosomes, and used that share as a distance.')
-    if (time < SWING[0]) return L('R은 P에서 3.9만큼 떨어져 있다. R이 O와 P 사이에 있다면 O와 R의 거리는 29.5여야 한다. 센 값은 36.7이다.', 'R is 3.9 from P. If R lay between O and P, it would be only 29.5 from O, but the count says 36.7.')
-    if (time < 28.8) return L('R을 P의 반대쪽으로 돌리면 O에서 37.3만큼 떨어져 센 값과 거의 맞는다.', 'Swing R to the other side of P and it lies 37.3 from O, close to the count.')
-    return L('그래서 순서는 O, P, R이다. 파리를 세기만 했는데 염색체 위의 순서와 거리를 알아냈다.', 'So the order is O, P, R. Counting flies was enough to find the order of the genes and the distances between them.')
+    if (time < 3.4) return L('어미의 난자가 만들어질 때 X 염색체 2개가 짝을 짓습니다. 교차가 일어나면 염색분체 2개가 같은 자리에서 끊겨 끝 조각을 맞바꿉니다.', 'As a mother fly makes eggs, her two X chromosomes pair up. In a crossover, two chromatids break at the same place and swap their ends.')
+    if (time < 6) return L('염색분체 4개 가운데 2개는 그대로이고 2개는 재조합됩니다. 이 가운데 1개가 난자에 들어가 파리 1마리의 X 염색체가 됩니다.', 'Two of the four chromatids are unchanged and two are recombinant. One of the four goes into an egg and becomes part of a fly.')
+    if (time < 13.7) return L('교차가 일어나는 자리는 난자마다 다릅니다. O와 P 사이는 길어서 교차가 자주 일어나고 P와 R 사이는 짧아서 드물게 일어납니다.', 'Crossovers fall in different places in different eggs. The long stretch from O to P is hit often, and the short one from P to R only rarely.')
+    if (time < JOIN) return L('Sturtevant는 유전자의 위치를 직접 볼 수 없었습니다. 대신 두 유전자가 서로 다른 X 염색체에서 온 파리를 세어 그 비율을 거리로 삼았습니다.', 'Sturtevant could not see where the genes sit. He counted the flies whose two genes came from different X chromosomes, and used that share as a distance.')
+    if (time < SWING[0]) return L('R은 P에서 3.9만큼 떨어져 있습니다. 만약 R이 O와 P 사이에 있다면 O와 R의 거리는 29.5여야 하지만 실제로 센 값은 36.7입니다.', 'R is 3.9 from P. If R lay between O and P, it would be only 29.5 from O, but the count says 36.7.')
+    if (time < 28.8) return L('R을 P의 반대쪽으로 돌리면 O에서 37.3만큼 떨어져 실제로 센 값과 거의 일치합니다.', 'Swing R to the other side of P and it lies 37.3 from O, close to the count.')
+    return L('그래서 순서는 O, P, R입니다. 파리를 세는 것만으로 염색체 위의 순서와 거리를 알아냈습니다.', 'So the order is O, P, R. Counting flies was enough to find the order of the genes and the distances between them.')
   }
 
   conceptAnimation({
@@ -410,7 +410,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('파리 308마리의 X 염색체에서 O와 P는 33.4%, P와 R은 3.9%, O와 R은 36.7%가 재조합되었다. 세 거리를 맞추면 유전자의 순서는 O, P, R이다.', 'Among the X chromosomes of 308 flies, O and P recombined in 33.4%, P and R in 3.9%, and O and R in 36.7%. Fitting the three distances together gives the gene order O, P, R.'),
+    alt: ({ L }) => L('파리 308마리의 X 염색체에서 O와 P는 33.4%, P와 R은 3.9%, O와 R은 36.7%가 재조합되었습니다. 이 3개 거리를 맞추면 유전자의 순서는 O, P, R이 됩니다.', 'Among the X chromosomes of 308 flies, O and P recombined in 33.4%, P and R in 3.9%, and O and R in 36.7%. Fitting the three distances together gives the gene order O, P, R.'),
   })
 })()
 </script>

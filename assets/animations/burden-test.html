@@ -159,8 +159,8 @@
         person(pen, px, py, now ? [226, 166, 30] : k > 0 ? TEAL : INK, k > 0 ? 0.85 : 0.22)
       }
     })
-    if (!P.narrow) text(pen, L('그림 하나가 100명', 'one figure = 100 people'), P.W - 20, 18, { size: 11, a: 0.8, align: 'right' })
-    else text(pen, L('그림 하나가 100명', 'one figure = 100 people'), P.x0, 146, { size: 11, a: 0.8 })
+    if (!P.narrow) text(pen, L('그림 1개 = 100명', 'one figure = 100 people'), P.W - 20, 18, { size: 11, a: 0.8, align: 'right' })
+    else text(pen, L('그림 1개 = 100명', 'one figure = 100 people'), P.x0, 146, { size: 11, a: 0.8 })
   }
 
   function gene(pen, g, n, time, L) {
@@ -245,7 +245,7 @@
     pen.fillRect(cut - 0.75, y, 1.5, h)
     text(pen, L('유의 문턱 2.5×10⁻⁶', 'significant below 2.5×10⁻⁶'), x + w + 12, y - 11, { size: 11, weight: 600, color: TEAL, a, align: 'right' })
     for (const [v, s] of [[1, '1'], [1e-4, '10⁻⁴'], [1e-8, '10⁻⁸']]) text(pen, s, pX(v), y + h + 11, { size: 11, a, align: 'center' })
-    text(pen, L('p값 (오른쪽일수록 작다)', 'p-value (smaller to the right)'), x + w / 2, y + h + 27, { size: 11, weight: 600, a, align: 'center' })
+    text(pen, L('p값 (오른쪽일수록 작음)', 'p-value (smaller to the right)'), x + w / 2, y + h + 27, { size: 11, weight: 600, a, align: 'center' })
 
     // 자리마다의 p값
     const alone = GENES[0].marks.filter((m) => time > m.scan)
@@ -260,7 +260,7 @@
       pen.arc(x - 6 + (i % (tall / 2 > 4 ? 2 : 6)) * 6, rows[0] + (Math.floor(i / (tall / 2 > 4 ? 2 : 6)) - (tall / 2 > 4 ? 7.5 : 2.5)) * 6.4, 2.3, 0, 7)
       pen.stroke()
     })
-    text(pen, L('변이 하나씩 검정', 'each variant alone'), P.narrow ? x + 36 : x + 12, rows[0] + (P.narrow ? 15 : 40), { size: 11, a: phase(time, SCAN[0] + 1, SCAN[0] + 1.5) })
+    text(pen, L('변이 1개씩 검정', 'each variant alone'), P.narrow ? x + 36 : x + 12, rows[0] + (P.narrow ? 15 : 40), { size: 11, a: phase(time, SCAN[0] + 1, SCAN[0] + 1.5) })
 
     GENES.forEach((g, n) => {
       const from = g.join + 1.9
@@ -300,11 +300,11 @@
   }
 
   function caption(time, { L }) {
-    if (time < READ[0] - 0.3) return L('자폐가 있는 한 사람에게서 CHD8 단백질을 도중에 끊는 LoF 변이(정지 표지)를 찾았다. 이 변이를 지닌 사람은 이 한 명뿐이다.', 'One person with autism carries a loss-of-function (LoF) variant, shown as a stop sign, that cuts the CHD8 protein short. Nobody else in the study has it.')
-    if (time < READ[1] + 0.6) return L('환자와 대조군을 10,000명씩 읽는다. 환자의 변이는 유전자 위에, 대조군의 변이는 아래에 놓는다. 자리가 저마다 다르다.', 'Sequence 10,000 cases and 10,000 controls. Variants from cases land above the gene, those from controls below. Every one sits at a different position.')
-    if (time < JOIN[0] - 0.3) return L('변이를 하나씩 검정하면 늘 한 명 대 0명이다. 어느 변이도 p값이 1에서 움직이지 않는다.', 'Test the variants one at a time and each comparison is one person against none. No p-value moves away from 1.')
-    if (time < OTHER - 0.3) return L('자리를 무시하고 같은 유전자의 변이를 지닌 사람을 모두 센다. 30명 대 2명이 되어 유전체 전체의 유의 문턱을 넘는다.', 'Now ignore the position and count everyone with an LoF variant in the same gene. That makes 30 against 2, which passes the genome-wide threshold.')
-    return L('다른 유전자 Gene B에도 LoF 변이가 있지만 9명 대 8명이다. 부담 검정은 변이가 있는지가 아니라 환자에게 더 몰려 있는지를 본다.', 'Gene B has LoF variants too, but in 9 cases and 8 controls. A burden test does not ask whether variants exist. It asks whether cases carry more of them.')
+    if (time < READ[0] - 0.3) return L('자폐가 있는 1명에게서 CHD8 단백질을 조기 종결시키는 LoF 변이(정지 표지)를 찾았다고 가정해 보겠습니다. 이 변이를 지닌 사람은 이 1명뿐입니다.', 'One person with autism carries a loss-of-function (LoF) variant, shown as a stop sign, that cuts the CHD8 protein short. Nobody else in the study has it.')
+    if (time < READ[1] + 0.6) return L('환자 10,000명과 대조군 10,000명의 엑솜을 시퀀싱합니다. 환자의 변이는 유전자 위에, 대조군의 변이는 아래에 놓습니다. 변이 자리가 각각 다릅니다.', 'Sequence 10,000 cases and 10,000 controls. Variants from cases land above the gene, those from controls below. Every one sits at a different position.')
+    if (time < JOIN[0] - 0.3) return L('변이를 1개씩 따로 검정하면 늘 1명 대 0명입니다. 어느 변이도 p값이 1에서 움직이지 않습니다.', 'Test the variants one at a time and each comparison is one person against none. No p-value moves away from 1.')
+    if (time < OTHER - 0.3) return L('자리를 무시하고 같은 유전자에 LoF 변이를 지닌 사람을 모두 합쳐 셉니다. 환자 30명 대 대조군 2명이 되어 유전체 전체의 유의 문턱을 넘습니다.', 'Now ignore the position and count everyone with an LoF variant in the same gene. That makes 30 against 2, which passes the genome-wide threshold.')
+    return L('다른 유전자 Gene B에도 LoF 변이가 있지만 9명 대 8명입니다. Burden 검정은 변이 존재 여부가 아니라 환자에게 더 몰려 있는지를 검정합니다.', 'Gene B has LoF variants too, but in 9 cases and 8 controls. A burden test does not ask whether variants exist. It asks whether cases carry more of them.')
   }
 
   conceptAnimation({
@@ -313,7 +313,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('환자 10,000명과 대조군 10,000명에서 찾은 LoF 변이. CHD8에서는 자리가 모두 다른 변이를 환자 30명과 대조군 2명이 지녀 유전자 단위의 p값이 2.4×10⁻⁷이다. Gene B는 9명 대 8명이라 p값이 1이다. 모의 데이터.', 'Loss-of-function variants found in 10,000 cases and 10,000 controls. In CHD8, 30 cases and 2 controls carry variants at different positions, and the gene-level p-value is 2.4×10⁻⁷. In Gene B, 9 cases and 8 controls carry one, and the p-value is 1. Simulated data.'),
+    alt: ({ L }) => L('환자 10,000명과 대조군 10,000명에서 찾은 LoF 변이 비교입니다. CHD8에서는 자리가 모두 다른 변이를 환자 30명과 대조군 2명이 지녀 유전자 단위의 p값이 2.4×10⁻⁷이 됩니다. Gene B는 9명 대 8명이어서 p값이 1입니다. 모의 데이터입니다.', 'Loss-of-function variants found in 10,000 cases and 10,000 controls. In CHD8, 30 cases and 2 controls carry variants at different positions, and the gene-level p-value is 2.4×10⁻⁷. In Gene B, 9 cases and 8 controls carry one, and the p-value is 1. Simulated data.'),
   })
 })()
 </script>

@@ -160,7 +160,7 @@
     const left = x0 - 5
     const wide = text(pen, L('엑솜을 읽은 사람', 'People read'), left, y - 38, { size: 13, weight: 600, a })
     text(pen, Math.round(read * PEOPLE).toLocaleString('en-US'), left + wide + 7, y - 38, { size: 14, weight: 700, a })
-    text(pen, L('그림 하나가 5,000명', 'one figure = 5,000 people'), left, y - 20, { size: 11.5, a: 0.85 * a })
+    text(pen, L('그림 1개가 5,000명', 'one figure = 5,000 people'), left, y - 20, { size: 11.5, a: 0.85 * a })
   }
 
   function paint(pen, time, view) {
@@ -260,12 +260,12 @@
   }
 
   function caption(time, { L }) {
-    if (time < RAIN[0] - 0.3) return L('유전자 셋의 단백질 암호 부분이다. 정지 표지 하나가 단백질을 도중에 끊는 PTV 하나다.', 'The coding sequences of three genes. Each stop sign is one PTV, which cuts the protein short.')
-    if (time < READ[0] - 0.5) return L('유전자의 길이와 돌연변이율로 계산한, 아무것도 걸러지지 않을 때 나와야 할 PTV의 수다. 긴 유전자일수록 많다.', 'These are the PTVs expected from gene length and mutation rate if nothing removes them. A longer gene collects more.')
-    if (time < READ[1]) return L('gnomAD v4.1에서 730,947명의 엑솜을 읽는다. 누군가에게서 찾은 PTV는 유전자 아래로 내려온다.', 'Now read the exomes of 730,947 people (gnomAD v4.1). Each PTV that someone carries drops below its gene.')
-    if (time < RATIO - 0.7) return L('CFTR에서는 기대한 만큼 다 찾았지만 SCN2A에서는 18개뿐이다. 나머지는 정화 선택으로 사라진 것이다.', 'CFTR has about as many as expected, but SCN2A has only 18. Purifying selection has removed the rest.')
-    if (time < PLI - 0.2) return L('관찰을 기대로 나누고 90% 신뢰 구간을 두른다. 구간의 위쪽 끝(노란색)이 LOEUF이고, 낮을수록 PTV를 견디지 못하는 유전자다.', 'Divide observed by expected and add a 90% confidence interval. Its upper end (yellow) is LOEUF. A lower value means the gene tolerates PTVs less.')
-    return L('pLI는 0.9를 기준으로 둘로 나누므로 ELN과 CFTR가 똑같이 0.00이다. LOEUF는 PTV가 절반 가까이 모자란 ELN을 둘 사이에 놓는다.', 'pLI splits genes at 0.9, so ELN and CFTR both score 0.00. LOEUF places ELN, which is missing almost half of its PTVs, between the other two.')
+    if (time < RAIN[0] - 0.3) return L('유전자 3개의 단백질 암호화 구간입니다. 정지 표지 1개가 단백질을 중간에 끊는 PTV 1개를 뜻합니다.', 'The coding sequences of three genes. Each stop sign is one PTV, which cuts the protein short.')
+    if (time < READ[0] - 0.5) return L('유전자의 길이와 mutation rate로 계산한 PTV 기대 수입니다. 아무것도 걸러지지 않을 때 나와야 할 개수이며 긴 유전자일수록 많습니다.', 'These are the PTVs expected from gene length and mutation rate if nothing removes them. A longer gene collects more.')
+    if (time < READ[1]) return L('이제 gnomAD v4.1에서 730,947명의 엑솜을 읽습니다. 누군가에게서 찾은 PTV는 유전자 아래로 내려옵니다.', 'Now read the exomes of 730,947 people (gnomAD v4.1). Each PTV that someone carries drops below its gene.')
+    if (time < RATIO - 0.7) return L('CFTR에서는 기대한 만큼 거의 다 찾았지만 SCN2A에서는 18개뿐입니다. 나머지는 정화 선택으로 사라졌습니다.', 'CFTR has about as many as expected, but SCN2A has only 18. Purifying selection has removed the rest.')
+    if (time < PLI - 0.2) return L('관찰 수를 기대 수로 나누고 90% 신뢰 구간을 두릅니다. 구간의 위쪽 끝(노란색)이 LOEUF이며 값이 낮을수록 PTV를 견디지 못하는 유전자입니다.', 'Divide observed by expected and add a 90% confidence interval. Its upper end (yellow) is LOEUF. A lower value means the gene tolerates PTVs less.')
+    return L('Gene constraint 지표인 pLI는 0.9를 기준으로 둘로 나누므로 ELN과 CFTR가 똑같이 0.00입니다. 반면 LOEUF는 PTV가 절반 가까이 모자란 ELN을 두 유전자 사이에 놓습니다.', 'pLI splits genes at 0.9, so ELN and CFTR both score 0.00. LOEUF places ELN, which is missing almost half of its PTVs, between the other two.')
   }
 
   conceptAnimation({
@@ -274,7 +274,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('gnomAD v4.1에서 SCN2A는 PTV 165.8개가 기대되지만 18개만 관찰되어 LOEUF 0.16, pLI 1.00이다. ELN은 106.8개 가운데 60개로 0.70과 0.00, CFTR는 117.5개 가운데 116개로 1.15와 0.00이다.', 'In gnomAD v4.1, SCN2A has 165.8 expected and 18 observed PTVs, LOEUF 0.16 and pLI 1.00. ELN has 106.8 and 60, LOEUF 0.70 and pLI 0.00. CFTR has 117.5 and 116, LOEUF 1.15 and pLI 0.00.'),
+    alt: ({ L }) => L('엑솜 자료인 gnomAD v4.1에서 SCN2A는 PTV 165.8개가 기대되지만 18개만 관찰되어 LOEUF 0.16, pLI 1.00입니다. ELN은 106.8개 가운데 60개로 LOEUF 0.70, pLI 0.00이며 CFTR는 117.5개 가운데 116개로 LOEUF 1.15, pLI 0.00입니다.', 'In gnomAD v4.1, SCN2A has 165.8 expected and 18 observed PTVs, LOEUF 0.16 and pLI 1.00. ELN has 106.8 and 60, LOEUF 0.70 and pLI 0.00. CFTR has 117.5 and 116, LOEUF 1.15 and pLI 0.00.'),
   })
 })()
 </script>

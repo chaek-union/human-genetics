@@ -42,9 +42,9 @@
   // 줄마다: 앞줄의 copy가 내려오는 때, 염기가 빠지는 때, 당겨지는 때, 읽는 때와 코돈 하나를 읽는 시간
   const ROWS = [
     { name: ['기준 서열', 'Reference'], read: 1.6, step: 0.75 },
-    { name: ['1개 결실', '1 base deleted'], copy: 6, lift: 7.2, slide: 8.2, read: 9.4, step: 0.85, end: ['틀이 바뀐다', 'frameshift'] },
-    { name: ['2개 결실', '2 bases deleted'], copy: 13.6, lift: 14.6, slide: 15.4, read: 16.4, step: 0.7, end: ['틀이 바뀐다', 'frameshift'] },
-    { name: ['3개 결실', '3 bases deleted'], copy: 20.6, lift: 21.6, slide: 22.4, read: 23.8, step: 0.7, end: ['틀이 유지된다', 'in-frame'] },
+    { name: ['1개 결실', '1 base deleted'], copy: 6, lift: 7.2, slide: 8.2, read: 9.4, step: 0.85, end: ['해독틀 이동', 'frameshift'] },
+    { name: ['2개 결실', '2 bases deleted'], copy: 13.6, lift: 14.6, slide: 15.4, read: 16.4, step: 0.7, end: ['해독틀 이동', 'frameshift'] },
+    { name: ['3개 결실', '3 bases deleted'], copy: 20.6, lift: 21.6, slide: 22.4, read: 23.8, step: 0.7, end: ['해독틀 유지', 'in-frame'] },
   ]
   ROWS.forEach((r, n) => {
     r.seq = REF.slice(0, CUT) + REF.slice(CUT + n)
@@ -224,12 +224,12 @@
 
   function caption(time, { L }) {
     const [, one, two, three] = ROWS
-    if (time < one.copy) return L('흰 칸이 읽는 틀이다. 첫 ATG에서 시작해 세 염기씩 끊어 읽는다. 글자 위의 막대는 원래 코돈을 묶는다.', 'White boxes are the reading frame, set by the first ATG and three bases wide. The bars above the letters tie together the original codons.')
-    if (time < one.read) return L('copy에서 염기 하나가 빠진다. 뒤의 염기가 모두 한 칸씩 당겨지지만 읽는 틀은 움직이지 않는다.', 'One base is lost from a copy. Every base after it moves up one place, but the frame does not move.')
-    if (time < two.copy) return L('막대가 틀과 어긋난다. 틀마다 다른 세 염기가 들어와 아미노산이 달라지고, 없던 정지 코돈 TGA도 생긴다.', 'The bars no longer match the boxes. Each box now holds different bases, so the amino acids change and a stop codon, TGA, appears.')
-    if (time < three.copy) return L('하나를 더 빼면 두 칸이 당겨진다. 틀은 여전히 어긋나 있고 이번에는 또 다른 아미노산이 나온다.', 'Lose a second base and the rest moves up two places. The frame is still off, and yet other amino acids come out.')
-    if (time < three.read) return L('셋째 염기까지 빼면 꼭 코돈 하나만큼 당겨진다. 막대와 틀이 다시 맞는다.', 'Lose a third base and the rest has moved by exactly one codon. The bars line up with the boxes again.')
-    return L('Ala 하나만 빠지고 뒤의 Leu와 Lys는 그대로다. 그래서 빠지거나 들어간 염기 수가 3의 배수인지를 먼저 본다.', 'Only Ala is missing, and Leu and Lys return. This is why we first ask whether an indel is a multiple of three.')
+    if (time < one.copy) return L('흰 칸이 해독틀입니다. 첫 ATG에서 시작해 염기 3개씩 끊어 읽습니다. 글자 위의 막대는 원래 코돈을 묶어 표시합니다.', 'White boxes are the reading frame, set by the first ATG and three bases wide. The bars above the letters tie together the original codons.')
+    if (time < one.read) return L('이 copy에서 염기 1개가 빠진다고 가정해 보겠습니다. 뒤의 염기가 모두 1칸씩 당겨지지만 해독틀은 움직이지 않습니다.', 'One base is lost from a copy. Every base after it moves up one place, but the frame does not move.')
+    if (time < two.copy) return L('막대가 해독틀과 어긋납니다. 틀마다 다른 염기 3개가 들어와 아미노산이 달라지고 원래 없던 정지 코돈 TGA도 생깁니다.', 'The bars no longer match the boxes. Each box now holds different bases, so the amino acids change and a stop codon, TGA, appears.')
+    if (time < three.copy) return L('염기 1개를 더 빼면 2칸이 당겨집니다. 해독틀은 여전히 어긋나 있고 이번에는 또 다른 아미노산이 나옵니다.', 'Lose a second base and the rest moves up two places. The frame is still off, and yet other amino acids come out.')
+    if (time < three.read) return L('셋째 염기까지 빼면 꼭 코돈 1개만큼 당겨집니다. 막대와 해독틀이 다시 맞습니다.', 'Lose a third base and the rest has moved by exactly one codon. The bars line up with the boxes again.')
+    return L('Ala 1개만 빠지고 뒤의 Leu와 Lys는 그대로 유지됩니다. 그래서 결실되거나 삽입된 염기 수가 3의 배수인지 먼저 확인합니다.', 'Only Ala is missing, and Leu and Lys return. This is why we first ask whether an indel is a multiple of three.')
   }
 
   conceptAnimation({
@@ -238,7 +238,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('ATG CAT GCA TTG AAA에서 염기를 하나 빼면 Met-His-His-정지, 둘을 빼면 Met-His-Ile-Glu, 셋을 빼면 Met-His-Leu-Lys로 읽힌다. 셋을 뺄 때만 읽는 틀이 유지된다.', 'Reading ATG CAT GCA TTG AAA after deletions: one base gives Met-His-His-Stop, two bases give Met-His-Ile-Glu, three bases give Met-His-Leu-Lys. Only the three-base deletion keeps the reading frame.'),
+    alt: ({ L }) => L('ATG CAT GCA TTG AAA에서 염기를 1개 빼면 Met-His-His-Stop, 2개 빼면 Met-His-Ile-Glu, 3개 빼면 Met-His-Leu-Lys로 읽힙니다. 염기 3개를 뺄 때만 해독틀이 유지됩니다.', 'Reading ATG CAT GCA TTG AAA after deletions: one base gives Met-His-His-Stop, two bases give Met-His-Ile-Glu, three bases give Met-His-Leu-Lys. Only the three-base deletion keeps the reading frame.'),
   })
 })()
 </script>

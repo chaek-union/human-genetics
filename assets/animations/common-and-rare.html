@@ -291,7 +291,7 @@
     pen.fillStyle = rgba(TEAL, a)
     pen.fillRect(x, Y(side.limit) - 0.7, w, 1.4)
     text(pen, side.key === 'common' ? 'p < 5×10⁻⁸' : 'p < 2.5×10⁻⁶', x + 6, y + 10, { size: 11, weight: 600, color: TEAL, a })
-    const name = side.key === 'common' ? L('GWAS: 이 자리 하나', 'GWAS: this one position') : L('부담 검정: 유전자 전체', 'Burden test: whole gene')
+    const name = side.key === 'common' ? L('GWAS: 이 자리 1곳', 'GWAS: this one position') : L('Burden 검정: 유전자 전체', 'Burden test: whole gene')
     text(pen, name, x, y - 11, { size: 12, weight: 600, a })
 
     const upto = MAX * clamp((time - GROW[0]) / (GROW[1] - GROW[0]))
@@ -349,9 +349,9 @@
       const common = side.key === 'common'
       const a = phase(time, 0, 0.5)
       if (P.narrow) {
-        text(pen, common ? L('흔한 변이', 'Common variant') : L('희귀 LoF 변이', 'Rare LoF variant'), x, 18, { size: 13, weight: 700, color: side.hue, a })
-        text(pen, common ? L('인핸서에 있다', 'in an enhancer') : L('엑손에 있다', 'in an exon'), x, 35, { size: 11, a })
-      } else text(pen, common ? L('인핸서의 흔한 변이', 'Common variant in an enhancer') : L('엑손의 희귀 LoF 변이', 'Rare LoF variant in an exon'), x, 22, { size: 14, weight: 700, color: side.hue, a })
+        text(pen, common ? L('흔한 변이', 'Common variant') : L('Rare LoF variant', 'Rare LoF variant'), x, 18, { size: 13, weight: 700, color: side.hue, a })
+        text(pen, common ? L('인핸서 위치', 'in an enhancer') : L('엑손 위치', 'in an exon'), x, 35, { size: 11, a })
+      } else text(pen, common ? L('인핸서의 흔한 변이', 'Common variant in an enhancer') : L('엑손의 rare LoF variant', 'Rare LoF variant in an exon'), x, 22, { size: 14, weight: 700, color: side.hue, a })
       const good = copy(pen, side, x, 0, time, L) + copy(pen, side, x, 1, time, L)
       const y = P.copies[1] + 46
       const w = text(pen, L('온전한 mRNA', 'intact mRNA'), x, y, { size: 12, a })
@@ -359,17 +359,17 @@
       crowd(pen, side, x, time, L)
       plot(pen, side, x, time, L)
     })
-    text(pen, L('모의 데이터. 점 하나가 한 사람', 'Simulated data. One dot = one person'), P.cols[0], P.H - 14, { size: 11, a: 0.8 })
+    text(pen, L('모의 데이터 (점 1개 = 1명)', 'Simulated data. One dot = one person'), P.cols[0], P.H - 14, { size: 11, a: 0.8 })
   }
 
   const [common, rare] = SIDES
   const comma = (n) => n.toLocaleString('en-US')
   function caption(time, { L }) {
-    if (time < 3.6) return L('한 사람의 같은 유전자 두 벌이다. 아래 copy에 변이가 있다. 왼쪽은 인핸서의 흔한 변이이고 오른쪽은 엑손의 LoF 변이다.', 'One gene, two copies in each person. The lower copy carries a variant: a common one in the enhancer on the left, a loss-of-function (LoF) one in an exon on the right.')
-    if (time < CROWD[0] - 0.8) return L('보라색 RNA 중합효소가 유전자를 mRNA로 옮긴다. 흔한 변이는 음량을 낮추듯 mRNA를 조금 줄이고, LoF 변이는 스위치를 끄듯 그 copy의 mRNA를 모두 없앤다.', 'RNA polymerases (purple) copy the gene into mRNA. The common variant turns the volume down a little. The LoF variant flips the switch off: mRNA from that copy is destroyed.')
-    if (time < GROW[0] - 0.8) return L(`같은 사람들에게서 변이를 찾는다. 흔한 변이는 양쪽 모두 절반 넘게 지녀 차이가 잘 보이지 않는다. LoF 변이는 환자 ${rare.carriers[0]}명에게만 있다.`, `Now look for carriers in the same people. More than half of both groups carry the common variant, so the difference is hard to see. Only ${rare.carriers[0]} cases carry an LoF variant.`)
-    if (time < GROW[1] + 0.3) return L('사람을 늘리면 두 신호가 서로 다른 속도로 커진다. 효과가 큰 LoF 변이는 유전자 단위로 모으면 먼저 문턱을 넘는다.', 'Add more people and both signals grow, but at different speeds. LoF variants have a large effect, so once pooled across the gene they pass the threshold first.')
-    return L(`이 예에서 부담 검정은 환자 ${comma(rare.pass)}명, GWAS는 ${comma(common.pass)}명이 필요했다. 두 방법은 같은 유전자를 서로 다른 변이로 가리킨다.`, `Here the burden test needed ${comma(rare.pass)} cases and GWAS needed ${comma(common.pass)}. The two methods point to the same gene through different variants.`)
+    if (time < 3.6) return L('1명이 지닌 같은 유전자의 gene copy 2개입니다. 아래 copy에 변이가 있다고 가정해 보겠습니다. 왼쪽은 인핸서의 흔한 변이이고 오른쪽은 엑손의 rare LoF variant입니다.', 'One gene, two copies in each person. The lower copy carries a variant: a common one in the enhancer on the left, a loss-of-function (LoF) one in an exon on the right.')
+    if (time < CROWD[0] - 0.8) return L('보라색 RNA 중합효소가 유전자를 mRNA로 전사합니다. 흔한 변이는 음량을 낮추듯 mRNA를 조금 줄이고 LoF 변이는 스위치를 끄듯 그 copy의 mRNA를 모두 없앱니다.', 'RNA polymerases (purple) copy the gene into mRNA. The common variant turns the volume down a little. The LoF variant flips the switch off: mRNA from that copy is destroyed.')
+    if (time < GROW[0] - 0.8) return L(`같은 사람들에서 변이 보유자를 찾습니다. 흔한 변이는 양쪽 모두 절반 넘게 지녀 차이가 잘 보이지 않습니다. 반면 rare LoF variant는 환자 ${rare.carriers[0]}명에게만 나타납니다.`, `Now look for carriers in the same people. More than half of both groups carry the common variant, so the difference is hard to see. Only ${rare.carriers[0]} cases carry an LoF variant.`)
+    if (time < GROW[1] + 0.3) return L('표본 수를 늘리면 두 신호가 서로 다른 속도로 커집니다. 효과가 큰 LoF 변이는 유전자 단위로 모으면 더 먼저 유의 문턱을 넘습니다.', 'Add more people and both signals grow, but at different speeds. LoF variants have a large effect, so once pooled across the gene they pass the threshold first.')
+    return L(`이 예시에서 burden 검정은 환자 ${comma(rare.pass)}명, GWAS는 ${comma(common.pass)}명이 필요했습니다. 두 방법은 같은 유전자를 서로 다른 변이로 가리킵니다. 모의 데이터입니다.`, `Here the burden test needed ${comma(rare.pass)} cases and GWAS needed ${comma(common.pass)}. The two methods point to the same gene through different variants.`)
   }
 
   conceptAnimation({
@@ -378,7 +378,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L(`같은 유전자의 두 변이. 인핸서의 흔한 변이는 mRNA를 20개에서 19개로 줄이고 환자 ${common.carriers[0]}명과 대조군 ${common.carriers[1]}명이 지닌다. 희귀 LoF 변이는 10개로 줄이고 환자 ${rare.carriers[0]}명과 대조군 ${rare.carriers[1]}명이 지닌다. 각각 1,000명 가운데 센 수다. 모의 데이터.`, `Two variants in one gene. The common enhancer variant lowers mRNA from 20 to 19 and is carried by ${common.carriers[0]} cases and ${common.carriers[1]} controls. The rare LoF variant lowers it to 10 and is carried by ${rare.carriers[0]} cases and ${rare.carriers[1]} controls, out of 1,000 each. Simulated data.`),
+    alt: ({ L }) => L(`같은 유전자에 놓인 2가지 변이의 비교입니다. 인핸서의 흔한 변이는 mRNA를 20개에서 19개로 줄이며 환자 ${common.carriers[0]}명과 대조군 ${common.carriers[1]}명이 지닙니다. Rare LoF variant는 10개로 줄이며 환자 ${rare.carriers[0]}명과 대조군 ${rare.carriers[1]}명이 지닙니다. 모두 각각 1,000명 가운데 센 수이며 모의 데이터입니다.`, `Two variants in one gene. The common enhancer variant lowers mRNA from 20 to 19 and is carried by ${common.carriers[0]} cases and ${common.carriers[1]} controls. The rare LoF variant lowers it to 10 and is carried by ${rare.carriers[0]} cases and ${rare.carriers[1]} controls, out of 1,000 each. Simulated data.`),
   })
 })()
 </script>

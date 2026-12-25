@@ -266,15 +266,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < RAIN[0][0] - 0.4) return L('본보기 유전자이다. 이 남자아이는 X 염색체에 있는 이 유전자를 한 벌만 가졌는데, 엑손 3~5가 통째로 빠지고 양쪽 끝이 이어졌다.', 'An example gene on the X chromosome. This boy has only one copy, and in it exons 3 to 5 are gone and the two ends are joined.')
-      if (time < ASK - 0.2) return L('WES에서는 탐침이 잡은 조각만 읽는다. 엑손 3~5는 DNA가 없어 잡을 것이 없다.', 'WES reads only the pieces that probes catch. For exons 3 to 5 there is no DNA to catch.')
-      if (time < RAIN[1][0] - 0.5) return L('그런데 엑손 1에도 리드가 없다. GC가 많은 엑손은 DNA가 있어도 잘 잡히지 않는다. WES의 빈칸만 보아서는 둘을 구별하기 어렵다.', 'But exon 1 has no reads either. A GC-rich exon can escape capture even when its DNA is present. The gap alone does not show which of the two happened.')
-      if (time < JOIN - 0.4) return L('WGS는 포획하지 않고 모두 읽는다. 엑손 1과 인트론에는 리드가 있고, 빠진 구간만 양쪽 끝이 뚜렷하게 비어 있다.', 'WGS skips capture and reads everything. Exon 1 and the introns are covered. Only the deleted stretch is empty, with a sharp edge on each side.')
-      return L('이어진 자리를 지나는 리드(붉은색)는 둘로 나뉘어 빈 구간의 양쪽 끝에 붙는다. 그래서 WGS는 결실과 그 경계를 함께 찾는다. 모의 데이터.', 'Reads that cross the joined point (red) split and match both sides of the gap. WGS thus finds the deletion and its edges. Simulated data.')
+      if (time < RAIN[0][0] - 0.4) return L('설명을 위한 예시 유전자입니다. 이 남자아이는 X 염색체에 있는 이 유전자의 copy 1개만 지니고 있는데 엑손 3~5가 통째로 빠지고 양쪽 끝이 이어졌다고 가정해 보겠습니다.', 'An example gene on the X chromosome. This boy has only one copy, and in it exons 3 to 5 are gone and the two ends are joined.')
+      if (time < ASK - 0.2) return L('WES에서는 탐침이 포획한 조각만 읽습니다. 엑손 3~5는 DNA 자체가 없어 잡힐 조각이 없습니다.', 'WES reads only the pieces that probes catch. For exons 3 to 5 there is no DNA to catch.')
+      if (time < RAIN[1][0] - 0.5) return L('그런데 엑손 1에도 리드가 없습니다. GC 비율이 높은 엑손은 DNA가 있어도 탐침에 잘 잡히지 않습니다. WES의 빈칸만 보아서는 두 경우를 구별하기 어렵습니다.', 'But exon 1 has no reads either. A GC-rich exon can escape capture even when its DNA is present. The gap alone does not show which of the two happened.')
+      if (time < JOIN - 0.4) return L('WGS는 포획 과정 없이 전체를 읽습니다. 엑손 1과 인트론에는 리드가 쌓이고 빠진 구간만 양쪽 끝이 뚜렷하게 비어 있습니다.', 'WGS skips capture and reads everything. Exon 1 and the introns are covered. Only the deleted stretch is empty, with a sharp edge on each side.')
+      return L('이어진 자리를 지나는 리드(붉은색)는 양쪽으로 나뉘어 빈 구간의 양쪽 끝에 붙습니다. 그래서 WGS는 결실 여부와 그 경계를 함께 찾아냅니다. 모의 데이터입니다.', 'Reads that cross the joined point (red) split and match both sides of the gap. WGS thus finds the deletion and its edges. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '엑손 3~5가 빠진 유전자를 WES와 WGS로 읽는다. WES에서는 잡히지 않은 엑손 1과 빠진 엑손 3~5가 똑같이 비어 보인다. WGS에서는 빠진 구간만 비어 있고, 그 양쪽 끝을 잇는 리드가 결실의 경계를 보여 준다.',
+        '엑손 3~5가 빠진 유전자를 WES와 WGS로 읽은 모습입니다. WES에서는 포획되지 않은 엑손 1과 결실된 엑손 3~5가 똑같이 비어 보입니다. WGS에서는 빠진 구간만 비어 있고 그 양쪽 끝을 잇는 리드가 결실의 경계를 보여 줍니다.',
         'A gene missing exons 3 to 5 is read by WES and WGS. In WES the poorly captured exon 1 and the deleted exons look equally empty. In WGS only the deleted stretch is empty, and reads joining its two sides mark the edges of the deletion.'
       ),
   })

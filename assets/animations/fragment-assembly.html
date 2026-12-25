@@ -369,7 +369,7 @@
 
     // 이름표
     const early = 1 - phase(time, MIX[0], MIX[0] + 0.5)
-    text(pen, x0, P.top - 14, narrow ? L('같은 DNA 네 벌', 'Four copies of the same DNA') : L('같은 DNA 네 벌 (아직 읽지 않음)', 'Four copies of the same DNA, not yet read'), early, { size: 12.5, weight: 700 })
+    text(pen, x0, P.top - 14, narrow ? L('같은 DNA copy 4개', 'Four copies of the same DNA') : L('같은 DNA copy 4개 (아직 읽지 않음)', 'Four copies of the same DNA, not yet read'), early, { size: 12.5, weight: 700 })
     const pile = phase(time, MIX[1], MIX[1] + 0.4) * (1 - phase(time, REST[0], REST[0] + 0.6))
     text(pen, x0, P.top - 22, L('순서를 잃은 조각', 'Pieces with no order'), pile, { size: 12.5, weight: 700 })
   }
@@ -380,17 +380,17 @@
     setup,
     paint,
     caption(time, { L, narrow }) {
-      if (time < BREAK[0]) return L('염색체는 너무 길어서 끝에서 끝까지 한 번에 읽을 수 없다. 그래서 같은 DNA를 여러 벌 준비한다.', 'A chromosome is far too long to read from end to end in one go. So the work starts with many copies of the same DNA.')
-      if (time < READ[0]) return L('벌마다 다른 자리에서 끊는다. 조각은 짧아서 읽을 수 있지만, 어디에서 왔는지는 알 수 없게 된다.', 'Each copy breaks at different places. The pieces are short enough to read, but nothing says where each one came from.')
-      if (time < SEED) return L('조각마다 염기 서열을 읽는다. 이제 남은 실마리는 글자뿐이다.', 'The letters of each piece are read. From here on, the letters are the only clue.')
-      if (time < SECOND) return L('한 조각의 끝과 다른 조각의 처음에 같은 글자가 있다. 두 조각은 같은 곳에서 왔으므로 겹쳐서 이을 수 있다.', 'The end of one piece matches the start of another. Both come from the same place in the DNA, so they can be joined by the overlap.')
-      if (time < WRITE[0]) return L('다른 벌은 다른 자리에서 끊겼으므로, 한 벌이 끊긴 곳을 다른 벌의 조각이 건너 잇는다.', 'Because the copies broke at different places, a piece from one copy always bridges a break in another.')
-      if (time < PLACE) return L('겹친 조각을 위에서 아래로 훑어 글자를 하나씩 옮겨 적으면 이어진 서열이 된다.', 'Reading down each column of the overlapping pieces gives one letter at a time, and together they form one continuous sequence.')
-      return L(`이 일을 유전체 전체에서 되풀이해 기준 서열을 만들었다. 서열은 실제 7번 염색체의 염기 ${narrow ? 29 : 60}개이고, 조각은 보기 쉽게 줄였다. 실제 조각은 수백 염기였다.`, `Repeated across the genome, this produced the reference sequence. These are ${narrow ? 29 : 60} real bases of chromosome 7. The pieces are shortened here; real ones were hundreds of bases long.`)
+      if (time < BREAK[0]) return L('염색체는 너무 길어서 끝에서 끝까지 한 번에 읽을 수 없습니다. 그래서 같은 DNA copy를 여러 개 준비합니다.', 'A chromosome is far too long to read from end to end in one go. So the work starts with many copies of the same DNA.')
+      if (time < READ[0]) return L('각 copy를 서로 다른 자리에서 끊습니다. 조각은 짧아서 읽을 수 있지만 어디에서 왔는지는 알 수 없게 됩니다.', 'Each copy breaks at different places. The pieces are short enough to read, but nothing says where each one came from.')
+      if (time < SEED) return L('조각마다 염기 서열을 읽습니다. 이제 남은 실마리는 글자뿐입니다.', 'The letters of each piece are read. From here on, the letters are the only clue.')
+      if (time < SECOND) return L('한 조각의 끝과 다른 조각의 처음에 같은 글자가 있습니다. 두 조각은 같은 곳에서 왔으므로 겹쳐서 이을 수 있습니다.', 'The end of one piece matches the start of another. Both come from the same place in the DNA, so they can be joined by the overlap.')
+      if (time < WRITE[0]) return L('각 copy가 서로 다른 자리에서 끊겼으므로 한 copy가 끊긴 곳을 다른 copy의 조각이 건너 이어 줍니다.', 'Because the copies broke at different places, a piece from one copy always bridges a break in another.')
+      if (time < PLACE) return L('겹친 조각을 위에서 아래로 훑어 글자를 하나씩 옮겨 적으면 이어진 서열이 됩니다.', 'Reading down each column of the overlapping pieces gives one letter at a time, and together they form one continuous sequence.')
+      return L(`이 과정을 유전체 전체에서 되풀이해 기준 서열을 만들었습니다. 서열은 실제 7번 염색체의 염기 ${narrow ? 29 : 60}개이고 조각은 보기 쉽게 줄였습니다. 실제 조각은 수백 염기 길이였습니다.`, `Repeated across the genome, this produced the reference sequence. These are ${narrow ? 29 : 60} real bases of chromosome 7. The pieces are shortened here; real ones were hundreds of bases long.`)
     },
     alt: ({ L }) =>
       L(
-        '같은 DNA 네 벌이 서로 다른 자리에서 끊겨 순서를 잃는다. 조각을 읽은 뒤 끝과 처음의 글자가 같은 조각끼리 겹쳐 이으면 하나의 기준 서열이 되고, 이 서열은 7번 염색체의 한 자리에 놓인다.',
+        '같은 DNA copy 4개가 서로 다른 자리에서 끊겨 순서를 잃습니다. 조각을 읽은 뒤 끝과 처음의 글자가 같은 조각끼리 겹쳐 이으면 하나의 기준 서열이 되고 이 서열은 7번 염색체의 한 자리에 놓입니다.',
         'Four copies of the same DNA break at different places and the pieces lose their order. After the pieces are read, those whose ends share the same letters are overlapped and joined into one reference sequence, which sits at one place on chromosome 7.'
       ),
   })

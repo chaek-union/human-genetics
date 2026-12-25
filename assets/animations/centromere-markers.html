@@ -202,7 +202,7 @@
         }
       }
       if (ink <= 0) return
-      text(pen, lx - (narrow ? 6 : 8), y + lh - 5, narrow ? String(ORDER + c + 1) : L(`copy ${ORDER + c + 1}`, `copy ${ORDER + c + 1}`), ink, { size: 11, weight: c ? 400 : 700, align: 'right' })
+      text(pen, lx - (narrow ? 6 : 8), y + lh - 5, narrow ? String(ORDER + c + 1) : L(`Copy ${ORDER + c + 1}`, `copy ${ORDER + c + 1}`), ink, { size: 11, weight: c ? 400 : 700, align: 'right' })
       const seq = c ? REST : OWN
       if (!c && slid) {
         pen.fillStyle = rgba(MARK, 0.75 * ink)
@@ -223,7 +223,7 @@
       }
     })
     text(pen, lx, ly - (narrow ? 30 : 14), L('DXZ1에 나란히 이어진 copy 9개의 같은 자리', narrow ? 'The same place in 9 copies of DXZ1' : 'The same place in nine neighboring copies of the DXZ1 repeat'), ink, { size: narrow ? 12 : 13 })
-    if (narrow) text(pen, lx, ly - 13, L('한 줄이 copy 하나', 'one row = one copy'), ink, { size: 11.5, weight: 400 })
+    if (narrow) text(pen, lx, ly - 13, L('한 줄이 copy 1개', 'one row = one copy'), ink, { size: 11.5, weight: 400 })
 
     // 창마다 배열에서 나오는 횟수
     const base = ly + 9 * lh + (narrow ? 134 : 146)
@@ -426,8 +426,8 @@
         text(pen, gx + 10.5 * gw + 4, top + h + 26, two, a, { size: 13, weight: 400 })
       }
     }
-    put(tally, RED.map((v) => v * 0.85), L(`리드 7개 중 ${wrong.c}개가 C`, `${wrong.c} of 7 reads say C`), L('맞는 G가 C로 바뀐다', 'the correct G is overwritten'))
-    put(fine, TEAL, L(`리드 7개 중 ${7 - right.c}개가 G`, `${right.c ? `${7 - right.c} of 7` : 'All 7'} reads say G`), L('맞는 G가 남는다', 'the correct G is kept'))
+    put(tally, RED.map((v) => v * 0.85), L(`리드 7개 중 ${wrong.c}개가 C`, `${wrong.c} of 7 reads say C`), L('맞는 G가 C로 바뀝니다', 'the correct G is overwritten'))
+    put(fine, TEAL, L(`리드 7개 중 ${7 - right.c}개가 G`, `${right.c ? `${7 - right.c} of 7` : 'All 7'} reads say G`), L('맞는 G가 남습니다', 'the correct G is kept'))
   }
 
   conceptAnimation({
@@ -438,17 +438,17 @@
     caption(time, { L }) {
       const u = clamp((time - SLIDE[0]) / (SLIDE[1] - SLIDE[0]))
       const i = Math.min(P.last, Math.floor(u * (P.last + 0.999)))
-      if (time < SLIDE[0] || i < 6) return L('X 염색체 동원체의 반복 단위는 copy끼리 거의 같다. 21염기 창을 한 칸씩 옮기며 그 서열이 배열에 몇 번 나오는지 센다.', 'Copies of the X centromere repeat are almost identical. A 21-base window moves one base at a time, and we count how often its sequence occurs in the array.')
-      if (time < PACK[0]) return L('이 copy에만 있는 G가 창에 들어오면 횟수가 천 번 이상에서 한 번으로 떨어진다. 이런 21염기가 고유 표지이다.', 'When the window covers a G that only this copy has, the count falls from more than a thousand to one. Such a 21-base sequence is a unique marker.')
-      if (time < RAIN[0]) return L('copy는 염색체에서 한 줄로 이어져 있고, 표지는 그 사이에 드문드문 있다.', 'On the chromosome the copies follow one another in a line, with markers scattered among them.')
-      if (time < VOTE - 0.2) return L('표지를 보지 않고 리드를 놓으면 비슷한 다른 copy에 놓이기 쉽다. 어떤 copy에는 리드가 몰리고 어떤 copy에는 모자란다.', 'Placed without markers, a long read can land on a similar but wrong copy. Reads pile up on some copies and are scarce on others.')
-      if (time < LIFT) return L('다듬기는 그 자리에 놓인 리드의 다수를 따라 글자를 고친다. 다른 copy에서 온 리드가 많으면 맞는 글자가 틀린 글자로 바뀐다.', 'Polishing replaces a base with what most reads at that position say. When most of them come from other copies, a correct base becomes an error.')
-      if (time < CHECK) return L('이제 리드마다 표지를 찾아 배열의 같은 표지와 줄이 맞는 자리로 옮긴다.', 'Now find the markers in each read and move the read to the place where they line up with the same markers in the array.')
-      return L('리드가 제 copy로 돌아오면 깊이가 고르고 맞는 글자가 남는다. 이제 다수결로 초안의 진짜 오류를 고칠 수 있다. 서열과 표지는 T2T-CHM13의 값이고 리드는 모의 데이터이다.', 'With every read back on its own copy, depth is even and the correct base is kept, so the majority can be trusted to fix real errors. Sequence and markers are from T2T-CHM13; the reads are simulated.')
+      if (time < SLIDE[0] || i < 6) return L('X 염색체 동원체의 반복 단위는 copy끼리 거의 같습니다. 21염기 창을 한 칸씩 옮기며 그 서열이 배열에 몇 번 나오는지 셉니다.', 'Copies of the X centromere repeat are almost identical. A 21-base window moves one base at a time, and we count how often its sequence occurs in the array.')
+      if (time < PACK[0]) return L('이 copy에만 있는 G가 창에 들어오면 횟수가 1,000번 이상에서 1번으로 떨어집니다. 이런 21염기가 고유 표지입니다.', 'When the window covers a G that only this copy has, the count falls from more than a thousand to one. Such a 21-base sequence is a unique marker.')
+      if (time < RAIN[0]) return L('각 copy는 염색체에서 한 줄로 이어져 있고 표지는 그 사이에 드문드문 있습니다.', 'On the chromosome the copies follow one another in a line, with markers scattered among them.')
+      if (time < VOTE - 0.2) return L('표지를 보지 않고 리드를 놓으면 비슷한 다른 copy에 놓이기 쉽습니다. 어떤 copy에는 리드가 몰리고 어떤 copy에는 모자랍니다.', 'Placed without markers, a long read can land on a similar but wrong copy. Reads pile up on some copies and are scarce on others.')
+      if (time < LIFT) return L('다듬기는 그 자리에 놓인 리드의 다수를 따라 글자를 고칩니다. 다른 copy에서 온 리드가 많으면 맞는 글자가 틀린 글자로 바뀝니다.', 'Polishing replaces a base with what most reads at that position say. When most of them come from other copies, a correct base becomes an error.')
+      if (time < CHECK) return L('이제 리드마다 표지를 찾아 배열의 같은 표지와 줄이 맞는 자리로 옮깁니다.', 'Now find the markers in each read and move the read to the place where they line up with the same markers in the array.')
+      return L('리드가 제 copy로 돌아오면 깊이가 고르고 맞는 글자가 남습니다. 이제 다수결로 초안의 진짜 오류를 고칠 수 있습니다. 서열과 표지는 T2T-CHM13의 실제 값이고 리드는 모의 데이터입니다.', 'With every read back on its own copy, depth is even and the correct base is kept, so the majority can be trusted to fix real errors. Sequence and markers are from T2T-CHM13; the reads are simulated.')
     },
     alt: ({ L }) =>
       L(
-        'X 동원체 반복 단위의 copy들은 거의 같지만 한 copy에만 있는 G를 덮는 21염기는 배열에 한 번만 나온다. 이런 표지 없이 놓은 리드는 다른 copy에 몰려 맞는 G를 C로 바꾸고, 표지를 맞추어 놓은 리드는 깊이가 고르고 G를 지킨다.',
+        'X 염색체 동원체 반복 단위의 copy들은 거의 같지만 1개 copy에만 있는 G를 덮는 21염기는 배열에 1번만 나옵니다. 이런 표지 없이 놓은 리드는 다른 copy에 몰려 맞는 G를 C로 바꾸고 표지를 맞추어 놓은 리드는 깊이가 고르고 G를 지킵니다.',
         'Copies of the X centromere repeat are nearly identical, but the 21 bases covering a G found in one copy occur only once in the array. Reads placed without such markers pile on wrong copies and change the correct G to C. Reads aligned by their markers give even depth and keep the G.'
       ),
   })

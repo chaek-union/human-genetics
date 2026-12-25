@@ -154,7 +154,7 @@
       const y0 = P.row[who]
       const [cx, cy] = [cell[0], y0 + cell[1]]
       text(pen, 14, y0 + head, who ? L('어머니', 'Mother') : L('아버지', 'Father'), 1, { size: 15, weight: 700 })
-      const sub = who ? L('난자가 될 세포: 분열 없이 기다린다', 'Egg cell: waits without dividing') : L('정자를 만드는 줄기세포: 계속 나뉜다', 'Sperm stem cell: keeps dividing')
+      const sub = who ? L('난자가 될 세포: 분열 없이 대기', 'Egg cell: waits without dividing') : L('정원줄기세포: 계속 분열', 'Sperm stem cell: keeps dividing')
       text(pen, narrow ? 72 : 76, y0 + head - 0.5, sub, 1, { size: 12.5 })
 
       // 왼쪽의 큰 세포
@@ -224,15 +224,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < RUN[0] - 0.4) return L('세포 안의 막대 23개는 정자나 난자 하나에 들어가는 염색체 한 벌이다. 20세에서 시작해 그 뒤에 더해지는 새 변이(붉은 띠)만 센다.', 'The 23 bars are the chromosome set that one sperm or egg receives. We start at age 20 and count only the new mutations (red bands) added after that.')
-      if (time < timeOf(26)) return L('정자를 만드는 줄기세포는 나뉠 때마다 DNA를 복제한다. 하나는 정자가 되고 하나는 줄기세포로 남아 다시 복제된다. 실제로는 약 16일마다 나뉜다.', 'The stem cell copies its DNA at every division. One daughter becomes sperm, the other stays and is copied again. Real divisions come about every 16 days.')
-      if (time < timeOf(33)) return L('복제 오류는 남은 줄기세포에 그대로 쌓인다. 30세의 정자는 그때까지 쌓인 변이를 모두 가지고 간다.', 'Copying errors stay in the stem cell and pile up. A sperm made at 30 takes along everything gathered so far.')
-      if (time < RUN[1] + 1.6) return L('난자가 될 세포는 어머니가 태어나기 전에 DNA 복제를 마쳤다. 기다리는 동안에도 변이가 생기지만 훨씬 느리다.', 'Egg cells finished copying their DNA before the mother was born. Mutations still appear while they wait, but much more slowly.')
-      return L(`40세의 정자에는 20세의 정자보다 새 변이가 ${upTo(0, 40)}개쯤 많고, 난자에는 ${upTo(1, 40)}개쯤 많다. 한 살에 1.51개와 0.37개꼴이다(Jonsson et al., 2017). 변이의 자리는 모의 데이터이다.`, `Sperm at 40 carry about ${upTo(0, 40)} more new mutations than at 20; eggs carry about ${upTo(1, 40)} more. That is 1.51 and 0.37 per year (Jonsson et al., 2017). Positions are simulated.`)
+      if (time < RUN[0] - 0.4) return L('세포 안의 막대 23개는 정자나 난자 1개에 들어가는 유전체 한 벌입니다. 20세에서 시작해 그 뒤에 더해지는 새 변이(붉은 띠)만 셉니다.', 'The 23 bars are the chromosome set that one sperm or egg receives. We start at age 20 and count only the new mutations (red bands) added after that.')
+      if (time < timeOf(26)) return L('정자를 만드는 줄기세포는 분열할 때마다 DNA를 복제합니다. 딸세포 1개는 정자가 되고 다른 1개는 줄기세포로 남아 다시 복제됩니다. 실제로는 약 16일마다 분열합니다.', 'The stem cell copies its DNA at every division. One daughter becomes sperm, the other stays and is copied again. Real divisions come about every 16 days.')
+      if (time < timeOf(33)) return L('복제 오류는 남은 줄기세포에 그대로 쌓입니다. 30세의 정자는 그때까지 쌓인 변이를 모두 지닌 채 만들어집니다.', 'Copying errors stay in the stem cell and pile up. A sperm made at 30 takes along everything gathered so far.')
+      if (time < RUN[1] + 1.6) return L('난자가 될 세포는 어머니가 태어나기 전에 DNA 복제를 마칩니다. 기다리는 동안에도 변이가 생기지만 속도는 훨씬 느립니다.', 'Egg cells finished copying their DNA before the mother was born. Mutations still appear while they wait, but much more slowly.')
+      return L(`40세의 정자에는 20세의 정자보다 새 변이가 약 ${upTo(0, 40)}개 많고 난자에는 약 ${upTo(1, 40)}개 많습니다. 1년당 각각 1.51개와 0.37개꼴입니다(Jonsson et al., 2017). 변이의 자리는 모의 데이터입니다.`, `Sperm at 40 carry about ${upTo(0, 40)} more new mutations than at 20; eggs carry about ${upTo(1, 40)} more. That is 1.51 and 0.37 per year (Jonsson et al., 2017). Positions are simulated.`)
     },
     alt: ({ L }) =>
       L(
-        `정자를 만드는 줄기세포는 계속 나뉘어 새 변이가 20세보다 30세에 ${upTo(0, 30)}개, 40세에 ${upTo(0, 40)}개 많아진다. 난자가 될 세포는 분열하지 않고 기다리며 30세에 ${upTo(1, 30)}개, 40세에 ${upTo(1, 40)}개만 많아진다.`,
+        `정자를 만드는 줄기세포는 계속 분열해 새 변이가 20세보다 30세에 ${upTo(0, 30)}개, 40세에 ${upTo(0, 40)}개 많아집니다. 난자가 될 세포는 분열하지 않고 기다리며 30세에 ${upTo(1, 30)}개, 40세에 ${upTo(1, 40)}개만 많아집니다.`,
         `The sperm stem cell keeps dividing, so sperm gain ${upTo(0, 30)} new mutations by age 30 and ${upTo(0, 40)} by age 40, counted from age 20. The egg cell waits without dividing and gains only ${upTo(1, 30)} and ${upTo(1, 40)}.`
       ),
   })

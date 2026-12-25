@@ -225,10 +225,10 @@
     const a = phase(time, FILL[0], FILL[0] + 0.5)
     if (a <= 0) return
     const done = clamp((time - FILL[0]) / (FILL[1] - FILL[0]))
-    text(pen, L('견준 쌍', 'Pairs compared'), T.x, y0 + 30, { size: 13, weight: 600, a })
+    text(pen, L('비교한 쌍', 'Pairs compared'), T.x, y0 + 30, { size: 13, weight: 600, a })
     text(pen, Math.round(COUNT * done * done).toLocaleString('en-US'), T.x, y0 + 54, { size: 22, weight: 700, a })
     text(pen, L('혈연이 없는 450명에서 나오는 모든 쌍', 'every pair among 450 unrelated people'), T.x, y0 + 78, { size: 12, a })
-    text(pen, L(`점 하나가 한 쌍, 그중 ${cloud.length.toLocaleString('en-US')}쌍을 그림`, `one dot = one pair (${cloud.length.toLocaleString('en-US')} of them drawn)`), T.x, y0 + 97, { size: 12, a })
+    text(pen, L(`점 1개가 1쌍, 그중 ${cloud.length.toLocaleString('en-US')}쌍 표시`, `one dot = one pair (${cloud.length.toLocaleString('en-US')} of them drawn)`), T.x, y0 + 97, { size: 12, a })
   }
 
   function plot(pen, view, time) {
@@ -326,8 +326,8 @@
       pen.fillRect(x + 4, top - 8, tw + 6, 16)
       text(pen, s, x + 7, top, { size: 11.5, a: mark })
     }
-    say(L('+ 둘 다 크거나 둘 다 작다', '+ both tall or both short'), y + 13)
-    say(L('− 한 사람만 크다', '− one tall, one short'), y + h - 13)
+    say(L('+ 2명 다 크거나 작음', '+ both tall or both short'), y + 13)
+    say(L('− 1명만 큼', '− one tall, one short'), y + h - 13)
     const z = phase(time, ZOOM[1] - 0.6, ZOOM[1])
     const m = phase(time, SLICE[0] + 0.6, SLICE[0] + 1.2)
     pen.fillStyle = rgba([196, 72, 52], m)
@@ -359,13 +359,13 @@
   }
 
   function caption(time, { L }) {
-    if (time < DEMO[0].from) return L('혈연이 없는 사람들의 유전형과 키다(모의 데이터). 가로줄 하나가 한 사람이다.', 'Genotypes and heights of unrelated people (simulated data). Each row is one person.')
-    if (time < DEMO[1].from) return L('두 사람을 SNP마다 견준다. 유전형이 같은 쪽으로 치우치면 청록, 반대쪽이면 주황이고, 드문 allele이 겹칠수록 막대가 크다. 모두 평균하면 SNP 유사도가 된다.', 'Compare two people SNP by SNP. Teal means their genotypes lean the same way, orange the opposite way, and sharing a rare allele counts more. The average is their SNP similarity.')
-    if (time < FILL[0]) return L('다른 두 사람은 유전형이 조금 덜 닮았고, 한 사람은 크고 한 사람은 작다. 한 쌍이 그림에서 점 하나가 된다.', 'Another two people are slightly less alike, and one is tall while the other is short. Each pair becomes one dot.')
-    if (time < SLICE[0]) return L('가능한 모든 쌍을 견준다. 키는 환경과 우연으로도 달라지므로 점만 보아서는 경향이 보이지 않는다.', 'Now compare every possible pair. Height also varies for other reasons, so the dots alone show no clear trend.')
-    if (time < ZOOM[0]) return L('SNP 유사도로 구간을 나누고 구간마다 키의 일치를 평균한다. 평균은 모두 0에 가깝다.', 'Cut the pairs into slices by SNP similarity and average the height match in each slice. All averages sit close to zero.')
-    if (time < LINE) return L('0 근처를 확대하면 평균이 오른쪽으로 갈수록 높아진다.', 'Zoom in near zero, and the averages rise from left to right.')
-    return L(`유전형이 조금 더 닮은 쌍은 키도 조금 더 닮았다. 기울기 ${slope.toFixed(2)}은 모의 데이터를 만들 때 정한 유전율 0.50과 거의 같다.`, `Pairs with slightly more similar genotypes have slightly more similar heights. The slope, ${slope.toFixed(2)}, is close to the heritability of 0.50 built into the simulation.`)
+    if (time < DEMO[0].from) return L('혈연이 없는 사람들의 유전형과 키를 나타낸 모의 데이터입니다. 가로줄 1줄이 1명을 뜻합니다.', 'Genotypes and heights of unrelated people (simulated data). Each row is one person.')
+    if (time < DEMO[1].from) return L('표에서 고른 2명의 유전형을 SNP마다 비교해 보겠습니다. 유전형이 같은 쪽으로 치우치면 청록, 반대쪽이면 주황으로 표시되며 빈도가 낮은 allele이 겹칠수록 막대가 큽니다. 이를 모두 평균하면 SNP 유사도가 됩니다.', 'Compare two people SNP by SNP. Teal means their genotypes lean the same way, orange the opposite way, and sharing a rare allele counts more. The average is their SNP similarity.')
+    if (time < FILL[0]) return L('다른 2명은 유전형이 조금 덜 닮았고 1명은 키가 크고 1명은 작습니다. 이렇게 비교한 1쌍이 그림에서 점 1개가 됩니다.', 'Another two people are slightly less alike, and one is tall while the other is short. Each pair becomes one dot.')
+    if (time < SLICE[0]) return L('이제 가능한 모든 쌍을 비교합니다. 키는 환경과 우연으로도 달라지므로 점만 보아서는 뚜렷한 경향이 보이지 않습니다.', 'Now compare every possible pair. Height also varies for other reasons, so the dots alone show no clear trend.')
+    if (time < ZOOM[0]) return L('SNP 유사도에 따라 구간을 나누고 구간마다 키의 일치를 평균합니다. 각 구간의 평균은 모두 0에 가깝습니다.', 'Cut the pairs into slices by SNP similarity and average the height match in each slice. All averages sit close to zero.')
+    if (time < LINE) return L('세로축의 0 근처를 확대하면 평균값이 오른쪽으로 갈수록 높아집니다.', 'Zoom in near zero, and the averages rise from left to right.')
+    return L(`유전형이 조금 더 닮은 쌍은 키도 조금 더 닮았습니다. 직선의 기울기 ${slope.toFixed(2)}은 모의 데이터를 만들 때 설정한 유전력 0.50과 거의 같습니다.`, `Pairs with slightly more similar genotypes have slightly more similar heights. The slope, ${slope.toFixed(2)}, is close to the heritability of 0.50 built into the simulation.`)
   }
 
   conceptAnimation({
@@ -374,7 +374,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L(`모의 데이터에서 혈연이 없는 450명의 모든 쌍을 견주었다. SNP가 조금 더 닮은 쌍일수록 키의 일치가 평균적으로 높고, 그 기울기가 유전율 ${slope.toFixed(2)}이다.`, `All pairs among 450 simulated unrelated people. Pairs with slightly more similar SNP genotypes match slightly more in height on average, and the slope is the heritability, ${slope.toFixed(2)}.`),
+    alt: ({ L }) => L(`모의 데이터에서 혈연이 없는 450명의 모든 쌍을 비교한 결과입니다. SNP가 조금 더 닮은 쌍일수록 키의 일치가 평균적으로 높고 그 기울기가 유전력 ${slope.toFixed(2)}입니다.`, `All pairs among 450 simulated unrelated people. Pairs with slightly more similar SNP genotypes match slightly more in height on average, and the slope is the heritability, ${slope.toFixed(2)}.`),
   })
   window.check = { slope, base, near: [similar(...near), height[near[0]], height[near[1]]], far: [similar(...far), height[far[0]], height[far[1]]], bins: bins.map((b) => [b.n, +b.x.toFixed(3), +b.y.toFixed(3)]) }
 })()

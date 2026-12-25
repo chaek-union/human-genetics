@@ -301,12 +301,12 @@
   }
 
   function caption(time, { L }) {
-    if (time < 3) return L('부모의 염색체 가운데 세 쌍이다. 색 띠는 자폐 위험을 조금 높이는 희귀 변이다.', 'Three chromosome pairs from each parent. A colored band is a rare variant that slightly raises the chance of autism.')
-    if (time < KIDS[0].t - 0.5) return L('변이의 효과를 쌓아 문턱과 견준다. 두 사람 모두 자기 문턱에 이르지 않았고 자폐가 없다. 여성의 문턱은 더 높다고 본다.', 'Stack the effects and compare them with a threshold. Neither parent reaches theirs, and neither has autism. In this model the threshold is higher for females.')
-    if (time < KIDS[1].t - 0.5) return L('아들은 쌍마다 하나씩을 물려받는다. 부모에게 나뉘어 있던 변이 셋이 한 사람에게 모여 문턱을 넘는다.', 'A son inherits one chromosome of each pair from each parent. Three variants that were split between the parents meet in him and cross the threshold.')
-    if (time < KIDS[2].t - 0.5) return L('딸이 똑같은 변이 셋을 물려받았다. 쌓인 높이는 아들과 같지만 더 높은 여성 문턱에는 이르지 못한다.', 'A daughter inherits the same three variants. Her stack is as tall as her brother’s, but it stays below the higher female threshold.')
-    if (time < 27.6) return L('다른 딸은 둘을 물려받고, 부모에게 없던 신생 변이가 하나 더 생겼다. 이번에는 여성 문턱도 넘는다.', 'Another daughter inherits two of them and also has a de novo variant that neither parent carries. Now even the female threshold is crossed.')
-    return L('이 모형은 자폐로 진단받은 여성에게 남성보다 변이의 짐이 더 큰 경우가 많은 까닭을 설명한다. 효과의 크기와 문턱의 높이는 예시다.', 'This model explains why females with autism often carry a larger burden of variants than males with autism. Effect sizes and threshold heights are illustrative.')
+    if (time < 3) return L('부모의 염색체 가운데 3쌍을 보겠습니다. 색 띠는 자폐 위험을 조금 높이는 rare variant입니다.', 'Three chromosome pairs from each parent. A colored band is a rare variant that slightly raises the chance of autism.')
+    if (time < KIDS[0].t - 0.5) return L('각 변이의 효과를 쌓아 문턱과 비교합니다. 부모 2명 모두 자신의 문턱에 이르지 않았고 자폐가 없습니다. 이 모형에서는 여성의 문턱이 더 높다고 가정해 보겠습니다.', 'Stack the effects and compare them with a threshold. Neither parent reaches theirs, and neither has autism. In this model the threshold is higher for females.')
+    if (time < KIDS[1].t - 0.5) return L('아들은 부모에게서 염색체 쌍마다 1개씩 물려받습니다. 부모에게 나뉘어 있던 변이 3개가 1명에게 모여 남성 문턱을 넘습니다.', 'A son inherits one chromosome of each pair from each parent. Three variants that were split between the parents meet in him and cross the threshold.')
+    if (time < KIDS[2].t - 0.5) return L('딸도 똑같은 변이 3개를 물려받았습니다. 쌓인 높이는 아들과 같지만 더 높은 여성 문턱에는 이르지 못합니다.', 'A daughter inherits the same three variants. Her stack is as tall as her brother’s, but it stays below the higher female threshold.')
+    if (time < 27.6) return L('다른 딸은 변이 2개를 물려받고 부모에게 없던 신생 변이(de novo variant)가 1개 더 생겼습니다. 이번에는 여성 문턱도 넘습니다.', 'Another daughter inherits two of them and also has a de novo variant that neither parent carries. Now even the female threshold is crossed.')
+    return L('이 모형은 자폐로 진단받은 여성에게 남성보다 변이 burden이 더 큰 경우가 많은 이유를 설명합니다. 효과 크기와 문턱 높이는 설명을 위한 예시입니다.', 'This model explains why females with autism often carry a larger burden of variants than males with autism. Effect sizes and threshold heights are illustrative.')
   }
 
   conceptAnimation({
@@ -315,7 +315,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('자폐가 없는 부모의 희귀 변이가 자녀에게 모인다. 아들은 변이 셋으로 남성 문턱을 넘고, 같은 변이 셋을 받은 딸은 더 높은 여성 문턱에 이르지 않는다. 신생 변이가 더해진 다른 딸은 여성 문턱을 넘는다.', 'Rare variants from two parents without autism add up in their children. A son with three variants crosses the male threshold; a daughter with the same three stays below the higher female threshold; another daughter with an added de novo variant crosses it.'),
+    alt: ({ L }) => L('자폐가 없는 부모의 rare variant가 자녀에게 모이는 과정을 보여 주는 예시입니다. 아들은 변이 3개로 남성 문턱을 넘고 같은 변이 3개를 받은 딸은 더 높은 여성 문턱에 이르지 않습니다. 신생 변이가 더해진 다른 딸은 여성 문턱을 넘습니다.', 'Rare variants from two parents without autism add up in their children. A son with three variants crosses the male threshold; a daughter with the same three stays below the higher female threshold; another daughter with an added de novo variant crosses it.'),
   })
 })()
 </script>

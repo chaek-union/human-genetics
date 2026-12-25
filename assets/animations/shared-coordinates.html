@@ -356,18 +356,18 @@
     paint,
     caption(time, { L }) {
       const [a, b, c] = P ? P.people.map((o) => o.own) : [0, 0, 0]
-      if (time < REFER[0]) return L(`세 사람에게서 같은 구간을 읽었다. 읽기 시작한 곳이 저마다 달라서, 같은 자리가 ${a}번째, ${b}번째, ${c}번째 염기가 된다.`, `The same stretch of DNA was read from three people. Each reading starts at a different point, so the same spot is base ${a} in one, base ${b} in another and base ${c} in the third.`)
-      if (time < TURN[0]) return L('기준 서열에는 염색체 번호와 자리 번호가 붙어 있다. 세 서열을 모두 여기에 대어 본다.', 'The reference sequence comes with a chromosome number and a position for every base. All three sequences are now laid against it.')
-      if (time < TURN[0] + 2.7) return L('A의 서열은 앞부분이 기준과 똑같고, 한 곳을 지나면서 글자가 어긋난다(붉은색).', 'Person A matches the reference at first. Past one point, the letters stop agreeing (red).')
-      if (time < TURN[1]) return L('세 칸을 비우면 나머지가 모두 맞는다. A에게는 이 자리의 염기 3개가 없다.', 'Leave a gap of three, and everything fits again. Person A lacks three bases at this place.')
-      if (time < TURN[2]) return L('B의 서열은 처음부터 끝까지 기준과 같다.', 'Person B matches the reference from start to finish.')
-      if (time < SAME) return L('C의 서열도 A와 같은 자리에서 어긋나고, 세 칸을 비우면 맞는다.', 'Person C goes out of step at the same place as A, and the same gap of three restores the match.')
-      if (time < LOOK) return L('A와 C의 차이는 이제 같은 주소로 불린다. 어느 연구실에서 읽어도 이 번호는 같다.', 'The difference in A and C now has one address. Whichever laboratory reads it, the number is the same.')
-      return L('주소를 찾아보면 낭성 섬유증의 유전자인 CFTR의 엑손 11이다. 빠진 세 염기는 이 병을 일으키는 변이로 잘 알려져 있다. 세 사람은 지어낸 예이다.', 'Looking up the address leads to exon 11 of CFTR, the cystic fibrosis gene. Loss of these three bases is a well-known cause of the disease. The three people are made up.')
+      if (time < REFER[0]) return L(`3명의 사람에게서 같은 구간을 읽었다고 가정해 보겠습니다. 읽기 시작한 곳이 각각 달라서 같은 자리가 ${a}번째, ${b}번째, ${c}번째 염기가 됩니다.`, `The same stretch of DNA was read from three people. Each reading starts at a different point, so the same spot is base ${a} in one, base ${b} in another and base ${c} in the third.`)
+      if (time < TURN[0]) return L('기준 서열에는 염색체 번호와 자리 번호가 붙어 있습니다. 3명의 서열을 모두 여기에 대어 보겠습니다.', 'The reference sequence comes with a chromosome number and a position for every base. All three sequences are now laid against it.')
+      if (time < TURN[0] + 2.7) return L('A의 서열은 앞부분이 기준과 똑같고 한 곳을 지나면서 글자가 어긋납니다(붉은색).', 'Person A matches the reference at first. Past one point, the letters stop agreeing (red).')
+      if (time < TURN[1]) return L('3칸을 비우면 나머지가 모두 맞습니다. A에게는 이 자리의 염기 3개가 없습니다.', 'Leave a gap of three, and everything fits again. Person A lacks three bases at this place.')
+      if (time < TURN[2]) return L('B의 서열은 처음부터 끝까지 기준과 같습니다.', 'Person B matches the reference from start to finish.')
+      if (time < SAME) return L('C의 서열도 A와 같은 자리에서 어긋나고 3칸을 비우면 맞습니다.', 'Person C goes out of step at the same place as A, and the same gap of three restores the match.')
+      if (time < LOOK) return L('A와 C의 차이는 이제 같은 주소로 불립니다. 어느 연구실에서 읽어도 이 번호는 같습니다.', 'The difference in A and C now has one address. Whichever laboratory reads it, the number is the same.')
+      return L('주소를 찾아보면 낭성 섬유증의 유전자인 CFTR의 엑손 11입니다. 빠진 염기 3개는 이 질환을 일으키는 변이로 잘 알려져 있습니다. 3명의 서열은 설명을 위한 모의 예시입니다.', 'Looking up the address leads to exon 11 of CFTR, the cystic fibrosis gene. Loss of these three bases is a well-known cause of the disease. The three people are made up.')
     },
     alt: ({ L }) =>
       L(
-        '세 사람의 서열을 7번 염색체의 기준 서열에 대어 놓는다. A와 C는 같은 자리에서 염기 3개가 없고 B는 기준과 같다. 그 자리는 7번 염색체 117,559,593번이고 CFTR 유전자의 엑손 11에 있다.',
+        '3명의 서열을 7번 염색체의 기준 서열에 대어 놓습니다. A와 C는 같은 자리에서 염기 3개가 없고 B는 기준과 같습니다. 그 자리는 7번 염색체 117,559,593번이고 CFTR 유전자의 엑손 11에 있습니다.',
         'Sequences from three people are laid against the reference sequence of chromosome 7. A and C lack the same three bases, and B matches the reference. The place is chromosome 7, position 117,559,593, in exon 11 of the CFTR gene.'
       ),
   })

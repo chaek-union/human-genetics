@@ -278,16 +278,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < FILTER[0] - 0.2) return L('Miller 증후군 환자 네 사람의 엑솜이다. 열성 질환은 유전자 두 벌이 모두 바뀌어야 생긴다. 그래서 단백질을 바꾸는 변이가 둘 이상인 유전자를 눈금으로 표시했다. 한 사람에 2,800개쯤이다.', 'Exomes of four people with Miller syndrome. A recessive disease needs changes in both gene copies, so each tick marks a gene with two or more protein-changing variants. Each person has about 2,800.')
-      if (time < MEET[0] - 0.3) return L('다른 사람들에게서 이미 발견된 변이를 뺀다. 드문 변이가 둘 이상인 유전자는 한 사람에 31~45개만 남는다.', 'Variants already seen in other people are removed. Only 31 to 45 genes per patient still have two or more rare variants.')
-      if (time < MEET[1] - 0.3) return L('원인 유전자는 환자 모두에게서 후보여야 한다. 환자 1의 후보를 환자 2와 견주면 9개가 겹친다.', 'The causal gene should be a candidate in every patient. Comparing patient 1 with patient 2 leaves 9 shared genes.')
-      if (time < MEET[2] - 0.3) return L('9개를 환자 3과 견주면 하나만 남는다.', 'Comparing those 9 with patient 3 leaves only one.')
-      if (time < ZOOM - 0.2) return L('환자 4에게서도 그 유전자가 후보이다. 16번 염색체의 DHODH이다.', 'The same gene is a candidate in patient 4 as well. It is DHODH on chromosome 16.')
-      return L('네 사람 모두 DHODH에 드문 변이가 둘씩 있다. 수와 변이는 Ng et al. (2010)의 값이고, 다른 유전자의 자리는 임의로 그렸다.', 'All four carry two rare variants in DHODH. Counts and variants are from Ng et al. (2010). Positions of the other genes are drawn at random.')
+      if (time < FILTER[0] - 0.2) return L('Miller 증후군 환자 4명의 엑솜입니다. 열성 질환은 유전자 copy 2개가 모두 바뀌어야 생깁니다. 그래서 단백질을 바꾸는 변이가 2개 이상인 유전자를 눈금으로 표시했습니다. 1명당 약 2,800개입니다.', 'Exomes of four people with Miller syndrome. A recessive disease needs changes in both gene copies, so each tick marks a gene with two or more protein-changing variants. Each person has about 2,800.')
+      if (time < MEET[0] - 0.3) return L('다른 사람들에게서 이미 발견된 변이를 뺍니다. 그러면 rare variant가 2개 이상인 유전자는 1명당 31~45개만 남습니다.', 'Variants already seen in other people are removed. Only 31 to 45 genes per patient still have two or more rare variants.')
+      if (time < MEET[1] - 0.3) return L('원인 유전자는 환자 모두에게서 후보여야 합니다. 환자 1의 후보를 환자 2와 비교하면 9개가 겹칩니다.', 'The causal gene should be a candidate in every patient. Comparing patient 1 with patient 2 leaves 9 shared genes.')
+      if (time < MEET[2] - 0.3) return L('이 9개를 환자 3과 비교하면 1개만 남습니다.', 'Comparing those 9 with patient 3 leaves only one.')
+      if (time < ZOOM - 0.2) return L('환자 4에게서도 같은 유전자가 후보로 남습니다. 16번 염색체의 DHODH입니다.', 'The same gene is a candidate in patient 4 as well. It is DHODH on chromosome 16.')
+      return L('환자 4명 모두 DHODH에 rare variant를 2개씩 지니고 있습니다. 유전자 수와 변이는 Ng et al. (2010)의 값이고 다른 유전자의 자리는 임의로 그렸습니다.', 'All four carry two rare variants in DHODH. Counts and variants are from Ng et al. (2010). Positions of the other genes are drawn at random.')
     },
     alt: ({ L }) =>
       L(
-        'Miller 증후군 환자 네 사람의 후보 유전자를 염색체를 따라 그렸다. 드문 변이가 둘 이상인 유전자는 한 사람에 31~45개이다. 두 사람이 함께 가진 것은 9개, 세 사람이 함께 가진 것은 16번 염색체의 DHODH 하나이다. 네 사람 모두 DHODH에 변이가 둘씩 있다.',
+        'Miller 증후군 환자 4명의 후보 유전자를 염색체를 따라 그렸습니다. Rare variant가 2개 이상인 유전자는 1명당 31~45개입니다. 2명이 함께 지닌 후보는 9개이고 3명이 함께 지닌 후보는 16번 염색체의 DHODH 1개입니다. 4명 모두 DHODH에 변이가 2개씩 있습니다.',
         'Candidate genes of four people with Miller syndrome along the chromosomes. Each person has 31 to 45 genes with two or more rare variants. Two people share 9, and three share only DHODH on chromosome 16. All four carry two variants in DHODH.'
       ),
   })

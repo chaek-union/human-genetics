@@ -198,8 +198,8 @@
     })
     // 처음 화면의 이름표
     const intro = phase(time, 0.4, 0.9) * (1 - phase(time, T.thin, T.thin + 0.4))
-    text(pen, L('한 사람의 염색체 한 쌍', 'One person’s chromosome pair'), P.x0 - 8, P.big + 8, { size: 13, weight: 600, a: intro })
-    text(pen, L('색칠한 자리 하나가 SNP 하나', 'Each colored site is one SNP'), P.x0 - 8, P.big + 114, { size: 12.5, a: intro })
+    text(pen, L('1명의 염색체 1쌍', 'One person’s chromosome pair'), P.x0 - 8, P.big + 8, { size: 13, weight: 600, a: intro })
+    text(pen, L('색칠한 자리 1개가 SNP 1개', 'Each colored site is one SNP'), P.x0 - 8, P.big + 114, { size: 12.5, a: intro })
     const key = phase(time, T.thin + 1, T.thin + 1.6)
     const ky = P.H - 13
     const kx = P.narrow ? P.x0 - 4 : P.x0
@@ -297,18 +297,18 @@
       pen.lineTo(x - 6, y + 10)
       pen.lineTo(x + 6, y + 10)
       pen.fill()
-      text(pen, L('병의 위험을 높이게 만든 SNP', 'the SNP we made raise risk'), x + (P.narrow ? -11 : 12), y + (P.narrow ? 8 : 8), { size: 12, weight: 600, a: truth, align: P.narrow ? 'right' : 'left' })
+      text(pen, L('질환 위험을 높이게 설정한 SNP', 'the SNP we made raise risk'), x + (P.narrow ? -11 : 12), y + (P.narrow ? 8 : 8), { size: 12, weight: 600, a: truth, align: P.narrow ? 'right' : 'left' })
     }
   }
 
   function caption(time, { L }) {
-    if (time < T.thin) return L('한 염색체 위에 이웃한 SNP 26개다. 모의 자료이고, 효과는 실제 GWAS보다 훨씬 크게 잡았다.', 'Twenty-six neighboring SNPs on one chromosome. The data are simulated, with a far larger effect than in a real GWAS.')
-    if (time < T.first) return L('환자 40명과 대조군 40명의 염색체를 한 줄씩 쌓는다. 세로로 한 열이 SNP 하나다.', 'Stack the chromosomes of 40 cases and 40 controls as thin rows. Each column is one SNP.')
-    if (time < T.scan) return L(`첫 SNP에서 진한 allele은 환자군 80개 중 ${snps[0].n[0]}개, 대조군 80개 중 ${snps[0].n[1]}개다. 차이가 작아 점이 바닥에 머문다.`, `At the first SNP, the dark allele makes up ${snps[0].n[0]} of 80 in cases and ${snps[0].n[1]} of 80 in controls. The gap is small, so its dot stays low.`)
-    if (time < T.stop + 0.4) return L('SNP마다 세어 점을 하나씩 찍는다. 위로 갈수록 p값이 작다.', 'Count every SNP in turn and plot one dot for each. Higher means a smaller p-value.')
-    if (time < T.tie) return L('점 하나가 아니라 이웃한 여러 점이 함께 솟았다. 가장 높은 SNP의 allele에 따라 줄을 다시 세워 본다.', 'Not one dot but several neighbors rose together. Now sort the rows by the allele at the highest SNP.')
-    if (time < T.truth) return L('그 allele을 지닌 염색체는 이웃 SNP에서도 같은 allele을 지닌다. 한 조각으로 함께 전해져 왔기 때문이다. 이것이 연관 불균형이다.', 'Chromosomes with that allele also share alleles at the neighbors, because the segment is inherited together. This is linkage disequilibrium.')
-    return L('위험을 높이게 만든 SNP는 가장 높은 점이 아니라 그 옆이다. 봉우리는 원인이 있는 구간을 알려 줄 뿐, 어느 SNP가 원인인지는 알려 주지 않는다.', 'The SNP we made raise risk is not the highest dot but its neighbor. A peak marks a region, not which SNP in it is the cause.')
+    if (time < T.thin) return L('염색체 위에 이웃한 SNP 26개를 살펴보겠습니다. 모의 데이터이며 효과 크기는 실제 GWAS보다 훨씬 크게 설정했습니다.', 'Twenty-six neighboring SNPs on one chromosome. The data are simulated, with a far larger effect than in a real GWAS.')
+    if (time < T.first) return L('환자 40명과 대조군 40명의 염색체를 한 줄씩 쌓습니다. 세로 1열이 SNP 1개를 나타냅니다.', 'Stack the chromosomes of 40 cases and 40 controls as thin rows. Each column is one SNP.')
+    if (time < T.scan) return L(`첫 번째 SNP에서 진한 allele은 환자군 80개 중 ${snps[0].n[0]}개, 대조군 80개 중 ${snps[0].n[1]}개입니다. 차이가 작아 점이 바닥 근처에 머뭅니다.`, `At the first SNP, the dark allele makes up ${snps[0].n[0]} of 80 in cases and ${snps[0].n[1]} of 80 in controls. The gap is small, so its dot stays low.`)
+    if (time < T.stop + 0.4) return L('SNP마다 allele을 세어 점을 1개씩 찍습니다. 위로 갈수록 p값이 작습니다.', 'Count every SNP in turn and plot one dot for each. Higher means a smaller p-value.')
+    if (time < T.tie) return L('이웃한 여러 점이 함께 솟아올랐습니다. 가장 높은 SNP의 allele에 따라 줄을 다시 정렬해 보겠습니다.', 'Not one dot but several neighbors rose together. Now sort the rows by the allele at the highest SNP.')
+    if (time < T.truth) return L('그 allele을 지닌 염색체는 이웃 SNP에서도 같은 allele을 함께 지닙니다. 한 조각으로 묶여 전해져 왔기 때문입니다. 이 현상이 linkage disequilibrium (LD)입니다.', 'Chromosomes with that allele also share alleles at the neighbors, because the segment is inherited together. This is linkage disequilibrium.')
+    return L('실제로 위험을 높이게 설정한 SNP는 가장 높은 점이 아니라 바로 그 옆에 있습니다. 봉우리는 원인이 있는 구간을 알려 줄 뿐 어느 SNP가 원인인지까지는 특정하지 못합니다.', 'The SNP we made raise risk is not the highest dot but its neighbor. A peak marks a region, not which SNP in it is the cause.')
   }
 
   conceptAnimation({
@@ -317,7 +317,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('환자와 대조군의 염색체 80개씩에서 SNP 26개의 allele을 세어 p값을 점으로 찍은 그림이다. 함께 전해지는 조각의 SNP들이 함께 솟아 봉우리를 이루고, 가장 높은 점은 위험을 높이게 만든 SNP의 이웃이다.', 'Alleles at 26 SNPs are counted in 80 case and 80 control chromosomes, and each p-value becomes a dot. SNPs on a segment inherited together rise as one peak, and the highest dot is a neighbor of the SNP that was made to raise risk.'),
+    alt: ({ L }) => L('환자군과 대조군의 염색체 80개씩에서 SNP 26개의 allele을 세어 p값을 점으로 찍은 모의 데이터입니다. 함께 전해지는 조각의 SNP들이 같이 솟아 봉우리를 이루고 가장 높은 점은 위험을 높이게 설정한 SNP의 이웃입니다.', 'Alleles at 26 SNPs are counted in 80 case and 80 control chromosomes, and each p-value becomes a dot. SNPs on a segment inherited together rise as one peak, and the highest dot is a neighbor of the SNP that was made to raise risk.'),
   })
 })()
 </script>

@@ -213,7 +213,7 @@
       ['2018', L('예측 도구의 결과가 엇갈림', 'Prediction tools disagree'), NOTE[1]],
       ['2018', L('이 변이를 지닌 환자 보고 없음', 'No patient reported with it'), NOTE[2]],
       ['2021', L('Dravet syndrome 환자에게서 발견', 'Found in a child with Dravet'), ADD[0]],
-      ['2021', L('부모에게 없는 de novo 변이', 'De novo: not in the parents'), ADD[1]],
+      ['2021', L('부모에게 없는 신생 변이(DNV)', 'De novo: not in the parents'), ADD[1]],
     ]
     items.forEach(([when, s, at], n) => {
       const on = phase(time, at, at + 0.4)
@@ -301,12 +301,12 @@
   }
 
   function caption(time, { L }) {
-    if (time < CROWD - 0.6) return L('2018년, 한 검사 기관이 SCN1A 유전자에서 글자 하나가 바뀐 것을 찾았다. 104번 아미노산이 Ala에서 Asp로 바뀐다.', 'In 2018 a laboratory finds one changed letter in the gene SCN1A. Amino acid 104 turns from alanine to aspartic acid.')
-    if (time < FIRST - 0.6) return L('인구 자료에는 이 변이를 지닌 사람이 없다. 예측 도구의 결과는 엇갈리고, 이 변이를 지닌 환자가 보고된 적도 없다.', 'No one in the population data carries it. Prediction tools disagree, and no patient with this variant has been reported.')
-    if (time < GO1) return L('원인이라고도 아니라고도 말할 근거가 모자란다. ClinVar에 불확실(Uncertain significance, VUS)로 오른다.', 'That is too little to call it harmful or harmless. It enters ClinVar as a variant of uncertain significance (VUS).')
-    if (time < GO2) return L('2020년, 아르헨티나의 병원이 Dravet syndrome 환자에게서 같은 변이를 보고했다. 부모에게는 없고 아이에게서 새로 생긴 변이였다.', 'In 2020 a hospital in Argentina reports the same variant in a child with Dravet syndrome. Neither parent has it: it arose anew in the child.')
-    if (time < GO3) return L('2021년, 처음의 검사 기관이 근거를 다시 살펴 판정을 Pathogenic으로 바꾸었다.', 'In 2021 the first laboratory reviews the evidence again and changes its classification to Pathogenic.')
-    return L('DNA의 글자는 처음부터 끝까지 같다. 바뀐 것은 그 글자에 대해 모인 근거다.', 'The letter in the DNA has been the same all along. What changed is the evidence gathered about it.')
+    if (time < CROWD - 0.6) return L('2018년 한 검사 기관이 SCN1A 유전자에서 염기 1개가 바뀐 변이를 찾았습니다. 이 변화로 104번 아미노산이 Ala에서 Asp로 바뀝니다.', 'In 2018 a laboratory finds one changed letter in the gene SCN1A. Amino acid 104 turns from alanine to aspartic acid.')
+    if (time < FIRST - 0.6) return L('인구 자료에는 이 변이를 지닌 사람이 없습니다. 예측 도구의 결과는 엇갈리고 이 변이를 지닌 환자가 보고된 적도 없습니다.', 'No one in the population data carries it. Prediction tools disagree, and no patient with this variant has been reported.')
+    if (time < GO1) return L('질환의 원인이라고 단정할 근거도 아니라고 배제할 근거도 부족합니다. 그래서 ClinVar에 불확실(Uncertain significance, VUS)로 등록됩니다.', 'That is too little to call it harmful or harmless. It enters ClinVar as a variant of uncertain significance (VUS).')
+    if (time < GO2) return L('2020년 아르헨티나의 한 병원이 Dravet syndrome 환자에게서 같은 변이를 보고했습니다. 부모에게는 없고 아이에게서 새로 생긴 신생 변이(de novo variant, DNV)였습니다.', 'In 2020 a hospital in Argentina reports the same variant in a child with Dravet syndrome. Neither parent has it: it arose anew in the child.')
+    if (time < GO3) return L('2021년 처음 검사했던 기관이 근거를 다시 검토해 판정을 Pathogenic으로 바꾸었습니다.', 'In 2021 the first laboratory reviews the evidence again and changes its classification to Pathogenic.')
+    return L('DNA 서열은 처음부터 끝까지 같습니다. 바뀐 것은 그 변이에 대해 모인 근거입니다.', 'The letter in the DNA has been the same all along. What changed is the evidence gathered about it.')
   }
 
   conceptAnimation({
@@ -315,7 +315,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('SCN1A Ala104Asp 변이의 ClinVar 판정. 2018년에는 근거가 모자라 Uncertain significance였다. 2020년에 Dravet syndrome이 있는 아이에게서 부모에게 없는 변이로 보고되었고 2021년에 Pathogenic으로 바뀌어 2026년까지 이어진다.', 'The ClinVar classification of SCN1A Ala104Asp. In 2018 it was of uncertain significance. In 2020 it was reported in a child with Dravet syndrome and not in the parents, and in 2021 it became Pathogenic, which it still is in 2026.'),
+    alt: ({ L }) => L('SCN1A Ala104Asp 변이의 ClinVar 판정 변화를 보여 줍니다. 2018년에는 근거가 부족해 Uncertain significance였습니다. 2020년에 Dravet syndrome이 있는 아이에게서 신생 변이(de novo variant, DNV)로 보고되었고 2021년에 Pathogenic으로 바뀌어 2026년까지 이어집니다.', 'The ClinVar classification of SCN1A Ala104Asp. In 2018 it was of uncertain significance. In 2020 it was reported in a child with Dravet syndrome and not in the parents, and in 2021 it became Pathogenic, which it still is in 2026.'),
   })
 })()
 </script>

@@ -349,8 +349,8 @@
         text(pen, (xa + xb) / 2, y + 16, label, end, { size: 12.5, weight: 600, align: 'center', color })
       }
       if (!narrow) {
-        brace(at['#CHROM'].x, info.x + info.w, line('INFO') + 10, L('변이 하나: 자리마다 한 줄', 'One variant: one row per site'), TEAL)
-        brace(at.Alice.x, at.Carol.x + at.Carol.w, line('INFO') + 10, L('유전형 셋: 사람마다 한 열', 'Three genotypes'), INK)
+        brace(at['#CHROM'].x, info.x + info.w, line('INFO') + 10, L('변이 1개: 자리마다 1줄', 'One variant: one row per site'), TEAL)
+        brace(at.Alice.x, at.Carol.x + at.Carol.w, line('INFO') + 10, L('유전형 3개: 사람마다 1열', 'Three genotypes'), INK)
       }
     }
   }
@@ -377,17 +377,17 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < SCAN[0]) return L('Alice의 리드가 참조 서열의 제자리에 붙는다. 흰 막대 하나가 리드 하나이고, 참조와 다른 염기만 색으로 칠했다.', "Alice's reads align to the reference sequence. Each white bar is one read, and only bases that differ from the reference are colored.")
-      if (time < COUNT[0]) return L('변이 호출 프로그램은 한 자리씩 훑는다. 한 리드에만 있는 다른 염기는 시퀀싱 오류로 보고 지나간다.', 'A variant caller scans one position at a time. A mismatch seen in a single read is passed over as a sequencing error.')
-      if (time < AWAY[0]) return L(`이 자리에서는 리드 ${a.dp}개 중 ${a.ad[0]}개가 ${REF}이고 ${a.ad[1]}개가 ${ALT}이다. 두 염기를 하나씩 지닌 이형접합 0/1이다.`, `Here ${a.ad[0]} of ${a.dp} reads carry ${REF} and ${a.ad[1]} carry ${ALT}. Alice has one copy of each: heterozygous, 0/1.`)
-      if (time < DROP[1][0] - 0.6) return L('이 자리가 VCF의 한 줄이 된다. 0은 REF의 염기, 1은 ALT의 염기를 가리킨다.', 'This site becomes one row of the VCF file. In the genotype, 0 points to the REF allele and 1 to the ALT allele.')
-      if (time < INFO[0] - 0.4) return L(`같은 자리에서 Bob의 리드는 ${b.dp}개 모두 ${ALT}여서 1/1이고, Carol의 리드는 ${d.dp}개 모두 ${REF}여서 0/0이다. 줄은 그대로이고 열만 늘어난다.`, `At the same site, all ${b.dp} of Bob's reads carry ${ALT} (1/1) and all ${d.dp} of Carol's carry ${REF} (0/0). The row stays; only columns are added.`)
-      if (time < CLOSE - 0.2) return L(`INFO는 세 사람의 유전형에서 센다. 1이 ${AC}개여서 AC=${AC}, allele이 모두 ${AN}개여서 AN=${AN}, AF=${AC}/${AN}=${AF}이다.`, `INFO is counted from the genotypes: ${AC} alternate alleles (AC=${AC}) among ${AN} alleles in total (AN=${AN}), so AF=${AC}/${AN}=${AF}.`)
-      return L('변이는 집단에서 달라지는 자리 하나이고 유전형은 사람마다 하나씩이다. 모의 데이터.', 'A variant is a site that differs in the population. A genotype belongs to one person. Simulated data.')
+      if (time < SCAN[0]) return L('Alice의 리드가 참조 서열의 제자리에 정렬됩니다. 흰 막대 1개가 리드 1개이며 참조와 다른 염기만 색으로 표시했습니다.', "Alice's reads align to the reference sequence. Each white bar is one read, and only bases that differ from the reference are colored.")
+      if (time < COUNT[0]) return L('Variant calling 프로그램은 1자리씩 훑어 내려갑니다. 리드 1개에만 나타난 다른 염기는 시퀀싱 오류로 보고 지나갑니다.', 'A variant caller scans one position at a time. A mismatch seen in a single read is passed over as a sequencing error.')
+      if (time < AWAY[0]) return L(`이 자리에서는 리드 ${a.dp}개 중 ${a.ad[0]}개가 ${REF}이고 ${a.ad[1]}개가 ${ALT}입니다. 두 allele을 1개씩 지닌 이형접합 0/1입니다.`, `Here ${a.ad[0]} of ${a.dp} reads carry ${REF} and ${a.ad[1]} carry ${ALT}. Alice has one copy of each: heterozygous, 0/1.`)
+      if (time < DROP[1][0] - 0.6) return L('이 자리가 VCF의 1줄이 됩니다. 유전형에서 0은 REF allele, 1은 ALT allele을 가리킵니다.', 'This site becomes one row of the VCF file. In the genotype, 0 points to the REF allele and 1 to the ALT allele.')
+      if (time < INFO[0] - 0.4) return L(`같은 자리에서 Bob의 리드는 ${b.dp}개 모두 ${ALT}여서 1/1이고 Carol의 리드는 ${d.dp}개 모두 ${REF}여서 0/0입니다. 줄은 그대로이고 열만 늘어납니다.`, `At the same site, all ${b.dp} of Bob's reads carry ${ALT} (1/1) and all ${d.dp} of Carol's carry ${REF} (0/0). The row stays; only columns are added.`)
+      if (time < CLOSE - 0.2) return L(`INFO는 3명의 유전형에서 계산합니다. 1이 ${AC}개여서 AC=${AC}, 전체 allele이 ${AN}개여서 AN=${AN}, AF=${AC}/${AN}=${AF}입니다.`, `INFO is counted from the genotypes: ${AC} alternate alleles (AC=${AC}) among ${AN} alleles in total (AN=${AN}), so AF=${AC}/${AN}=${AF}.`)
+      return L('변이는 집단에서 달라지는 자리 1곳이고 유전형은 사람마다 1개씩 부여됩니다. 모의 데이터입니다.', 'A variant is a site that differs in the population. A genotype belongs to one person. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        `Alice, Bob, Carol의 리드가 같은 구간에 쌓여 있다. 한 자리에서 Alice는 A ${a.ad[0]}개와 T ${a.ad[1]}개, Bob은 T ${b.ad[1]}개, Carol은 A ${d.ad[0]}개이다. 아래 VCF의 한 줄에 유전형 0/1, 1/1, 0/0과 AC=${AC};AN=${AN};AF=${AF}이 적힌다.`,
+        `Alice, Bob, Carol의 리드가 같은 구간에 쌓여 있습니다. 변이 자리에서 Alice는 A ${a.ad[0]}개와 T ${a.ad[1]}개, Bob은 T ${b.ad[1]}개, Carol은 A ${d.ad[0]}개를 지닙니다. 아래 VCF의 1줄에는 유전형 0/1, 1/1, 0/0과 AC=${AC};AN=${AN};AF=${AF}이 기록됩니다.`,
         `Reads of Alice, Bob and Carol piled over the same stretch. At one site Alice has ${a.ad[0]} A and ${a.ad[1]} T, Bob ${b.ad[1]} T, Carol ${d.ad[0]} A. Below, one VCF row records the genotypes 0/1, 1/1 and 0/0 with AC=${AC};AN=${AN};AF=${AF}.`
       ),
   })

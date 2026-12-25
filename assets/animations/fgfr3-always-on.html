@@ -388,7 +388,7 @@
       pen.fillStyle = rgba(c)
       pen.fill()
     })
-    text(pen, mutant ? L('정상 copy 하나와 G380R copy 하나', 'One normal copy, one G380R copy') : L('정상 copy 둘', 'Two normal copies'), 64, 17, { size: 13.5, bold: true })
+    text(pen, mutant ? L('정상 copy 1개와 G380R copy 1개', 'One normal copy, one G380R copy') : L('정상 copy 2개', 'Two normal copies'), 64, 17, { size: 13.5, bold: true })
   }
 
   conceptAnimation({
@@ -436,17 +436,17 @@
       }
     },
     caption(time, { L }) {
-      if (time < 2.6) return L('연골세포의 막에 FGFR3 수용체가 있다. 성장판에서는 연골세포가 분열해 기둥을 이루고, 아래쪽 세포가 뼈로 바뀌면서 뼈가 길어진다.', 'FGFR3 receptors sit in the membrane of a chondrocyte. In the growth plate, chondrocytes divide and form columns, and the bone gets longer as the lowest cells are replaced by bone.')
-      if (time < 7.4) return L('FGF가 붙으면 두 수용체가 짝을 이루고 서로를 활성화한다. MAPK와 STAT1로 신호가 전해져 분열이 느려진다.', 'When FGF binds, two receptors pair and activate each other. The signal passes through MAPK and STAT1, and cell division slows down.')
-      if (time < SECOND) return L('FGF가 떨어지면 수용체가 갈라지고 신호가 꺼진다. 분열이 다시 빨라진다.', 'When FGF leaves, the receptors separate and the signal stops. Division speeds up again.')
-      if (time < PART[1] + 1.4) return L('G380R copy에서 나온 수용체(붉은색)는 FGF가 없어도 짝을 이루고 신호를 보낸다.', 'Receptors made from the G380R copy (red) pair and send the signal even without FGF.')
-      if (time < 20.4) return L('정상 copy에서 나온 수용체는 여전히 FGF를 따라 켜지고 꺼진다. 그러나 그 수용체가 꺼져도 G380R 수용체의 신호는 남는다.', 'Receptors from the normal copy still switch on and off with FGF. But when they are off, the signal from the G380R receptors remains.')
-      if (time < COMPARE) return L('정상 copy는 이 신호를 끌 수 없다. 그래서 G380R copy가 있는 성장판에서는 연골세포가 계속 느리게 분열한다.', 'The normal copy cannot turn this signal off. So chondrocytes in the growth plate with G380R keep dividing slowly.')
-      return L('같은 시간이 지난 뒤 뼈가 더 짧다. 변이 copy 하나로 충분하므로 우성이다. 속도와 길이는 설명을 위한 값이다.', 'After the same time, the bone is shorter. One mutated copy is enough, so the allele is dominant. The speeds and lengths are illustrative.')
+      if (time < 2.6) return L('연골세포의 막에 FGFR3 수용체가 있습니다. 성장판에서는 연골세포가 분열해 기둥을 이루고 아래쪽 세포가 뼈로 바뀌면서 뼈가 길어집니다.', 'FGFR3 receptors sit in the membrane of a chondrocyte. In the growth plate, chondrocytes divide and form columns, and the bone gets longer as the lowest cells are replaced by bone.')
+      if (time < 7.4) return L('FGF가 붙으면 수용체 2개가 짝을 이루어 서로를 활성화합니다. MAPK와 STAT1로 신호가 전해져 세포 분열이 느려집니다.', 'When FGF binds, two receptors pair and activate each other. The signal passes through MAPK and STAT1, and cell division slows down.')
+      if (time < SECOND) return L('FGF가 떨어지면 수용체가 갈라지고 신호가 꺼집니다. 그러면 분열이 다시 빨라집니다.', 'When FGF leaves, the receptors separate and the signal stops. Division speeds up again.')
+      if (time < PART[1] + 1.4) return L('이번에는 G380R copy가 1개 있는 경우를 보겠습니다. G380R copy에서 나온 수용체(붉은색)는 FGF가 없어도 짝을 이루고 신호를 보냅니다.', 'Receptors made from the G380R copy (red) pair and send the signal even without FGF.')
+      if (time < 20.4) return L('정상 copy에서 나온 수용체는 여전히 FGF를 따라 켜지고 꺼집니다. 그러나 그 수용체가 꺼져도 G380R 수용체의 신호는 남습니다.', 'Receptors from the normal copy still switch on and off with FGF. But when they are off, the signal from the G380R receptors remains.')
+      if (time < COMPARE) return L('정상 copy는 이 신호를 끌 수 없습니다. 그래서 G380R copy가 있는 성장판에서는 연골세포가 계속 느리게 분열합니다.', 'The normal copy cannot turn this signal off. So chondrocytes in the growth plate with G380R keep dividing slowly.')
+      return L('같은 시간이 지난 뒤 뼈가 더 짧습니다. 변이 copy 1개로 충분하므로 이 allele은 우성입니다. 속도와 길이는 설명을 위한 예시 값입니다.', 'After the same time, the bone is shorter. One mutated copy is enough, so the allele is dominant. The speeds and lengths are illustrative.')
     },
     alt: ({ L }) =>
       L(
-        '정상 copy가 둘인 연골세포에서는 FGF가 붙어 있는 동안만 FGFR3 수용체가 짝을 이루어 분열을 늦춘다. G380R copy가 하나 있으면 그 수용체가 FGF 없이도 짝을 이루어 신호가 꺼지지 않고, 같은 시간 뒤에 뼈가 더 짧다.',
+        '정상 copy가 2개인 연골세포에서는 FGF가 붙어 있는 동안만 FGFR3 수용체가 짝을 이루어 분열을 늦춥니다. G380R copy가 1개 있으면 그 수용체가 FGF 없이도 짝을 이루어 신호가 꺼지지 않고 같은 시간 뒤에 뼈가 더 짧습니다.',
         'In a chondrocyte with two normal copies, FGFR3 receptors pair and slow cell division only while FGF is bound. With one G380R copy, its receptors pair without FGF, the signal never stops, and the bone is shorter after the same time.'
       ),
   })

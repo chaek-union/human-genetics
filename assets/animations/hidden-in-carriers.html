@@ -157,7 +157,7 @@
       })
     }
     text(pen, L(`${g}세대`, `Generation ${g}`), P.x - 7 * P.s, P.narrow ? 24 : 27, { size: 14, weight: 700 })
-    text(pen, L('사람 하나가 copy 두 벌', 'one person, two copies'), P.x + (P.cols - 1) * P.dx + 7 * P.s, P.narrow ? 24 : 27, { size: 11.5, align: 'right' })
+    text(pen, L('1명당 copy 2개', 'one person, two copies'), P.x + (P.cols - 1) * P.dx + 7 * P.s, P.narrow ? 24 : 27, { size: 11.5, align: 'right' })
 
     /* 망가진 copy의 수 */
     const right = P.cx + G * P.bar + P.bar / 2
@@ -205,7 +205,7 @@
     const T0 = tally[0]
     const say = phase(time, COUNT + 2.9, COUNT + 3.4) * (1 - phase(time, BORN[1] + SPAN[1] - 0.6, BORN[1] + SPAN[1] - 0.2))
     const nx = P.cx + P.bar / 2 + 5
-    text(pen, L(`두 벌인 사람 2명이 ${T0.paired.length}개`, `${T0.paired.length} in 2 people with two copies`), nx, unitAt(0, T0.carried.length + 1.5)[1] + 4, { size: 12, a: say })
+    text(pen, L(`Copy 2개를 지닌 사람 2명이 ${T0.paired.length}개`, `${T0.paired.length} in 2 people with two copies`), nx, unitAt(0, T0.carried.length + 1.5)[1] + 4, { size: 12, a: say })
     text(pen, L(`건강한 보인자 36명이 ${T0.carried.length}개`, `${T0.carried.length} in 36 healthy carriers`), nx, unitAt(0, T0.carried.length / 2)[1] + 4, { size: 12, weight: 700, a: say })
     // 끝: 처음의 절반
     const half = phase(time, LAST + 0.8, LAST + 1.4)
@@ -218,7 +218,7 @@
       pen.lineTo(right, P.floor - 40 * P.unit)
       pen.stroke()
       pen.setLineDash([])
-      const lost = L('두 벌인 사람과 함께 사라진 copy', P.narrow ? 'Lost with two-copy people' : 'Lost with people who had two')
+      const lost = L('Copy 2개 보유자와 함께 사라짐', P.narrow ? 'Lost with two-copy people' : 'Lost with people who had two')
       const ly = P.floor - 40 * P.unit + (P.narrow ? 13 : 18)
       text(pen, lost, right, ly, { size: 11.5, align: 'right', a: half })
       const iw = P.narrow ? 14 : 18
@@ -236,16 +236,16 @@
     paint,
     caption(time, { L }) {
       const [a, z] = [tally[0], tally[G]]
-      if (time < COUNT) return L(`사람마다 한 유전자의 copy가 두 벌 있다. 붉은 막대는 망가진 열성 copy이고, 전체 copy의 ${share(a)}%이다.`, `Everyone has two copies of a gene. The red bars are a broken recessive copy, which makes up ${share(a)}% of all copies.`)
-      if (time < LOSS) return L(`망가진 copy ${a.all}개를 모아 센다. 대부분은 정상 copy를 하나 가진 건강한 보인자에게 있다.`, `Collect the ${a.all} broken copies. Most of them sit in healthy carriers, next to a working copy.`)
-      if (time < BORN[1]) return L('자연 선택은 두 벌이 모두 망가진 사람에게만 작용한다. 이들이 자녀를 남기지 못하면 그 copy 네 개만 사라진다.', 'Selection acts only on people with two broken copies. If they leave no children, just their four copies are lost.')
-      if (time < BORN[3]) return L('보인자는 자녀를 남기고, 망가진 copy는 다음 세대로 전해진다.', 'Carriers do have children, and the broken copies pass to the next generation.')
-      if (time < LAST + 0.3) return L('copy가 드물어질수록 두 벌이 한 사람에게서 만나는 일도 드물어진다. 그래서 줄어드는 속도도 느려진다.', 'As the copy gets rarer, two of them meet in one person less often. The decline slows down.')
-      return L(`두 벌인 사람을 열 세대 동안 모두 잃어도 망가진 copy는 ${share(a)}%에서 ${share(z)}%로 줄어들 뿐이다. 나머지는 보인자에게 숨어 있다. 모의 집단 ${N}명.`, `Even after ten generations of losing everyone with two copies, the broken copy has only fallen from ${share(a)}% to ${share(z)}%. The rest is hidden in carriers. Simulated population of ${N}.`)
+      if (time < COUNT) return L(`200명의 사람이 각각 한 유전자의 copy 2개를 지닌다고 가정해 보겠습니다. 붉은 막대는 망가진 열성 copy이며 전체 copy의 ${share(a)}%를 차지합니다.`, `Everyone has two copies of a gene. The red bars are a broken recessive copy, which makes up ${share(a)}% of all copies.`)
+      if (time < LOSS) return L(`망가진 copy ${a.all}개를 모아 셉니다. 대부분은 정상 copy 1개를 함께 지닌 건강한 보인자에게 있습니다.`, `Collect the ${a.all} broken copies. Most of them sit in healthy carriers, next to a working copy.`)
+      if (time < BORN[1]) return L('자연 선택은 copy 2개가 모두 망가진 사람에게만 작용합니다. 이들이 자녀를 남기지 못하면 그 copy 4개만 사라집니다.', 'Selection acts only on people with two broken copies. If they leave no children, just their four copies are lost.')
+      if (time < BORN[3]) return L('보인자는 자녀를 남기고 망가진 copy는 다음 세대로 전해집니다.', 'Carriers do have children, and the broken copies pass to the next generation.')
+      if (time < LAST + 0.3) return L('망가진 copy가 드물어질수록 copy 2개가 한 사람에게서 만나는 일도 드물어집니다. 그래서 빈도가 줄어드는 속도도 느려집니다.', 'As the copy gets rarer, two of them meet in one person less often. The decline slows down.')
+      return L(`망가진 copy 2개를 지닌 사람을 10세대 동안 모두 잃어도 망가진 copy는 ${share(a)}%에서 ${share(z)}%로 줄어들 뿐입니다. 나머지는 보인자에게 숨어 있습니다. ${N}명의 모의 집단 데이터입니다.`, `Even after ten generations of losing everyone with two copies, the broken copy has only fallen from ${share(a)}% to ${share(z)}%. The rest is hidden in carriers. Simulated population of ${N}.`)
     },
     alt: ({ L }) =>
       L(
-        `200명의 집단에서 망가진 열성 copy 40개 중 36개를 건강한 보인자가 지닌다. 두 벌이 모두 망가진 사람은 자녀를 남기지 못하지만, 보인자를 통해 copy가 계속 전해져 열 세대 뒤에도 20개가 남는다.`,
+        `200명의 집단에서 망가진 열성 copy 40개 중 36개를 건강한 보인자가 지닙니다. 유전자 copy 2개가 모두 망가진 사람은 자녀를 남기지 못하지만 보인자를 통해 copy가 계속 전해져 10세대 뒤에도 20개가 남습니다.`,
         `In a population of 200 people, 36 of 40 broken recessive copies are in healthy carriers. People with two broken copies leave no children, but carriers keep passing the copy on, so 20 copies remain after ten generations.`
       ),
   })

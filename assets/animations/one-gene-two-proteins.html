@@ -356,7 +356,7 @@
     text(pen, x0, ny, name, named, { size: 14, weight: 700, color: hue.map((v) => v * 0.8) })
     pen.font = `700 14px ${P.font}`
     const w = pen.measureText(name).width
-    const role = c ? L('신경 끝에서 나와 혈관을 넓힌다', 'released from nerve endings, widens blood vessels') : L('피 속의 칼슘을 낮추는 호르몬', 'a hormone that lowers calcium in the blood')
+    const role = c ? L('신경 끝에서 나와 혈관을 넓히는 분자', 'released from nerve endings, widens blood vessels') : L('피 속의 칼슘을 낮추는 호르몬', 'a hormone that lowers calcium in the blood')
     text(pen, x0 + w + 9, ny, role, named, { size: narrow ? 11.5 : 12.5 })
   }
 
@@ -418,16 +418,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < COPY[0]) return L('CALCA는 11번 염색체에 있는 유전자이다. 완성된 RNA에 남는 부분인 엑손 여섯 개가 인트론을 사이에 두고 떨어져 있다.', 'CALCA is a gene on chromosome 11. Its six exons, the parts kept in the finished RNA, are separated by introns.')
-      if (time < TAIL - 0.7) return L('갑상샘의 C세포와 감각신경세포는 같은 유전자를 RNA로 옮겨 적는다. 여기까지는 두 세포가 같다.', 'C cells of the thyroid and sensory neurons both copy this gene into RNA. Up to this point, the two cells do the same thing.')
-      if (time < LOOPS[1][0] - 0.4) return L('C세포는 엑손 4 뒤에서 RNA를 끝낸다. 인트론은 고리가 되어 빠지고 엑손 1, 2, 3, 4가 이어진다.', 'The C cell ends its RNA after exon 4. The introns loop out and leave, and exons 1, 2, 3 and 4 are joined.')
-      if (time < GROW[1] + 1.2) return L('신경세포는 엑손 3을 엑손 5에 바로 잇는다. 엑손 4는 인트론과 함께 고리에 실려 버려진다.', 'The neuron joins exon 3 straight to exon 5. Exon 4 leaves in the loop together with the introns.')
-      if (time < NAME) return L('리보솜이 두 mRNA를 읽는다. 앞부분은 같은 아미노산이 되고, 엑손 4와 엑손 5부터 서로 다른 아미노산이 된다.', 'Ribosomes read the two mRNAs. The first part gives the same amino acids; from exon 4 or exon 5 onward, the amino acids differ.')
-      return L('유전자 하나에서 하는 일이 다른 두 분자가 나왔다. 글자 하나가 아미노산 하나이고, 두 분자는 더 긴 단백질에서 잘려 나온다.', 'One gene has given two molecules with different jobs. Each letter is one amino acid, and both molecules are cut out of longer proteins.')
+      if (time < COPY[0]) return L('CALCA는 11번 염색체에 있는 유전자입니다. 완성된 RNA에 남는 부분인 엑손 6개가 인트론을 사이에 두고 떨어져 있습니다.', 'CALCA is a gene on chromosome 11. Its six exons, the parts kept in the finished RNA, are separated by introns.')
+      if (time < TAIL - 0.7) return L('갑상샘의 C세포와 감각신경세포는 같은 유전자를 RNA로 옮겨 적습니다. 여기까지는 두 세포가 같습니다.', 'C cells of the thyroid and sensory neurons both copy this gene into RNA. Up to this point, the two cells do the same thing.')
+      if (time < LOOPS[1][0] - 0.4) return L('C세포는 엑손 4 뒤에서 RNA를 끝냅니다. 인트론은 고리가 되어 빠지고 엑손 1, 2, 3, 4가 이어집니다.', 'The C cell ends its RNA after exon 4. The introns loop out and leave, and exons 1, 2, 3 and 4 are joined.')
+      if (time < GROW[1] + 1.2) return L('신경세포는 엑손 3을 엑손 5에 바로 잇습니다. 엑손 4는 인트론과 함께 고리에 실려 버려집니다.', 'The neuron joins exon 3 straight to exon 5. Exon 4 leaves in the loop together with the introns.')
+      if (time < NAME) return L('리보솜이 두 mRNA를 읽습니다. 앞부분은 같은 아미노산이 되고 엑손 4와 엑손 5부터 서로 다른 아미노산이 됩니다.', 'Ribosomes read the two mRNAs. The first part gives the same amino acids; from exon 4 or exon 5 onward, the amino acids differ.')
+      return L('유전자 1개에서 하는 일이 다른 분자 2개가 나왔습니다. 글자 1개가 아미노산 1개이고 두 분자는 더 긴 단백질에서 잘려 나옵니다.', 'One gene has given two molecules with different jobs. Each letter is one amino acid, and both molecules are cut out of longer proteins.')
     },
     alt: ({ L }) =>
       L(
-        'CALCA 유전자에는 엑손이 여섯 개 있다. 갑상샘 C세포는 엑손 1, 2, 3, 4를 이어 칼시토닌을 만들고, 감각신경세포는 엑손 4를 건너뛰고 1, 2, 3, 5, 6을 이어 CGRP를 만든다.',
+        'CALCA 유전자에는 엑손이 6개 있습니다. 갑상샘 C세포는 엑손 1, 2, 3, 4를 이어 칼시토닌을 만들고 감각신경세포는 엑손 4를 건너뛰고 1, 2, 3, 5, 6을 이어 CGRP를 만듭니다.',
         'The CALCA gene has six exons. Thyroid C cells join exons 1, 2, 3 and 4 and make calcitonin. Sensory neurons skip exon 4, join exons 1, 2, 3, 5 and 6, and make CGRP.'
       ),
   })

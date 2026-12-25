@@ -224,7 +224,7 @@
     pen.lineTo(cx, low + 9)
     pen.stroke()
     text(pen, cx + 6, low + 21, L('교차(CO)', 'Cross-over (CO)'), co, { size: narrow ? 12.5 : 14, weight: 700 })
-    text(pen, cx + 6, low + (narrow ? 36 : 38), L('바뀐 뒤 수백만 염기가 이어진다', narrow ? 'Switches and stays' : 'Switches and stays for millions of bases'), co, { size: narrow ? 11 : 12.5 })
+    text(pen, cx + 6, low + (narrow ? 36 : 38), L('바뀐 뒤 수백만 염기 유지', narrow ? 'Switches and stays' : 'Switches and stays for millions of bases'), co, { size: narrow ? 11 : 12.5 })
     text(pen, x[1], big.y[0] - h / 2 - 6, L('1번 염색체, 10 Mb', narrow ? 'Chr 1, 10 Mb' : 'Chromosome 1, 10 Mb'), 1, { size: narrow ? 11 : 12, align: 'right' })
     // 홀로 다른 한 자리
     const odd = phase(time, OPEN[0] - 0.8, OPEN[0] - 0.3)
@@ -245,7 +245,7 @@
       const y = small.y[2] + h / 2 + 12
       bracket(pen, a, b, y, sum)
       text(pen, (a + b) / 2, y + 18, L('비교차(NCO)', 'Non-cross-over (NCO)'), sum, { size: narrow ? 12.5 : 14, weight: 700, align: 'center' })
-      text(pen, (a + b) / 2, y + (narrow ? 34 : 35), L('몇 kb 만에 되돌아온다', narrow ? 'Switches back within a few kb' : 'Switches back within a few kilobases'), sum, { size: narrow ? 11 : 12.5, align: 'center' })
+      text(pen, (a + b) / 2, y + (narrow ? 34 : 35), L('몇 kb 만에 원상 복귀', narrow ? 'Switches back within a few kb' : 'Switches back within a few kilobases'), sum, { size: narrow ? 11 : 12.5, align: 'center' })
       pen.restore()
     }
   }
@@ -256,17 +256,17 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < READ[0] - 0.3) return L('어머니는 외할머니와 외할아버지에게서 염색체를 하나씩 받았다. 글자는 두 염색체의 염기가 서로 다른 자리만 적은 것이다.', 'The mother received one chromosome from each of her parents. Letters mark only the sites where those two chromosomes differ.')
-      if (time < 8.6) return L('아이가 받은 염색체의 글자를 자리마다 견준다. 외할머니와 같으면 빨강, 외할아버지와 같으면 파랑으로 칠한다.', 'At each site, we ask which grandparent the child’s letter matches: red for the grandmother, blue for the grandfather.')
-      if (time < READ[1] + 0.4) return L('할머니와 같던 글자가 어느 자리부터 할아버지와 같아진다. 회색은 두 자리 사이 어디에서 바뀌었는지 모르는 구간이다.', 'The match changes from grandmother to grandfather. Gray marks the interval between two sites where the switch must lie.')
-      if (time < OPEN[0] - 0.8) return L('무늬가 바뀐 뒤 끝까지 돌아오지 않는다. 교차가 일어난 자리이다.', 'After this switch the pattern never comes back. This is a cross-over.')
-      if (time < ZOOM[0]) return L('그런데 왼쪽에 할아버지와 같은 글자가 하나 끼어 있다. 그 둘레 20 kb를 확대한다.', 'But one site on the left matches the grandfather, all by itself. We zoom in on the 20 kb around it.')
-      if (time < SUM) return L('확대한 구간에서도 자리마다 글자를 견준다.', 'We compare the letters again, site by site, in the enlarged region.')
-      return L('할아버지 무늬로 바뀌었다가 몇 kb 만에 돌아오면 NCO, 돌아오지 않으면 CO로 본다. 모의 데이터.', 'A pattern that switches back within a few kilobases is called an NCO. One that does not switch back is a CO. Simulated data.')
+      if (time < READ[0] - 0.3) return L('어머니는 외할머니와 외할아버지에게서 염색체를 1개씩 물려받았습니다. 표시된 글자는 두 염색체의 염기가 서로 다른 자리만 적은 것입니다.', 'The mother received one chromosome from each of her parents. Letters mark only the sites where those two chromosomes differ.')
+      if (time < 8.6) return L('아이가 받은 염색체의 글자를 자리마다 비교합니다. 외할머니와 같으면 빨강, 외할아버지와 같으면 파랑으로 칠합니다.', 'At each site, we ask which grandparent the child’s letter matches: red for the grandmother, blue for the grandfather.')
+      if (time < READ[1] + 0.4) return L('외할머니와 같던 글자가 어느 자리부터 외할아버지와 같아집니다. 회색은 두 자리 사이 어디에서 바뀌었는지 알 수 없는 구간입니다.', 'The match changes from grandmother to grandfather. Gray marks the interval between two sites where the switch must lie.')
+      if (time < OPEN[0] - 0.8) return L('무늬가 바뀐 뒤 끝까지 되돌아오지 않습니다. 교차가 일어난 자리입니다.', 'After this switch the pattern never comes back. This is a cross-over.')
+      if (time < ZOOM[0]) return L('그런데 왼쪽에 외할아버지와 같은 글자가 1개 끼어 있습니다. 그 둘레 20 kb 구간을 확대해 보겠습니다.', 'But one site on the left matches the grandfather, all by itself. We zoom in on the 20 kb around it.')
+      if (time < SUM) return L('확대한 구간에서도 자리마다 글자를 비교합니다.', 'We compare the letters again, site by site, in the enlarged region.')
+      return L('외할아버지 무늬로 바뀌었다가 몇 kb 만에 되돌아오면 NCO, 되돌아오지 않으면 CO로 판정합니다. 모의 데이터입니다.', 'A pattern that switches back within a few kilobases is called an NCO. One that does not switch back is a CO. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '아이가 어머니에게서 받은 염색체의 글자를 외할머니, 외할아버지의 염색체와 자리마다 견준다. 147.5 Mb에서 외할머니 무늬가 외할아버지 무늬로 바뀌어 끝까지 이어진 곳이 교차이고, 확대한 20 kb 안에서 세 자리만 외할아버지와 같다가 되돌아온 곳이 비교차이다.',
+        '아이가 어머니에게서 받은 염색체의 글자를 외할머니, 외할아버지의 염색체와 자리마다 비교합니다. 147.5 Mb에서 외할머니 무늬가 외할아버지 무늬로 바뀌어 끝까지 이어진 곳이 교차이고 확대한 20 kb 안에서 3자리만 외할아버지와 같다가 되돌아온 곳이 비교차입니다.',
         'The letters on the child’s chromosome from the mother are compared, site by site, with the chromosomes of the maternal grandmother and grandfather. At 147.5 Mb the match switches from grandmother to grandfather and stays, which marks a cross-over. In an enlarged 20 kb region, only three sites match the grandfather before the pattern returns, which marks a non-cross-over.'
       ),
   })

@@ -223,7 +223,7 @@
         at += width
       })
       const on = phase(time, t0 + 0.2, t0 + 0.9)
-      const word = k ? L('두 배로 읽은 시료', narrow ? 'Sequenced twice as deep' : 'Twice as deep') : L('처음 시료', 'First run')
+      const word = k ? L('2배로 읽은 시료', narrow ? 'Sequenced twice as deep' : 'Twice as deep') : L('처음 시료', 'First run')
       if (narrow) text(pen, sx, y - 7, word, on, small)
       else text(pen, sx - 10, y + bar / 2 + 4.5, word, on, { ...small, align: 'right' })
       text(pen, sx + t.sum * scale + 7, y + bar / 2 + 4.5, norm > 0.5 ? (narrow ? '= 1,000,000' : L('= 1,000,000(100만)', '= 1,000,000')) : L(`합 ${t.sum}`, narrow ? `${t.sum}` : `sum ${t.sum}`), phase(time, t0 + 1.2, t0 + 1.7) * (norm > 0.5 ? 2 * norm - 1 : 1 - 2 * norm) * (narrow && k && norm < 0.5 ? 0 : 1), small)
@@ -236,18 +236,18 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < T.cut) return L('유전자 A와 B는 mRNA가 똑같이 3개이고, C는 6개이다. 유전자의 길이는 서로 다르다.', 'Genes A and B have the same number of mRNAs, three each, and C has six. The genes differ in length.')
-      if (time < T.ask) return L('mRNA를 짧게 조각내어 읽는다. 긴 mRNA에서는 조각이 많이 나오므로 리드도 많다.', 'The mRNAs are cut into short pieces and read. A long mRNA gives more pieces, so it gives more reads.')
-      if (time < T.win - 0.2) return L('A의 리드는 B의 네 배이다. mRNA 수는 같고, A가 네 배 길 뿐이다.', 'A has four times as many reads as B. Their mRNA numbers are the same, and A is just four times longer.')
-      if (time < T.strip - 0.2) return L('길이 1kb 안의 리드만 세면 A와 B가 같아진다. 리드 수를 유전자 길이로 나눈 값이다.', 'Counting only the reads within 1 kb makes A and B equal. This is the read count divided by gene length.')
-      if (time < T.deep - 0.2) return L('이 값을 모두 더한 것을 100만으로 놓고 각 유전자의 몫을 적는다. 이것이 TPM이다.', 'Set the sum of these values to one million and write down the share of each gene. This is TPM.')
-      if (time < T.strip2 - 0.1) return L('같은 시료를 두 배로 읽으면 리드 수도, 1kb당 리드도 두 배가 된다.', 'Sequencing the same sample twice as deep doubles both the reads and the reads per kb.')
-      if (time < T.mark - 0.2) return L('합도 두 배가 되었으므로 100만에 맞추면 각 유전자의 몫은 그대로이다.', 'The sum doubles too, so once it is scaled to one million, the share of each gene stays the same.')
-      return L('TPM의 비 1:1:2는 처음 mRNA 수의 비와 같고 시퀀싱 양에 따라 바뀌지 않는다. 세 유전자만 있는 모형이다.', 'The TPM ratio of 1:1:2 matches the original mRNA numbers and does not change with depth. This is a model with only three genes.')
+      if (time < T.cut) return L('유전자 A와 B는 mRNA가 똑같이 3개이고 C는 6개라고 가정해 보겠습니다. 유전자의 길이는 서로 다릅니다.', 'Genes A and B have the same number of mRNAs, three each, and C has six. The genes differ in length.')
+      if (time < T.ask) return L('이 mRNA를 짧게 조각내어 읽습니다. 긴 mRNA에서는 조각이 많이 나오므로 리드도 많습니다.', 'The mRNAs are cut into short pieces and read. A long mRNA gives more pieces, so it gives more reads.')
+      if (time < T.win - 0.2) return L('A의 리드는 B의 4배입니다. 실제 mRNA 수는 같고 A가 4배 길 뿐입니다.', 'A has four times as many reads as B. Their mRNA numbers are the same, and A is just four times longer.')
+      if (time < T.strip - 0.2) return L('길이 1kb 안의 리드만 세면 A와 B가 같아집니다. 리드 수를 유전자 길이로 나눈 값입니다.', 'Counting only the reads within 1 kb makes A and B equal. This is the read count divided by gene length.')
+      if (time < T.deep - 0.2) return L('이 값을 모두 더한 것을 100만으로 놓고 각 유전자의 몫을 적습니다. 이것이 TPM입니다.', 'Set the sum of these values to one million and write down the share of each gene. This is TPM.')
+      if (time < T.strip2 - 0.1) return L('같은 시료를 2배로 읽으면 리드 수와 1kb당 리드가 모두 2배가 됩니다.', 'Sequencing the same sample twice as deep doubles both the reads and the reads per kb.')
+      if (time < T.mark - 0.2) return L('합도 2배가 되었으므로 100만에 맞추면 각 유전자의 몫은 그대로입니다.', 'The sum doubles too, so once it is scaled to one million, the share of each gene stays the same.')
+      return L('TPM의 비 1:1:2는 처음 mRNA 수의 비와 같고 시퀀싱 양에 따라 바뀌지 않습니다. 유전자 3개만 있는 모형입니다.', 'The TPM ratio of 1:1:2 matches the original mRNA numbers and does not change with depth. This is a model with only three genes.')
     },
     alt: ({ L }) =>
       L(
-        '길이가 4kb, 1kb, 2kb이고 mRNA가 3, 3, 6개인 세 유전자의 리드는 24, 6, 24개이다. 1kb당 리드는 6, 6, 12이고 TPM은 250,000, 250,000, 500,000이다. 두 배로 읽으면 리드 수는 두 배가 되지만 TPM은 같다.',
+        '길이가 4kb, 1kb, 2kb이고 mRNA가 3개, 3개, 6개인 유전자 3개의 리드는 24개, 6개, 24개입니다. 1kb당 리드는 6, 6, 12이고 TPM은 250,000, 250,000, 500,000입니다. 2배로 읽으면 리드 수는 2배가 되지만 TPM은 같습니다.',
         'Three genes of 4, 1 and 2 kb with 3, 3 and 6 mRNAs give 24, 6 and 24 reads. Reads per kb are 6, 6 and 12, and TPM values are 250,000, 250,000 and 500,000. Sequencing twice as deep doubles the reads but leaves TPM unchanged.'
       ),
   })

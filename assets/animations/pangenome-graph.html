@@ -146,7 +146,7 @@
     pen.globalAlpha = 1
     pen.fillStyle = '#e9eeee'
     pen.fillRect(0, 0, W, H)
-    const names = [L('기준 서열', 'Reference'), L('일배체형 1', 'Haplotype 1'), L('일배체형 2', 'Haplotype 2'), L('일배체형 3', 'Haplotype 3')]
+    const names = [L('기준 서열', 'Reference'), L('Haplotype 1', 'Haplotype 1'), L('Haplotype 2', 'Haplotype 2'), L('Haplotype 3', 'Haplotype 3')]
     const born = (h) => phase(time, 0.2 + 0.5 * h, 0.9 + 0.5 * h)
     const merged = phase(time, MERGE[0], MERGE[0] + 0.8)
     const done = phase(time, MERGE[1], MERGE[1] + 0.6)
@@ -220,9 +220,9 @@
       text(pen, x, row(3) + 39, name, a, { size: narrow ? 12 : 13, weight: 700, align: 'center' })
       text(pen, gx, mid + up * lift + (up > 0 ? 6 : 0), name, done, { size: narrow ? 12 : 13, weight: 700, align: 'center', halo: true })
     }
-    if (!narrow) text(pen, x0 - 12, mid + 4, L('판게놈', 'Pangenome'), done, { size: 12, weight: 700, align: 'right' })
+    if (!narrow) text(pen, x0 - 12, mid + 4, L('Pangenome', 'Pangenome'), done, { size: 12, weight: 700, align: 'right' })
     if (!narrow) text(pen, x0 - 12, mid + 19, L('그래프', 'graph'), done, { size: 12, weight: 700, align: 'right' })
-    if (narrow) text(pen, x0, 24, L('판게놈 그래프', 'Pangenome graph'), done, { size: 12.5, weight: 700 })
+    if (narrow) text(pen, x0, 24, L('Pangenome 그래프', 'Pangenome graph'), done, { size: 12.5, weight: 700 })
 
     // 길을 따라 읽어 낸 서열
     for (let h = 0; h < 4; h++) {
@@ -251,15 +251,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < ALIGN - 0.2) return L('네 염색체에서 같은 구간의 서열을 가져온다. 하나는 기준 서열이고 셋은 다른 사람들의 일배체형이다.', 'Take the same stretch of DNA from four chromosomes: one reference and three haplotypes from other people.')
-      if (time < MERGE[0] - 0.3) return L('같은 글자끼리 줄을 맞춘다. 대부분은 네 서열이 똑같고 세 곳만 다르다.', 'Line up the matching letters. Most columns are identical in all four, and only three places differ.')
-      if (time < WALK - 0.2) return L('같은 부분은 한 줄로 겹친다. 다른 곳에서만 길이 갈라졌다가 다시 만난다. 이것이 판게놈 그래프이다.', 'Identical stretches merge into one. Only where the sequences differ does the path split and rejoin. This is a pangenome graph.')
-      if (time < WALK + 4 * EACH) return L('서열마다 자기 길이 있다. 길을 끝까지 따라가면 원래 서열이 그대로 나온다.', 'Each sequence is a path through the graph. Follow it from end to end and the original sequence comes back.')
-      return L('그래프 하나가 네 서열을 모두 담는다. 서열은 지어낸 예시이고, 실제 갈래는 한 글자부터 수천 글자 이상까지 다양하다.', 'One graph holds all four sequences. The letters are invented; real branches range from one letter to many thousands.')
+      if (time < ALIGN - 0.2) return L('염색체 4개에서 같은 구간의 서열을 가져왔다고 가정해 보겠습니다. 1개는 기준 서열이고 3개는 다른 사람들의 haplotype입니다.', 'Take the same stretch of DNA from four chromosomes: one reference and three haplotypes from other people.')
+      if (time < MERGE[0] - 0.3) return L('같은 글자끼리 줄을 맞춥니다. 대부분은 4개 서열이 똑같고 3곳만 다릅니다.', 'Line up the matching letters. Most columns are identical in all four, and only three places differ.')
+      if (time < WALK - 0.2) return L('같은 부분은 한 줄로 겹칩니다. 다른 곳에서만 길이 갈라졌다가 다시 만납니다. 이것이 pangenome 그래프입니다.', 'Identical stretches merge into one. Only where the sequences differ does the path split and rejoin. This is a pangenome graph.')
+      if (time < WALK + 4 * EACH) return L('서열마다 자기 길이 있습니다. 길을 끝까지 따라가면 원래 서열이 그대로 나옵니다.', 'Each sequence is a path through the graph. Follow it from end to end and the original sequence comes back.')
+      return L('그래프 1개가 서열 4개를 모두 담습니다. 이 서열은 설명을 위한 모의 예시이고 실제 갈래는 1글자부터 수천 글자 이상까지 다양합니다.', 'One graph holds all four sequences. The letters are invented; real branches range from one letter to many thousands.')
     },
     alt: ({ L }) =>
       L(
-        '네 서열이 같은 글자끼리 겹쳐 그래프 하나가 된다. SNP, 삽입, 결실이 있는 세 곳에서만 길이 갈라졌다가 다시 만난다. 서열마다 자기 길을 따라가면 원래 서열이 나온다.',
+        '서열 4개가 같은 글자끼리 겹쳐 그래프 1개가 됩니다. SNP, 삽입, 결실이 있는 3곳에서만 길이 갈라졌다가 다시 만납니다. 서열마다 자기 길을 따라가면 원래 서열이 나옵니다.',
         'Four sequences merge into one graph wherever their letters match. The path splits and rejoins at only three places: a SNP, an insertion and a deletion. Following the path of each sequence returns the original letters.'
       ),
   })

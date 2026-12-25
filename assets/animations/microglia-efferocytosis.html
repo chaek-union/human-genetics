@@ -526,7 +526,7 @@
       const n = P.narrow
       const u = 0.6
       const [d0x, d0y] = on(-6, SIZE + 5, time)
-      tag(pen, box, L('미세아교세포', 'Microglia'), [-50, -30], n ? [-10, -128] : [-126, -112], show(0.4, 7), { align: n ? 'left' : 'right' })
+      tag(pen, box, L('Microglia', 'Microglia'), [-50, -30], n ? [-10, -128] : [-126, -112], show(0.4, 7), { align: n ? 'left' : 'right' })
       tag(pen, box, L('손상된 신경세포', 'Damaged neuron'), [94, 71], n ? [-14, 74] : [40, 42], show(0.4, 4.4), { align: n ? 'right' : 'left' })
       tag(pen, box, L('포스파티딜세린', 'Phosphatidylserine'), [d0x + 6, d0y - 14], n ? [-8, -58] : [8, -78], show(u + 2, u + 5.2), { color: [150, 98, 0] })
       tag(pen, box, 'TREM2', on(24, 6, time), n ? [20, 66] : [52, 62], show(u + 2, u + 5.2), { color: TEAL })
@@ -567,13 +567,13 @@
   }
 
   function caption(time, { L }) {
-    if (time < 3) return L('뇌의 면역세포인 미세아교세포다. 가까이에서 손상된 신경세포의 조각이 떨어져 나온다.', 'A microglial cell, the immune cell of the brain. A fragment breaks off a damaged neuron nearby.')
-    if (time < 7) return L('조각의 겉에는 “나를 먹어라”는 신호인 포스파티딜세린이 드러나 있다. 세포의 TREM2가 이것을 알아보고 팔을 뻗어 감싼다.', 'The fragment displays phosphatidylserine, an “eat-me” signal. TREM2 on the microglial cell recognizes it, and the cell wraps its arms around the fragment.')
-    if (time < 10.8) return L('삼킨 조각은 포식소체에 담긴다. 리소좀이 합쳐져 효소로 조각을 분해한다.', 'The swallowed fragment sits in a phagosome. Lysosomes fuse with it, and their enzymes break the fragment down.')
-    if (time < ZOOM[0] + 0.4) return L('남은 콜레스테롤은 ABCA1을 지나 밖으로 나가 APOE 입자에 실린다. 세포는 다음 조각을 치울 수 있다.', 'Leftover cholesterol leaves through ABCA1 and is loaded onto APOE particles. The cell is ready for the next fragment.')
-    if (time < 21.6) return L('이제 조각이 계속 온다. 세 세포에서는 서로 다른 유전자 때문에 서로 다른 단계가 약하다.', 'Now fragments keep coming. In three of the cells a different gene weakens a different step.')
-    if (time < 27.6) return L('조각을 알아보지 못하거나, 삼킨 조각이 소화되지 않거나, 콜레스테롤이 지질 방울로 쌓인다. 막힌 곳은 저마다 다르다.', 'One cell misses the fragments, one cannot digest what it swallowed, and one fills with droplets of trapped cholesterol. Each stalls in its own place.')
-    return L('그런데 바깥의 결과는 같다. 세 곳 모두 조각과 아밀로이드가 치워지지 않고 쌓인다. 다른 유전자가 한 과정에서 만나는 것이 수렴이다.', 'Yet the outcome outside is the same: debris and amyloid pile up. Different genes meeting in one process is what convergence means.')
+    if (time < 3) return L('뇌의 면역세포인 microglia입니다. 가까이에서 손상된 신경세포의 조각이 떨어져 나옵니다.', 'A microglial cell, the immune cell of the brain. A fragment breaks off a damaged neuron nearby.')
+    if (time < 7) return L('조각의 겉에는 “나를 먹어라”는 신호인 포스파티딜세린이 드러나 있습니다. 세포 표면의 TREM2가 이 신호를 알아보고 팔을 뻗어 감쌉니다.', 'The fragment displays phosphatidylserine, an “eat-me” signal. TREM2 on the microglial cell recognizes it, and the cell wraps its arms around the fragment.')
+    if (time < 10.8) return L('삼킨 조각은 포식소체에 담깁니다. 리소좀이 포식소체와 합쳐져 효소로 조각을 분해합니다.', 'The swallowed fragment sits in a phagosome. Lysosomes fuse with it, and their enzymes break the fragment down.')
+    if (time < ZOOM[0] + 0.4) return L('남은 콜레스테롤은 ABCA1을 지나 세포 밖으로 나가 APOE 입자에 실립니다. 그러면 세포는 다음 조각을 치울 수 있습니다.', 'Leftover cholesterol leaves through ABCA1 and is loaded onto APOE particles. The cell is ready for the next fragment.')
+    if (time < 21.6) return L('이제 손상된 조각이 계속 들어온다고 가정해 보겠습니다. 세포 3개에서는 서로 다른 유전자 변이 때문에 각각 다른 단계가 약해져 있습니다.', 'Now fragments keep coming. In three of the cells a different gene weakens a different step.')
+    if (time < 27.6) return L('조각을 알아보지 못하거나 삼킨 조각이 소화되지 않거나 콜레스테롤이 지질 방울로 쌓입니다. 막히는 단계는 각각 다릅니다.', 'One cell misses the fragments, one cannot digest what it swallowed, and one fills with droplets of trapped cholesterol. Each stalls in its own place.')
+    return L('그런데 세포 바깥의 결과는 같습니다. 3곳 모두 조각과 아밀로이드가 치워지지 않고 쌓입니다. 서로 다른 유전자가 한 생물학적 과정에서 만나는 현상이 수렴입니다.', 'Yet the outcome outside is the same: debris and amyloid pile up. Different genes meeting in one process is what convergence means.')
   }
 
   conceptAnimation({
@@ -582,7 +582,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('미세아교세포가 TREM2로 신경세포 조각을 알아보고 삼킨 뒤 리소좀으로 소화하고 콜레스테롤을 ABCA1로 내보낸다. TREM2, GRN, ABCA1 가운데 하나가 약한 세 세포는 저마다 다른 단계에서 막히지만 모두 바깥에 조각과 아밀로이드가 쌓인다.', 'A microglial cell recognizes neuronal debris through TREM2, engulfs it, digests it with lysosomes and exports cholesterol through ABCA1. Three cells with weak TREM2, GRN or ABCA1 stall at different steps, but debris and amyloid pile up around all three.'),
+    alt: ({ L }) => L('Microglia가 TREM2로 신경세포 조각을 알아보고 삼킨 뒤 리소좀으로 소화하고 콜레스테롤을 ABCA1로 내보내는 과정입니다. TREM2, GRN, ABCA1 가운데 1개가 약한 세포 3개는 각각 다른 단계에서 막히지만 모두 바깥에 조각과 아밀로이드가 쌓입니다.', 'A microglial cell recognizes neuronal debris through TREM2, engulfs it, digests it with lysosomes and exports cholesterol through ABCA1. Three cells with weak TREM2, GRN or ABCA1 stall at different steps, but debris and amyloid pile up around all three.'),
   })
 })()
 </script>

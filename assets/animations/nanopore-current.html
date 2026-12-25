@@ -373,7 +373,7 @@
     text(pen, narrow ? 12 : X0 - 4, ty + 5, L('리드', 'Read'), phase(time, STEP[1] - 0.6, STEP[1]), { size: 13, weight: 700 })
     if (!narrow) {
       const note = phase(time, STEP[4], STEP[4] + 0.8)
-      text(pen, X0 + lead, ty + 38, L('전류의 단계마다 염기 하나. 가닥이 지나는 동안 읽힌다.', 'One base per step, while the strand is moving'), note, { size: 12 })
+      text(pen, X0 + lead, ty + 38, L('전류 단계마다 염기 1개, 가닥이 지나며 읽힙니다', 'One base per step, while the strand is moving'), note, { size: 12 })
     }
   }
   /** 시각 t의 단계 번호 */
@@ -389,15 +389,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < ENTER - 0.6) return L('막의 양쪽에 전압을 걸면 이온이 단백질 구멍을 지나며 전류가 흐른다.', 'A voltage across the membrane drives ions through the protein pore, and this flow is the electric current.')
-      if (time < STEP[0]) return L('모터 단백질이 DNA 두 가닥을 풀어 한 가닥만 구멍으로 보낸다. 가닥이 길을 막으므로 이온이 덜 지나고 전류가 떨어진다.', 'A motor protein unzips the DNA and feeds one strand into the pore. The strand gets in the way of the ions, so the current drops.')
-      if (time < STEP[3]) return L('좁은 곳에는 염기 다섯 개쯤이 함께 들어 있다. 가닥이 한 염기만큼 내려가면 막는 정도가 달라져 전류가 새 높이로 바뀐다.', 'About five bases sit in the narrow part (yellow) at once. When the strand moves down by one base, they block the ions differently and the current steps to a new level.')
-      if (time < LAST) return L('소프트웨어가 전류의 높이를 차례로 견주어 염기를 알아낸다. 빛도, copy도 필요하지 않다.', 'Software works out the bases from the sequence of current levels. No light and no copies of the DNA are needed.')
-      return L('가닥이 이어지는 한 계속 읽을 수 있어서 100만 염기가 넘는 리드도 나온다. 모의 데이터.', 'Reading goes on for as long as the strand does, so a read can exceed one million bases. Simulated data.')
+      if (time < ENTER - 0.6) return L('막의 양쪽에 전압을 걸면 이온이 단백질 구멍을 지나며 전류가 흐릅니다.', 'A voltage across the membrane drives ions through the protein pore, and this flow is the electric current.')
+      if (time < STEP[0]) return L('모터 단백질이 DNA 두 가닥을 풀어 한 가닥만 구멍으로 보냅니다. 가닥이 길을 막으므로 이온이 덜 지나고 전류가 떨어집니다.', 'A motor protein unzips the DNA and feeds one strand into the pore. The strand gets in the way of the ions, so the current drops.')
+      if (time < STEP[3]) return L('좁은 곳에는 염기 5개쯤이 함께 들어 있습니다. 가닥이 염기 1개만큼 내려가면 막는 정도가 달라져 전류가 새 높이로 바뀝니다.', 'About five bases sit in the narrow part (yellow) at once. When the strand moves down by one base, they block the ions differently and the current steps to a new level.')
+      if (time < LAST) return L('소프트웨어가 전류의 높이를 차례로 비교해 염기를 알아냅니다. 빛도 copy도 필요하지 않습니다.', 'Software works out the bases from the sequence of current levels. No light and no copies of the DNA are needed.')
+      return L('가닥이 이어지는 한 계속 읽을 수 있어서 100만 염기가 넘는 리드도 나옵니다. 모의 데이터입니다.', 'Reading goes on for as long as the strand does, so a read can exceed one million bases. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '모터 단백질이 DNA 한 가닥을 막에 박힌 단백질 구멍으로 한 염기씩 내려보낸다. 구멍을 지나는 이온의 양이 달라져 전류가 계단처럼 바뀌고, 단계마다 염기 하나가 읽혀 리드가 된다.',
+        '모터 단백질이 DNA 한 가닥을 막에 박힌 단백질 구멍으로 염기 1개씩 내려보냅니다. 구멍을 지나는 이온의 양이 달라져 전류가 계단처럼 바뀌고 단계마다 염기 1개가 읽혀 리드가 됩니다.',
         'A motor protein feeds one DNA strand through a protein pore in a membrane, one base at a time. The flow of ions changes with the bases in the pore, so the current moves in steps, and each step is read as one base.'
       ),
   })

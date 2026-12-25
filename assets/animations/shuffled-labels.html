@@ -170,7 +170,7 @@
         a = time < T.fast ? (T.slow.some((s) => time > s && time < s + 1.2) || !now ? 0 : 1) : 0
         if (a) n = (80 + (g ? -1 : 1) * turns[now - 1].d) / 2
       } else a *= 1 - blind * 2
-      text(pen, L(`G 80개 중 ${n}개`, `G: ${n} of 80`), P.px - 9 + w - 4, y - 23, { size: 13, weight: 700, a, align: 'right', color: [168, 112, 6] })
+      text(pen, L(`G allele 80개 중 ${n}개`, `G: ${n} of 80`), P.px - 9 + w - 4, y - 23, { size: 13, weight: 700, a, align: 'right', color: [168, 112, 6] })
     })
     SELF.forEach((i) => {
       const g = i < N ? 0 : 1
@@ -189,7 +189,7 @@
       pen.beginPath()
       pen.roundRect(x - 4, y - 4, 34, 37, 6)
       pen.stroke()
-      const say = L('한 사람의 염색체 한 쌍', 'One person’s chromosome pair')
+      const say = L('1명의 염색체 1쌍', 'One person’s chromosome pair')
       pen.font = `600 12px ${P.font}`
       const w = pen.measureText(say).width
       pen.fillStyle = rgba([255, 255, 255], 0.95 * one)
@@ -240,7 +240,7 @@
       pen.fillRect(P.axis(d) - 0.5, P.base, 1, 4)
       text(pen, points(d), P.axis(d), P.base + 14, { size: 11, a: 0.85 * on, align: 'center' })
     }
-    text(pen, L('G의 비율 차이 (위 묶음 − 아래 묶음, %포인트)', 'Difference in G (upper − lower, % points)'), (P.x[0] + P.x[1]) / 2, P.base + 34, { size: 12, a: on, align: 'center' })
+    text(pen, L('G allele 비율 차이 (위 묶음 − 아래 묶음, %포인트)', 'Difference in G (upper − lower, % points)'), (P.x[0] + P.x[1]) / 2, P.base + 34, { size: 12, a: on, align: 'center' })
 
     // 실제 차이
     const x = P.axis(SEEN)
@@ -259,18 +259,18 @@
     text(pen, n.toLocaleString('en-US'), hx + w + 8, P.head, { size: 15, weight: 700, a: say * (1 - tail) })
     if (tail > 0) {
       const ww = text(pen, L(`1,000번 중 ${EXTREME}번`, `${EXTREME} of 1,000`), hx, P.head, { size: 15, weight: 700, a: tail, color: [178, 74, 54] })
-      text(pen, L('차이가 이만큼 컸다', 'groupings differ this much'), hx + ww + 7, P.head, { size: 12.5, a: tail })
+      text(pen, L('차이가 이만큼 큼', 'groupings differ this much'), hx + ww + 7, P.head, { size: 12.5, a: tail })
     }
     text(pen, `p = ${EXTREME / TURNS}`, hx, P.head + 30, { size: 24, weight: 700, a: phase(time, T.p, T.p + 0.5) })
   }
 
   function caption(time, { L }) {
-    if (time < T.count - 0.2) return L('모의 자료다. 환자 40명과 대조군 40명이 있고, 한 SNP에서 저마다 A나 G를 두 개씩 지닌다.', 'Simulated data: 40 cases and 40 controls. At one SNP, each person carries two alleles, A or G.')
-    if (time < T.mix) return L(`G를 센다. 환자군은 80개 중 ${REAL[0]}개, 대조군은 ${REAL[1]}개여서 25%포인트 차이가 난다. 우연히도 이만큼 벌어질 수 있을까?`, `Count the G alleles: ${REAL[0]} of 80 in cases and ${REAL[1]} of 80 in controls, a gap of 25 percentage points. Could chance alone do this?`)
-    if (time < T.fast) return L('귀무가설이 맞으면 환자라는 이름표는 G와 관계가 없다. 그래서 80명을 아무렇게나 두 묶음으로 나누고 다시 센다.', 'Under the null hypothesis, being a case has nothing to do with G. So split the same 80 people at random and count again.')
-    if (time < T.home) return L('같은 일을 1,000번 되풀이하면, 우연만으로 생기는 차이가 어떻게 퍼지는지 드러난다.', 'Repeat this 1,000 times, and you see how large the gap gets by chance alone.')
-    if (time < T.p) return L('실제 차이는 이 분포의 끝에 있다. 어느 방향이든 이만큼 크게 벌어진 나누기는 드물다.', 'The real gap lies at the very edge. Few random groupings differ this much in either direction.')
-    return L('그 비율이 p값이다. GWAS의 기준인 5 × 10⁻⁸은 이런 차이가 무작위로는 2천만 번에 한 번만 나온다는 뜻이다.', 'That fraction is the p-value. The GWAS threshold, 5 × 10⁻⁸, means a gap that chance produces only once in 20 million groupings.')
+    if (time < T.count - 0.2) return L('환자 40명과 대조군 40명이 있는 모의 데이터입니다. 한 SNP에서 각각 A 또는 G allele을 2개씩 지니고 있습니다.', 'Simulated data: 40 cases and 40 controls. At one SNP, each person carries two alleles, A or G.')
+    if (time < T.mix) return L(`G allele을 셉니다. 환자군은 80개 중 ${REAL[0]}개, 대조군은 ${REAL[1]}개여서 25%포인트 차이가 납니다. 우연만으로도 이만큼 벌어질 수 있습니까?`, `Count the G alleles: ${REAL[0]} of 80 in cases and ${REAL[1]} of 80 in controls, a gap of 25 percentage points. Could chance alone do this?`)
+    if (time < T.fast) return L('귀무가설이 맞다면 환자라는 이름표는 G allele과 관계가 없습니다. 그래서 80명을 무작위로 2묶음으로 나누고 G allele을 다시 셉니다.', 'Under the null hypothesis, being a case has nothing to do with G. So split the same 80 people at random and count again.')
+    if (time < T.home) return L('같은 과정을 1,000번 되풀이하면 우연만으로 생기는 차이가 어떻게 분포하는지 드러납니다.', 'Repeat this 1,000 times, and you see how large the gap gets by chance alone.')
+    if (time < T.p) return L('실제 차이는 이 분포의 끝에 놓여 있습니다. 어느 방향이든 이만큼 크게 벌어진 무작위 분할은 드뭅니다.', 'The real gap lies at the very edge. Few random groupings differ this much in either direction.')
+    return L('그 비율이 바로 p값입니다. GWAS의 기준인 5 × 10⁻⁸은 이런 차이가 무작위로는 2,000만 번에 1번만 나온다는 뜻입니다.', 'That fraction is the p-value. The GWAS threshold, 5 × 10⁻⁸, means a gap that chance produces only once in 20 million groupings.')
   }
 
   conceptAnimation({
@@ -279,7 +279,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L(`환자 40명의 G는 80개 중 ${REAL[0]}개, 대조군 40명은 ${REAL[1]}개다. 80명을 1,000번 무작위로 두 묶음으로 나누면 차이가 이만큼 큰 것은 ${EXTREME}번이고 p값은 ${EXTREME / TURNS}이다.`, `Forty cases carry ${REAL[0]} G alleles of 80 and forty controls carry ${REAL[1]}. When the 80 people are split at random 1,000 times, ${EXTREME} splits differ this much, so p is ${EXTREME / TURNS}.`),
+    alt: ({ L }) => L(`환자 40명의 G allele은 80개 중 ${REAL[0]}개, 대조군 40명은 ${REAL[1]}개입니다. 80명을 1,000번 무작위로 2묶음으로 나누면 차이가 이만큼 큰 경우는 ${EXTREME}번이고 p값은 ${EXTREME / TURNS}입니다.`, `Forty cases carry ${REAL[0]} G alleles of 80 and forty controls carry ${REAL[1]}. When the 80 people are split at random 1,000 times, ${EXTREME} splits differ this much, so p is ${EXTREME / TURNS}.`),
   })
 })()
 </script>

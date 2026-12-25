@@ -290,7 +290,7 @@
     pen.fillRect(P.x0, y - 5, 9, 9)
     pen.fillStyle = rgba(TWO, a)
     pen.fillRect(P.x0 + (P.narrow ? 76 : 82), y - 5, 9, 9)
-    text(pen, L('키 차이는 크게 그림', 'height differences enlarged'), P.x1, y, { size: 11, a: 0.75 * a, align: 'right' })
+    text(pen, L('키 차이 확대 표시', 'height differences enlarged'), P.x1, y, { size: 11, a: 0.75 * a, align: 'right' })
     if (g > 0) text(pen, L(`선: ${PAIRS.toLocaleString('en-US')}쌍의 평균`, `lines: averages of ${PAIRS.toLocaleString('en-US')} pairs`), P.x0, P.narrow ? 160 : 186, { size: 11.5, weight: 600, a: a * g })
   }
 
@@ -399,11 +399,11 @@
   }
 
   function caption(time, { L }) {
-    if (time < 3.8) return L('일란성 쌍둥이 한 쌍의 상염색체 22쌍이다. 청록은 둘이 똑같이 물려받은 DNA이고, 이 쌍은 모든 구간이 같다.', 'One pair of identical twins and their 22 pairs of autosomes. Teal marks DNA that both inherited alike, and twins match everywhere.')
-    if (time < KINDS[1].from - 0.2) return L('쌍둥이 여러 쌍을 한 사람의 키 순서로 세운다(모의 데이터). 한쪽이 크면 다른 쪽도 크다. 함께 움직이는 이 정도가 공분산이다.', 'Line up many twin pairs by the height of one twin (simulated data). When one is tall, so is the other. This moving together is covariance.')
-    if (time < KINDS[2].from - 0.2) return L('형제자매는 부모의 유전체를 저마다 무작위로 절반씩 받아 평균 50%를 나눠 가진다. 키가 큰 사람의 형제자매는 평균보다 크지만 그 차이는 절반쯤이다.', 'Siblings each receive a random half of each parent’s genome, so they share about 50%. Siblings of tall people are taller than average, but only about half as much as twins.')
-    if (time < ALL) return L('사촌은 평균 12.5%만 나눠 가진다. 한 사람의 키로 사촌의 키를 거의 짐작할 수 없다.', 'First cousins share only about 12.5%. One cousin’s height tells you very little about the other’s.')
-    return L('나눠 가진 DNA에 비례해 상관이 커진다. 유전 효과가 더해지고 환경이 친척끼리 비슷하지 않다면, 이 선의 기울기가 유전율 h²이다.', 'Correlation rises in proportion to shared DNA. If genetic effects simply add up and relatives do not share environments, the slope of this line is the heritability, h².')
+    if (time < 3.8) return L('일란성 쌍둥이 1쌍의 상염색체 22쌍입니다. 청록은 둘이 똑같이 물려받은 DNA이며 이 쌍은 모든 구간이 같습니다.', 'One pair of identical twins and their 22 pairs of autosomes. Teal marks DNA that both inherited alike, and twins match everywhere.')
+    if (time < KINDS[1].from - 0.2) return L('쌍둥이 여러 쌍을 한 사람의 키 순서로 세워 보겠습니다. 한쪽이 크면 다른 쪽도 큽니다. 함께 움직이는 이 정도가 공분산입니다. 모의 데이터입니다.', 'Line up many twin pairs by the height of one twin (simulated data). When one is tall, so is the other. This moving together is covariance.')
+    if (time < KINDS[2].from - 0.2) return L('형제자매는 부모의 유전체를 각각 무작위로 절반씩 물려받아 평균 50%를 나눠 가집니다. 키가 큰 사람의 형제자매는 평균보다 크지만 그 차이는 절반 정도입니다.', 'Siblings each receive a random half of each parent’s genome, so they share about 50%. Siblings of tall people are taller than average, but only about half as much as twins.')
+    if (time < ALL) return L('사촌은 평균 12.5%만 나눠 가집니다. 한 사람의 키로 사촌의 키를 거의 짐작할 수 없습니다.', 'First cousins share only about 12.5%. One cousin’s height tells you very little about the other’s.')
+    return L('나눠 가진 DNA에 비례해 상관이 커집니다. 유전 효과가 그대로 더해지고 환경이 친척끼리 비슷하지 않다면 이 선의 기울기가 유전력 h²입니다.', 'Correlation rises in proportion to shared DNA. If genetic effects simply add up and relatives do not share environments, the slope of this line is the heritability, h².')
   }
 
   conceptAnimation({
@@ -412,7 +412,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L(`모의 데이터에서 일란성 쌍둥이, 형제자매, 사촌이 나눠 가진 DNA는 100%, 50%, 12.5%이고 키의 상관은 ${KINDS.map((k) => k.r.toFixed(2)).join(', ')}이다. 이 점들을 지나는 선의 기울기가 유전율 ${slope.toFixed(2)}이다.`, `In simulated data, identical twins, siblings and first cousins share 100%, 50% and 12.5% of their DNA, and their heights correlate at ${KINDS.map((k) => k.r.toFixed(2)).join(', ')}. The slope of the line through these points is the heritability, ${slope.toFixed(2)}.`),
+    alt: ({ L }) => L(`모의 데이터에서 일란성 쌍둥이, 형제자매, 사촌이 나눠 가진 DNA는 100%, 50%, 12.5%이고 키의 상관은 ${KINDS.map((k) => k.r.toFixed(2)).join(', ')}입니다. 이 점들을 지나는 선의 기울기가 유전력 ${slope.toFixed(2)}입니다.`, `In simulated data, identical twins, siblings and first cousins share 100%, 50% and 12.5% of their DNA, and their heights correlate at ${KINDS.map((k) => k.r.toFixed(2)).join(', ')}. The slope of the line through these points is the heritability, ${slope.toFixed(2)}.`),
   })
   window.check = { kinds: KINDS.map((k) => [k.key, k.r, k.mean, k.sets.map((s) => s.share)]), slope }
 })()

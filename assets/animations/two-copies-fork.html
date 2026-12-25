@@ -172,7 +172,7 @@
     const copy = [a, b]
     const own = k ? [DAD, DAD] : [MOM, DAD]
     text(pen, P.x0, set.top + 24, k ? 'CHM13' : L('보통 사람', 'A typical genome'), 1, title)
-    const names = k ? [L('첫째 벌', 'copy 1'), L('둘째 벌', 'copy 2')] : [L('어머니', 'mother'), L('아버지', 'father')]
+    const names = k ? [L('Copy 1', 'copy 1'), L('Copy 2', 'copy 2')] : [L('어머니', 'mother'), L('아버지', 'father')]
     copies.forEach((y, c) => {
       const out = phase(time, BREAK[0], BREAK[0] + 0.8)
       for (let i = 0; i < N; i++) {
@@ -246,7 +246,7 @@
         if (!s.choice) return
         const on = phase(time, placed(i) + 0.4, placed(i) + 0.8) * (1 - phase(time, placed(i) + 2.4, placed(i) + 2.9))
         const x = X(i + 2) + u * 0.5
-        text(pen, x, lane - fork - h / 2 - 6, L('리드 둘이 맞는다', 'two reads fit'), on, { ...small, align: 'right', halo: true })
+        text(pen, x, lane - fork - h / 2 - 6, L('리드 2개 일치', 'two reads fit'), on, { ...small, align: 'right', halo: true })
       })
       // 갈림길을 잇는 네 가지 방법. 두 벌이 다른 단위에만 색을 준다
       const { spot } = set
@@ -287,19 +287,19 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < BREAK[0]) return L('반복 서열의 한 구간이다. 화살 하나가 반복 단위 하나이고, 글자는 단위마다 달라지는 염기이다. 어머니와 아버지의 서열은 두 단위에서 다르다.', 'A stretch of repeats. Each arrow is one unit, and the letter is the base that varies between units. The mother’s and father’s copies differ at two units.')
-      if (time < NORMAL - 0.4) return L('시퀀싱은 두 벌을 리드로 조각낸다. 리드에는 어느 벌에서 왔는지가 적혀 있지 않다.', 'Sequencing breaks both copies into reads. Nothing on a read says which copy it came from.')
-      if (time < fork(0) - 0.3) return L('조립 프로그램은 끝의 두 단위가 겹치는 리드를 찾아 한 단위씩 잇는다.', 'The assembler looks for a read that overlaps the last two units and adds one more unit.')
-      if (time < fork(0) + 3 * STEP) return L('두 벌이 다른 자리에서는 리드 둘이 똑같이 잘 맞는다. 서열이 두 갈래로 나뉜다.', 'Where the two copies differ, two reads fit equally well. The sequence splits into two branches.')
-      if (time < fork(1)) return L('두 벌이 다시 같아지면 갈래가 하나로 모인다. 앞의 갈래와 뒤의 갈래를 이어 줄 정보가 사라진다.', 'Where the copies agree again, the branches merge. Nothing now links a branch before this point to a branch after it.')
-      if (time < PATHS - 0.4) return L('다음 차이에서 서열이 다시 갈라진다.', 'At the next difference the sequence splits again.')
-      if (time < MOLE - 0.5) return L('차이 두 곳만으로 이을 수 있는 서열이 네 가지가 된다. 그중 둘은 이 사람에게 없는 서열이다.', 'Two differences already allow four sequences. Two of them do not exist in this person.')
-      if (time < MOLE + FAST * (N - READ) + 0.8) return L('CHM13은 두 벌이 거의 같다. 같은 자리에서 나온 리드가 똑같으므로 다음에 이을 리드가 늘 하나로 정해진다.', 'In CHM13 the two copies are almost identical. Reads from the same place match, so there is always one way to go on.')
-      return L('그래서 CHM13의 리드는 갈림길 없이 한 서열로 이어진다. 서열은 설명을 위해 만든 것이다.', 'So CHM13 reads join into one sequence with no forks. The sequences here are made up for illustration.')
+      if (time < BREAK[0]) return L('반복 서열의 한 구간을 떠올려 보겠습니다. 화살 1개가 반복 단위 1개이고 글자는 단위마다 달라지는 염기입니다. 어머니와 아버지의 서열은 단위 2곳에서 다르다고 가정해 보겠습니다.', 'A stretch of repeats. Each arrow is one unit, and the letter is the base that varies between units. The mother’s and father’s copies differ at two units.')
+      if (time < NORMAL - 0.4) return L('시퀀싱은 두 copy를 리드로 조각냅니다. 리드에는 어느 copy에서 왔는지가 적혀 있지 않습니다.', 'Sequencing breaks both copies into reads. Nothing on a read says which copy it came from.')
+      if (time < fork(0) - 0.3) return L('조립 프로그램은 끝의 단위 2개가 겹치는 리드를 찾아 1단위씩 잇습니다.', 'The assembler looks for a read that overlaps the last two units and adds one more unit.')
+      if (time < fork(0) + 3 * STEP) return L('두 copy가 다른 자리에서는 리드 2개가 똑같이 잘 맞습니다. 그래서 서열이 두 갈래로 나뉩니다.', 'Where the two copies differ, two reads fit equally well. The sequence splits into two branches.')
+      if (time < fork(1)) return L('두 copy가 다시 같아지면 갈래가 하나로 모입니다. 앞의 갈래와 뒤의 갈래를 이어 줄 정보가 사라집니다.', 'Where the copies agree again, the branches merge. Nothing now links a branch before this point to a branch after it.')
+      if (time < PATHS - 0.4) return L('다음 차이에서 서열이 다시 갈라집니다.', 'At the next difference the sequence splits again.')
+      if (time < MOLE - 0.5) return L('차이 2곳만으로 이을 수 있는 서열이 4가지가 됩니다. 그중 2가지는 이 사람에게 없는 서열입니다.', 'Two differences already allow four sequences. Two of them do not exist in this person.')
+      if (time < MOLE + FAST * (N - READ) + 0.8) return L('CHM13은 두 copy가 거의 같습니다. 같은 자리에서 나온 리드가 똑같으므로 다음에 이을 리드가 늘 하나로 정해집니다.', 'In CHM13 the two copies are almost identical. Reads from the same place match, so there is always one way to go on.')
+      return L('그래서 CHM13의 리드는 갈림길 없이 한 서열로 이어집니다. 이 서열은 설명을 위한 모의 예시입니다.', 'So CHM13 reads join into one sequence with no forks. The sequences here are made up for illustration.')
     },
     alt: ({ L }) =>
       L(
-        '어머니와 아버지의 반복 서열이 두 단위에서 다르면 리드를 이을 때 갈림길이 두 번 생겨 네 가지 서열이 가능하고 그중 둘은 실제로 없다. CHM13은 두 벌이 같아서 리드가 한 서열로 이어진다.',
+        '어머니와 아버지의 반복 서열이 단위 2곳에서 다르면 리드를 이을 때 갈림길이 2번 생겨 4가지 서열이 가능하고 그중 2가지는 실제로 없습니다. CHM13은 두 copy가 같아서 리드가 한 서열로 이어집니다.',
         'When the maternal and paternal copies of a repeat differ at two units, joining the reads gives two forks and four possible sequences, two of which do not exist. In CHM13 the two copies are the same and the reads join into one sequence.'
       ),
   })

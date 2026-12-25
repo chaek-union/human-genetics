@@ -287,7 +287,7 @@
     if (sickAt > 0) {
       const right = box[1][0] + box[1][2]
       const y = narrow ? base[1] - 34 : box[1][1] + box[1][3] + 50
-      const str = L(`두 벌을 받아 병이 난 ${data.sick}명`, `${data.sick} people with two copies: affected`)
+      const str = L(`Copy 2개를 받아 발병한 ${data.sick}명`, `${data.sick} people with two copies: affected`)
       text(pen, right - 10, y, str, sickAt, { size: 12.5, weight: 700, align: 'right' })
       const w = pen.measureText(str).width
       pen.globalAlpha = sickAt
@@ -297,7 +297,7 @@
       pen.fill()
       pen.globalAlpha = 1
     }
-    cap.forEach((c) => text(pen, box[c][0], box[c][1] + box[c][3] + (narrow ? 17 : 22), L('변이마다, 그 변이가 있는 염색체의 비율', 'Share of chromosomes that carry each variant'), c ? phase(time, LOOK - 0.6, LOOK) : phase(time, 1.4, 2.4), { size: 11.5 }))
+    cap.forEach((c) => text(pen, box[c][0], box[c][1] + box[c][3] + (narrow ? 17 : 22), L('각 변이가 있는 염색체의 비율', 'Share of chromosomes that carry each variant'), c ? phase(time, LOOK - 0.6, LOOK) : phase(time, 1.4, 2.4), { size: 11.5 }))
   }
 
   conceptAnimation({
@@ -308,18 +308,18 @@
     caption(time, { L }) {
       const { rate, top, sick, carry } = data
       const pc = (v) => (100 * v).toFixed(1)
-      if (time < LEAVE) return L('사람마다 같은 염색체가 두 벌 있다. 색 띠는 여섯 가지 드문 열성 질환 변이이고, 한 벌만 가진 보인자는 건강하다.', 'Every person has two copies of a chromosome. The colored bands are six rare recessive disease variants. Carriers with one copy are healthy.')
-      if (time < LOOK) return L('여섯 명이 떠나 새 집단을 세운다. 이들이 가진 염색체 12개가 새 집단의 출발점이다.', 'Six people leave and found a new population. Their 12 chromosomes are all it starts with.')
-      if (time < GEN[1]) return L(`여섯 변이 가운데 둘만 따라왔다. 12개 가운데 하나이므로 비율은 처음부터 ${pc(rate[0][top])}%이다.`, `Only two of the six variants came along. One copy among 12 chromosomes already means ${pc(rate[0][top])}%.`)
-      if (time < SICK) return L('아이는 부모에게서 염색체를 한 벌씩 무작위로 받는다. 집단이 작을 때는 우연만으로 한 변이가 늘고 다른 변이가 사라진다.', 'Each child receives one random copy from each parent. While the population is small, chance alone raises one variant and loses the other.')
+      if (time < LEAVE) return L('사람마다 같은 염색체 copy 2개를 지니고 있습니다. 색 띠는 열성 질환을 일으키는 rare variant 6가지이며 copy 1개만 지닌 보인자는 건강합니다.', 'Every person has two copies of a chromosome. The colored bands are six rare recessive disease variants. Carriers with one copy are healthy.')
+      if (time < LOOK) return L('원래 집단에서 6명이 떠나 새 집단을 세운다고 가정해 보겠습니다. 이들이 지닌 염색체 copy 12개가 새 집단의 출발점이 됩니다.', 'Six people leave and found a new population. Their 12 chromosomes are all it starts with.')
+      if (time < GEN[1]) return L(`6가지 변이 가운데 2가지만 따라왔습니다. Copy 12개 가운데 1개이므로 비율은 처음부터 ${pc(rate[0][top])}%가 됩니다.`, `Only two of the six variants came along. One copy among 12 chromosomes already means ${pc(rate[0][top])}%.`)
+      if (time < SICK) return L('아이는 부모에게서 염색체 copy 1개씩을 무작위로 물려받습니다. 집단이 작을 때는 우연만으로 한 변이가 늘고 다른 변이가 사라집니다.', 'Each child receives one random copy from each parent. While the population is small, chance alone raises one variant and loses the other.')
       return L(
-        `사람 수는 원래 집단과 같아졌지만 변이의 종류는 줄고, 남은 하나는 ${pc(rate[4][top])}%로 늘었다. ${carry}명이 보인자이고, 두 벌을 받은 ${sick}명(노란색)에게 열성 질환이 나타난다. 모의 데이터.`,
+        `사람 수는 원래 집단과 같아졌지만 변이 종류는 줄고 남은 1가지는 ${pc(rate[4][top])}%로 늘었습니다. ${carry}명이 보인자이고 copy 2개를 받은 ${sick}명(노란색)에게 열성 질환이 나타납니다. 모의 데이터입니다.`,
         `The population is as large as the source, but it kept only one of the six variants, now at ${pc(rate[4][top])}%. There are ${carry} carriers, and the ${sick} people with two copies (yellow) have the recessive disease. Simulated data.`
       )
     },
     alt: ({ L }) =>
       L(
-        `120명의 원래 집단에는 드문 열성 질환 변이 여섯 가지가 1% 안팎으로 있다. 여섯 명이 세운 새 집단은 120명으로 늘어난 뒤 한 가지 변이만 남아 ${(100 * data.rate[4][data.top]).toFixed(1)}%가 되고, ${data.sick}명이 두 벌을 가진다.`,
+        `120명의 원래 집단에는 열성 질환을 일으키는 rare variant 6가지가 1% 안팎으로 존재합니다. 6명이 세운 새 집단은 120명으로 늘어난 뒤 1가지 변이만 남아 ${(100 * data.rate[4][data.top]).toFixed(1)}%가 되고 ${data.sick}명이 copy 2개를 지닙니다.`,
         `A source population of 120 people holds six rare recessive variants at about 1% each. A population founded by six of them grows to 120 people and keeps a single variant at ${(100 * data.rate[4][data.top]).toFixed(1)}%, and ${data.sick} people carry two copies.`
       ),
   })

@@ -333,16 +333,16 @@
     paint,
     caption(time, { L, narrow }) {
       const [k1, k2, e1, e2] = narrow ? ['위', '아래', 'top', 'bottom'] : ['왼쪽', '오른쪽', 'left', 'right']
-      if (time < SPLIT[0]) return L(`${k1} 정자의 염색체(파랑)에는 새 변이 G가 있고, ${k2} 정자에는 없다. 난자의 염색체(보라)와 만나 두 copy가 된다.`, `The ${e1} sperm carries a new G on its chromosome (blue); the ${e2} one does not. Each joins the egg’s chromosome (purple).`)
-      if (time < STRIKE - 0.5) return L(`세포는 나뉠 때마다 자기 DNA를 복제해 나누어 준다. ${k1} 배아에서는 G가 모든 세포로 전해진다.`, `At each division a cell copies its DNA for both daughters. In the ${e1} embryo, every cell inherits the G.`)
-      if (time < SPLIT[2]) return L(`${k2} 배아에서는 세포가 넷일 때 한 세포에서 A가 G로 바뀐다.`, `In the ${e2} embryo, an A changes to G in one cell at the four-cell stage.`)
-      if (time < READS[0] - 0.4) return L('이제 그 세포의 자손만 G를 가진다. 한 몸에 유전형이 다른 세포가 섞인 상태가 모자이크이다.', 'From now on, only that cell’s descendants carry the G. A body built from cells with different genotypes is a mosaic.')
-      if (time < READS[1] + 0.4) return L('아이의 DNA를 읽으면 여러 세포의 두 copy에서 리드가 무작위로 나온다.', 'Sequencing the child draws reads at random from both chromosome copies of many cells.')
-      return L('정자에서 온 변이는 리드의 절반쯤에 나타난다. 세포 넷 중 하나에서 생긴 변이는 여덟에 하나쯤에만 나타난다. 모의 데이터.', 'A mutation from the sperm appears in about half of the reads. One that arose in one of four cells appears in only about one in eight. Simulated data.')
+      if (time < SPLIT[0]) return L(`${k1} 정자의 염색체(파랑)에는 새 변이 G가 있고 ${k2} 정자에는 없다고 가정해 보겠습니다. 난자의 염색체(보라)와 만나 copy 2개가 됩니다.`, `The ${e1} sperm carries a new G on its chromosome (blue); the ${e2} one does not. Each joins the egg’s chromosome (purple).`)
+      if (time < STRIKE - 0.5) return L(`세포는 분열할 때마다 자기 DNA를 복제해 나누어 줍니다. ${k1} 배아에서는 G가 모든 세포로 전해집니다.`, `At each division a cell copies its DNA for both daughters. In the ${e1} embryo, every cell inherits the G.`)
+      if (time < SPLIT[2]) return L(`${k2} 배아에서는 세포가 4개일 때 세포 1개에서 A가 G로 바뀝니다.`, `In the ${e2} embryo, an A changes to G in one cell at the four-cell stage.`)
+      if (time < READS[0] - 0.4) return L('이제 그 세포의 자손만 G를 지닙니다. 한 몸에 유전형이 다른 세포가 섞인 상태가 모자이크입니다.', 'From now on, only that cell’s descendants carry the G. A body built from cells with different genotypes is a mosaic.')
+      if (time < READS[1] + 0.4) return L('아이의 DNA를 시퀀싱하면 여러 세포의 copy 2개에서 리드가 무작위로 나옵니다.', 'Sequencing the child draws reads at random from both chromosome copies of many cells.')
+      return L('정자에서 온 변이는 리드의 절반쯤에 나타납니다. 세포 4개 중 1개에서 생긴 변이는 리드 8개 중 1개쯤에만 나타납니다. 모의 데이터입니다.', 'A mutation from the sperm appears in about half of the reads. One that arose in one of four cells appears in only about one in eight. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '정자에서 온 변이는 배아의 세포 16개 모두에 있고 리드 30개 중 15개에 나타난다. 4세포기에 한 세포에서 생긴 변이는 16개 중 4개 세포에만 있고 리드 30개 중 4개에 나타난다.',
+        '정자에서 온 변이는 배아의 세포 16개 모두에 있고 리드 30개 중 15개에 나타납니다. 4세포기에 세포 1개에서 생긴 변이는 세포 16개 중 4개에만 있고 리드 30개 중 4개에 나타납니다.',
         'A mutation from the sperm is present in all 16 cells of the embryo and in 15 of 30 reads. A mutation that arose in one cell at the four-cell stage is present in 4 of 16 cells and in 4 of 30 reads.'
       ),
   })

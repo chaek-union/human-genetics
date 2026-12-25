@@ -322,7 +322,7 @@
     }
     // TFIIH가 이중 가닥을 연다
     const pull = phase(time, OPEN - 0.4, OPEN) * (1 - phase(time, START, START + 0.6))
-    text(pen, X(narrow ? 34 : 38), y + 40 * u, L('두 가닥이 열린다', 'DNA opens'), pull, { size, align: 'left' })
+    text(pen, X(narrow ? 34 : 38), y + 40 * u, L('이중 가닥 열림', 'DNA opens'), pull, { size, align: 'left' })
 
     // P-TEFb
     const enter = phase(time, SIGNAL, SIGNAL + 1.4)
@@ -357,17 +357,17 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < 6) return L('TBP가 들어 있는 TFIID가 TATA 상자에 먼저 붙고, TFIIB가 그 옆에 온다.', 'TFIID, which contains TBP, binds the TATA box first. TFIIB joins next to it.')
-      if (time < OPEN - 0.4) return L('Pol II가 TFIIF와 함께 오고 TFIIE와 TFIIH가 뒤따른다. 이렇게 모인 것이 전사 개시 복합체이다.', 'Pol II arrives with TFIIF, followed by TFIIE and TFIIH. Together they form the pre-initiation complex.')
-      if (time < STOP - 0.4) return L('TFIIH가 이중 가닥을 열면 Pol II가 RNA를 만들며 나아간다.', 'TFIIH opens the double helix, and Pol II starts to move and make RNA.')
-      if (time < SIGNAL) return L('Pol II는 멀리 가지 못하고 시작 자리에서 20~60 bp 아래에 멈춘다. 짧은 RNA가 달린 채 신호를 기다린다.', 'Pol II does not get far. It pauses 20–60 bp past the start site, holding a short RNA, and waits for a signal.')
-      if (time < FREE) return L('신호가 오면 P-TEFb가 Pol II의 꼬리(CTD)에 인산기를 붙인다.', 'When a signal arrives, P-TEFb adds phosphate groups to the tail (CTD) of Pol II.')
-      if (time < AGAIN + 0.6) return L('멈춤이 풀려 Pol II가 유전자 안으로 나아가고 RNA가 길어진다.', 'The pause is released. Pol II moves into the gene, and the RNA grows.')
-      return L('다음 Pol II가 같은 자리에 와서 기다린다. 미리 와 있으므로 FOS 같은 유전자가 신호에 빠르게 켜진다. 단백질 크기는 실제 비율이 아니다.', 'The next Pol II moves up and waits at the same place. Because it is already there, genes such as FOS can turn on fast. Protein sizes are not to scale.')
+      if (time < 6) return L('TBP가 들어 있는 TFIID가 TATA 상자에 먼저 붙고 TFIIB가 그 옆에 옵니다.', 'TFIID, which contains TBP, binds the TATA box first. TFIIB joins next to it.')
+      if (time < OPEN - 0.4) return L('Pol II가 TFIIF와 함께 오고 TFIIE와 TFIIH가 뒤따릅니다. 이렇게 모인 것이 전사 개시 복합체입니다.', 'Pol II arrives with TFIIF, followed by TFIIE and TFIIH. Together they form the pre-initiation complex.')
+      if (time < STOP - 0.4) return L('TFIIH가 이중 가닥을 열면 Pol II가 RNA를 만들며 나아갑니다.', 'TFIIH opens the double helix, and Pol II starts to move and make RNA.')
+      if (time < SIGNAL) return L('Pol II는 멀리 가지 못하고 시작 자리에서 20~60 bp 아래에 멈춥니다. 짧은 RNA가 달린 채 신호를 기다립니다.', 'Pol II does not get far. It pauses 20–60 bp past the start site, holding a short RNA, and waits for a signal.')
+      if (time < FREE) return L('신호가 오면 P-TEFb가 Pol II의 꼬리(CTD)에 인산기를 붙입니다.', 'When a signal arrives, P-TEFb adds phosphate groups to the tail (CTD) of Pol II.')
+      if (time < AGAIN + 0.6) return L('멈춤이 풀려 Pol II가 유전자 안으로 나아가고 RNA가 길어집니다.', 'The pause is released. Pol II moves into the gene, and the RNA grows.')
+      return L('다음 Pol II가 같은 자리에 와서 기다립니다. 미리 와 있으므로 FOS 같은 유전자가 신호에 빠르게 켜집니다. 단백질 크기는 실제 비율이 아닙니다.', 'The next Pol II moves up and waits at the same place. Because it is already there, genes such as FOS can turn on fast. Protein sizes are not to scale.')
     },
     alt: ({ L }) =>
       L(
-        '전사인자와 Pol II가 TATA 상자가 있는 프로모터에 차례로 모인다. Pol II는 20~60 bp를 나아간 뒤 짧은 RNA를 가진 채 멈추고, P-TEFb가 꼬리를 인산화하면 유전자 안으로 나아간다. 다음 Pol II가 같은 자리에 멈춘다.',
+        '전사인자와 Pol II가 TATA 상자가 있는 프로모터에 차례로 모입니다. Pol II는 20~60 bp를 나아간 뒤 짧은 RNA를 가진 채 멈추고 P-TEFb가 꼬리를 인산화하면 유전자 안으로 나아갑니다. 다음 Pol II가 같은 자리에 멈춥니다.',
         'Transcription factors and Pol II gather one by one at a promoter with a TATA box. Pol II moves 20 to 60 base pairs and pauses with a short RNA. After P-TEFb phosphorylates its tail it moves into the gene, and the next Pol II pauses at the same place.'
       ),
   })

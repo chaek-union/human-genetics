@@ -159,7 +159,7 @@
     const b = a * phase(time, g.read[0] - 0.3, g.read[0])
     text(pen, L(`200명 중 ${found}명이 지님`, `${found} of 200 people carry it`), right, y, { size: 12, weight: 600, color: found ? RED : INK, a: b, align: 'right' })
     const c = phase(time, g.read[1], g.read[1] + 0.5)
-    const s = `gnomAD: ${L('유전자', '')} ${g.an.toLocaleString('en-US')}${L('벌 중', ' gene copies,')} ${g.ac.toLocaleString('en-US')}${L('벌', ' with G')}`.replace(/ +/g, ' ')
+    const s = `gnomAD: ${L('copy', '')} ${g.an.toLocaleString('en-US')}${L('개 중', ' gene copies,')} ${g.ac.toLocaleString('en-US')}${L('개', ' with G')}`.replace(/ +/g, ' ')
     text(pen, s, gx - 5, gy + P.rows * P.dy + 8, { size: 12, a: 0.9 * c })
   }
 
@@ -174,8 +174,8 @@
     pen.fillRect(line, A.y - 17, A.x + A.w - line, 34)
     pen.fillStyle = rgba(INK, 0.75 * a)
     pen.fillRect(line - 0.75, A.y - 17, 1.5, 34)
-    text(pen, L('드물다: 원인 후보로 남긴다', P.narrow ? 'rare: keep it' : 'rare: keep it as a candidate'), line - 8, A.y - 29, { size: 12, weight: 600, a, align: 'right' })
-    text(pen, L('흔하다: 뺀다', P.narrow ? 'common: drop' : 'common: drop it'), line + 6, A.y - 29, { size: 12, weight: 600, color: TEAL, a })
+    text(pen, L('드묾: 원인 후보 유지', P.narrow ? 'rare: keep it' : 'rare: keep it as a candidate'), line - 8, A.y - 29, { size: 12, weight: 600, a, align: 'right' })
+    text(pen, L('흔함: 후보 제외', P.narrow ? 'common: drop' : 'common: drop it'), line + 6, A.y - 29, { size: 12, weight: 600, color: TEAL, a })
     for (const f of [0.00001, 0.0001, 0.001, 0.01, 0.1]) {
       pen.fillStyle = rgba(INK, 0.5 * a)
       pen.fillRect(axisX(f) - 0.5, A.y + 17, 1, 4)
@@ -226,12 +226,12 @@
   }
 
   function caption(time, { L }) {
-    if (time < GROUPS[0].enter) return L('동아시아계 아이의 CFTR 유전자에서 A가 G로 바뀌어 556번 아미노산이 Ile에서 Val로 바뀌었다. 병의 원인일 수 있을까?', 'In the CFTR gene of an East Asian child, an A has become a G, and amino acid 556 has changed from isoleucine to valine. Could it cause disease?')
-    if (time < GROUPS[0].land) return L('먼저 유럽계 자료와만 견준다. 그림 하나가 한 사람이고, gnomAD의 빈도로 200명을 그렸다.', 'First compare it with European people only. One figure is one person, and the 200 are drawn at the frequency in gnomAD.')
-    if (time < GROUPS[1].enter - 0.6) return L('지닌 사람이 거의 없다. 이 자료만 보면 아주 드문 변이라서 병의 원인으로 의심하게 된다.', 'Almost nobody carries it. With this reference alone the variant looks very rare, so it stays under suspicion.')
-    if (time < GROUPS[1].land) return L('이번에는 아이와 조상이 같은 동아시아계 자료와 견준다.', 'Now compare it with East Asian people, who share the child’s ancestry.')
-    if (time < VERDICT) return L('200명 중 16명이 지니고 있고 빈도는 4.2%다. 드문 중증 질환의 원인이라기에는 너무 흔하다.', 'Sixteen of 200 people carry it, a frequency of 4.2%. That is far too common for the cause of a rare, severe disease.')
-    return L('아이의 변이는 그대로인데 견주는 집단이 달라지자 판단이 바뀌었다. ClinVar도 이 변이를 Benign/Likely benign으로 적는다.', 'The child’s variant is the same, but the matching reference changes the verdict. ClinVar lists it as Benign/Likely benign.')
+    if (time < GROUPS[0].enter) return L('동아시아계 아이의 CFTR 유전자에서 A가 G로 바뀌어 556번 아미노산이 Ile에서 Val로 바뀌었다고 가정해 보겠습니다. 이 변이가 질환의 원인일 수 있을까요?', 'In the CFTR gene of an East Asian child, an A has become a G, and amino acid 556 has changed from isoleucine to valine. Could it cause disease?')
+    if (time < GROUPS[0].land) return L('먼저 유럽계 자료와만 비교합니다. 그림 1개가 사람 1명이고 gnomAD의 빈도를 바탕으로 200명을 그렸습니다.', 'First compare it with European people only. One figure is one person, and the 200 are drawn at the frequency in gnomAD.')
+    if (time < GROUPS[1].enter - 0.6) return L('변이를 지닌 사람이 거의 없습니다. 이 자료만 보면 빈도가 매우 낮은 rare variant로 보여 질환의 원인으로 의심하게 됩니다.', 'Almost nobody carries it. With this reference alone the variant looks very rare, so it stays under suspicion.')
+    if (time < GROUPS[1].land) return L('이번에는 아이와 유전적 계통이 같은 동아시아계 자료와 비교합니다.', 'Now compare it with East Asian people, who share the child’s ancestry.')
+    if (time < VERDICT) return L('200명 중 16명이 지니고 있고 빈도는 4.2%입니다. 희귀 중증 질환의 원인이라기에는 너무 흔합니다.', 'Sixteen of 200 people carry it, a frequency of 4.2%. That is far too common for the cause of a rare, severe disease.')
+    return L('아이의 변이는 그대로인데 비교하는 집단이 달라지자 판단이 바뀌었습니다. ClinVar에서도 이 변이를 Benign/Likely benign으로 분류합니다.', 'The child’s variant is the same, but the matching reference changes the verdict. ClinVar lists it as Benign/Likely benign.')
   }
 
   conceptAnimation({
@@ -240,7 +240,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('CFTR Ile556Val은 gnomAD의 유럽계에서 0.001%로 200명 중 0명이 지니고, 동아시아계에서 4.2%로 200명 중 16명이 지닌다. 유럽계 자료만 보면 드문 변이지만 동아시아계 자료에서는 1% 선을 넘는 흔한 변이다.', 'In gnomAD, CFTR Ile556Val has a frequency of 0.001% in European people, 0 of 200 carriers, and 4.2% in East Asian people, 16 of 200 carriers. It looks rare against the European data but is above the 1% line in the East Asian data.'),
+    alt: ({ L }) => L('CFTR Ile556Val은 gnomAD 유럽계에서 0.001%로 200명 중 0명이 지니고 동아시아계에서는 4.2%로 200명 중 16명이 지닙니다. 유럽계 자료만 보면 rare variant처럼 보이지만 동아시아계 자료에서는 1% 기준선을 넘는 흔한 변이입니다.', 'In gnomAD, CFTR Ile556Val has a frequency of 0.001% in European people, 0 of 200 carriers, and 4.2% in East Asian people, 16 of 200 carriers. It looks rare against the European data but is above the 1% line in the East Asian data.'),
   })
 })()
 </script>

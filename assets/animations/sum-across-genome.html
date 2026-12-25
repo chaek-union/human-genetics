@@ -140,7 +140,7 @@
 
     /* 카드 */
     card(pen, P.top, 1)
-    text(pen, L('가산 효과의 합', 'Additive effects, added up'), P.card[0] + 1, P.top[0] - 15, { size: P.title, weight: 600 })
+    text(pen, L('가산적 효과의 합', 'Additive effects, added up'), P.card[0] + 1, P.top[0] - 15, { size: P.title, weight: 600 })
     pen.fillStyle = rgba(INK, 0.3)
     pen.fillRect(P.x0, P.mid - 0.5, P.card[0] + P.card[1] - P.x0 - 8, 1)
     text(pen, L('형질 값 ↑', 'Trait value ↑'), P.card[0] + 8, P.top[0] + 13, { size: 11, a: 0.85 })
@@ -284,11 +284,11 @@
   }
 
   function caption(time, { L }) {
-    if (time < WALK[1] + 0.6) return L('한 사람의 염색체를 따라가며 변이 자리를 하나씩 읽는다. 자리마다 지닌 allele에 따라 형질 값이 조금 오르거나 내린다.', 'Follow one person along the chromosomes, one variant at a time. At each, the alleles they carry nudge the trait slightly up or down.')
-    if (time < REST[1] + 0.8) return L('유전체 전체로 넓히면 한 자리의 효과는 보이지 않을 만큼 작다. 1,000곳의 효과가 더해져 이 사람의 위치가 정해진다. (모의 데이터)', 'Across the whole genome a single step is too small to see. The sum over 1,000 variants decides where this person ends up. (Simulated data)')
-    if (time < DOM[0] - 1) return L('다른 39명도 같은 1,000곳을 읽는다. 저마다 다른 allele을 지녀 서로 멀리 벌어진다.', 'Now 39 more people, read at the same 1,000 variants. Each carries a different set of alleles, and they spread far apart.')
-    if (time < DOM[1] + 0.4) return L('같은 사람, 같은 자리에서 이번에는 이형접합이 직선에서 벗어난 만큼만 더한다. 우성 분산은 본문의 값인 가산 분산의 0.5%로 두었다.', 'Same people, same variants, but now add only the dominance deviations. Their variance is set to 0.5% of the additive variance, the value given in the text.')
-    return L('우성 효과도 자리마다 있지만 다 더해도 사람들의 형질 값은 거의 같다. 사람 사이의 차이는 대부분 가산 효과의 합이다.', 'The dominance deviations are there, but even added up they leave everyone with almost the same trait value. Most of the difference between people is the additive sum.')
+    if (time < WALK[1] + 0.6) return L('한 사람의 염색체를 따라가며 변이 자리를 하나씩 읽어 보겠습니다. 자리마다 지닌 allele에 따라 형질 값이 조금 오르거나 내립니다.', 'Follow one person along the chromosomes, one variant at a time. At each, the alleles they carry nudge the trait slightly up or down.')
+    if (time < REST[1] + 0.8) return L('유전체 전체로 넓히면 한 자리의 효과는 보이지 않을 만큼 작습니다. 1,000곳의 효과가 더해져 이 사람의 위치가 정해집니다. 모의 데이터입니다.', 'Across the whole genome a single step is too small to see. The sum over 1,000 variants decides where this person ends up. (Simulated data)')
+    if (time < DOM[0] - 1) return L('다른 39명도 같은 1,000곳을 읽습니다. 각각 다른 allele을 지녀 사람들의 형질 값이 서로 멀리 벌어집니다.', 'Now 39 more people, read at the same 1,000 variants. Each carries a different set of alleles, and they spread far apart.')
+    if (time < DOM[1] + 0.4) return L('같은 사람과 같은 자리에서 이번에는 이형접합이 직선에서 벗어난 만큼만 더합니다. 우성 분산은 본문의 값인 가산적 분산의 0.5%로 두었습니다.', 'Same people, same variants, but now add only the dominance deviations. Their variance is set to 0.5% of the additive variance, the value given in the text.')
+    return L('우성 효과도 자리마다 있지만 모두 더해도 사람들의 형질 값은 거의 같습니다. 사람 사이의 차이는 대부분 가산적 효과의 합입니다.', 'The dominance deviations are there, but even added up they leave everyone with almost the same trait value. Most of the difference between people is the additive sum.')
   }
 
   conceptAnimation({
@@ -297,7 +297,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('40명의 형질 값이 염색체 1번부터 22번까지 1,000개 변이의 효과를 더하며 달라진다. 가산 효과의 합은 사람들을 넓게 벌리고, 우성 효과의 합은 거의 벌리지 않는다.', 'Trait values of 40 people as the effects of 1,000 variants are added from chromosome 1 to 22. Additive effects spread the people widely, dominance effects hardly at all.'),
+    alt: ({ L }) => L('40명의 형질 값이 염색체 1번부터 22번까지 1,000개 변이의 효과를 더하며 달라집니다. 가산적 효과의 합은 사람들을 넓게 벌리고 우성 효과의 합은 거의 벌리지 않습니다.', 'Trait values of 40 people as the effects of 1,000 variants are added from chromosome 1 to 22. Additive effects spread the people widely, dominance effects hardly at all.'),
   })
 })()
 </script>

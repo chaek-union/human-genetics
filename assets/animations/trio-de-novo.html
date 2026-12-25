@@ -191,7 +191,7 @@
         [L('어머니에게서', 'From the'), L('물려받음', 'mother')],
         [L('시퀀싱', 'Sequencing'), L('오류', 'error')],
         [L('아버지의', 'Mosaic'), L('모자이크', 'father')],
-        [L('새 변이', 'De novo'), L('후보', 'candidate')],
+        [L('신생 변이', 'De novo'), L('후보', 'candidate')],
       ][s].filter(Boolean)
       const style = { size: s === 3 ? 15 : 13, weight: 700, align: 'center', color: s === 3 ? INK : [150, 70, 48] }
       if (narrow) words.forEach((word, i) => text(pen, cx, P.verdict + 6 + 16 * i, word, say, { ...style, size: s === 3 ? 13.5 : 12 }))
@@ -219,16 +219,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < CHILD[1] + 0.3) return L('아이에게 참조 유전체와 다른 염기가 보이는 네 자리이다. 회색 막대 하나가 리드 하나이고, 가운데의 색칠된 칸이 다른 염기이다.', 'Four positions where the child shows a base unlike the reference. Each gray bar is one read; a colored cell in the middle marks the different base.')
-      if (time < MOTHER[0] - 0.3) return L('두 번째 자리에서는 아이의 리드 30개 가운데 하나만 다르다. copy 두 개 중 하나의 변이라면 절반쯤이어야 하므로 시퀀싱 오류로 본다.', 'At the second position only 1 of the child’s 30 reads differs. A variant on one of two copies should be in about half, so this is a sequencing error.')
-      if (time < MOTHER[2] - 0.2) return L('이제 어머니를 읽는다. 첫 번째 자리의 리드 네 개에는 우연히 변이가 없다. 여기서 멈추면 새 변이로 잘못 부른다.', 'Now the mother. Her first four reads at the first position happen to miss the variant. Stopping here would call it de novo by mistake.')
-      if (time < FATHER[0] - 0.3) return L('충분히 읽으면 어머니에게도 그 변이가 있다. 물려받은 변이이므로 뺀다.', 'With enough depth, the mother turns out to carry it too. The child inherited it, so it is removed.')
-      if (time < JUDGE[3] - 0.3) return L('세 번째 변이는 아버지의 리드 30개 중 3개에 있다. 아버지의 일부 세포에 이미 있던 변이이므로 다음 아이도 물려받을 수 있다.', 'The third variant is in 3 of the father’s 30 reads. Some of his cells already had it, so another child could inherit it as well.')
-      return L('네 번째 자리만 남는다. 아이의 리드 절반에 있고 어머니와 아버지의 리드에는 하나도 없는 변이가 새 변이 후보이다. 모의 데이터.', 'Only the fourth position is left: in half of the child’s reads and in none from either parent. That is the de novo candidate. Simulated data.')
+      if (time < CHILD[1] + 0.3) return L('아이에게 참조 유전체와 다른 염기가 보이는 자리 4곳이 있다고 가정해 보겠습니다. 회색 막대 1개가 리드 1개이고 가운데 색칠된 칸이 다른 염기입니다.', 'Four positions where the child shows a base unlike the reference. Each gray bar is one read; a colored cell in the middle marks the different base.')
+      if (time < MOTHER[0] - 0.3) return L('두 번째 자리에서는 아이의 리드 30개 중 1개만 다릅니다. 염색체 copy 2개 중 1개에 있는 변이라면 절반쯤에서 보여야 하므로 시퀀싱 오류로 판단합니다.', 'At the second position only 1 of the child’s 30 reads differs. A variant on one of two copies should be in about half, so this is a sequencing error.')
+      if (time < MOTHER[2] - 0.2) return L('이제 어머니의 리드를 읽습니다. 첫 번째 자리의 처음 리드 4개에는 우연히 변이가 보이지 않습니다. 여기서 멈추면 신생 변이(de novo variant, DNV)로 잘못 판정하게 됩니다.', 'Now the mother. Her first four reads at the first position happen to miss the variant. Stopping here would call it de novo by mistake.')
+      if (time < FATHER[0] - 0.3) return L('충분한 깊이로 읽으면 어머니에게도 그 변이가 확인됩니다. 물려받은 변이이므로 후보에서 제외합니다.', 'With enough depth, the mother turns out to carry it too. The child inherited it, so it is removed.')
+      if (time < JUDGE[3] - 0.3) return L('세 번째 변이는 아버지의 리드 30개 중 3개에서 보입니다. 아버지의 일부 세포에 이미 있던 모자이크 변이이므로 다음 아이도 물려받을 수 있습니다.', 'The third variant is in 3 of the father’s 30 reads. Some of his cells already had it, so another child could inherit it as well.')
+      return L('네 번째 자리만 남습니다. 아이의 리드 절반에 있고 어머니와 아버지의 리드에는 1개도 없는 변이가 신생 변이 후보입니다. 모의 데이터입니다.', 'Only the fourth position is left: in half of the child’s reads and in none from either parent. That is the de novo candidate. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '네 자리에서 아이, 어머니, 아버지의 리드 30개씩을 견준다. 첫 번째 변이는 어머니에게도 있고, 두 번째는 아이의 리드 하나에만 있는 오류이며, 세 번째는 아버지의 리드 3개에 있다. 네 번째만 아이의 리드 15개에 있고 부모에게는 없어서 새 변이 후보로 남는다.',
+        '자리 4곳에서 아이, 어머니, 아버지의 리드 30개씩을 비교합니다. 첫 번째 변이는 어머니에게도 있고 두 번째는 아이의 리드 1개에만 있는 오류이며 세 번째는 아버지의 리드 3개에서 보입니다. 네 번째만 아이의 리드 15개에 있고 부모에게는 없어서 신생 변이(de novo variant, DNV) 후보로 남습니다.',
         'Thirty reads each from the child, mother and father are compared at four positions. The first variant is also in the mother, the second is an error in a single read of the child, and the third is in 3 of the father’s reads. Only the fourth, in 15 of the child’s reads and in no parental read, remains as the de novo candidate.'
       ),
   })

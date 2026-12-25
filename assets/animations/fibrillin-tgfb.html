@@ -386,7 +386,7 @@
       pen.fillStyle = rgba(c)
       pen.fill()
     })
-    text(pen, mutant ? L('정상 FBN1 하나와 변이 FBN1 하나', 'One normal, one mutated FBN1 copy') : L('정상 FBN1 copy 둘', 'Two normal FBN1 copies'), 64, 17, { size: 13.5, bold: true })
+    text(pen, mutant ? L('정상 FBN1 1개와 변이 FBN1 1개', 'One normal, one mutated FBN1 copy') : L('정상 FBN1 copy 2개', 'Two normal FBN1 copies'), 64, 17, { size: 13.5, bold: true })
   }
 
   conceptAnimation({
@@ -427,17 +427,17 @@
       }
     },
     caption(time, { L }) {
-      if (time < T.built) return L('세포가 내보낸 fibrillin-1 분자가 끝과 끝으로 이어져 미세섬유가 된다. 변이 copy에서 나온 분자(붉은색)도 같은 섬유에 섞여 들어간다.', 'Fibrillin-1 molecules released by the cell join end to end and form microfibrils. Molecules from the mutated copy (red) enter the same fibers.')
-      if (time < T.crack) return L('TGF-β는 LAP(초록색)에 싸이고 LTBP(검은 막대)로 미세섬유에 묶여 있다. 이렇게 묶인 동안에는 수용체에 붙지 못한다.', 'TGF-β is wrapped in LAP (green) and tied to the microfibril by LTBP (dark rod). While it is held here, it cannot bind its receptor.')
-      if (time < T.free) return L('변이 분자가 섞인 섬유는 약해서 끊어진다. 정상 분자가 절반 있어도 이어진 섬유를 만들지 못한다.', 'Fibers that contain mutated molecules are weak and break. Half of the molecules are normal, but they cannot keep the fibers whole.')
-      if (time < T.bind) return L('묶어 둘 섬유가 없어진 자리에서 TGF-β가 풀려난다.', 'Where the fibers no longer hold it, TGF-β is released.')
-      if (time < T.grow) return L('풀려난 TGF-β가 수용체에 붙으면 Smad가 인산화되어 핵으로 들어가고, 유전자 발현이 달라진다.', 'Free TGF-β binds its receptors. Smad is phosphorylated, enters the nucleus and changes gene expression.')
-      if (time < T.compare) return L('TGF-β 신호가 지나치면 긴뼈가 정상보다 더 길게 자란다.', 'With too much TGF-β signaling, the long bones grow beyond the normal length.')
-      return L('정상 copy가 하나 있어도 섬유가 끊어지고 TGF-β가 풀려나므로 우성이다. 섬유의 수와 뼈의 길이는 설명을 위한 값이다.', 'The fibers break and release TGF-β even with one normal copy, so the allele is dominant. The number of fibers and the bone lengths are illustrative.')
+      if (time < T.built) return L('세포가 내보낸 fibrillin-1 분자가 끝과 끝으로 이어져 미세섬유가 됩니다. 변이 copy에서 나온 분자(붉은색)도 같은 섬유에 섞여 들어갑니다.', 'Fibrillin-1 molecules released by the cell join end to end and form microfibrils. Molecules from the mutated copy (red) enter the same fibers.')
+      if (time < T.crack) return L('TGF-β는 LAP(초록색)에 싸이고 LTBP(검은 막대)로 미세섬유에 묶여 있습니다. 이렇게 묶여 있는 동안에는 수용체에 붙지 못합니다.', 'TGF-β is wrapped in LAP (green) and tied to the microfibril by LTBP (dark rod). While it is held here, it cannot bind its receptor.')
+      if (time < T.free) return L('변이 분자가 섞인 섬유는 약해서 끊어집니다. 정상 분자가 절반 있어도 이어진 섬유를 만들지 못합니다.', 'Fibers that contain mutated molecules are weak and break. Half of the molecules are normal, but they cannot keep the fibers whole.')
+      if (time < T.bind) return L('묶어 둘 섬유가 없어진 자리에서 TGF-β가 풀려납니다.', 'Where the fibers no longer hold it, TGF-β is released.')
+      if (time < T.grow) return L('풀려난 TGF-β가 수용체에 붙으면 Smad가 인산화되어 핵으로 들어가고 유전자 발현이 달라집니다.', 'Free TGF-β binds its receptors. Smad is phosphorylated, enters the nucleus and changes gene expression.')
+      if (time < T.compare) return L('TGF-β 신호가 지나치면 긴뼈가 정상보다 더 길게 자랍니다.', 'With too much TGF-β signaling, the long bones grow beyond the normal length.')
+      return L('정상 copy가 1개 있어도 섬유가 끊어지고 TGF-β가 풀려나므로 이 allele은 우성입니다. 섬유의 수와 뼈의 길이는 설명을 위한 예시 값입니다.', 'The fibers break and release TGF-β even with one normal copy, so the allele is dominant. The number of fibers and the bone lengths are illustrative.')
     },
     alt: ({ L }) =>
       L(
-        '정상 FBN1 copy가 둘이면 미세섬유가 이어져 TGF-β를 묶어 둔다. 변이 copy가 하나 있으면 변이 분자가 섞인 섬유가 끊어지고 TGF-β가 풀려나 수용체에 붙으며, Smad가 핵으로 들어가고 긴뼈가 더 길게 자란다.',
+        '정상 FBN1 copy가 2개이면 미세섬유가 이어져 TGF-β를 묶어 둡니다. 변이 copy가 1개 있으면 변이 분자가 섞인 섬유가 끊어지고 TGF-β가 풀려나 수용체에 붙으며 Smad가 핵으로 들어가고 긴뼈가 더 길게 자랍니다.',
         'With two normal FBN1 copies, whole microfibrils hold TGF-β. With one mutated copy, fibers that contain mutated molecules break, TGF-β is released and binds its receptors, Smad enters the nucleus, and the long bone grows longer.'
       ),
   })

@@ -276,7 +276,7 @@
     nick(cutX[0], bot, NICK[0], 1)
     nick(cutX[1], top, NICK[1], -1)
     const cut = phase(time, NICK[1], NICK[1] + 0.5) * (1 - phase(time, OPEN[0] + 0.4, OPEN[1]))
-    text(pen, cx - width / 2 + (LEFT.length + n / 2) * w, bot + h / 2 + 26, L(`두 가닥이 ${n}염기 어긋나게 잘린다`, `two strands cut ${n} bases apart`), cut, { ...small, align: 'center' })
+    text(pen, cx - width / 2 + (LEFT.length + n / 2) * w, bot + h / 2 + 26, L(`두 가닥이 ${n}염기 어긋나게 절단`, `two strands cut ${n} bases apart`), cut, { ...small, align: 'center' })
 
     // RNA
     const made = clamp((time - COPY[0]) / (COPY[1] - COPY[0]))
@@ -331,7 +331,7 @@
       pen.lineTo(xs[1], y - 13)
       pen.stroke()
       text(pen, (xs[0] + xs[1]) / 2, y + 14, L(`같은 ${n}염기가 양쪽에: 표적 자리 중복(TSD)`, narrow ? `same ${n} bases twice: target-site duplication` : `the same ${n} bases on both sides: target-site duplication (TSD)`), twin, { ...small, align: 'center' })
-      text(pen, (src[0] + src[1]) / 2, home + 36, L('그대로 남아 있다', 'still in place'), twin, { ...small, align: 'center' })
+      text(pen, (src[0] + src[1]) / 2, home + 36, L('그대로 유지됨', 'still in place'), twin, { ...small, align: 'center' })
     }
   }
 
@@ -341,17 +341,17 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < COPY[0] - 0.9) return L('Alu 하나가 염색체의 한 자리에 있다. 아래는 멀리 떨어진 다른 자리의 서열이다.', 'One Alu element sits in a chromosome. Below is the sequence of a distant site that has no Alu.')
-      if (time < GO[0]) return L('RNA 중합 효소(회색)가 Alu를 RNA로 전사한다. DNA에 있던 Alu는 잘려 나가지 않는다.', 'RNA polymerase (gray) transcribes the Alu into RNA. The Alu in the DNA is not cut out.')
-      if (time < NICK[0] - 0.3) return L('RNA copy가 새 자리로 간다.', 'The RNA copy travels to a new site.')
-      if (time < FIRST[0] - 0.4) return L('새 자리의 두 가닥이 어긋나게 잘려 벌어진다. 드러난 T에 RNA의 A 꼬리가 짝을 이룬다.', 'The two strands of the new site are cut at staggered positions and open. The A tail of the RNA pairs with the exposed Ts.')
-      if (time < SECOND[0] - 0.3) return L('역전사 효소가 RNA를 읽어 DNA 가닥을 만든다. 새 DNA는 염색체에 이어진 채로 자란다.', 'Reverse transcriptase reads the RNA and builds DNA. The new strand grows directly from the cut chromosome.')
-      if (time < TWIN - 0.2) return L('둘째 가닥이 만들어지고, 한 가닥만 남아 있던 양쪽의 빈칸도 채워진다.', 'The second strand is made, and the single-stranded gaps on both sides are filled in.')
-      return L('원래 Alu는 그대로이고 새 Alu가 하나 늘었다. 어긋나게 잘린 자리가 양쪽에서 채워져 같은 서열이 두 번 남는다. 새 자리의 서열은 예시이다.', 'The original Alu is untouched and the genome has gained a second one. Filling the staggered cut left the same bases on both sides. Example sequence.')
+      if (time < COPY[0] - 0.9) return L('Alu 1개가 염색체의 한 자리에 놓여 있다고 가정해 보겠습니다. 아래는 멀리 떨어진 다른 자리의 서열입니다.', 'One Alu element sits in a chromosome. Below is the sequence of a distant site that has no Alu.')
+      if (time < GO[0]) return L('RNA 중합 효소(회색)가 Alu를 RNA로 전사합니다. 원래 DNA에 있던 Alu는 잘려 나가지 않습니다.', 'RNA polymerase (gray) transcribes the Alu into RNA. The Alu in the DNA is not cut out.')
+      if (time < NICK[0] - 0.3) return L('만들어진 RNA copy가 새 자리로 이동합니다.', 'The RNA copy travels to a new site.')
+      if (time < FIRST[0] - 0.4) return L('새 자리의 두 가닥이 어긋나게 잘려 벌어집니다. 드러난 T에 RNA의 A 꼬리가 짝을 이룹니다.', 'The two strands of the new site are cut at staggered positions and open. The A tail of the RNA pairs with the exposed Ts.')
+      if (time < SECOND[0] - 0.3) return L('역전사 효소가 RNA를 읽어 DNA 가닥을 만듭니다. 새 DNA는 염색체에 이어진 채로 자랍니다.', 'Reverse transcriptase reads the RNA and builds DNA. The new strand grows directly from the cut chromosome.')
+      if (time < TWIN - 0.2) return L('둘째 가닥이 만들어지고 한 가닥만 남아 있던 양쪽의 빈칸도 채워집니다.', 'The second strand is made, and the single-stranded gaps on both sides are filled in.')
+      return L('원래 Alu는 그대로 남고 새 Alu copy 1개가 늘었습니다. 어긋나게 잘린 자리가 양쪽에서 채워져 같은 서열이 2번 남습니다. 새 자리의 서열은 설명을 위한 예시입니다.', 'The original Alu is untouched and the genome has gained a second one. Filling the staggered cut left the same bases on both sides. Example sequence.')
     },
     alt: ({ L }) =>
       L(
-        '원래 자리의 Alu가 RNA로 전사되고, RNA copy가 새 자리로 가서 역전사되어 DNA로 끼어든다. 원래 Alu는 남아 있고, 새 Alu의 양쪽에는 같은 여덟 염기가 한 벌씩 놓인다.',
+        '원래 자리의 Alu가 RNA로 전사되고 RNA copy가 새 자리로 이동해 역전사되어 DNA로 끼어듭니다. 원래 Alu는 그대로 남아 있고 새 Alu의 양쪽에는 같은 8염기가 각각 놓입니다.',
         'An Alu element is transcribed into RNA. The RNA travels to a new site and is reverse-transcribed into DNA there. The original Alu remains, and the new Alu is flanked by the same eight bases on both sides.'
       ),
   })

@@ -272,7 +272,7 @@
     pen.globalAlpha = 1
     pen.fillStyle = '#e9eeee'
     pen.fillRect(0, 0, W, H)
-    const names = [view.L('SCN2A +/+', 'SCN2A +/+'), view.L('SCN2A +/−', 'SCN2A +/−'), view.L('SCN2A +/−, CRISPRa 뒤', 'SCN2A +/− after CRISPRa')]
+    const names = [view.L('SCN2A +/+', 'SCN2A +/+'), view.L('SCN2A +/−', 'SCN2A +/−'), view.L('SCN2A +/−, CRISPRa 후', 'SCN2A +/− after CRISPRa')]
     for (let c = 0; c < 3; c++) {
       const on = c === 2 ? phase(time, ADD[0] - 0.7, ADD[0] - 0.1) : c ? phase(time, START[c] - 0.8, START[c] - 0.2) : 1
       const alpha = mix(0.32, 1, on)
@@ -282,7 +282,7 @@
       cell(pen, c, time, alpha)
       patch(pen, c, time, view, alpha)
       trace(pen, c, time, view, alpha)
-      if (c === 0) text(pen, narrow ? 94 : tag[0], narrow ? tag[1] : 44, view.L('NaV1.2 통로', 'NaV1.2 channels'), 0.85, { size: 12 })
+      if (c === 0) text(pen, narrow ? 94 : tag[0], narrow ? tag[1] : 44, view.L('NaV1.2 채널', 'NaV1.2 channels'), 0.85, { size: 12 })
       if (c === 0 && !narrow) text(pen, plot[0] - 6, top - 14, view.L('막전위 (모의 계산)', 'Membrane potential (simulated)'), 0.85, { size: 12 })
       pen.restore()
     }
@@ -296,17 +296,17 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < START[0] + 3.4) return L('전극으로 신경세포에 전류를 넣는다. NaV1.2 통로가 열리고, 들어온 Na⁺가 막전위를 더 올려 활동전위가 솟는다.', 'An electrode injects current into a neuron. Its NaV1.2 channels open, and the Na⁺ that enters pushes the voltage up further until a spike shoots up.')
-      if (time < START[1] - 0.4) return L('전류를 넣는 동안 통로가 함께 열리고 닫히기를 되풀이하며 활동전위가 이어진다.', 'While the current lasts, the channels open and close together again and again, and one spike follows another.')
-      if (time < START[1] + 3.4) return L('통로가 절반인 신경세포에 같은 전류를 넣는다. 들어오는 Na⁺가 적어 첫 활동전위가 더 작다.', 'The same current goes into a neuron with half the channels. Less Na⁺ enters, and the first spike is smaller.')
-      if (time < ADD[0] - 0.4) return L('통로 4개로는 다음 활동전위를 일으킬 만큼 Na⁺가 들어오지 못한다. 전류를 계속 넣어도 막전위가 그대로 머문다.', 'Four channels cannot let in enough Na⁺ to start another spike. The voltage stays flat although the current is still on.')
-      if (time < START[2]) return L('CRISPRa가 정상 allele의 발현을 1.5배로 높여 통로가 4개에서 6개로 늘었다.', 'CRISPRa raises expression from the working allele 1.5-fold, so four channels become six.')
-      if (time < START[2] + 7.5) return L('정상보다 적은 수이지만 같은 전류에 활동전위가 다시 이어진다.', 'That is still fewer than normal, yet the same current now drives repeated spikes again.')
-      return L('통로의 수만 바꾸어 계산한 모형 신경세포이다. Tamura et al.은 사람 줄기세포에서 만든 신경세포에서 같은 양상을 기록했다.', 'These are simulated neurons that differ only in channel number. Tamura et al. recorded the same pattern in neurons grown from human stem cells.')
+      if (time < START[0] + 3.4) return L('전극으로 신경세포에 전류를 넣어 보겠습니다. NaV1.2 채널이 열리고 들어온 Na⁺가 막전위를 더 올려 활동전위가 솟습니다.', 'An electrode injects current into a neuron. Its NaV1.2 channels open, and the Na⁺ that enters pushes the voltage up further until a spike shoots up.')
+      if (time < START[1] - 0.4) return L('전류를 넣는 동안 채널이 함께 열리고 닫히기를 되풀이하며 활동전위가 이어집니다.', 'While the current lasts, the channels open and close together again and again, and one spike follows another.')
+      if (time < START[1] + 3.4) return L('채널이 절반인 신경세포에 같은 전류를 넣습니다. 들어오는 Na⁺가 적어 첫 활동전위가 더 작습니다.', 'The same current goes into a neuron with half the channels. Less Na⁺ enters, and the first spike is smaller.')
+      if (time < ADD[0] - 0.4) return L('채널 4개로는 다음 활동전위를 일으킬 만큼 Na⁺가 들어오지 못합니다. 전류를 계속 넣어도 막전위가 그대로 머뭅니다.', 'Four channels cannot let in enough Na⁺ to start another spike. The voltage stays flat although the current is still on.')
+      if (time < START[2]) return L('CRISPRa가 정상 allele의 발현을 1.5배로 높여 채널이 4개에서 6개로 늘었습니다.', 'CRISPRa raises expression from the working allele 1.5-fold, so four channels become six.')
+      if (time < START[2] + 7.5) return L('정상보다 적은 수이지만 같은 전류에 활동전위가 다시 이어집니다.', 'That is still fewer than normal, yet the same current now drives repeated spikes again.')
+      return L('이온 채널의 수만 바꾸어 계산한 모형 신경세포입니다. Tamura et al.은 사람 줄기세포에서 만든 신경세포에서 같은 양상을 기록했습니다.', 'These are simulated neurons that differ only in channel number. Tamura et al. recorded the same pattern in neurons grown from human stem cells.')
     },
     alt: ({ L }) =>
       L(
-        '세 신경세포에 같은 전류를 넣는다. NaV1.2 통로 8개가 모두 있는 세포는 활동전위를 여러 번 낸다. 4개뿐인 SCN2A +/− 세포는 한 번만 발화한다. CRISPRa로 6개가 된 세포는 다시 활동전위를 여러 번 낸다.',
+        '신경세포 3개에 같은 전류를 넣습니다. NaV1.2 채널 8개가 모두 있는 세포는 활동전위를 여러 번 냅니다. 4개뿐인 SCN2A +/− 세포는 1번만 발화합니다. CRISPRa로 6개가 된 세포는 다시 활동전위를 여러 번 냅니다.',
         'The same current is injected into three neurons. The cell with all 8 NaV1.2 channels fires repeatedly. The SCN2A +/− cell with 4 channels fires only once. After CRISPRa brings the count to 6, the cell fires repeatedly again.'
       ),
   })

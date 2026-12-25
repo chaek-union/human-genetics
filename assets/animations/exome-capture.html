@@ -350,7 +350,7 @@
     text(pen, qx + 4, y - 27 - 26, L('비오틴', 'Biotin'), lab * (1 - dock), { size: 12, weight: 600, color: BIOTIN, align: 'center' })
     const lx = lens.x + lens.w - 12
     text(pen, lx, y + 32, L('자성 구슬', 'Magnetic bead'), dock, { size: 12, weight: 600, align: 'right', color: BEAD })
-    text(pen, lx, lens.y + 21, L('스트렙타비딘이 비오틴을 붙든다', 'Streptavidin holds biotin'), dock, { size: 12, align: 'right' })
+    text(pen, lx, lens.y + 21, L('스트렙타비딘이 비오틴을 붙듭니다', 'Streptavidin holds biotin'), dock, { size: 12, align: 'right' })
     pen.restore()
   }
 
@@ -493,8 +493,8 @@
     const done = phase(time, BACK[1], BACK[1] + 0.8)
     const nx = narrow ? tube.x + tube.w / 2 - 16 : 550
     const ny = narrow ? tube.y + 92 : 396
-    text(pen, nx, ny, L(`${inside.length}개 중 ${kept.length}개가 남았다`, `${kept.length} of ${inside.length} pieces kept`), done, { size: narrow ? 13 : 16, weight: 700, align: 'center' })
-    if (!narrow) text(pen, nx, ny + 23, L('이제 이 조각만 시퀀싱한다', 'Only these go to the sequencer'), done, { size: 13, align: 'center' })
+    text(pen, nx, ny, L(`${inside.length}개 중 ${kept.length}개 남음`, `${kept.length} of ${inside.length} pieces kept`), done, { size: narrow ? 13 : 16, weight: 700, align: 'center' })
+    if (!narrow) text(pen, nx, ny + 23, L('이제 이 조각만 시퀀싱합니다', 'Only these go to the sequencer'), done, { size: 13, align: 'center' })
   }
 
   conceptAnimation({
@@ -503,16 +503,16 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < DROP[0] - 0.4) return L('여러 세포에서 온 DHODH 유전자의 같은 구간이다. DNA는 무작위 자리에서 끊어진다.', 'The same stretch of the DHODH gene, from several cells. The DNA is broken at random places.')
-      if (time < HYB[0] - 0.6) return L('조각이 한 시험관에 섞인다. 엑손(청록)을 담은 조각보다 인트론만 있는 조각(회색)이 많다. 두 가닥은 서로 떼어 놓는다.', 'All pieces mix in one tube. Pieces with only intron (grey) outnumber pieces that contain exon (teal). The two strands are then separated.')
-      if (time < BEADS[0] - 0.4) return L('비오틴이 달린 탐침은 엑손의 염기와 짝을 이루는 서열이다. 그래서 엑손이 넉넉히 든 조각에만 붙는다.', 'Each probe carries biotin and has the bases that pair with an exon. It sticks only to pieces that hold enough of the exon to pair with.')
-      if (time < WASH[0] - 0.4) return L('자성 구슬의 스트렙타비딘이 비오틴을 붙든다. 자석을 대면 구슬이 탐침과 엑손 조각을 끌고 벽으로 간다.', 'Streptavidin on magnetic beads grips the biotin. A magnet then pulls the beads to the wall, together with the probes and exon pieces.')
-      if (time < BACK[0] - 0.3) return L('자석이 구슬을 붙들고 있는 동안 용액을 빼낸다. 탐침이 붙지 않은 조각은 씻겨 나간다.', 'While the magnet holds the beads, the liquid is removed. Pieces without a probe have nothing to hold them and are washed away.')
-      return L('붙들렸던 조각을 떼어 유전자 위 제자리에 놓았다. 엑손과 바로 옆 인트론 일부만 남고, 인트론 가운데는 비어 있다.', 'The held pieces are released and shown here at their places in the gene. Exons remain, with a little of the intron beside them. The middle of each intron is empty.')
+      if (time < DROP[0] - 0.4) return L('여러 세포에서 온 DHODH 유전자의 같은 구간입니다. DNA는 무작위 자리에서 끊어집니다.', 'The same stretch of the DHODH gene, from several cells. The DNA is broken at random places.')
+      if (time < HYB[0] - 0.6) return L('조각이 한 시험관에 섞입니다. 엑손(청록)을 담은 조각보다 인트론만 있는 조각(회색)이 많습니다. 두 가닥은 서로 떼어 놓습니다.', 'All pieces mix in one tube. Pieces with only intron (grey) outnumber pieces that contain exon (teal). The two strands are then separated.')
+      if (time < BEADS[0] - 0.4) return L('비오틴이 달린 탐침은 엑손의 염기와 짝을 이루는 서열입니다. 그래서 엑손이 넉넉히 든 조각에만 붙습니다.', 'Each probe carries biotin and has the bases that pair with an exon. It sticks only to pieces that hold enough of the exon to pair with.')
+      if (time < WASH[0] - 0.4) return L('자성 구슬의 스트렙타비딘이 비오틴을 붙듭니다. 자석을 대면 구슬이 탐침과 엑손 조각을 끌고 벽으로 갑니다.', 'Streptavidin on magnetic beads grips the biotin. A magnet then pulls the beads to the wall, together with the probes and exon pieces.')
+      if (time < BACK[0] - 0.3) return L('자석이 구슬을 붙들고 있는 동안 용액을 빼냅니다. 탐침이 붙지 않은 조각은 씻겨 나갑니다.', 'While the magnet holds the beads, the liquid is removed. Pieces without a probe have nothing to hold them and are washed away.')
+      return L('붙들렸던 조각을 떼어 유전자 위 제자리에 놓았습니다. 엑손과 바로 옆 인트론 일부만 남고 인트론 가운데는 비어 있습니다.', 'The held pieces are released and shown here at their places in the gene. Exons remain, with a little of the intron beside them. The middle of each intron is empty.')
     },
     alt: ({ L }) =>
       L(
-        'DHODH 유전자의 DNA 조각 가운데 엑손이 있는 조각에만 비오틴 탐침이 붙는다. 스트렙타비딘을 입힌 자성 구슬과 자석이 그 조각을 붙들고 나머지는 씻겨 나간다. 유전자 위에 다시 놓으면 엑손 둘레에만 조각이 남는다.',
+        'DHODH 유전자의 DNA 조각 가운데 엑손이 있는 조각에만 비오틴 탐침이 붙습니다. 스트렙타비딘을 입힌 자성 구슬과 자석이 그 조각을 붙들고 나머지는 씻겨 나갑니다. 유전자 위에 다시 놓으면 엑손 둘레에만 조각이 남습니다.',
         'Biotin probes pair only with DNA pieces of the DHODH gene that contain exon. Streptavidin-coated magnetic beads and a magnet hold those pieces while the rest is washed away. Placed back on the gene, the remaining pieces cover only the exons and their edges.'
       ),
   })

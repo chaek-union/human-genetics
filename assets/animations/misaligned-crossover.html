@@ -266,7 +266,7 @@
           pen.stroke()
         }
       }
-      text(pen, cx, top + 1.5 * h + 46, L(`${n}염기 가운데 ${same}개가 같다`, `${same} of ${n} bases are identical`), lens * phase(time, LENS + 2.8, LENS + 3.4), { ...small, size: narrow ? 12.5 : 14, weight: 700 })
+      text(pen, cx, top + 1.5 * h + 46, L(`${n}염기 가운데 ${same}개 일치`, `${same} of ${n} bases are identical`), lens * phase(time, LENS + 2.8, LENS + 3.4), { ...small, size: narrow ? 12.5 : 14, weight: 700 })
       const lx = x0 - w / 2 - 4
       text(pen, lx, top - h / 2 - 15, L('위 염색체의 반복 2', 'repeat 2, upper chromosome'), lens, { ...small, align: 'left', color: ONE, halo: true })
       text(pen, lx, top + 1.5 * h + (narrow ? 66 : 46), L('아래 염색체의 반복 1', 'repeat 1, lower chromosome'), lens, { ...small, align: 'left', color: TWO.map((v) => v * 0.85) })
@@ -358,7 +358,7 @@
       const big = { size: narrow ? 16 : 19, weight: 700 }
       const sub = { size: narrow ? 12.5 : 14 }
       const gap = narrow ? 48 : 52
-      const words = [[L('중복', 'Duplication'), L('유전자 A가 두 번', 'gene A twice'), last[0]], [L('결실', 'Deletion'), L('유전자 A가 없다', 'gene A is gone'), last[1]]]
+      const words = [[L('중복', 'Duplication'), L('유전자 A 2개', 'gene A twice'), last[0]], [L('결실', 'Deletion'), L('유전자 A 없음', 'gene A is gone'), last[1]]]
       for (const [a, b, y] of words) {
         text(pen, 16, y - gap, a, name, big)
         pen.font = `700 ${big.size}px ${P.font}`
@@ -381,15 +381,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < SLIP[0]) return L('감수분열에서 짝을 지은 두 상동 염색체이다. 유전자 A의 양쪽에 거의 같은 반복 서열이 하나씩 있고, 지금은 같은 자리끼리 마주 본다.', 'Two homologous chromosomes pair in meiosis. Nearly identical repeats flank gene A, and here every position faces its true partner.')
-      if (time < LENS) return L('염색체가 어긋나 위쪽의 반복 2가 아래쪽의 반복 1과 마주 본다.', 'The chromosomes slip, and repeat 2 above now faces repeat 1 below.')
-      if (time < BEND[0]) return L('두 반복은 자리가 다르지만 서열이 거의 같다. 그래서 세포는 이 둘을 올바른 짝으로 여긴다.', 'The two repeats sit at different positions, but their sequences are almost the same. The cell treats them as a proper match.')
-      if (time < APART[0] + 0.4) return L('짝지은 반복 안에서 교차가 일어나 두 염색체가 오른쪽 부분을 서로 바꾼다.', 'A crossover inside the paired repeats makes the two chromosomes trade their right-hand parts.')
-      return L('한 번의 교차로 한 염색체에는 유전자 A가 두 번 들어가고, 다른 염색체에서는 유전자 A가 사라진다. 중복과 결실이 함께 생긴다.', 'From one crossover, one chromosome carries gene A twice and the other has lost it. A duplication and a deletion form together.')
+      if (time < SLIP[0]) return L('감수분열에서 짝을 지은 상동 염색체 2개입니다. 유전자 A의 양쪽에 거의 같은 반복 서열이 1개씩 있고 지금은 같은 자리끼리 마주 보고 있습니다.', 'Two homologous chromosomes pair in meiosis. Nearly identical repeats flank gene A, and here every position faces its true partner.')
+      if (time < LENS) return L('이때 염색체가 어긋나 위쪽의 반복 2가 아래쪽의 반복 1과 마주 보게 되었다고 가정해 보겠습니다.', 'The chromosomes slip, and repeat 2 above now faces repeat 1 below.')
+      if (time < BEND[0]) return L('두 반복은 자리가 다르지만 서열이 거의 같습니다. 그래서 세포는 이 둘을 올바른 짝으로 여깁니다.', 'The two repeats sit at different positions, but their sequences are almost the same. The cell treats them as a proper match.')
+      if (time < APART[0] + 0.4) return L('짝지은 반복 안에서 교차가 일어나 두 염색체가 오른쪽 부분을 서로 맞바꿉니다.', 'A crossover inside the paired repeats makes the two chromosomes trade their right-hand parts.')
+      return L('한 번의 교차로 한 염색체에는 유전자 A가 2번 들어가고 다른 염색체에서는 유전자 A가 사라집니다. 중복과 결실이 함께 생깁니다.', 'From one crossover, one chromosome carries gene A twice and the other has lost it. A duplication and a deletion form together.')
     },
     alt: ({ L }) =>
       L(
-        '상동 염색체 두 개가 어긋나게 짝지어 위쪽의 반복 2와 아래쪽의 반복 1이 마주 본다. 그 안에서 교차가 일어나 한 염색체에는 유전자 A가 두 번 들어가고 다른 염색체에서는 유전자 A가 사라진다.',
+        '상동 염색체 2개가 어긋나게 짝지어 위쪽의 반복 2와 아래쪽의 반복 1이 마주 봅니다. 그 안에서 교차가 일어나 한 염색체에는 유전자 A가 2번 들어가고 다른 염색체에서는 유전자 A가 사라집니다.',
         'Two homologous chromosomes misalign so that repeat 2 of one pairs with repeat 1 of the other. A crossover inside the repeats leaves one chromosome with two copies of gene A and the other with none.'
       ),
   })

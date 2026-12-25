@@ -188,7 +188,7 @@
       const ly = h ? y + 25 : y - 15
       text(pen, X(0), ly, h ? L('다른 부모에게서 받은 염색체', 'chromosome from the other parent') : L('한 부모에게서 받은 염색체', 'chromosome from one parent'), 1 - hide, small)
       text(pen, X(0), ly, '?', hide * (1 - phase(time, sum, sum + 0.4)), { size: 15, weight: 700 })
-      text(pen, X(0), ly, L(`일배체형 ${h + 1}`, `Haplotype ${h + 1}`), phase(time, sum, sum + 0.6), { size: narrow ? 13 : 14, weight: 700, color: HAP[h].map((v) => v * 0.85) })
+      text(pen, X(0), ly, L(`Haplotype ${h + 1}`, `Haplotype ${h + 1}`), phase(time, sum, sum + 0.6), { size: narrow ? 13 : 14, weight: 700, color: HAP[h].map((v) => v * 0.85) })
     }
 
     // 지금 견주는 리드와 그 상대
@@ -248,7 +248,7 @@
         const y = seat(now, false)
         const right = X(now.e) + 8
         const ty = mix(y, seat(now, true), phase(time, now.sort + span * 0.42, now.sort + span * 0.98))
-        const word = equal ? L('글자가 같다', 'same letters') : L('글자가 다르다', 'different letters')
+        const word = equal ? L('같은 글자', 'same letters') : L('다른 글자', 'different letters')
         pen.font = `700 ${narrow ? 12 : 13}px ${P.font}`
         pen.fillStyle = rgba(INK, a)
         pen.beginPath()
@@ -275,15 +275,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < CUTS[0] - 0.3) return L('한 사람은 염색체를 부모에게서 한 벌씩 받는다. 두 벌은 거의 같고 글자를 적은 자리만 다르다.', 'A person inherits one copy of each chromosome from each parent. The two are nearly identical and differ only at the lettered sites.')
-      if (time < HIDE) return L('시퀀서는 두 벌에서 나온 약 20,000염기의 롱리드를 섞어서 읽는다.', 'The sequencer reads long pieces, about 20,000 bases each, from both copies at once.')
-      if (time < SORT) return L('우리 손에는 리드만 남는다. 어느 리드가 어느 염색체에서 왔는지는 적혀 있지 않다.', 'Only the reads are left. Nothing on a read says which chromosome it came from.')
-      if (time < P.sum) return L('겹치는 자리의 글자를 견준다. 글자가 같으면 같은 염색체에서 온 리드이고, 다르면 다른 염색체에서 온 리드이다.', 'Compare the letters where two reads overlap. Same letters mean the same chromosome; different letters mean the other one.')
-      return L('무리마다 글자를 이으면 두 일배체형이 따로 복원된다. 이것이 phasing이다. 47명에게서는 94개가 나온다. 모의 예시.', 'Joining the letters within each group restores the two haplotypes separately. This is phasing; 47 people give 94 haplotypes. Simulated example.')
+      if (time < CUTS[0] - 0.3) return L('한 사람은 염색체를 부모에게서 copy 1개씩 받습니다. 두 copy는 거의 같고 글자를 적은 자리만 다릅니다.', 'A person inherits one copy of each chromosome from each parent. The two are nearly identical and differ only at the lettered sites.')
+      if (time < HIDE) return L('시퀀서는 두 copy에서 나온 약 20,000염기의 롱리드를 섞어서 읽습니다.', 'The sequencer reads long pieces, about 20,000 bases each, from both copies at once.')
+      if (time < SORT) return L('우리 손에는 리드만 남습니다. 어느 리드가 어느 염색체에서 왔는지는 적혀 있지 않습니다.', 'Only the reads are left. Nothing on a read says which chromosome it came from.')
+      if (time < P.sum) return L('겹치는 자리의 글자를 비교합니다. 글자가 같으면 같은 염색체에서 온 리드이고 다르면 다른 염색체에서 온 리드입니다.', 'Compare the letters where two reads overlap. Same letters mean the same chromosome; different letters mean the other one.')
+      return L('무리마다 글자를 이으면 2개의 haplotype이 따로 복원됩니다. 이것이 phasing입니다. 47명에게서는 94개가 나옵니다. 설명을 위한 모의 예시입니다.', 'Joining the letters within each group restores the two haplotypes separately. This is phasing; 47 people give 94 haplotypes. Simulated example.')
     },
     alt: ({ L }) =>
       L(
-        '두 염색체에서 섞여 나온 롱리드를 겹치는 자리의 글자로 견주어 두 무리로 가른다. 무리마다 글자를 이으면 두 일배체형이 따로 복원된다.',
+        '두 염색체에서 섞여 나온 롱리드를 겹치는 자리의 글자로 비교해 2개 무리로 가릅니다. 무리마다 글자를 이으면 2개의 haplotype이 따로 복원됩니다.',
         'Long reads from both chromosomes start out mixed. Comparing the letters where reads overlap sorts them into two groups, and joining the letters in each group restores two separate haplotypes.'
       ),
   })

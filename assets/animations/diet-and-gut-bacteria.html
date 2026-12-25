@@ -406,16 +406,16 @@
       pen.fill()
       text(pen, s, box[0] + box[2] / 2, box[1] + (P.narrow ? 19 : 22), { size: 15, weight: 600, a: tie, align: 'center' })
     })
-    text(pen, L('모식도, 연구 자료가 아님', 'Illustration, not study data'), P.W - 12, P.narrow ? 12 : 17, { size: 11, a: 0.8, align: 'right' })
+    text(pen, L('모식도, 연구 자료 아님', 'Illustration, not study data'), P.W - 12, P.narrow ? 12 : 17, { size: 11, a: 0.8, align: 'right' })
     KIDS.forEach((kid, n) => child(pen, kid, n, time, view))
   }
 
   function caption(time, { L }) {
-    if (time < 5.4) return L('자폐 아이 가운데는 음식을 가려 먹는 아이가 많다. 여기서는 두 아이의 장 속이 같은 종류의 세균으로 시작한다.', 'Many autistic children are selective eaters. Here both children start with the same kinds of gut bacteria.')
-    if (time < 12.2) return L('먹은 음식은 그 음식을 쓰는 세균을 기른다. 먹이가 오지 않는 세균은 끼니마다 줄어든다.', 'Each food feeds the bacteria that use it. Bacteria whose food never arrives dwindle meal after meal.')
-    if (time < MOVE[0]) return L('이 두 아이만 견주면 장내 세균이 자폐와 이어진 것처럼 보인다. 그러나 두 아이는 식단도 다르다.', 'Compare only these two and gut bacteria seem to go with autism. But the two children also differ in what they eat.')
-    if (time < 26.2) return L('이제 골고루 먹는 자폐 아이와 몇 가지만 먹는 진단 없는 아이를 더한다.', 'Now add an autistic child with a varied diet and an undiagnosed child who eats only a few foods.')
-    return L('식단이 같으면 진단이 달라도 장 속이 비슷하다. 247명을 조사한 연구에서 세균은 식단과 뚜렷이 이어졌고 진단과는 거의 이어지지 않았다. 한 시점의 자료라서 진단 전의 영향은 가리지 못한다.', 'With the same diet, the gut looks alike whatever the diagnosis. In the study of 247 children, bacteria were clearly linked to diet but barely to diagnosis. Its single time point cannot rule out effects before diagnosis.')
+    if (time < 5.4) return L('자폐 아이 가운데는 음식을 가려 먹는 경우가 많습니다. 여기서는 아이 2명이 같은 종류의 장내 세균을 지닌 상태에서 시작한다고 가정해 보겠습니다.', 'Many autistic children are selective eaters. Here both children start with the same kinds of gut bacteria.')
+    if (time < 12.2) return L('먹은 음식은 그 음식을 이용하는 세균을 늘립니다. 먹이가 들어오지 않는 세균은 끼니마다 줄어듭니다.', 'Each food feeds the bacteria that use it. Bacteria whose food never arrives dwindle meal after meal.')
+    if (time < MOVE[0]) return L('이 아이 2명만 비교하면 장내 세균이 자폐와 연관된 것처럼 보입니다. 그러나 이 2명은 식단도 다릅니다.', 'Compare only these two and gut bacteria seem to go with autism. But the two children also differ in what they eat.')
+    if (time < 26.2) return L('이제 골고루 먹는 자폐 아이와 몇 가지만 먹는 진단 없는 아이를 더해 비교해 보겠습니다.', 'Now add an autistic child with a varied diet and an undiagnosed child who eats only a few foods.')
+    return L('식단이 같으면 진단 여부가 달라도 장내 세균 구성이 비슷합니다. 247명을 조사한 연구에서 세균은 식단과 뚜렷하게 연관되었고 진단과는 거의 연관되지 않았습니다. 다만 한 시점에서 수집한 자료이므로 진단 이전의 영향은 가리지 못합니다.', 'With the same diet, the gut looks alike whatever the diagnosis. In the study of 247 children, bacteria were clearly linked to diet but barely to diagnosis. Its single time point cannot rule out effects before diagnosis.')
   }
 
   conceptAnimation({
@@ -424,7 +424,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('네 아이의 접시와 장 속. 골고루 먹는 두 아이는 자폐 진단이 있든 없든 세균이 여덟 종류다. 몇 가지만 먹는 두 아이는 진단이 있든 없든 네 종류다.', 'Plates and gut bacteria of four children. The two with a varied diet have eight kinds of bacteria, with or without an autism diagnosis. The two who eat only a few foods have four kinds, with or without a diagnosis.'),
+    alt: ({ L }) => L('아이 4명의 접시와 장내 세균을 보여 주는 모식도입니다. 골고루 먹는 아이 2명은 자폐 진단과 관계없이 세균이 8종류입니다. 몇 가지만 먹는 아이 2명은 진단과 관계없이 세균이 4종류입니다.', 'Plates and gut bacteria of four children. The two with a varied diet have eight kinds of bacteria, with or without an autism diagnosis. The two who eat only a few foods have four kinds, with or without a diagnosis.'),
   })
 })()
 </script>

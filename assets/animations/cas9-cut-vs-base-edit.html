@@ -406,7 +406,7 @@
     const beDone = phase(time, T.beRead + 2.4, T.beRead + 3.0)
 
     if (beDone > 0) {
-      const msg = L('C → T 단일 치환 (틀 유지)', 'Single C → T edit (frame kept)')
+      const msg = L('C → T 단일 치환 (해독틀 유지)', 'Single C → T edit (frame kept)')
       if (P.narrow) text(pen, c.x + 14, c.y + 39, msg, { size: 11.5, weight: 700, color: PURP, a: beDone })
       else text(pen, c.x + c.w - 14, c.y + 20, msg, { size: 12.5, weight: 700, color: PURP, align: 'right', a: beDone })
     }
@@ -433,7 +433,7 @@
       pen.moveTo(cutX, yBot + 4)
       pen.lineTo(cutX, yBot + 17)
       pen.stroke()
-      text(pen, cutX - (P.narrow ? 28 : 0), yBot + 29, L('한 가닥만 틈 (nick)', 'Single-strand nick'), { size: 11, weight: 700, color: TEAL, align: 'center', a: nicked })
+      text(pen, cutX - (P.narrow ? 28 : 0), yBot + 29, L('단일 가닥 틈 (nick)', 'Single-strand nick'), { size: 11, weight: 700, color: TEAL, align: 'center', a: nicked })
     }
 
     const editX = P.x0 + (EDIT + 0.5) * P.cw
@@ -520,13 +520,13 @@
   }
 
   function caption(time, { L }) {
-    if (time < T.casIn) return L('두 장면은 같은 18염기 코딩 서열에서 시작한다. 여섯 코돈은 Ala-Glu-Lys-Asp-Met-Arg를 만든다.', 'Both lanes start from the same 18-base coding sequence, which translates to Ala-Glu-Lys-Asp-Met-Arg.')
-    if (time < T.split) return L('위쪽에서 가이드 RNA가 PAM(AGG) 옆 표적 서열로 Cas9을 데려온다. Cas9은 PAM에서 3염기 앞의 두 가닥을 모두 자른다.', 'In the top lane, the guide RNA brings Cas9 beside the PAM (AGG), where Cas9 cuts both DNA strands three bases upstream.')
-    if (time < T.slide) return L('이중 가닥 절단이 생기면 세포가 끊어진 끝을 다시 잇는다. 이 과정에서 염기쌍 하나가 빠지거나 끼어드는 오류가 잦다.', 'Once both strands break, the cell stitches the ends back together—an error-prone repair that often loses or inserts bases.')
-    if (time < T.beIn) return L('A:T 한 쌍이 빠지며 뒤 서열이 한 칸 밀린다. 코돈이 어긋나 TGA 조기 종결 코돈이 생기고 유전자가 망가진다.', 'Losing one A:T base pair shifts every base after it, creating a premature TGA stop codon that knocks out the gene.')
-    if (time < T.deam) return L('아래쪽은 같은 가이드 RNA에 nCas9과 탈아미노효소를 달았다. nCas9은 아래 가닥 하나만 살짝 긋고 위 가닥은 끊지 않는다.', 'Below, the same guide RNA carries a Cas9 nickase fused to a deaminase. It nicks only the bottom strand and leaves the top strand unbroken.')
-    if (time < T.beRead) return L('탈아미노효소가 편집 창 안의 C 하나를 U로 바꾸고, 아래 가닥의 틈을 따라 복구되면서 C:G 쌍이 T:A로 바뀐다.', 'The deaminase converts a single C in its window to U, and nick-guided repair resolves the mismatch into a T:A base pair.')
-    return L('이중 가닥 절단도 읽는 틀 이동도 없다. 첫 코돈만 Ala에서 Val로 바뀌고 나머지 단백질 서열은 그대로 남는다.', 'No double-strand break and no frameshift: only the first codon changes from Ala to Val, leaving the rest of the protein intact.')
+    if (time < T.casIn) return L('두 장면 모두 같은 18염기 코딩 서열에서 시작한다고 가정해 보겠습니다. 6개 코돈은 Ala-Glu-Lys-Asp-Met-Arg를 만듭니다.', 'Both lanes start from the same 18-base coding sequence, which translates to Ala-Glu-Lys-Asp-Met-Arg.')
+    if (time < T.split) return L('위쪽에서 가이드 RNA가 PAM(AGG) 옆 표적 서열로 Cas9을 데려옵니다. Cas9은 PAM에서 3염기 앞의 양쪽 가닥을 모두 자릅니다.', 'In the top lane, the guide RNA brings Cas9 beside the PAM (AGG), where Cas9 cuts both DNA strands three bases upstream.')
+    if (time < T.slide) return L('이중 가닥 절단이 생기면 세포가 끊어진 끝을 다시 잇습니다. 이 과정에서 염기쌍 1개가 빠지거나 끼어드는 오류가 잦습니다.', 'Once both strands break, the cell stitches the ends back together—an error-prone repair that often loses or inserts bases.')
+    if (time < T.beIn) return L('A:T 1쌍이 빠지며 뒤 서열이 1칸 당겨집니다. 코돈이 어긋나 TGA 조기 종결 코돈이 생기고 유전자가 망가집니다.', 'Losing one A:T base pair shifts every base after it, creating a premature TGA stop codon that knocks out the gene.')
+    if (time < T.deam) return L('아래쪽에서는 같은 가이드 RNA에 nCas9과 탈아미노효소를 달았습니다. 이 nCas9은 아래 가닥 1개만 살짝 긋고 위 가닥은 끊지 않습니다.', 'Below, the same guide RNA carries a Cas9 nickase fused to a deaminase. It nicks only the bottom strand and leaves the top strand unbroken.')
+    if (time < T.beRead) return L('탈아미노효소가 편집 창 안의 C 1개를 U로 바꾸고 아래 가닥의 틈을 따라 복구되면서 C:G 쌍이 T:A로 바뀝니다.', 'The deaminase converts a single C in its window to U, and nick-guided repair resolves the mismatch into a T:A base pair.')
+    return L('이중 가닥 절단도 해독틀 이동도 일어나지 않습니다. 첫 코돈만 Ala에서 Val로 바뀌고 나머지 단백질 서열은 그대로 남습니다.', 'No double-strand break and no frameshift: only the first codon changes from Ala to Val, leaving the rest of the protein intact.')
   }
 
   window.checkScene = () => ({ REF, KO_SEQ, BE_SEQ, REF_AA, KO_AA, BE_AA })
@@ -539,7 +539,7 @@
     caption,
     alt: ({ L }) =>
       L(
-        '같은 DNA 서열(GCG GAA AAG GAT ATG AGG)에서 Cas9 녹아웃은 두 가닥을 자른 뒤 A:T 한 쌍이 빠져 조기 종결 코돈(TGA)을 만들고, 시토신 염기 편집기는 한 가닥만 그은 뒤 첫 C를 T로 바꾸어 Ala를 Val로만 치환한다.',
+        '같은 DNA 서열(GCG GAA AAG GAT ATG AGG)에서 Cas9 녹아웃은 양쪽 가닥을 자른 뒤 A:T 1쌍이 빠져 조기 종결 코돈(TGA)을 만들고 시토신 염기 편집기는 가닥 1개만 그은 뒤 첫 C를 T로 바꾸어 Ala를 Val로만 치환합니다.',
         'On the same DNA sequence (GCG GAA AAG GAT ATG AGG), Cas9 knock-out cuts both strands and loses one A:T pair to create a premature TGA stop codon, whereas a cytosine base editor nicks one strand and converts one C to T, changing only Ala to Val.'
       ),
   })

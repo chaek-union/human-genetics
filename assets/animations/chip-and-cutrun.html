@@ -572,11 +572,11 @@
     text(pen, X(p0) + (narrow ? 0 : 0), chip.y - (narrow ? 38 : 42), 'CTCF', phase(time, 0.5, 1) * (1 - phase(time, T.sonic - 1.2, T.sonic - 0.7)) + peak, { ...small, align: 'center', color: dark(CTCF) })
     text(pen, X(P.narrow ? 1300 : 1700), chip.y - (narrow ? 38 : 42), L('뉴클레오솜', 'nucleosomes'), phase(time, 0.5, 1) * (1 - phase(time, T.link - 0.4, T.link)), { ...small, align: 'center', color: dark(CORE) })
     text(pen, W - P.x0, 25, L('포름알데히드로 고정', 'fixed with formaldehyde'), span(T.link, T.sonic - 0.4), { ...small, align: 'right', color: [150, 104, 0] })
-    text(pen, W - P.x0, 25, L('모두 200~500염기로 조각낸다', narrow ? 'cut into 200–500 bp' : 'everything is sheared into 200–500 bp pieces'), span(T.sonic, T.anti + 0.3), { ...small, align: 'right' })
+    text(pen, W - P.x0, 25, L('모두 200~500염기로 절단', narrow ? 'cut into 200–500 bp' : 'everything is sheared into 200–500 bp pieces'), span(T.sonic, T.anti + 0.3), { ...small, align: 'right' })
     const s = narrow ? 11 : 14
     text(pen, X(p0) - (narrow ? 14 : 18), chip.y + r + s + (narrow ? 8 : 8), L('CTCF 항체', 'CTCF antibody'), span(T.anti + 0.9, T.bead + 0.1), { ...small, align: 'right', color: dark(ANTI), halo: true })
     text(pen, X(p0) - (narrow ? 22 : 28), chip.y + (narrow ? 52 : 62), L('자성 비드', 'magnetic bead'), span(T.bead + 0.9, T.map + 0.1), { ...small, align: 'right', color: dark(BEAD), halo: true })
-    text(pen, W - P.x0, 25, L('붙지 않은 조각을 씻어 낸다', narrow ? 'wash' : 'unbound pieces are washed away'), span(T.wash, T.map), { ...small, align: 'right' })
+    text(pen, W - P.x0, 25, L('붙지 않은 조각 세척', narrow ? 'wash' : 'unbound pieces are washed away'), span(T.wash, T.map), { ...small, align: 'right' })
     if (dimChip > 0) {
       pen.fillStyle = `rgba(233,238,238,${dimChip})`
       pen.fillRect(0, 0, W, half)
@@ -586,14 +586,14 @@
     pile(pen, run, time, TEAL, peak)
     text(pen, X(0), half + (narrow ? 25 : 24), 'CUT&RUN', 1, title)
     text(pen, X(0), run.floor + 15, L('참조 유전체', 'Reference genome'), 1, { size: 11 })
-    text(pen, W - P.x0, half + (narrow ? 25 : 24), L('핵은 그대로 둔다', 'the nucleus stays intact'), span(T.run - 0.4, T.tether + 0.4), { ...small, align: 'right' })
+    text(pen, W - P.x0, half + (narrow ? 25 : 24), L('핵은 온전하게 유지', 'the nucleus stays intact'), span(T.run - 0.4, T.tether + 0.4), { ...small, align: 'right' })
     const side = X(p0) + (narrow ? 64 : 72)
     const low = run.y + (narrow ? 97 : 105)
     text(pen, side, low + 6, L('CTCF 항체', 'CTCF antibody'), span(T.run + 1.1, T.tether + 0.4), { ...small, color: dark(ANTI) })
     text(pen, side, low + 6, 'pA-MNase', span(T.tether + 0.5, T.ca + 0.1), { ...small, color: NUC })
-    text(pen, side, low + 6, L('Ca²⁺가 MNase를 켠다', narrow ? 'Ca²⁺ turns it on' : 'Ca²⁺ switches MNase on'), span(T.ca + 0.1, T.cut[0] + 0.1), { ...small, color: dark([58, 142, 128]) })
-    text(pen, side, low + 6, L('양옆을 자른다', narrow ? 'both sides are cut' : 'cuts on both sides'), span(T.cut[0] + 0.1, T.out + 0.2), small)
-    text(pen, X(p0) + (narrow ? 22 : 30), run.y + (narrow ? 74 : 84), L('짧은 조각만 나온다', narrow ? 'short fragment leaves' : 'only the short fragment leaves'), span(T.out + 1.2, T.map2 + 0.5), small)
+    text(pen, side, low + 6, L('Ca²⁺로 MNase 활성', narrow ? 'Ca²⁺ turns it on' : 'Ca²⁺ switches MNase on'), span(T.ca + 0.1, T.cut[0] + 0.1), { ...small, color: dark([58, 142, 128]) })
+    text(pen, side, low + 6, L('양옆 절단', narrow ? 'both sides are cut' : 'cuts on both sides'), span(T.cut[0] + 0.1, T.out + 0.2), small)
+    text(pen, X(p0) + (narrow ? 22 : 30), run.y + (narrow ? 74 : 84), L('짧은 조각만 방출', narrow ? 'short fragment leaves' : 'only the short fragment leaves'), span(T.out + 1.2, T.map2 + 0.5), small)
     if (dimRun > 0) {
       pen.fillStyle = `rgba(233,238,238,${dimRun})`
       pen.fillRect(0, half + 1, W, H - half)
@@ -604,9 +604,9 @@
     for (const set of [chip, run]) text(pen, W - P.x0, set.y + (narrow ? 50 : 56), L(`많은 세포의 조각 ${COUNT}개`, `${COUNT} fragments from many cells`), many * (1 - (narrow ? peak : 0)), { ...small, align: 'right' })
     const tall = Math.max(...chip.curve.filter(([p]) => Math.abs(p - p0) < 50).map((c) => c[1])) * pitch
     text(pen, X(p0) + (narrow ? 58 : 100), chip.floor - Math.max(40, tall * 0.9), L('넓은 봉우리', 'Broad peak'), peak, title)
-    text(pen, X(p0) + (narrow ? 58 : 100), chip.floor - Math.max(40, tall * 0.9) + 16, L('바탕이 남는다', 'with background'), peak, { ...small, weight: 400 })
+    text(pen, X(p0) + (narrow ? 58 : 100), chip.floor - Math.max(40, tall * 0.9) + 16, L('바탕 신호 남음', 'with background'), peak, { ...small, weight: 400 })
     text(pen, X(p0) + (narrow ? 26 : 34), run.floor - 62, L('좁은 봉우리', 'Narrow peak'), peak, title)
-    text(pen, X(p0) + (narrow ? 26 : 34), run.floor - 46, L('바탕이 적다', 'little background'), peak, { ...small, weight: 400 })
+    text(pen, X(p0) + (narrow ? 26 : 34), run.floor - 46, L('바탕 신호 적음', 'little background'), peak, { ...small, weight: 400 })
   }
 
   conceptAnimation({
@@ -615,18 +615,18 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < T.link - 0.2) return L('같은 염색질의 같은 자리에 CTCF가 붙어 있다. 두 방법으로 이 자리를 찾는다.', 'CTCF sits at the same site on the same chromatin. Two methods look for this site.')
-      if (time < T.anti - 0.2) return L('ChIP-seq는 단백질을 DNA에 고정하고 세포를 깨뜨린 뒤, 염색질을 모두 조각낸다.', 'ChIP-seq fixes proteins to the DNA, breaks the cells open and shears all of the chromatin.')
-      if (time < T.map - 0.1) return L('항체와 비드가 CTCF가 붙은 조각을 붙잡는다. 나머지는 씻겨 나가지만 비드에 그냥 달라붙은 조각도 조금 남는다.', 'An antibody and a bead hold the piece that carries CTCF. The rest is washed away, but some other pieces cling to the bead.')
-      if (time < T.run - 0.3) return L('남은 조각을 모두 읽는다. 조각이 결합 자리보다 훨씬 길고, 다른 자리의 조각도 섞인다.', 'All the pieces that remain are sequenced. They are much longer than the binding site, and some come from elsewhere.')
-      if (time < T.ca - 0.1) return L('CUT&RUN은 염색질을 조각내지 않는다. 항체가 핵 안의 CTCF에 붙고, DNA를 자르는 효소 MNase가 그 항체에 붙는다.', 'CUT&RUN does not shear the chromatin. The antibody binds CTCF inside the nucleus, and the DNA-cutting enzyme MNase binds the antibody.')
-      if (time < T.reset) return L('칼슘을 넣으면 MNase가 CTCF의 양옆을 자른다. 짧은 조각만 핵 밖으로 나오고 나머지 염색질은 안에 남는다.', 'Calcium switches MNase on, and it cuts on both sides of CTCF. Only the short fragment leaves the nucleus, and the rest stays inside.')
-      if (time < T.peak) return L('두 방법에서 같은 수의 조각을 모아 참조 유전체의 제자리에 놓는다.', 'The same number of fragments from each method is placed on the reference genome.')
-      return L('ChIP-seq는 모두 자른 뒤 골라내므로 봉우리가 넓고 바탕이 남는다. CUT&RUN은 표적 옆만 자르므로 봉우리가 좁고 바탕이 적다. 모의 데이터.', 'ChIP-seq cuts everything and then selects, so its peak is broad and background remains. CUT&RUN cuts only beside the target, so its peak is narrow with little background. Simulated data.')
+      if (time < T.link - 0.2) return L('같은 염색질의 같은 자리에 CTCF가 붙어 있다고 가정해 보겠습니다. 2가지 방법으로 이 자리를 찾습니다.', 'CTCF sits at the same site on the same chromatin. Two methods look for this site.')
+      if (time < T.anti - 0.2) return L('ChIP-seq는 단백질을 DNA에 고정하고 세포를 깨뜨린 뒤 염색질을 모두 조각냅니다.', 'ChIP-seq fixes proteins to the DNA, breaks the cells open and shears all of the chromatin.')
+      if (time < T.map - 0.1) return L('항체와 비드가 CTCF가 붙은 조각을 붙잡습니다. 나머지는 씻겨 나가지만 비드에 그냥 달라붙은 조각도 조금 남습니다.', 'An antibody and a bead hold the piece that carries CTCF. The rest is washed away, but some other pieces cling to the bead.')
+      if (time < T.run - 0.3) return L('남은 조각을 모두 읽습니다. 조각이 결합 자리보다 훨씬 길고 다른 자리의 조각도 섞입니다.', 'All the pieces that remain are sequenced. They are much longer than the binding site, and some come from elsewhere.')
+      if (time < T.ca - 0.1) return L('CUT&RUN은 염색질을 조각내지 않습니다. 항체가 핵 안의 CTCF에 붙고 DNA를 자르는 효소 MNase가 그 항체에 붙습니다.', 'CUT&RUN does not shear the chromatin. The antibody binds CTCF inside the nucleus, and the DNA-cutting enzyme MNase binds the antibody.')
+      if (time < T.reset) return L('칼슘을 넣으면 MNase가 CTCF의 양옆을 자릅니다. 짧은 조각만 핵 밖으로 나오고 나머지 염색질은 안에 남습니다.', 'Calcium switches MNase on, and it cuts on both sides of CTCF. Only the short fragment leaves the nucleus, and the rest stays inside.')
+      if (time < T.peak) return L('2가지 방법에서 같은 수의 조각을 모아 참조 유전체의 제자리에 놓습니다.', 'The same number of fragments from each method is placed on the reference genome.')
+      return L('ChIP-seq는 모두 자른 뒤 골라내므로 봉우리가 넓고 바탕이 남습니다. CUT&RUN은 표적 옆만 자르므로 봉우리가 좁고 바탕이 적습니다. 모의 데이터입니다.', 'ChIP-seq cuts everything and then selects, so its peak is broad and background remains. CUT&RUN cuts only beside the target, so its peak is narrow with little background. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '위쪽 ChIP-seq에서는 염색질을 모두 조각낸 뒤 항체와 비드로 CTCF가 붙은 조각을 건져, 넓은 봉우리와 바탕이 생긴다. 아래쪽 CUT&RUN에서는 핵 안에서 MNase가 CTCF 양옆만 잘라 짧은 조각이 나오고, 같은 자리에 좁은 봉우리가 생긴다.',
+        '위쪽 ChIP-seq에서는 염색질을 모두 조각낸 뒤 항체와 비드로 CTCF가 붙은 조각을 건져 넓은 봉우리와 바탕이 생깁니다. 아래쪽 CUT&RUN에서는 핵 안에서 MNase가 CTCF 양옆만 잘라 짧은 조각이 나오고 같은 자리에 좁은 봉우리가 생깁니다.',
         'In ChIP-seq, above, all chromatin is sheared and an antibody on a bead recovers the pieces with CTCF, which gives a broad peak over background. In CUT&RUN, below, MNase cuts only on both sides of CTCF inside the intact nucleus, and the short fragments give a narrow peak at the same site.'
       ),
   })

@@ -45,9 +45,9 @@
   const HIT = 6 // 바뀌는 코돈(0부터)
   const ROWS = [
     { name: ['기준 서열', 'Reference'] },
-    { name: ['동의', 'Synonymous'], i: 20, b: 'A', copy: 2.4, end: ['단백질이 같다', 'same protein'] },
-    { name: ['미스센스', 'Missense'], i: 19, b: 'T', copy: 3.9, end: ['아미노산 하나가 다르다', 'one amino acid differs'] },
-    { name: ['넌센스', 'Nonsense'], i: 18, b: 'T', copy: 5.4, end: ['사슬이 짧게 끝난다', 'chain cut short'] },
+    { name: ['Synonymous', 'Synonymous'], i: 20, b: 'A', copy: 2.4, end: ['단백질 동일', 'same protein'] },
+    { name: ['Missense', 'Missense'], i: 19, b: 'T', copy: 3.9, end: ['아미노산 1개 변화', 'one amino acid differs'] },
+    { name: ['Nonsense', 'Nonsense'], i: 18, b: 'T', copy: 5.4, end: ['사슬 조기 종결', 'chain cut short'] },
   ]
   // 시각(초)
   const RNA = [7.4, 8.4] // T가 U로 바뀌는 때
@@ -327,14 +327,14 @@
   }
 
   function caption(time, { L }) {
-    if (time < ROWS[1].copy) return L('β-글로빈을 만드는 HBB 유전자의 일부다. 염기 세 개가 코돈 하나이고, 코돈 하나가 아미노산 하나를 정한다.', 'Part of HBB, the gene for β-globin. Every three bases form a codon, and each codon specifies one amino acid.')
-    if (time < RNA[0]) return L('copy 셋을 만들고 같은 GAG 코돈에서 염기를 하나씩만 바꾼다. 바꾸는 자리는 셋째, 둘째, 첫째 염기다.', 'Make three copies and change one base in the same GAG codon: the third base, the second base, then the first.')
-    if (time < ARRIVE[0]) return L('전사된 mRNA에서는 T 대신 U를 쓴다. 리보솜이 코돈을 차례로 읽고, tRNA가 코돈에 맞는 아미노산을 날라 온다.', 'In the transcribed mRNA, U replaces T. Ribosomes read codon by codon, and tRNAs bring the matching amino acids.')
-    if (time < ARRIVE[1]) return L('기준 서열의 GAG에는 글루탐산(Glu)이 붙는다.', 'In the reference, GAG brings in glutamate (Glu).')
-    if (time < ARRIVE[2]) return L('GAA도 글루탐산을 뜻한다. 염기는 바뀌었지만 단백질은 같다. 동의 변이다.', 'GAA also means glutamate. The base changed but the protein did not. This is a synonymous variant.')
-    if (time < ARRIVE[3]) return L('GUG는 발린(Val)을 뜻한다. 아미노산 하나가 바뀌는 미스센스 변이이고, 겸상적혈구병을 일으키는 바로 그 변화다.', 'GUG means valine (Val). One amino acid is replaced, so this is a missense variant. It is the change that causes sickle cell disease.')
-    if (time < AFTER) return L('UAG는 정지 코돈이다. tRNA 대신 방출 인자(RF)가 들어와 사슬이 도중에 풀려난다. 넌센스 변이다.', 'UAG is a stop codon. A release factor (RF) enters instead of a tRNA and frees the unfinished chain. This is a nonsense variant.')
-    return L('한 코돈에서 염기 하나씩만 바뀌었는데 결과는 셋으로 갈린다. 바뀐 코돈이 무엇을 뜻하는지가 결과를 정한다.', 'Each copy differs by one base in the same codon, yet the results differ. What the new codon means decides the outcome.')
+    if (time < ROWS[1].copy) return L('β-글로빈을 만드는 HBB 유전자의 일부입니다. 염기 3개가 코돈 1개를 이루고 코돈 1개가 아미노산 1개를 지정합니다.', 'Part of HBB, the gene for β-globin. Every three bases form a codon, and each codon specifies one amino acid.')
+    if (time < RNA[0]) return L('이 서열의 copy 3개를 만들고 같은 GAG 코돈에서 염기를 1개씩만 바꾼다고 가정해 보겠습니다. 바꾸는 자리는 각각 셋째, 둘째, 첫째 염기입니다.', 'Make three copies and change one base in the same GAG codon: the third base, the second base, then the first.')
+    if (time < ARRIVE[0]) return L('전사된 mRNA에서는 T 대신 U가 쓰입니다. 리보솜이 코돈을 차례로 읽고 tRNA가 코돈에 맞는 아미노산을 가져옵니다.', 'In the transcribed mRNA, U replaces T. Ribosomes read codon by codon, and tRNAs bring the matching amino acids.')
+    if (time < ARRIVE[1]) return L('기준 서열의 GAG에는 글루탐산(Glu)이 붙습니다.', 'In the reference, GAG brings in glutamate (Glu).')
+    if (time < ARRIVE[2]) return L('GAA도 글루탐산을 지정합니다. 염기는 바뀌었지만 단백질은 그대로인 synonymous variant입니다.', 'GAA also means glutamate. The base changed but the protein did not. This is a synonymous variant.')
+    if (time < ARRIVE[3]) return L('GUG는 발린(Val)을 지정합니다. 아미노산 1개가 바뀌는 missense variant이고 겸상적혈구병을 일으키는 바로 그 변화입니다.', 'GUG means valine (Val). One amino acid is replaced, so this is a missense variant. It is the change that causes sickle cell disease.')
+    if (time < AFTER) return L('UAG는 정지 코돈입니다. 여기에는 tRNA 대신 방출 인자(RF)가 들어와 단백질 사슬이 중간에 풀려나는 nonsense variant입니다.', 'UAG is a stop codon. A release factor (RF) enters instead of a tRNA and frees the unfinished chain. This is a nonsense variant.')
+    return L('같은 코돈에서 염기 1개씩만 바뀌었는데 결과는 3가지로 갈립니다. 바뀐 코돈이 무엇을 지정하는지가 결과를 결정합니다.', 'Each copy differs by one base in the same codon, yet the results differ. What the new codon means decides the outcome.')
   }
 
   conceptAnimation({
@@ -343,7 +343,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('HBB의 같은 GAG 코돈에서 염기 하나씩 다른 mRNA를 리보솜이 읽는다. GAA는 같은 Glu, GUG는 Val, UAG는 정지 코돈이 되어 사슬이 짧게 끝난다.', 'Ribosomes read copies of HBB that differ by one base in the same GAG codon. GAA still gives Glu, GUG gives Val, and UAG is a stop codon that ends the chain early.'),
+    alt: ({ L }) => L('HBB의 같은 GAG 코돈에서 염기 1개씩 다른 mRNA를 리보솜이 읽는 과정입니다. GAA는 같은 Glu, GUG는 Val을 지정하고 UAG는 정지 코돈이 되어 사슬이 짧게 끝납니다.', 'Ribosomes read copies of HBB that differ by one base in the same GAG codon. GAA still gives Glu, GUG gives Val, and UAG is a stop codon that ends the chain early.'),
   })
 })()
 </script>

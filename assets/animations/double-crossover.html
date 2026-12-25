@@ -133,7 +133,7 @@
     }
     const cx = gx(RIGHT) - 6
     for (const [p, q] of [[t1, t2], [t3, t4]]) knob(pen, cx, (p + q) / 2, (q - p) / 2 + P.tube / 2 + 1, a)
-    text(pen, plan.cut2 ? L('교차 두 번', 'Two crossovers') : L('교차 한 번', 'One crossover'), gx(LEFT) + 2, P.title, { size: 14, weight: 600, a })
+    text(pen, plan.cut2 ? L('교차 2번', 'Two crossovers') : L('교차 1번', 'One crossover'), gx(LEFT) + 2, P.title, { size: 14, weight: 600, a })
   }
 
   const ROWS = [
@@ -161,7 +161,7 @@
       for (const part of row.parts) piece(pen, P.x0, y, part, 1, showP)
       knob(pen, gx(RIGHT) - 6, y, P.tube / 2 + 1, 1)
       const first = k ? L('교차 2번', '2 crossovers') : L('교차 1번', '1 crossover')
-      const second = k ? L('0번으로 센다', 'counted as 0') : L('1번으로 센다', 'counted as 1')
+      const second = k ? L('0번으로 집계', 'counted as 0') : L('1번으로 집계', 'counted as 1')
       if (P.narrow) text(pen, `${first}, ${second}`, gx(LEFT) + 2, y + P.tube / 2 + 17, { size: 12.5, weight: 600, color: k ? [176, 74, 54] : TEAL, a: lit })
       else {
         text(pen, first, P.side, y - 9, { size: 13.5, weight: 700, a: lit })
@@ -249,12 +249,12 @@
   }
 
   function caption(time, { L }) {
-    if (time < 7.2) return L('유전자 B와 M만 본다. 그 사이에서 교차가 한 번 일어나면 B가 다른 염색체로 넘어가 M과 갈라진다. 이 파리는 재조합으로 센다.', 'Watch only the genes B and M. One crossover between them moves B to the other chromosome, away from its M. This fly counts as a recombinant.')
-    if (time < 11) return L('이번에는 같은 염색분체 두 개에서 교차가 두 번 일어난다. 첫 교차가 B를 다른 염색체로 옮긴다.', 'This time the same two chromatids cross over twice. The first crossover moves B to the other chromosome.')
-    if (time < SHOW_P) return L('두 번째 교차가 B를 되돌려 놓는다. B와 M은 다시 같은 색이므로, 교차가 두 번 일어났는데도 하나도 없던 것처럼 보인다.', 'The second crossover brings B back. B and M match again, so two crossovers look like none.')
-    if (time < RULE) return L('사이에 있는 P까지 보면 드러난다. 두 교차 사이의 조각만 바뀌었으므로 P는 B와도 M과도 색이 다르다.', 'A gene in the middle gives it away. Only the piece between the two crossovers was swapped, so P differs from both B and M.')
-    if (time < COUNTED) return L('짧은 구간에서는 교차가 두 번 일어날 일이 적다. Sturtevant의 지도는 짧은 거리를 더해 B와 M을 57.6만큼 떼어 놓았다.', 'A short stretch leaves little room for two crossovers. Sturtevant’s map adds short distances, which puts B and M 57.6 apart.')
-    return L('B와 M만 세면 36.7이다. 서로 되돌린 교차가 세어지지 않아서, 멀리 떨어진 두 유전자는 실제보다 가까워 보인다.', 'Counting B and M alone gives only 36.7. Crossovers that undo each other are never counted, so genes that are far apart look closer than they are.')
+    if (time < 7.2) return L('유전자 B와 M만 살펴보겠습니다. 그 사이에서 교차가 1번 일어나면 B가 다른 염색체로 넘어가 M과 갈라집니다. 이런 파리는 재조합으로 셉니다.', 'Watch only the genes B and M. One crossover between them moves B to the other chromosome, away from its M. This fly counts as a recombinant.')
+    if (time < 11) return L('이번에는 같은 염색분체 2개에서 교차가 2번 일어난다고 가정해 보겠습니다. 첫 번째 교차가 B를 다른 염색체로 옮깁니다.', 'This time the same two chromatids cross over twice. The first crossover moves B to the other chromosome.')
+    if (time < SHOW_P) return L('두 번째 교차가 B를 원래 염색체로 되돌려 놓습니다. B와 M은 다시 같은 색이 되므로 교차가 2번 일어났는데도 전혀 없던 것처럼 보입니다.', 'The second crossover brings B back. B and M match again, so two crossovers look like none.')
+    if (time < RULE) return L('사이에 있는 P까지 함께 보면 교차가 드러납니다. 두 교차 사이의 조각만 바뀌었으므로 P는 B와도 M과도 색이 다릅니다.', 'A gene in the middle gives it away. Only the piece between the two crossovers was swapped, so P differs from both B and M.')
+    if (time < COUNTED) return L('짧은 구간에서는 교차가 2번 일어날 가능성이 적습니다. Sturtevant의 지도는 짧은 거리를 더해 B와 M 사이를 57.6으로 정했습니다.', 'A short stretch leaves little room for two crossovers. Sturtevant’s map adds short distances, which puts B and M 57.6 apart.')
+    return L('B와 M만 직접 세면 36.7이 나옵니다. 서로 되돌린 교차가 빠져 멀리 떨어진 두 유전자는 실제보다 가까워 보입니다.', 'Counting B and M alone gives only 36.7. Crossovers that undo each other are never counted, so genes that are far apart look closer than they are.')
   }
 
   conceptAnimation({
@@ -263,7 +263,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('교차가 한 번이면 B와 M이 갈라지지만 두 번이면 사이의 P만 바뀌고 B와 M은 그대로로 보인다. 그래서 지도에서 57.6 떨어진 B와 M이 바로 세면 36.7로 나온다.', 'One crossover separates B from M, but two crossovers swap only P in the middle and leave B and M looking unchanged. B and M are 57.6 apart on the map, but counting them directly gives 36.7.'),
+    alt: ({ L }) => L('교차가 1번 일어나면 B와 M이 갈라지지만 2번 일어나면 사이의 P만 바뀌고 B와 M은 그대로인 것처럼 보입니다. 그래서 지도에서 57.6 떨어진 B와 M을 직접 세면 36.7로 나옵니다.', 'One crossover separates B from M, but two crossovers swap only P in the middle and leave B and M looking unchanged. B and M are 57.6 apart on the map, but counting them directly gives 36.7.'),
   })
 })()
 </script>

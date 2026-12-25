@@ -249,7 +249,7 @@
     const y2 = P.narrow ? y + 19 : y
     house(pen, x + 7, y2 + 6, 0.27, true, a)
     text(pen, L('둘 다 늘리는 가족 배경', 'family background that raises both'), x + 19, y2, { size, a })
-    text(pen, L('모의 자료', 'Simulated data'), P.W - (P.narrow ? 12 : 20), y2, { size: 11, a: 0.8 * a, align: 'right' })
+    text(pen, L('모의 데이터', 'Simulated data'), P.W - (P.narrow ? 12 : 20), y2, { size: 11, a: 0.8 * a, align: 'right' })
   }
 
   function paint(pen, time, view) {
@@ -317,7 +317,7 @@
       const y = P.narrow ? 74 : 44
       const o = { size: 15, weight: 600, align: 'center' }
       text(pen, L('첫 번째 임신: 약을 쓰지 않음', 'First pregnancy: no acetaminophen'), P.W / 2, y, { ...o, a: near * phase(time, 0.8, 1.2) * (1 - phase(time, 2.7, 3)) })
-      text(pen, L('두 번째 임신: 아세트아미노펜을 씀', 'Second pregnancy: acetaminophen'), P.W / 2, y, { ...o, a: near * phase(time, 3, 3.4) })
+      text(pen, L('두 번째 임신: 아세트아미노펜 사용', 'Second pregnancy: acetaminophen'), P.W / 2, y, { ...o, a: near * phase(time, 3, 3.4) })
     }
 
     legend(pen, L, P.narrow ? 16 : 24, phase(time, ZOOM[1] - 0.6, ZOOM[1]), dxOn)
@@ -368,13 +368,13 @@
   }
 
   function caption(time, { L }) {
-    if (time < ZOOM[0]) return L('한 어머니가 첫째 때는 아세트아미노펜을 쓰지 않았고 둘째 때는 썼다. 캡슐은 그 임신에서 약을 썼다는 표시다.', 'One mother used no acetaminophen in her first pregnancy but did in her second. The capsule marks the child from that pregnancy.')
-    if (time < OUT[0]) return L('청록 집은 유전자, 부모의 건강, 생활 환경 때문에 약도 더 자주 쓰고 자폐 진단도 더 많은 가족이다. 이 모의 자료에서 약 자체의 효과는 0이다.', 'In teal homes, shared genes, health and surroundings make both acetaminophen use and autism more common. The drug itself has no effect in this simulation.')
-    if (time < 17.4) return L('집을 무시하고 아이들을 약에 따라 두 무리로 모은다. 약을 쓴 쪽의 진단 비율이 더 높아 약이 원인처럼 보인다.', 'Ignore the homes and sort all children by drug use. Autism is more common in the group that was exposed, so the drug looks like a cause.')
-    if (time < HOME[0]) return L('그러나 약을 쓴 무리에는 청록 집의 아이가 훨씬 많다. 진단의 차이는 약이 아니라 가족의 배경을 따라온 것이다.', 'But the exposed group also holds far more children from teal homes. The difference came with their families, not with the drug.')
-    if (time < SCAN[0] - 0.4) return L('아이들을 집으로 돌려보내고, 한 임신에서만 약을 쓴 가족을 남긴다. 두 형제는 가족의 배경을 함께 지닌다.', 'Send the children home and keep the families in which only one pregnancy was exposed. The two siblings share the same family background.')
-    if (time < SCAN[1] + 0.2) return L('집마다 약에 노출되지 않은 아이와 노출된 아이를 견준다.', 'In each home, compare the child who was not exposed with the one who was.')
-    return L('형제끼리 견주면 차이가 없다. 스웨덴 아이 248만 명에서도 자폐의 위험비는 집단 비교에서 1.05, 형제 비교에서 0.98이었다.', 'Between siblings the difference is gone. Among 2.48 million Swedish children, the hazard ratio for autism was 1.05 across the population and 0.98 between siblings.')
+    if (time < ZOOM[0]) return L('한 어머니가 첫째 임신 때는 아세트아미노펜을 복용하지 않았고 둘째 임신 때는 복용했다고 가정해 보겠습니다. 캡슐은 해당 임신에서 약을 복용했다는 표시입니다.', 'One mother used no acetaminophen in her first pregnancy but did in her second. The capsule marks the child from that pregnancy.')
+    if (time < OUT[0]) return L('청록색 집은 유전자, 부모의 건강, 생활 환경 때문에 약도 더 자주 복용하고 자폐 진단도 더 많은 가족입니다. 이 모의 데이터에서 약 자체의 효과는 0으로 설정했습니다.', 'In teal homes, shared genes, health and surroundings make both acetaminophen use and autism more common. The drug itself has no effect in this simulation.')
+    if (time < 17.4) return L('가족 배경을 무시하고 아이들을 약 복용 여부에 따라 2개 그룹으로 모아 보겠습니다. 약을 복용한 쪽의 진단 비율이 더 높아 약이 원인처럼 보입니다.', 'Ignore the homes and sort all children by drug use. Autism is more common in the group that was exposed, so the drug looks like a cause.')
+    if (time < HOME[0]) return L('그러나 약을 복용한 그룹에는 청록색 집의 아이가 훨씬 많습니다. 진단의 차이는 약 때문이 아니라 가족 배경을 따라온 결과입니다.', 'But the exposed group also holds far more children from teal homes. The difference came with their families, not with the drug.')
+    if (time < SCAN[0] - 0.4) return L('아이들을 각자 집으로 돌려보내고 한 임신에서만 약을 복용한 가족만 남깁니다. 같은 집의 형제 2명은 가족 배경을 함께 지닙니다.', 'Send the children home and keep the families in which only one pregnancy was exposed. The two siblings share the same family background.')
+    if (time < SCAN[1] + 0.2) return L('집마다 약에 노출되지 않은 아이와 노출된 아이를 비교합니다.', 'In each home, compare the child who was not exposed with the one who was.')
+    return L('형제끼리 비교하면 차이가 없습니다. 스웨덴 아이 248만 명을 분석한 연구에서도 자폐의 hazard ratio (HR)는 집단 비교에서 1.05, 형제 비교에서 0.98이었습니다.', 'Between siblings the difference is gone. Among 2.48 million Swedish children, the hazard ratio for autism was 1.05 across the population and 0.98 between siblings.')
   }
 
   conceptAnimation({
@@ -383,7 +383,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('모의 자료의 48가족. 모든 아이를 견주면 임신 중 약을 쓴 쪽의 자폐 진단이 25%, 쓰지 않은 쪽이 16%다. 한 임신에서만 약을 쓴 16가족의 형제를 견주면 두 쪽이 모두 25%다.', 'Simulated data for 48 families. Across all children, autism is diagnosed in 25% of those exposed to acetaminophen and 16% of those not exposed. Between siblings in the 16 families with one exposed pregnancy, it is 25% in both.'),
+    alt: ({ L }) => L('48가족의 모의 데이터입니다. 모든 아이를 비교하면 임신 중 약을 복용한 쪽의 자폐 진단 비율은 25%, 복용하지 않은 쪽은 16%입니다. 한 임신에서만 약을 복용한 16가족의 형제를 비교하면 양쪽 모두 25%로 같습니다.', 'Simulated data for 48 families. Across all children, autism is diagnosed in 25% of those exposed to acetaminophen and 16% of those not exposed. Between siblings in the 16 families with one exposed pregnancy, it is 25% in both.'),
   })
 })()
 </script>

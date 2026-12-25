@@ -354,12 +354,12 @@
     const intro = 1 - phase(time, START[0] + 1.2, START[0] + 2)
     const [tx, ty] = on(LAP * pitch * 0.5)
     if (!narrow) {
-      text(pen, 26, 28, L('원으로 이은 DNA 분자 하나', 'One DNA molecule, closed into a circle'), 1, { size: 13, weight: 700 })
-      text(pen, cx + r + 16, ty + 62, L('두 가닥을 고리로 이었다', 'Two strands joined'), intro, { size: 12 })
+      text(pen, 26, 28, L('원으로 이은 DNA 분자 1개', 'One DNA molecule, closed into a circle'), 1, { size: 13, weight: 700 })
+      text(pen, cx + r + 16, ty + 62, L('두 가닥을 고리로 연결', 'Two strands joined'), intro, { size: 12 })
       text(pen, cx + r + 16, ty + 78, L('(회색이 고리)', 'by loops (grey)'), intro, { size: 12 })
     } else {
       text(pen, 192, 32, L('원으로 이은', 'One DNA molecule,'), 1, { size: 12.5, weight: 700 })
-      text(pen, 192, 48, L('DNA 분자 하나', 'closed into a circle'), 1, { size: 12.5, weight: 700 })
+      text(pen, 192, 48, L('DNA 분자 1개', 'closed into a circle'), 1, { size: 12.5, weight: 700 })
       text(pen, 192, 74, L('회색: 두 가닥을', 'Grey: loops that'), 1, { size: 11.5 })
       text(pen, 192, 89, L('이은 고리', 'join the two strands'), 1, { size: 11.5 })
       text(pen, 192, 111, L('보라색: 중합효소', 'Purple: polymerase'), 1, { size: 11.5 })
@@ -446,15 +446,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < START[0]) return L('DNA 두 가닥의 양 끝을 고리로 이으면 끝이 없는 원이 된다. 이 분자 하나를 우물 바닥의 중합효소가 붙잡고 있다.', 'Joining the ends of the two DNA strands with loops makes a circle with no end. A single polymerase, fixed to the bottom of a well, holds this one molecule.')
-      if (time < START[1] - 0.4) return L('염기가 붙을 때마다 그 염기의 색으로 빛이 난다. 분자가 하나뿐이라 빛을 놓치거나(점선) 잘못 읽기도(굵은 테두리) 한다.', 'Each added base gives a flash in its own color. With only one molecule to watch, some flashes are missed (dashed) or misread (dark outline).')
-      if (time < START[2]) return L('고리를 돌면 반대 가닥을 거꾸로 읽는다. 표에는 짝이 되는 염기로 바꾸어 적는다.', 'Around the loop, the polymerase reads the other strand in the opposite direction. The table shows those bases as their partners.')
-      if (time < DONE + 0.5) return L('원에는 끝이 없으므로 같은 분자를 계속 다시 읽는다. 오류는 지날 때마다 다른 자리에 생긴다.', 'Because the circle has no end, the same molecule is read again and again. The mistakes fall in different places each time.')
-      return L('어느 한 번도 완벽하지 않지만, 자리마다 다수결로 정하면 모든 염기가 맞는다. 길면서도 정확한 HiFi 리드는 이렇게 나온다. 모의 데이터.', 'No single pass is perfect, but a vote at each position gets every base right. This is how a HiFi read is both long and accurate. Simulated data.')
+      if (time < START[0]) return L('DNA 두 가닥의 양 끝을 고리로 이으면 끝이 없는 원이 됩니다. 이 분자 1개를 우물 바닥의 중합효소가 붙잡고 있습니다.', 'Joining the ends of the two DNA strands with loops makes a circle with no end. A single polymerase, fixed to the bottom of a well, holds this one molecule.')
+      if (time < START[1] - 0.4) return L('염기가 붙을 때마다 그 염기의 색으로 빛이 납니다. 분자가 1개뿐이라 빛을 놓치거나(점선) 잘못 읽기도(굵은 테두리) 합니다.', 'Each added base gives a flash in its own color. With only one molecule to watch, some flashes are missed (dashed) or misread (dark outline).')
+      if (time < START[2]) return L('고리를 돌면 반대 가닥을 거꾸로 읽습니다. 표에는 짝이 되는 염기로 바꾸어 적습니다.', 'Around the loop, the polymerase reads the other strand in the opposite direction. The table shows those bases as their partners.')
+      if (time < DONE + 0.5) return L('원에는 끝이 없으므로 같은 분자를 계속 다시 읽습니다. 오류는 지날 때마다 다른 자리에 생깁니다.', 'Because the circle has no end, the same molecule is read again and again. The mistakes fall in different places each time.')
+      return L('어느 1번의 통과도 완벽하지 않지만 자리마다 다수결로 정하면 모든 염기가 맞습니다. 길면서도 정확한 HiFi 리드는 이렇게 나옵니다. 모의 데이터입니다.', 'No single pass is perfect, but a vote at each position gets every base right. This is how a HiFi read is both long and accurate. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        '우물 바닥의 중합효소가 원형 DNA 분자를 돌며 염기를 붙이고 그때마다 빛이 난다. 열 번 지나며 읽은 서열에는 저마다 다른 자리에 오류가 있지만, 자리마다 다수결로 정한 HiFi 리드에는 오류가 없다.',
+        '우물 바닥의 중합효소가 원형 DNA 분자를 돌며 염기를 붙이고 그때마다 빛이 납니다. 10번 지나며 읽은 서열에는 각각 다른 자리에 오류가 있지만 자리마다 다수결로 정한 HiFi 리드에는 오류가 없습니다.',
         'A polymerase at the bottom of a well travels around a circular DNA molecule, giving a flash for each added base. Each of the ten passes has mistakes in different places, but the HiFi read decided by a vote at each position has none.'
       ),
   })

@@ -240,7 +240,7 @@
       pen,
       c.x + 14,
       c.y + 22,
-      L('세포질: 무순서 전사체 주머니', 'Cytoplasm: bag of transcripts'),
+      L('세포질: 무순서 bag-of-transcripts', 'Cytoplasm: bag of transcripts'),
       { size: P.narrow ? 12.5 : 13.5, weight: 700 }
     )
 
@@ -312,7 +312,7 @@
         )
       })
       if (!P.narrow) {
-        text(pen, cx, cy + r + 18, L('염색체 순서 없이 섞여 있다', 'Unordered in cytoplasm'), {
+        text(pen, cx, cy + r + 18, L('염색체 순서 없이 섞여 있음', 'Unordered in cytoplasm'), {
           size: 11.5,
           weight: 600,
           color: SLATE,
@@ -327,7 +327,7 @@
     const ly0 = P.listY
     const listTitleA = phase(time, STEPS[0].pickAt, STEPS[0].pickAt + 0.6)
     if (listTitleA > 0.02) {
-      text(pen, lx, ly0 - 10, L('생성된 세포 전사체', 'Generated transcript bag'), {
+      text(pen, lx, ly0 - 10, L('생성된 세포 전사산물', 'Generated transcript bag'), {
         size: 11.5,
         weight: 700,
         color: SLATE,
@@ -466,7 +466,7 @@
       pen,
       c.x + 14,
       zTitleY,
-      L('2. 전사체 수 P(k | λ): 영-절단 푸아송', '2. Transcript count P(k | λ): Zero-truncated Poisson'),
+      L('2. 전사산물 수 P(k | λ): 영-절단 푸아송', '2. Transcript count P(k | λ): Zero-truncated Poisson'),
       { size: 11.3, weight: 700, color: TEAL }
     )
 
@@ -581,36 +581,36 @@
   function caption(time, { L }) {
     if (time < T.clearBag) {
       return L(
-        '세포질 속 mRNA는 염색체 순서대로 줄 서 있지 않고 무순서 전사체 주머니처럼 떠다닌다.',
+        '세포질 속 mRNA는 염색체 순서대로 줄 서 있지 않고 무순서 bag-of-transcripts처럼 떠다닙니다.',
         'Inside the cytoplasm, mRNA molecules float as an unordered bag of transcripts rather than a chromosome-ordered line.'
       )
     }
     if (time < STEPS[0].countAt) {
       return L(
-        "TranscriptFormer는 시퀀싱 assay 토큰(10x 3')과 ESM-2 단백질 임베딩을 바탕으로 다음 유전자의 범주 확률 분포를 계산한다. 여기서는 전사인자 FOXM1을 프롬프트로 넣는다.",
+        "TranscriptFormer는 시퀀싱 assay 토큰(10x 3')과 ESM-2 단백질 임베딩을 바탕으로 다음 유전자의 범주 확률 분포를 계산합니다. 여기서는 전사인자 FOXM1을 프롬프트로 넣어 보겠습니다.",
         "Conditioned on an assay token (10x 3') and frozen ESM-2 protein embeddings, TranscriptFormer predicts a categorical distribution over the next gene; here we prompt with FOXM1."
       )
     }
     if (time < T.s1End) {
       return L(
-        '유전자가 정해지면 0을 제외한 영-절단 푸아송 분포(k ≥ 1)에서 전사체 수를 뽑는다. FOXM1 전사체 3개가 세포질에 채워진다.',
+        '유전자가 정해지면 0을 제외한 영-절단 푸아송 분포(k ≥ 1)에서 전사산물 수를 뽑습니다. FOXM1 전사산물 3개가 세포질에 채워집니다.',
         'Once a gene is chosen, a zero-truncated Poisson distribution (k ≥ 1) samples its transcript count, adding three FOXM1 transcripts to the cell.'
       )
     }
     if (time < T.s2End) {
       return L(
-        'FOXM1이 맥락에 들어가자 비관련 유전자(GFAP, HBB)의 확률은 가라앉고 세포주기 STRING 파트너(TPX2, CCNB1, KIF18B)가 급상승해 TPX2 전사체 5개가 생성된다.',
+        'FOXM1이 맥락에 들어가자 비관련 유전자(GFAP, HBB)의 확률은 가라앉고 세포주기 STRING 파트너(TPX2, CCNB1, KIF18B)의 확률이 크게 올라 TPX2 전사산물 5개가 생성됩니다.',
         'With FOXM1 in context, unrelated markers (GFAP, HBB) drop while STRING cell-cycle partners (TPX2, CCNB1, KIF18B) surge, generating five TPX2 transcripts.'
       )
     }
     if (time < T.s3End) {
       return L(
-        '이미 뽑힌 유전자들을 맥락에 더해 다음 단계를 반복한다. 이번에는 CCNB1이 선택되어 영-절단 푸아송 분포에서 4개가 채워진다.',
+        '이미 뽑힌 유전자들을 맥락에 더해 다음 단계를 반복합니다. 이번에는 CCNB1이 선택되어 영-절단 푸아송 분포에서 4개가 채워집니다.',
         'Conditioning on the growing bag of transcripts repeats the loop: CCNB1 is selected next and four transcripts are sampled from its zero-truncated Poisson distribution.'
       )
     }
     return L(
-      '생성 모델은 유전자 정체와 개수(k ≥ 1)를 번갈아 뽑아 세포를 복원하므로 전사인자 프롬프트만으로 공발현 파트너를 예측할 수 있다. 모의 데이터.',
+      '생성 모델은 유전자 정체와 개수(k ≥ 1)를 번갈아 뽑아 세포를 복원하므로 전사인자 프롬프트만으로 co-expression 파트너를 예측할 수 있습니다. 모의 데이터입니다.',
       'By alternating categorical gene identity and zero-truncated Poisson counts (k ≥ 1), the generative model reconstructs a cell and surfaces co-expressed partners from a single TF prompt. Simulated data.'
     )
   }
@@ -629,7 +629,7 @@
     caption,
     alt: ({ L }) =>
       L(
-        'TranscriptFormer가 세포질의 무순서 전사체 주머니를 assay 토큰과 함께 2단계로 생성하는 과정이다. 전사인자 FOXM1을 프롬프트로 넣으면 범주 확률 분포에서 세포주기 STRING 파트너인 TPX2, CCNB1, KIF18B의 확률이 상승하고, 각 유전자의 개수는 0이 제외된 영-절단 푸아송 분포(k ≥ 1)에서 추출되어 세포질에 채워진다.',
+        'TranscriptFormer가 세포질의 무순서 bag-of-transcripts를 assay 토큰과 함께 2단계로 생성하는 과정입니다. 전사인자 FOXM1을 프롬프트로 넣으면 범주 확률 분포에서 세포주기 STRING 파트너인 TPX2, CCNB1, KIF18B의 확률이 상승하고 각 유전자의 개수는 0이 제외된 영-절단 푸아송 분포(k ≥ 1)에서 추출되어 세포질에 채워집니다.',
         'TranscriptFormer generates an unordered cytoplasmic bag of transcripts conditioned on an assay token in two steps. Prompting with FOXM1 raises the categorical probability of STRING cell-cycle partners TPX2, CCNB1, and KIF18B, and each chosen gene draws its count (k ≥ 1) from a zero-truncated Poisson distribution.'
       ),
   })

@@ -269,7 +269,7 @@
         pen,
         c.x + 14,
         subY,
-        L('아미노산 모티프 → 공통 ESM-2 벡터 (5,120차원)', 'Amino-acid motif → shared ESM-2 vector (5,120-d)'),
+        L('아미노산 motif → 공통 ESM-2 벡터 (5,120차원)', 'Amino-acid motif → shared ESM-2 vector (5,120-d)'),
         { size: 11.2, weight: 600, color: TEAL, a: seqIn }
       )
     }
@@ -281,7 +281,7 @@
         text(pen, c.x + 196, c.y + 74, L('Ortholog 표 매칭', 'Ortholog lookup'), { size: 11, weight: 700, color: SLATE, a: orthoA })
       }
       if (seqIn > 0.05) {
-        text(pen, c.x + 126, c.y + 74, L('보존 모티프', 'Conserved motif'), { size: 11, weight: 700, color: SLATE, a: seqIn })
+        text(pen, c.x + 126, c.y + 74, L('보존 motif', 'Conserved motif'), { size: 11, weight: 700, color: SLATE, a: seqIn })
       }
       if (vecIn > 0.05) {
         text(pen, c.x + 232, c.y + 74, 'ESM-2 cos', { size: 11, weight: 700, color: TEAL, a: vecIn })
@@ -396,7 +396,7 @@
         pen,
         c.x + 24,
         ny - 3,
-        L('이름이 달라도 보존된 단백질 서열이 같은 벡터를 만든다', 'Shared protein motif → shared ESM-2 vector'),
+        L('보존된 단백질 서열 → 공통 ESM-2 벡터', 'Shared protein motif → shared ESM-2 vector'),
         { size: 11.2, weight: 600, color: TEAL, a: vecIn }
       )
       text(
@@ -429,7 +429,7 @@
       pen,
       c.x + c.w - 14,
       c.y + (P.narrow ? 40 : 22),
-      L('점 하나가 세포 하나', 'One dot = one cell'),
+      L('점 1개 = 세포 1개', 'One dot = one cell'),
       { size: 11, weight: 600, color: SLATE, align: 'right' }
     )
 
@@ -448,7 +448,7 @@
         pen,
         c.x + 14,
         statusY,
-        L('ESM-2 고정 뒤: 세포 유형별 정렬', 'ESM-2 anchored: aligned by cell type'),
+        L('ESM-2 기반: 세포 유형별 정렬', 'ESM-2 anchored: aligned by cell type'),
         { size: 11.2, weight: 600, color: TEAL, a: (alignT - 0.5) * 2 }
       )
     }
@@ -601,36 +601,36 @@
   function caption(time, { L }) {
     if (time < T.orthoFail) {
       return L(
-        '종이 다른 단일세포 자료를 유전자 이름표로 맞추면 사람 SCN2A, 제브라피시 중복 유전자, 미학습 산호 유전자가 바로 어긋난다.',
+        '종이 다른 단일세포 자료를 유전자 이름표로 맞춘다고 가정해 보겠습니다. 사람 SCN2A, 제브라피시 중복 유전자, 미학습 산호 유전자가 바로 어긋납니다.',
         'Matching single-cell matrices by gene symbols breaks immediately across human SCN2A, duplicated zebrafish genes, and unannotated coral loci.'
       )
     }
     if (time < T.seqOpen) {
       return L(
-        '일대일 ortholog 표는 1:2 중복 paralog(scn1laa, scn1lab)를 갈라 버리고 표에 없는 산호 유전자를 탈락시켜 세포들이 종별로 흩어진 채 남는다.',
+        '1:1 ortholog 표는 1:2 중복 paralog(scn1laa, scn1lab)를 갈라 버리고 표에 없는 산호 유전자를 탈락시켜 세포들이 종별로 흩어진 채 남습니다.',
         'One-to-one ortholog tables drop 1:2 paralogs (scn1laa, scn1lab) and unmapped coral genes, leaving cells trapped in separate species clusters.'
       )
     }
     if (time < T.vecForm) {
       return L(
-        '이름표 대신 단백질의 아미노산 서열을 꺼내 보면, 진화가 보존한 핵심 잔기 모티프가 네 유전자에서 거의 똑같이 유지된다.',
+        '이름표 대신 단백질의 아미노산 서열을 꺼내 보면 진화가 보존한 핵심 잔기 motif가 유전자 4개에서 거의 똑같이 유지됩니다.',
         'Looking at amino-acid sequences instead of gene names reveals conserved protein motifs preserved across all four homologous genes.'
       )
     }
     if (time < T.alignStart) {
       return L(
-        'ESM-2 단백질 언어 모델은 이 아미노산 서열을 공통 5,120차원 벡터로 바꾼다. 이름표가 달라도 상동 단백질의 코사인 유사도는 0.9 이상으로 모인다.',
+        'ESM-2 단백질 언어 모델은 이 아미노산 서열을 공통 5,120차원 벡터로 바꿉니다. 이름표가 달라도 상동 단백질의 코사인 유사도는 0.9 이상으로 모입니다.',
         'The ESM-2 protein language model turns those sequences into shared 5,120-dimensional vectors, giving homologous genes cosine similarity near 1.0 despite different names.'
       )
     }
     if (time < T.highlight) {
       return L(
-        '고정된 ESM-2 벡터를 유전자 어휘로 쓰면 종별로 흩어져 있던 세포들(점 하나가 세포 하나)이 ortholog 표 없이 같은 세포 유형 군집으로 모인다.',
+        'ESM-2 기반 벡터를 유전자 어휘로 쓰면 종별로 흩어져 있던 세포들(점 1개가 세포 1개)이 ortholog 표 없이 같은 세포 유형 군집으로 모입니다.',
         'Freezing ESM-2 vectors as the gene vocabulary pulls species-separated cells (one dot = one cell) into shared cell-type clusters with zero ortholog tables.'
       )
     }
     return L(
-      '훈련에 없던 산호 세포가 감각 신경세포 군집에 정렬되고, 신장 Norn 세포(98.3% 재포착) 옆에 폐와 심장의 희귀 Norn-like 세포가 모인다. 모의 데이터.',
+      '훈련에 없던 산호 세포가 Sensory neuron 군집에 정렬되고 신장 Norn cell(98.3% 재포착) 옆에 폐와 심장의 희귀 Norn-like 세포가 모입니다. 모의 데이터입니다.',
       'Unseen stony coral cells align with sensory neurons, while kidney Norn cells (98.3% recapture) co-locate with rare lung and heart Norn-like cells. Simulated data.'
     )
   }
@@ -649,7 +649,7 @@
     caption,
     alt: ({ L }) =>
       L(
-        '사람 SCN2A, 제브라피시 중복 paralog scn1laa와 scn1lab, 미학습 산호 LOC_8412는 1:1 ortholog 표에서 매칭이 깨지지만 보존된 아미노산 모티프를 ESM-2 단백질 벡터로 바꾸면 높은 코사인 유사도로 묶이고, 사람과 제브라피시와 산호의 세포(점 하나가 세포 하나)가 공통 공간에서 Sensory neuron, Epithelial cell, Norn cell 군집으로 정렬된다.',
+        '사람 SCN2A, 제브라피시 중복 paralog scn1laa와 scn1lab, 미학습 산호 LOC_8412는 1:1 ortholog 표에서 매칭이 깨지지만 보존된 아미노산 motif를 ESM-2 단백질 벡터로 바꾸면 높은 코사인 유사도로 묶이고 사람과 제브라피시와 산호의 세포(점 1개가 세포 1개)가 공통 공간에서 Sensory neuron, Epithelial cell, Norn cell 군집으로 정렬됩니다.',
         'Gene-symbol matching breaks across human SCN2A, zebrafish paralogs scn1laa and scn1lab, and unseen stony coral LOC_8412, whereas conserved amino-acid motifs yield high-similarity ESM-2 protein vectors that align cells (one dot = one cell) from all three species into shared Sensory neuron, Epithelial cell, and Norn cell clusters.'
       ),
   })

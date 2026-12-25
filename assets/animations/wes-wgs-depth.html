@@ -265,15 +265,15 @@
     setup,
     paint,
     caption(time, { L }) {
-      if (time < RAIN[0]) return L('한 사람의 DHODH 유전자를 두 방법으로 읽는다. 엑손 사이의 긴 부분이 인트론이다.', 'One person’s DHODH gene is read in two ways. The long stretches between the exons are introns.')
-      if (time < LOOK[0]) return L('가는 막대 하나가 150염기 리드 하나이다. WGS의 리드는 어디에나 고르게 쌓인다. WES의 리드는 포획한 엑손에 높이 쌓이고 가장자리에서 줄어든다.', 'Each thin bar is one 150-base read. WGS reads pile up evenly everywhere. WES reads pile high on the captured exons and thin out at their edges.')
-      if (time < LOOK[1]) return L('이 사람은 엑손 5의 한 자리에 이형접합 변이가 있다. 두 방법 모두 리드의 절반쯤(붉은색)에서 변이를 본다. WES는 더 많은 리드로 확인한다.', 'This person has a heterozygous variant in exon 5. Both methods see it in about half of their reads (red). WES confirms it with more reads.')
-      if (time < SUM) return L('인트론 가운데에도 변이가 하나 있다. WGS는 이 변이를 읽지만, WES에는 이 자리의 리드가 없어 변이가 있는지 알 수 없다.', 'A second variant lies in the middle of an intron. WGS reads it. WES has no reads here, so it cannot tell that the variant exists.')
-      return L('WES는 자료 약 6 GB로 좁은 곳을 깊게 읽는다. WGS는 모든 곳을 고르게 읽지만 약 90 GB가 든다. 모의 데이터.', 'WES reads a small target deeply with about 6 GB of data. WGS reads everything evenly but needs about 90 GB. Simulated data.')
+      if (time < RAIN[0]) return L('사람 1명의 DHODH 유전자를 WGS와 WES 두 방법으로 읽는다고 가정해 보겠습니다. 엑손 사이의 긴 구간이 인트론입니다.', 'One person’s DHODH gene is read in two ways. The long stretches between the exons are introns.')
+      if (time < LOOK[0]) return L('가는 막대 1개가 150염기 리드 1개입니다. WGS의 리드는 유전자 전체에 고르게 쌓입니다. 반면 WES의 리드는 포획한 엑손에 높이 쌓이고 가장자리로 갈수록 줄어듭니다.', 'Each thin bar is one 150-base read. WGS reads pile up evenly everywhere. WES reads pile high on the captured exons and thin out at their edges.')
+      if (time < LOOK[1]) return L('이 사람에게는 엑손 5의 한 자리에 이형접합 변이가 있습니다. 두 방법 모두 리드의 절반쯤(붉은색)에서 변이를 확인합니다. WES는 더 많은 리드로 이 변이를 뒷받침합니다.', 'This person has a heterozygous variant in exon 5. Both methods see it in about half of their reads (red). WES confirms it with more reads.')
+      if (time < SUM) return L('인트론 한가운데에도 변이 1개가 있습니다. WGS는 이 변이를 읽어 내지만 WES에는 이 자리의 리드가 없어 변이의 존재를 알 수 없습니다.', 'A second variant lies in the middle of an intron. WGS reads it. WES has no reads here, so it cannot tell that the variant exists.')
+      return L('WES는 약 6 GB의 자료로 좁은 구간을 깊게 읽습니다. WGS는 모든 구간을 고르게 읽지만 약 90 GB가 필요합니다. 모의 데이터입니다.', 'WES reads a small target deeply with about 6 GB of data. WGS reads everything evenly but needs about 90 GB. Simulated data.')
     },
     alt: ({ L }) =>
       L(
-        'DHODH 유전자 위에 쌓인 리드. WGS는 약 30배로 고르게 쌓이고, WES는 엑손에만 약 100배로 쌓인다. 엑손의 변이는 둘 다 보지만 인트론 가운데의 변이는 WGS만 본다.',
+        'DHODH 유전자 위에 쌓인 리드를 비교한 그림입니다. WGS는 약 30배 깊이로 고르게 쌓이고 WES는 엑손에만 약 100배 깊이로 쌓입니다. 엑손의 변이는 두 방법 모두 확인하지만 인트론 가운데의 변이는 WGS만 확인합니다.',
         'Reads piled over the DHODH gene. WGS covers it evenly at about 30 times. WES reaches about 100 times but only on exons. Both see the variant in an exon; only WGS sees the variant in the middle of an intron.'
       ),
   })

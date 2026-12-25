@@ -229,7 +229,7 @@
     /* 그래프 */
     paper(pen, Q.x, Q.y, Q.w, Q.h)
     text(pen, L('간의 APOE mRNA 양', 'APOE mRNA in liver'), Q.x, Q.y - 13, { size: 12, weight: 600 })
-    text(pen, L('점 하나가 한 사람', 'one dot = one person'), Q.x + Q.w, Q.y - 13, { size: 11, a: 0.85, align: 'right' })
+    text(pen, L('점 1개 = 1명', 'one dot = one person'), Q.x + Q.w, Q.y - 13, { size: 11, a: 0.85, align: 'right' })
     text(pen, L('G의 수', 'Copies of G'), Q.x + 4 - (P.narrow ? 36 : 84), Q.y + Q.h + 14, { size: 12, weight: 600, a: P.narrow ? 0 : 1 })
     if (P.narrow) text(pen, L('G의 수', 'Copies of G'), Q.x + Q.w / 2, Q.y + Q.h + 32, { size: 12, weight: 600, align: 'center' })
     text(pen, L('모의 데이터', 'Simulated data'), Q.x + 8, Q.y + Q.h - 11, { size: 11, a: 0.7 })
@@ -323,7 +323,7 @@
     const tall = P.narrow ? 3 : 3.2
     const lab = P.narrow ? [B.x, B.y - 112] : [16, B.y - 74]
     text(pen, L('직선의 기울기 β₁', 'Slope β₁ of each line'), lab[0], lab[1], { size: 13, weight: 600, a: sa })
-    text(pen, L('네모 하나가 한 번 섞은 결과', 'one square = one shuffle'), lab[0], lab[1] + 18, { size: 11, a: 0.85 * sa })
+    text(pen, L('네모 1개 = 1번 섞은 결과', 'one square = one shuffle'), lab[0], lab[1] + 18, { size: 11, a: 0.85 * sa })
     let done = 0
     for (const t of trials) {
       const a = clamp((time - t.at) / 0.25)
@@ -347,16 +347,16 @@
   }
 
   function caption(time, { L }) {
-    if (time < SHOW[1]) return L('사람마다 염색체가 두 벌이므로 APOE도 두 벌이다. 가까운 SNP가 두 벌 모두 A인 사람이다.', 'Everyone carries two copies of the chromosome, so two copies of APOE. This person has A at a nearby SNP on both.')
-    if (time < FILL[0]) return L('이 예에서는 G를 가진 염색체가 mRNA를 더 적게 낸다. G가 0, 1, 2개로 늘수록 한 사람의 mRNA가 줄어든다.', 'In this example, the copy with G makes less mRNA. As the count of G goes from 0 to 1 to 2, the total falls.')
-    if (time < FLAT) return L('100명을 재면 같은 유전형 안에서도 발현이 크게 다르다. 유전형은 발현에 영향을 주는 여러 요인 가운데 하나다. (모의 데이터)', 'Measure 100 people. Expression varies widely even within one genotype, because genotype is only one of many influences. (Simulated data)')
-    if (time < STEP) return L('점에서 직선까지의 거리(가는 세로선)를 제곱해 더한 값이 가장 작아지도록 직선을 기울인다.', 'Tilt the line until the squared distances from the dots (thin vertical lines) add up to the smallest total.')
-    if (time < SHUFFLE[0] - 1) return L('직선의 기울기 β₁이 효과 크기다. G가 하나 늘 때 발현이 평균 얼마나 달라지는지를 뜻한다.', 'The slope of the line, β₁, is the effect size: the average change in expression for each extra copy of G.')
-    if (time < MANY[0]) return L('우연히 생긴 기울기일 수도 있을까? 발현은 그대로 두고 유전형을 사람들에게 무작위로 다시 나누어 준 뒤 직선을 다시 맞춘다.', 'Could chance alone give this slope? Keep each expression value, deal the genotypes out again at random, and refit the line.')
-    if (time < BACK) return L('이 일을 200번 되풀이하면 유전형과 발현이 무관할 때 나오는 기울기의 범위를 알 수 있다.', 'After 200 shuffles we know the range of slopes to expect when genotype and expression are unrelated.')
+    if (time < SHOW[1]) return L('사람마다 염색체 copy가 2개이므로 APOE도 copy 2개입니다. 가까운 SNP가 copy 2개 모두 A인 사람입니다.', 'Everyone carries two copies of the chromosome, so two copies of APOE. This person has A at a nearby SNP on both.')
+    if (time < FILL[0]) return L('이 예시에서는 G를 가진 염색체가 mRNA를 더 적게 만든다고 가정해 보겠습니다. G가 0, 1, 2개로 늘수록 1명당 mRNA가 줄어듭니다.', 'In this example, the copy with G makes less mRNA. As the count of G goes from 0 to 1 to 2, the total falls.')
+    if (time < FLAT) return L('100명을 재면 같은 유전형 안에서도 발현이 크게 다릅니다. 유전형은 발현에 영향을 주는 여러 요인 가운데 하나입니다. 모의 데이터입니다.', 'Measure 100 people. Expression varies widely even within one genotype, because genotype is only one of many influences. (Simulated data)')
+    if (time < STEP) return L('점에서 직선까지의 거리(가는 세로선)를 제곱해 더한 값이 가장 작아지도록 직선을 기울입니다.', 'Tilt the line until the squared distances from the dots (thin vertical lines) add up to the smallest total.')
+    if (time < SHUFFLE[0] - 1) return L('직선의 기울기 β₁이 효과 크기입니다. G가 1개 늘 때 발현이 평균 얼마나 달라지는지를 뜻합니다.', 'The slope of the line, β₁, is the effect size: the average change in expression for each extra copy of G.')
+    if (time < MANY[0]) return L('우연히 생긴 기울기일 수도 있을까요? 발현은 그대로 두고 유전형을 사람들에게 무작위로 다시 나누어 준 뒤 직선을 다시 맞춥니다.', 'Could chance alone give this slope? Keep each expression value, deal the genotypes out again at random, and refit the line.')
+    if (time < BACK) return L('이 과정을 200번 되풀이하면 유전형과 발현이 무관할 때 나오는 기울기의 범위를 알 수 있습니다.', 'After 200 shuffles we know the range of slopes to expect when genotype and expression are unrelated.')
     return beyond === 0
-      ? L('실제 기울기만큼 가파른 직선은 200번 가운데 한 번도 없었다. 그래서 이 SNP를 APOE의 eQTL이라고 부른다. (모의 데이터)', 'None of the 200 shuffles gave a line as steep as the real one. We call this SNP an eQTL for APOE. (Simulated data)')
-      : L(`실제 기울기만큼 가파른 직선은 200번 가운데 ${beyond}번이었다. (모의 데이터)`, `Only ${beyond} of 200 shuffles gave a line as steep. (Simulated data)`)
+      ? L('실제 기울기만큼 가파른 직선은 200번 가운데 1번도 없었습니다. 그래서 이 SNP를 APOE의 eQTL이라고 부릅니다. 모의 데이터입니다.', 'None of the 200 shuffles gave a line as steep as the real one. We call this SNP an eQTL for APOE. (Simulated data)')
+      : L(`실제 기울기만큼 가파른 직선은 200번 가운데 ${beyond}번이었습니다. 모의 데이터입니다.`, `Only ${beyond} of 200 shuffles gave a line as steep. (Simulated data)`)
   }
 
   conceptAnimation({
@@ -365,7 +365,7 @@
     setup,
     paint,
     caption,
-    alt: ({ L }) => L('G를 0, 1, 2개 가진 사람들의 APOE 발현에 직선을 맞추면 아래로 기운다. 유전형을 섞은 200번의 직선은 모두 0 근처의 기울기를 보이고 실제 기울기는 그 범위 밖에 있다.', 'APOE expression in people with 0, 1 or 2 copies of G, with a fitted line sloping down. The slopes from 200 shuffled datasets pile up around zero, and the real slope lies outside them.'),
+    alt: ({ L }) => L('G를 0, 1, 2개 가진 사람들의 APOE 발현에 직선을 맞추면 아래로 기웁니다. 유전형을 섞은 200번의 직선은 모두 0 근처의 기울기를 보이고 실제 기울기는 그 범위 밖에 있습니다.', 'APOE expression in people with 0, 1 or 2 copies of G, with a fitted line sloping down. The slopes from 200 shuffled datasets pile up around zero, and the real slope lies outside them.'),
   })
 })()
 </script>
