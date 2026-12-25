@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heritability Across Human Traits and Estimation Methods</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="형질별 유전력과 추정 방법 비교 (쌍둥이 대 WGS 대 SNP)" data-en="Heritability Across Traits and Estimation Methods">Heritability Across Traits and Estimation Methods</h3>
+      <p class="cw-subtitle" data-ko="형질을 선택해 쌍둥이 연구, WGS, common SNP 추정치의 간격과 환경 요인의 비중을 비교합니다." data-en="Select a trait to compare twin-study, WGS/combined, and common-SNP heritability estimates alongside environmental drivers.">Select a trait to compare twin-study, WGS/combined, and common-SNP heritability estimates alongside environmental drivers.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="다형질 비교" data-en="Trait comparison">Trait comparison</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-btn-row" id="trait-btns"></div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="키, BMI, 혈압, 교육 연수, 제2형 당뇨병의 유전력과 쌍둥이 및 SNP 기반 추정치 비교 막대그래프" data-en-aria="Horizontal bar chart comparing heritability across height, BMI, blood pressure, education years, and type 2 diabetes with twin and SNP markers"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const btnWrap = document.getElementById('trait-btns')
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const TRAITS = [
+    {
+      key: 'height', nameKo: '키', nameEn: 'Height',
+      h2: 0.68, snpH2: 0.48, twinH2: 0.80, col: C.primary,
+      envKo: '어린 시절 영양, 감염과 건강', envEn: 'Childhood nutrition and illness',
+      noteKo: '영양이 풍부한 집단에서 키는 유전력이 가장 높은 대표 형질입니다. Common SNP 마이크로어레이(0.48)와 쌍둥이 추정치(0.80) 사이의 간극은 WGS로 빈도가 낮은 variant를 포함하면 0.68까지 좁혀집니다.',
+      noteEn: 'In well-nourished populations, height shows one of the highest heritabilities. Adding rarer low-LD variants via WGS lifts estimates from common-SNP arrays (0.48) to 0.68, narrowing the gap toward twin estimates (0.80).',
+    },
+    {
+      key: 'bmi', nameKo: 'BMI', nameEn: 'BMI',
+      h2: 0.30, snpH2: 0.25, twinH2: 0.40, col: C.blue,
+      envKo: '식단, 운동, 생활습관', envEn: 'Diet, exercise, lifestyle',
+      noteKo: 'BMI는 식단과 신체활동 같은 환경 변이가 크게 작용해 키보다 유전력이 낮습니다. 모든 사람이 동일한 식단을 먹는 환경에서는 환경 분산이 줄어 같은 유전자로도 유전력이 높아질 수 있습니다.',
+      noteEn: 'BMI carries lower heritability because diet and physical activity create large environmental variance. In an environment where everyone ate identically, BMI heritability would rise without any change in DNA.',
+    },
+    {
+      key: 'bp', nameKo: '혈압', nameEn: 'Blood pressure',
+      h2: 0.25, snpH2: 0.20, twinH2: 0.30, col: C.purple,
+      envKo: '염분 섭취, 스트레스, 약물 치료', envEn: 'Sodium intake, stress, medication',
+      noteKo: '혈압은 염분 섭취, 스트레스, 약물 치료 등 수정 가능한 환경 요인이 분산의 대부분을 차지해 h²가 약 0.25 수준입니다.',
+      noteEn: 'Blood pressure has h² ≈ 0.25 because modifiable environmental factors—dietary sodium, stress, and antihypertensive medication—account for most population variance.',
+    },
+    {
+      key: 'edu', nameKo: '교육 연수', nameEn: 'Education years',
+      h2: 0.20, snpH2: 0.13, twinH2: 0.40, col: C.green,
+      envKo: '사회경제적 여건, 교육 접근성, 제도', envEn: 'Socioeconomic access and policy',
+      noteKo: '교육 연수 같은 사회행동 형질은 사회경제적 환경과 교육 제도의 영향이 크며 쌍둥이 추정치와 SNP 기반 추정치 사이의 간극에도 공유 환경 효과가 반영됩니다.',
+      noteEn: 'Social outcomes such as educational attainment depend strongly on socioeconomic access and schooling systems; shared family environments also widen the gap between twin and SNP-based estimates.',
+    },
+    {
+      key: 't2d', nameKo: '제2형 당뇨병', nameEn: 'Type 2 diabetes',
+      h2: 0.45, snpH2: 0.18, twinH2: 0.60, col: C.coral,
+      envKo: '식습관, 비만, 노화', envEn: 'Diet, adiposity, age',
+      noteKo: '제2형 당뇨병은 수백 개 common variant와 식습관 및 연령이 함께 작용하며 희귀 변이와 가족 공유 요인 때문에 쌍둥이 추정치(0.60)와 common SNP 추정치(0.18)가 차이를 보입니다.',
+      noteEn: 'Type 2 diabetes combines polygenic liability with diet, adiposity, and age; rarer variants and shared family factors create a gap between twin (0.60) and common-SNP (0.18) estimates.',
+    },
+  ]
+
+  let activeKey = 'height'
+
+  TRAITS.forEach((t) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'cw-chip'
+    b.dataset.key = t.key
+    b.dataset.ko = t.nameKo
+    b.dataset.en = t.nameEn
+    b.textContent = t.nameEn
+    btnWrap.appendChild(b)
+  })
+  const btns = [...btnWrap.querySelectorAll('.cw-chip')]
+
+  function draw(cw) {
+    const L = cw.L
+    const sel = TRAITS.find((t) => t.key === activeKey) || TRAITS[0]
+    btns.forEach((b) => {
+      const on = b.dataset.key === activeKey
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 235 : 245)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = cw.narrow ? 86 : 118, padR = 24, padT = 26, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const rowH = ph / TRAITS.length
+    const barH = Math.min(26, rowH * 0.56)
+
+    // Grid
+    ;[0, 0.25, 0.5, 0.75, 1.0].forEach((p) => {
+      const x = padL + p * pw
+      pen.strokeStyle = C.border; pen.lineWidth = 1
+      pen.beginPath(); pen.moveTo(x, padT); pen.lineTo(x, padT + ph); pen.stroke()
+      pen.fillStyle = C.muted; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillText(`${Math.round(p * 100)}%`, x, padT - 8)
+    })
+
+    TRAITS.forEach((t, i) => {
+      const isSel = t.key === activeKey
+      const cy = padT + i * rowH + rowH / 2
+      const y = cy - barH / 2
+
+      if (isSel) {
+        pen.fillStyle = t.col + '12'
+        pen.fillRect(4, padT + i * rowH + 2, W - 8, rowH - 4)
+      }
+
+      pen.fillStyle = isSel ? C.ink : C.muted
+      pen.font = `${isSel ? 700 : 500} ${cw.narrow ? 11 : 12}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.textAlign = 'right'
+      pen.textBaseline = 'middle'
+      pen.fillText(L(t.nameKo, t.nameEn), padL - 8, cy)
+
+      // Full track
+      pen.fillStyle = C.surface
+      pen.beginPath(); pen.roundRect(padL, y, pw, barH, 4); pen.fill()
+
+      // Main h2 bar
+      const gw = t.h2 * pw
+      pen.fillStyle = isSel ? t.col : t.col + '99'
+      pen.beginPath(); pen.roundRect(padL, y, gw, barH, [4, 0, 0, 4]); pen.fill()
+
+      // SNP-based marker (dashed vertical tick)
+      const sx = padL + t.snpH2 * pw
+      pen.save(); pen.strokeStyle = C.amber; pen.lineWidth = 2; pen.setLineDash([3, 2])
+      pen.beginPath(); pen.moveTo(sx, y - 3); pen.lineTo(sx, y + barH + 3); pen.stroke()
+      pen.restore()
+
+      // Twin-study marker (solid dark tick)
+      const tx = padL + t.twinH2 * pw
+      pen.strokeStyle = C.ink; pen.lineWidth = 2
+      pen.beginPath(); pen.moveTo(tx, y - 3); pen.lineTo(tx, y + barH + 3); pen.stroke()
+
+      // Place value label cleanly clear of the dashed SNP tick on both desktop and narrow mobile
+      pen.font = '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif'
+      const fitsLeftOfSnp = (sx - padL) > 38
+      if (fitsLeftOfSnp) {
+        pen.fillStyle = '#ffffff'
+        pen.textAlign = 'left'
+        pen.fillText(t.h2.toFixed(2), padL + 8, cy)
+      } else {
+        pen.fillStyle = C.ink
+        pen.textAlign = 'left'
+        pen.fillText(t.h2.toFixed(2), padL + gw + 6, cy)
+      }
+    })
+
+    // Legend
+    const ly = H - 12
+    pen.textBaseline = 'middle'
+    pen.font = '600 10.5px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = 'left'
+    pen.strokeStyle = C.amber; pen.lineWidth = 2; pen.setLineDash([3, 2])
+    pen.beginPath(); pen.moveTo(padL, ly); pen.lineTo(padL + 14, ly); pen.stroke(); pen.setLineDash([])
+    pen.fillStyle = C.muted; pen.fillText(L('SNP 기반 h²', 'SNP h²'), padL + 18, ly)
+
+    const lx2 = padL + (cw.narrow ? 88 : 110)
+    pen.strokeStyle = C.ink; pen.lineWidth = 2
+    pen.beginPath(); pen.moveTo(lx2, ly); pen.lineTo(lx2 + 14, ly); pen.stroke()
+    pen.fillStyle = C.muted; pen.fillText(L('쌍둥이 h²', 'Twin h²'), lx2 + 18, ly)
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('쌍둥이 h²', 'Twin-study h²')}</span><span class="cw-metric-value is-teal">${sel.twinH2.toFixed(2)}</span><span class="cw-metric-sub">${L('가족 유사도 기준', 'Family resemblance')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('기준 유전력 (h²)', 'Reference h²')}</span><span class="cw-metric-value is-blue">${sel.h2.toFixed(2)}</span><span class="cw-metric-sub">${L(sel.nameKo, sel.nameEn)}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('Common SNP h²', 'Common-SNP h²')}</span><span class="cw-metric-value is-amber">${sel.snpH2.toFixed(2)}</span><span class="cw-metric-sub">${L('간극', 'Gap')}: ${(sel.twinH2 - sel.snpH2).toFixed(2)}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('주요 환경 요인', 'Key environment')}</span><span class="cw-metric-value" style="font-size:12px;font-family:var(--cw-font)">${L(sel.envKo, sel.envEn)}</span><span class="cw-metric-sub">VEnv</span></div>
+    `
+
+    noteEl.textContent = L(sel.noteKo, sel.noteEn)
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  btns.forEach((b) => b.addEventListener('click', () => {
+    activeKey = b.dataset.key
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

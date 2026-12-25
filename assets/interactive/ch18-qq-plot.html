@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GWAS QQ Plot and Genomic Inflation Factor</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="QQ 플롯과 유전체 인플레이션 계수 (λ)" data-en="GWAS Quantile-Quantile (QQ) Plot and Genomic Inflation (λ)">GWAS Quantile-Quantile (QQ) Plot and Genomic Inflation (λ)</h3>
+      <p class="cw-subtitle" data-ko="잘 통제된 GWAS와 population stratification으로 교란된 GWAS를 전환해 대각선 이탈 시점과 λ 값의 차이를 비교합니다." data-en="Toggle between a well-controlled GWAS and a confounded GWAS to contrast tail-only lift-off against early whole-genome inflation.">Toggle between a well-controlled GWAS and a confounded GWAS to contrast tail-only lift-off against early whole-genome inflation.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="품질 관리 진단" data-en="QC diagnostic">QC diagnostic</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-tabs" id="mode-tabs" role="tablist">
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-mode="good" data-ko="잘 통제된 GWAS (λ ≈ 1.00)" data-en="Well-controlled GWAS (λ ≈ 1.00)">Well-controlled GWAS (λ ≈ 1.00)</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-mode="bad" data-ko="교란된 GWAS (λ ≈ 1.45)" data-en="Confounded GWAS (λ ≈ 1.45)">Confounded GWAS (λ ≈ 1.45)</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="기대 대 관측 음의 로그 p-value를 비교하는 QQ 플롯과 95% 신뢰 구간" data-en-aria="Quantile-quantile plot of expected versus observed negative log10 p-values with 95 percent null confidence band"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const tabs = [...document.querySelectorAll('#mode-tabs .cw-tab')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  let mode = 'good'
+
+  function makePoints(m) {
+    const N = 180
+    const rng = ChaekWidget.seeded(54321)
+    const pts = []
+    for (let i = 1; i <= N; i++) {
+      const expP = i / (N + 1)
+      const expNLP = -Math.log10(expP)
+      let obsNLP
+      if (m === 'good') {
+        const rank = 1 - expP
+        if (rank > 0.94) {
+          const boost = Math.pow((rank - 0.94) / 0.06, 1.35) * 3.8 + rng() * 0.35
+          obsNLP = expNLP + boost
+        } else {
+          // Tight null adherence around the diagonal so genomic inflation λ ≈ 1.01
+          obsNLP = Math.max(0.005, expNLP * 1.01 + (rng() - 0.5) * 0.03)
+        }
+      } else {
+        const chi = -2 * Math.log(Math.max(expP, 1e-10)) * 1.45
+        let obsP = Math.exp(-chi / 2)
+        if (1 - expP > 0.96) obsP *= 0.002
+        obsP = ChaekWidget.clamp(obsP, 1e-11, 1 - 1e-9)
+        obsNLP = -Math.log10(obsP)
+      }
+      pts.push({ exp: expNLP, obs: ChaekWidget.clamp(obsNLP, 0.002, 10.2) })
+    }
+    return pts.sort((a, b) => a.exp - b.exp)
+  }
+
+  const GOOD_PTS = makePoints('good')
+  const BAD_PTS = makePoints('bad')
+
+  function draw(cw) {
+    const L = cw.L
+    tabs.forEach((t) => {
+      const on = t.dataset.mode === mode
+      t.classList.toggle('is-active', on)
+      t.setAttribute('aria-selected', String(on))
+    })
+
+    const pts = mode === 'good' ? GOOD_PTS : BAD_PTS
+    const mid = Math.floor(pts.length / 2)
+    const ratios = pts.slice(mid - 3, mid + 4).map((p) => p.obs / Math.max(p.exp, 0.01)).sort((a, b) => a - b)
+    const lambda = ratios[Math.floor(ratios.length / 2)]
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 220 : 245)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 48, padR = 20, padT = 22, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const maxX = 2.6, maxY = 10.5
+    const sx = (v) => padL + (Math.min(v, maxX) / maxX) * pw
+    const sy = (v) => padT + ph - (Math.min(v, maxY) / maxY) * ph
+
+    // Grid
+    pen.strokeStyle = C.border; pen.lineWidth = 1
+    ;[0, 0.5, 1.0, 1.5, 2.0, 2.5].forEach((v) => {
+      const x = sx(v)
+      pen.beginPath(); pen.moveTo(x, padT); pen.lineTo(x, padT + ph); pen.stroke()
+      pen.fillStyle = C.muted; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillText(v.toFixed(1), x, padT + ph + 14)
+    })
+    ;[0, 2, 4, 6, 8, 10].forEach((v) => {
+      const y = sy(v)
+      pen.beginPath(); pen.moveTo(padL, y); pen.lineTo(W - padR, y); pen.stroke()
+      pen.fillStyle = C.muted; pen.textAlign = 'right'
+      pen.fillText(String(v), padL - 6, y + 3)
+    })
+
+    // 95% null band around diagonal
+    pen.fillStyle = 'rgba(90,111,114,0.12)'
+    pen.beginPath()
+    pts.forEach((p, i) => {
+      const x = sx(p.exp), y = sy(Math.min(maxY, p.exp + 0.35))
+      if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y)
+    })
+    for (let i = pts.length - 1; i >= 0; i--) {
+      const p = pts[i]
+      pen.lineTo(sx(p.exp), sy(Math.max(0, p.exp - 0.35)))
+    }
+    pen.closePath(); pen.fill()
+
+    // Diagonal expected = observed
+    pen.save(); pen.strokeStyle = C.ink; pen.lineWidth = 1.5; pen.setLineDash([5, 4])
+    pen.beginPath(); pen.moveTo(sx(0), sy(0)); pen.lineTo(sx(maxX), sy(maxX)); pen.stroke()
+    pen.restore()
+
+    // Points
+    const col = mode === 'good' ? C.primary : C.coral
+    for (const p of pts) {
+      const x = sx(p.exp), y = sy(p.obs)
+      const tail = p.obs >= 6.0
+      pen.fillStyle = tail ? C.coral : col
+      pen.beginPath(); pen.arc(x, y, tail ? 3.5 : 2.3, 0, Math.PI * 2); pen.fill()
+    }
+
+    // Lambda readout badge inside plot
+    pen.fillStyle = mode === 'good' ? C.green : C.coral
+    pen.font = '700 13px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = 'left'
+    pen.fillText(`λ = ${lambda.toFixed(2)}`, padL + 10, padT + 18)
+
+    pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT); pen.lineTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+
+    pen.fillStyle = C.ink; pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+    pen.fillText(L('기대 −log₁₀(p) (null distribution)', 'Expected \u2212log₁₀(p) (null)'), padL + pw / 2, H - 4)
+    pen.save(); pen.translate(13, padT + ph / 2); pen.rotate(-Math.PI / 2)
+    pen.fillText(L('관측 −log₁₀(p)', 'Observed \u2212log₁₀(p)'), 0, 0); pen.restore()
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('유전체 인플레이션 (λ)', 'Genomic inflation (λ)')}</span><span class="cw-metric-value ${mode === 'good' ? 'is-green' : 'is-coral'}">${lambda.toFixed(2)}</span><span class="cw-metric-sub">${mode === 'good' ? L('정상 기준 ~1.00', 'Target ~1.00') : L('체계적 팽창 (>1.10)', 'Inflated (>1.10)')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('대각선 이탈 구간', 'Diagonal departure')}</span><span class="cw-metric-value is-blue">${mode === 'good' ? L('우측 꼬리만', 'Upper tail only') : L('전 구간 조기 이탈', 'Early whole-curve')}</span><span class="cw-metric-sub">${mode === 'good' ? L('진짜 연관 신호', 'True associations') : L('교란 보정 필요', 'Needs PCA / LMM')}</span></div>
+    `
+
+    noteEl.textContent = mode === 'good'
+      ? L(
+          `잘 통제된 GWAS에서는 대부분의 SNP가 대각선(기대값 = 관측값, λ ≈ 1.00)과 95% 신뢰 구간을 따라 놓이다가 오른쪽 끝 꼬리에서만 진짜 연관 신호가 위로 솟아오릅니다.`,
+          `In a well-controlled GWAS (λ ≈ 1.00), most SNPs track the null diagonal inside the 95% band and only genuine association signals lift off in the upper-right tail.`
+        )
+      : L(
+          `교란된 GWAS(λ ≈ 1.45)에서는 population stratification, 잠재 혈연관계, 배치 효과 때문에 중간값 부근부터 전체 점들이 대각선 위로 들떠 위양성이 genome 전반에 발생합니다. 주성분(PCA)이나 선형 혼합 모형(LMM)으로 보정해야 합니다.`,
+          `In a confounded GWAS (λ ≈ 1.45), population stratification, cryptic relatedness, or batch effects lift the entire curve above the diagonal early, inflating false positives genome-wide until corrected with PCA or linear mixed models.`
+        )
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    mode = t.dataset.mode
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

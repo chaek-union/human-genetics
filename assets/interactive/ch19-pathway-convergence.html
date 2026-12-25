@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genetic Heterogeneity Converging on Shared Pathways Across Three Disorders</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="세 질환, 하나의 원리: 유전적 이질성의 공통 경로 수렴" data-en="Three Disorders, One Principle: Genetic Heterogeneity Converging on Shared Pathways">Three Disorders, One Principle: Genetic Heterogeneity Converging on Shared Pathways</h3>
+      <p class="cw-subtitle" data-ko="확장성 심근병증(DCM), 알츠하이머병, 자폐스펙트럼장애(ASD)를 전환해 다양한 유전 입력이 어떻게 하나의 세포 경로로 모이는지 비교합니다." data-en="Switch across DCM, Alzheimer disease, and ASD to see diverse rare and common genetic inputs funnel into shared biological pathways.">Switch across DCM, Alzheimer disease, and ASD to see diverse rare and common genetic inputs funnel into shared biological pathways.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="경로 수렴" data-en="Pathway convergence">Pathway convergence</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-tabs" id="dis-tabs" role="tablist">
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-key="dcm" data-ko="확장성 심근병증 (DCM)" data-en="Dilated Cardiomyopathy (DCM)">Dilated Cardiomyopathy (DCM)</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-key="ad" data-ko="알츠하이머병 (AD)" data-en="Alzheimer Disease (AD)">Alzheimer Disease (AD)</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-key="asd" data-ko="자폐스펙트럼장애 (ASD)" data-en="Autism Spectrum Disorder (ASD)">Autism Spectrum Disorder (ASD)</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="DCM, 알츠하이머병, ASD에서 서로 다른 유전 요인들이 공통 생물학적 경로와 표현형으로 수렴하는 흐름도" data-en-aria="Convergence diagram showing diverse genetic inputs funneling into a shared cellular pathway and disease outcome for DCM, Alzheimer disease, and ASD"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const tabs = [...document.querySelectorAll('#dis-tabs .cw-tab')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const DATA = {
+    dcm: {
+      col: C.coral,
+      koName: '확장성 심근병증 (DCM)', enName: 'Dilated Cardiomyopathy',
+      koOrgan: '성인 심장 (심근세포, 섬유아세포)', enOrgan: 'Adult heart (cardiomyocytes, fibroblasts)',
+      koPath: ['근절 구조와', '세포외기질(ECM) 통합'], enPath: ['Sarcomere &', 'ECM integrity'],
+      inputs: [
+        { ko: 'TTN 절단 변이', en: 'TTN truncating', subKo: '희귀 고영향', subEn: 'Rare high-impact', col: C.coral },
+        { ko: 'LMNA / DSP / FLNC', en: 'LMNA / DSP / FLNC', subKo: '희귀 고영향', subEn: 'Rare high-impact', col: C.coral },
+        { ko: '80개 GWAS locus', en: '80 GWAS loci', subKo: 'Common 다유전자', subEn: 'Common polygenic', col: C.amber },
+        { ko: 'PGS 침투도 조절', en: 'PGS modifier', subKo: '하위 1.7% → 상위 7.3%', subEn: '1.7% to 7.3% risk', col: C.blue },
+      ],
+      koNote: 'DCM에서는 TTN, LMNA 등 희귀 변이(임상 유전 검사 규명률 약 20–35%)와 80개 GWAS locus가 심근세포의 근절 탄성과 세포 접착 및 세포외기질 경로로 수렴합니다. 같은 희귀 변이 보유자라도 PGS 상위 20%는 하위 20%보다 유병률이 4배 이상 높습니다.',
+      enNote: 'In DCM, rare variants in TTN and LMNA (~20–35% clinical yield) and 80 common GWAS loci converge on cardiomyocyte sarcomere mechanics, cell adhesion, and ECM organization; high PGS raises penetrance among rare-variant carriers from 1.7% to 7.3%.',
+    },
+    ad: {
+      col: C.blue,
+      koName: '알츠하이머병 (AD)', enName: 'Alzheimer Disease',
+      koOrgan: '노화 뇌 (microglia)', enOrgan: 'Aging brain (microglia)',
+      koPath: ['Microglia efferocytosis', '및 Aβ/지질 제거'], enPath: ['Microglial efferocytosis', '& Aβ / lipid clearance'],
+      inputs: [
+        { ko: 'APP / PSEN1 / PSEN2', en: 'APP / PSEN1 / PSEN2', subKo: '조기 발병 (<1%)', subEn: 'Early-onset (<1%)', col: C.coral },
+        { ko: 'APOE ε4', en: 'APOE ε4', subKo: '빈도 ~15%, OR 3–12×', subEn: '~15% freq, 3–12×', col: C.blue },
+        { ko: 'TREM2 / PLCG2', en: 'TREM2 / PLCG2', subKo: '희귀 면역 변이', subEn: 'Rare microglial', col: C.primary },
+        { ko: '다유전자 GWAS 배경', en: 'Polygenic GWAS', subKo: '수백 locus 누적', subEn: 'Hundreds of loci', col: C.amber },
+      ],
+      koNote: '조기 발병 단일 유전자 변이(APP, PSEN1), 지질 수송 allele인 APOE ε4, 희귀 면역 유전자(TREM2, PLCG2), 다유전자 배경이 모두 뇌 면역세포(microglia)의 아밀로이드 제거 및 리소좀 지질 대사 경로로 수렴합니다.',
+      enNote: 'Early-onset APP/PSEN1 mutations, APOE ε4, rare microglial TREM2/PLCG2 variants, and polygenic GWAS risk all converge onto microglial efferocytosis, amyloid-β clearance, and lysosomal lipid handling.',
+    },
+    asd: {
+      col: C.primary,
+      koName: '자폐스펙트럼장애 (ASD)', enName: 'Autism Spectrum Disorder',
+      koOrgan: '태아 중기 대뇌피질 뉴런', enOrgan: 'Mid-fetal cortical neurons',
+      koPath: ['시냅스 신호 전달과', '염색질 조절'], enPath: ['Synaptic signaling &', 'chromatin regulation'],
+      inputs: [
+        { ko: 'De novo PTV / CNV', en: 'De novo PTV / CNV', subKo: '신규 고영향 변이', subEn: 'Fresh large-effect', col: C.coral },
+        { ko: '부모 유래 희귀 변이', en: 'Inherited rare', subKo: '복합 침투도', subEn: 'Variable penetrance', col: C.blue },
+        { ko: '증후군성 (FMR1, MECP2)', en: 'Syndromic genes', subKo: '단일 유전자 증후군', subEn: 'Monogenic syndromes', col: C.purple },
+        { ko: '다유전자 소인', en: 'Polygenic load', subKo: 'Common SNP 합산', subEn: 'Common SNP sum', col: C.amber },
+      ],
+      koNote: 'ASD는 신생 변이(de novo variant, DNV), 부모 유래 희귀 변이, 증후군성 유전자, 다유전자 위험이 태아 중기 대뇌피질 발달 시기의 시냅스 신호와 염색질 조절 경로로 수렴하며 성별 역치 차이(남녀 진단 비 약 4:1)가 표현형 발현을 조절합니다.',
+      enNote: 'In ASD, de novo PTVs/CNVs, inherited rare variants, syndromic genes (FMR1, MECP2), and polygenic liability converge onto mid-fetal cortical synaptic signaling and chromatin regulation across sex-differentiated liability thresholds (~4:1 male-to-female ratio).',
+    },
+  }
+
+  let activeKey = 'dcm'
+
+  function arrow(pen, x1, y1, x2, y2, col) {
+    const a = Math.atan2(y2 - y1, x2 - x1), hl = 7
+    pen.strokeStyle = col; pen.lineWidth = 1.7
+    pen.beginPath(); pen.moveTo(x1, y1); pen.lineTo(x2, y2); pen.stroke()
+    pen.fillStyle = col; pen.beginPath()
+    pen.moveTo(x2, y2)
+    pen.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4))
+    pen.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4))
+    pen.closePath(); pen.fill()
+  }
+
+  function draw(cw) {
+    const L = cw.L
+    const d = DATA[activeKey]
+    tabs.forEach((t) => {
+      const on = t.dataset.key === activeKey
+      t.classList.toggle('is-active', on)
+      t.setAttribute('aria-selected', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 245 : 240)
+    pen.clearRect(0, 0, W, H)
+
+    const padX = 10
+    const leftW = cw.narrow ? Math.floor(W * 0.43) : Math.min(200, Math.floor(W * 0.32))
+    const rightW = cw.narrow ? Math.floor(W * 0.37) : Math.min(210, Math.floor(W * 0.32))
+    const rightX = W - padX - rightW
+    const funnelX = padX + leftW + (rightX - (padX + leftW)) * 0.44
+    const bh = 44, gap = 10
+    const startY = (H - (4 * bh + 3 * gap)) / 2
+
+    // Left 4 heterogeneous genetic input boxes
+    d.inputs.forEach((inp, i) => {
+      const y = startY + i * (bh + gap)
+      pen.fillStyle = inp.col + '18'; pen.strokeStyle = inp.col; pen.lineWidth = 1.4
+      pen.beginPath(); pen.roundRect(padX, y, leftW, bh, 6); pen.fill(); pen.stroke()
+      pen.fillStyle = C.ink; pen.font = `700 ${cw.narrow ? 9.5 : 11}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.textAlign = 'center'
+      pen.fillText(L(inp.ko, inp.en), padX + leftW / 2, y + 17)
+      pen.fillStyle = C.muted; pen.font = `${cw.narrow ? 8.5 : 10}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.fillText(L(inp.subKo, inp.subEn), padX + leftW / 2, y + 33)
+
+      arrow(pen, padX + leftW + 2, y + bh / 2, funnelX - 12, H / 2, inp.col + 'aa')
+    })
+
+    // Funnel trapezoid
+    const fTopH = 88, fBotH = 34, fW = cw.narrow ? 24 : 34
+    pen.fillStyle = d.col + '22'; pen.strokeStyle = d.col; pen.lineWidth = 1.5
+    pen.beginPath()
+    pen.moveTo(funnelX - fW / 2, H / 2 - fTopH / 2)
+    pen.lineTo(funnelX + fW / 2, H / 2 - fBotH / 2)
+    pen.lineTo(funnelX + fW / 2, H / 2 + fBotH / 2)
+    pen.lineTo(funnelX - fW / 2, H / 2 + fTopH / 2)
+    pen.closePath(); pen.fill(); pen.stroke()
+
+    arrow(pen, funnelX + fW / 2 + 2, H / 2, rightX - 4, H / 2 - 22, d.col)
+
+    // Shared pathway box (top right)
+    const pY = H / 2 - 66, pH = 62
+    pen.fillStyle = d.col + '18'; pen.strokeStyle = d.col; pen.lineWidth = 1.6
+    pen.beginPath(); pen.roundRect(rightX, pY, rightW, pH, 8); pen.fill(); pen.stroke()
+    pen.fillStyle = d.col; pen.font = `700 ${cw.narrow ? 9.5 : 10.5}px -apple-system, BlinkMacSystemFont, sans-serif`; pen.textAlign = 'center'
+    pen.fillText(L('공통 생물학적 경로', 'Shared pathway'), rightX + rightW / 2, pY + 15)
+    pen.fillStyle = C.ink; pen.font = `700 ${cw.narrow ? 9.5 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+    const pl = L(d.koPath, d.enPath)
+    pen.fillText(pl[0], rightX + rightW / 2, pY + 34)
+    pen.fillText(pl[1], rightX + rightW / 2, pY + 50)
+
+    // Arrow down to phenotype box
+    const oY = pY + pH + 22, oH = 44
+    arrow(pen, rightX + rightW / 2, pY + pH + 2, rightX + rightW / 2, oY - 2, d.col)
+    pen.fillStyle = d.col; pen.beginPath(); pen.roundRect(rightX, oY, rightW, oH, 8); pen.fill()
+    pen.fillStyle = '#ffffff'; pen.font = `700 ${cw.narrow ? 9.5 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+    pen.fillText(L(d.koName, d.enName), rightX + rightW / 2, oY + 26)
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('표적 장기 및 세포', 'Target organ & cells')}</span><span class="cw-metric-value" style="font-size:12px;font-family:var(--cw-font)">${L(d.koOrgan, d.enOrgan)}</span><span class="cw-metric-sub">${L('경로 수렴 무대', 'Convergence context')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('치료 전략 시사점', 'Therapeutic implication')}</span><span class="cw-metric-value is-teal" style="font-size:12px;font-family:var(--cw-font)">${L('개별 변이 대신 공통 경로 표적', 'Target the shared pathway')}</span><span class="cw-metric-sub">${L('유전적 이질성 극복', 'Bridges locus heterogeneity')}</span></div>
+    `
+
+    noteEl.textContent = L(d.koNote, d.enNote)
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    activeKey = t.dataset.key
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

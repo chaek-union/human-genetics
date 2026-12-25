@@ -1,7 +1,5 @@
 # Chapter 15. Polygenic Models of Traits
 
-> **[Interactive Experience: From Alleles to the Polygenic Model](../interactive/ch14-15.html)** — Text flows around a bell curve and FGFR3 receptor. Explore genotype patterns, orthogonalized dominance, and the polygenic model.
-
 In the last section, we saw how dominant alleles like those causing achondroplasia and Marfan syndrome can dramatically alter height with just one mutated copy. But we also learned that most people's height comes from thousands of additive alleles, each nudging the trait up or down by tiny amounts.
 
 Now let's zoom out and ask: Is height unusual, or do most human traits work this way? And how do scientists actually measure whether a trait is shaped more by additive effects or dominant effects?
@@ -20,6 +18,14 @@ With **additive alleles**, each B allele adds a consistent small effect. Let's u
 - If you have **BB** (two copies of B), you'd be 171 cm—a full centimeter taller than AA.
 
 Notice the pattern: each additional B allele adds the same amount (0.5 cm). That's what makes it additive—unlike dominance or **overdominance**, where heterozygotes deviate from a straight line (**Figure 15-1**). It's like stacking blocks—each block adds the same height.
+
+<iframe src="../assets/interactive/ch15-loci-to-bell-curve.html" title="Interactive convergence from discrete Mendelian ratios to a continuous normal bell curve" loading="lazy" style="display:block;width:100%;height:578px;margin:1.5em 0 1em;border:0">
+
+![Binomial genotype distribution evolving from a 1:2:1 single-locus ratio into a smooth polygenic bell curve across 1 to 1,000 additive loci](../assets/interactive/ch15-loci-to-bell-curve.png)
+
+</iframe>
+
+Summing independent additive loci bridges discrete Mendelian segregation and continuous quantitative traits: 1 locus produces three discrete classes (1:2:1), 2 loci produce five classes (1:4:6:4:1), and combining 50 to 1,000 loci yields a smooth bell-shaped distribution.
 
 ![Three modes of allelic effects on quantitative traits: additive, dominance, and overdominance](../assets/figures/Palmer2021-bioRxiv-Fig1.jpg)
 
@@ -81,6 +87,14 @@ Here's how it works in practice:
 
 Notice the dominance encoding: it's 0–1–0. This captures whether being a heterozygote (AB) gives you something special—something that can't be explained by simply counting alleles. If AB deviates from the linear trend between AA and BB, that's dominance.
 
+<iframe src="../assets/interactive/ch15-genotype-effects.html" title="Interactive comparison of additive, dominant, and overdominant AA, AB, and BB genotype patterns" loading="lazy" style="display:block;width:100%;height:570px;margin:1.5em 0 1em;border:0">
+
+![Genotype bar chart contrasting AA, AB, and BB trait values against the additive expectation midpoint across three inheritance modes](../assets/interactive/ch15-genotype-effects.png)
+
+</iframe>
+
+Comparing AA, AB, and BB directly against the straight line connecting the two homozygotes separates linear allele dosage (0, 1, 2) from dominance (0, 1, 1) and overdominance (0, 1.5, 1), where the heterozygote departs from the additive midpoint.
+
 The key word here is "orthogonalized." In math, orthogonal means "independent" or "perpendicular"—two things that don't overlap. By orthogonalizing the dominance encoding, the analysis ensures that additive and dominance effects are statistically independent. Each one captures its own unique contribution to the trait. When one allele is more common than the other, the simple 0–1–0 code would overlap with the additive code again. The study therefore gave AA and BB different values, calculated from the allele frequency, so that the overlap is zero at any frequency.
 
 <iframe src="../assets/animations/heterozygote-deviation.html" title="What a straight line leaves behind at a dominant variant" loading="lazy" style="display:block;width:100%;height:600px;margin:1.5em 0 1em;border:0">
@@ -106,6 +120,14 @@ That's what orthogonalization does. It removes the overlap between additive (vol
 In genetic terms:
 - The **additive effect** measures the steady increase as you go from 0 to 1 to 2 copies of an allele.
 - The **dominance effect** measures the special boost you get from being a heterozygote (AB), after accounting for the additive trend.
+
+<iframe src="../assets/interactive/ch15-orthogonalized-dominance.html" title="Interactive orthogonalized dominance decomposition separating additive dosage from heterozygote deviation" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
+
+![Stacked genotype chart showing orthogonal additive (0, 1, 2) and heterozygote dominance (0, 1, 0) vectors combining across AA, AB, and BB](../assets/interactive/ch15-orthogonalized-dominance.png)
+
+</iframe>
+
+Keeping the additive vector (0, 1, 2) statistically orthogonal to the dominance vector (0, 1, 0 when allele frequencies are equal) lets regression estimate the linear dosage slope and the residual heterozygote boost independently without confounding one with the other.
 
 So when the analysis uses orthogonalized dominance encoding, it's asking: "Does being AB give you something extra that can't be explained by just having one B allele?" If yes, that's dominance.
 

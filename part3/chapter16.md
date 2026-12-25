@@ -1,7 +1,5 @@
 # Chapter 16. Heritability
 
-> **[Interactive Experience: Heritability](../interactive/ch16.html)** — Partition phenotypic variance, explore the two-fields analogy, simulate twin studies, and compare heritability across traits.
-
 We've been talking about how thousands of genetic variants shape traits like height. Each variant nudges the trait up or down by a tiny amount, and the cumulative effect determines where you land on the spectrum. But here's a question: if we add up all these genetic effects, how much of the variation we see between people is actually due to genetics versus environment?
 
 This question leads us to one of the most important—and most misunderstood—concepts in genetics: **heritability**. It's a number that tells us what proportion of trait variation in a population comes from genetic differences. But it doesn't tell us whether a trait is "fixed" by genes or how much environment matters. We'll get to why that distinction is so important.
@@ -48,6 +46,14 @@ Let's unpack each component:
 
 Fisher emphasized that **additive genetic variance (VA)** is the key component. Why? Because additive effects determine how much a trait can respond to selection (evolution) and how well we can predict offspring traits from parent traits. Most of the heritability we measure today reflects additive variance.
 
+<iframe src="../assets/interactive/ch16-variance-partitioning.html" title="Interactive phenotypic variance partitioning calculator for narrow-sense and broad-sense heritability" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
+
+![Donut and stacked bar decomposition of VP into VA, VD, VI, and VEnv reporting narrow-sense h² and broad-sense H²](../assets/interactive/ch16-variance-partitioning.png)
+
+</iframe>
+
+Decomposing total phenotypic variance into VA, VD, VI, and VEnv illustrates why narrow-sense heritability (h² = VA / VP) and broad-sense heritability (H² = [VA + VD + VI] / VP) shift whenever environmental variance expands or contracts, even if the underlying genetic variance stays unchanged.
+
 And here's the cool part: modern studies confirm Fisher's model. Remember the 2022 GWAS on height? The study found **12,111 SNPs** spread across **7,209 genomic segments**, almost all with additive effects ([Yengo et al. 2022, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC9605867/)). That's Fisher's model in action, nearly 100 years later.
 
 ### Additive Alleles and the No-Dominance Assumption
@@ -86,6 +92,14 @@ Now here's the key insight: even though heritability is high in both fields, the
 This is why heritability doesn't mean a trait is "fixed" or that environment doesn't matter. High heritability just means that **within the specific environment you're studying**, most of the remaining variation between individuals comes from genetic differences. Change the environment, and heritability can change too.
 
 For human height, h² ≈ 0.68 in modern populations with good nutrition. But if we compared populations with vastly different access to food, environmental variance would increase, and heritability would drop—even though the genes haven't changed at all.
+
+<iframe src="../assets/interactive/ch16-two-fields.html" title="Interactive two-fields analogy contrasting within-group heritability with between-group environmental differences" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
+
+![Two fields planted with identical seed varieties showing high within-field heritability alongside a purely environmental mean height gap](../assets/interactive/ch16-two-fields.png)
+
+</iframe>
+
+In the two-fields model, both fields contain the exact same genetic variation and exhibit similarly high within-field heritability, yet any gap between their mean heights arises purely from soil nutrition—showing why within-group heritability cannot explain mean differences between populations.
 
 ### Narrow-Sense and Broad-Sense Heritability
 
@@ -151,6 +165,14 @@ For height, MZ twins are much more similar than DZ twins. This gives an h² esti
 
 But there's a caveat. Twins, especially MZ twins, often share very similar environments. They grow up in the same household, eat the same food, and may even be dressed alike. This shared environment can make them appear more similar, slightly inflating heritability estimates. Modern studies try to account for this by comparing twins raised together versus twins raised apart, but such cases are rare.
 
+<iframe src="../assets/interactive/ch16-twin-study.html" title="Interactive twin-study heritability simulator comparing MZ and DZ trait correlations" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
+
+![Side-by-side MZ and DZ twin height scatterplots demonstrating Falconer heritability estimation from twice the correlation difference](../assets/interactive/ch16-twin-study.png)
+
+</iframe>
+
+Because monozygotic twins share 100% of their segregating DNA while dizygotic twins share 50% on average, higher true heritability pulls the MZ scatterplot much tighter along the diagonal than the DZ scatterplot, widening the correlation gap used in Falconer's estimator 2(rMZ − rDZ).
+
 ### SNP-Based Heritability
 
 Modern genetics offers a more direct approach: estimate heritability from genetic data itself. Instead of inferring shared DNA from pedigrees, we can now sequence people's genomes and measure how genetically similar they are at millions of SNPs.
@@ -206,6 +228,14 @@ Let's look at a few examples:
 **Blood pressure** has an h² of about 0.25, also relatively low. Diet, stress, physical activity, and medication all have large effects. Genetic differences contribute, but environment is a major player.
 
 This points to a central principle: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (**Figure 16-2**).
+
+<iframe src="../assets/interactive/ch16-trait-heritability.html" title="Interactive comparison of heritability across human traits and twin versus SNP estimation methods" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
+
+![Trait heritability comparison bars for height, BMI, blood pressure, education years, and type 2 diabetes showing twin and common-SNP markers](../assets/interactive/ch16-trait-heritability.png)
+
+</iframe>
+
+Comparing traits side by side shows both how large environmental variance lowers heritability for traits such as BMI (0.30) and blood pressure (0.25) relative to height (0.68), and how twin-study estimates systematically exceed common-SNP estimates because common arrays miss rarer and structural variants.
 
 ![Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/ch16_fig02_variance_heritability.png)
 

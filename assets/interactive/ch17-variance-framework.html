@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Studies, One Variance-Partitioning Framework</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="두 연구를 관통하는 하나의 분산 분할 프레임워크" data-en="Two Studies, One Variance-Partitioning Framework">Two Studies, One Variance-Partitioning Framework</h3>
+      <p class="cw-subtitle" data-ko="관찰, 분산 분할, 결론 단계를 전환하며 Yap et al. (2021)과 Ahlqvist et al. (2024)의 공통 추론 구조를 비교합니다." data-en="Step through observation, partitioning, and conclusion to compare how Yap et al. (2021) and Ahlqvist et al. (2024) apply Fisher's framework.">Step through observation, partitioning, and conclusion to compare how Yap et al. (2021) and Ahlqvist et al. (2024) apply Fisher's framework.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="통합 프레임워크" data-en="Unified framework">Unified framework</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-tabs" id="stage-tabs" role="tablist">
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-stage="all" data-ko="전체 비교" data-en="Full Comparison">Full Comparison</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-stage="1" data-ko="1. 초기 관찰" data-en="1. Observe">1. Observe</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-stage="2" data-ko="2. 분산 분할" data-en="2. Partition">2. Partition</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-stage="3" data-ko="3. 인과 해석" data-en="3. Conclude">3. Conclude</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="Yap et al. 2021과 Ahlqvist et al. 2024 두 연구의 관찰, 분산 분할, 결론 단계 대조 흐름도" data-en-aria="Side-by-side flow comparing Yap et al. 2021 and Ahlqvist et al. 2024 across observe, partition, and conclude stages"></canvas>
+  </div>
+
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const tabs = [...document.querySelectorAll('#stage-tabs .cw-tab')]
+  const canvas = document.getElementById('plot')
+  const noteEl = document.getElementById('note')
+
+  let stage = 'all'
+
+  function draw(cw) {
+    const L = cw.L
+    tabs.forEach((t) => {
+      const on = t.dataset.stage === stage
+      t.classList.toggle('is-active', on)
+      t.setAttribute('aria-selected', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 250 : 255)
+    pen.clearRect(0, 0, W, H)
+
+    const mid = W / 2
+    const padX = 12, gap = 16
+    const colW = (W - padX * 2 - gap) / 2
+    const c1 = padX, c2 = padX + colW + gap
+
+    // Column headers
+    pen.font = `700 ${cw.narrow ? 10.5 : 12.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+    pen.textAlign = 'center'
+    pen.fillStyle = C.green; pen.fillText('Yap et al. (2021, Cell)', c1 + colW / 2, 16)
+    pen.fillStyle = C.blue; pen.fillText('Ahlqvist et al. (2024, JAMA)', c2 + colW / 2, 16)
+
+    const rows = [
+      {
+        id: '1',
+        tagKo: '1. 초기 관찰', tagEn: '1. OBSERVE',
+        l1Ko: ['ASD 아동에서 장내 미생물', '구성이 다르게 관찰됨'],
+        l1En: ['Gut microbiome differs', 'in autistic children'],
+        l2Ko: ['산전 아세트아미노펜 노출과', 'ASD/ADHD 약한 연관'],
+        l2En: ['Prenatal acetaminophen', 'correlates with ASD/ADHD'],
+      },
+      {
+        id: '2',
+        tagKo: '2. 분산 분할', tagEn: '2. PARTITION',
+        l1Ko: ['ASD b² = 0–7% (비유의)', '식단과 대변 b² = 40–64%'],
+        l1En: ['b² for ASD = 0–7%', 'b² for diet = 40–64%'],
+        l2Ko: ['집단 HR = 1.05–1.07', '형제자매 비교 HR = 0.98'],
+        l2En: ['Population HR = 1.05–1.07', 'Sibling-control HR = 0.98'],
+      },
+      {
+        id: '3',
+        tagKo: '3. 인과 해석', tagEn: '3. CONCLUDE',
+        l1Ko: ['선택적 식사 매개 결과', '미생물은 원인이 아님'],
+        l1En: ['Diet mediates the link;', 'microbiome is downstream'],
+        l2Ko: ['공유 가족 요인 교란', '약물 직접 효과 ≈ 0'],
+        l2En: ['Familial confounding;', 'drug effect near zero'],
+      },
+    ]
+
+    const rowTop = 32, rowH = 56, rowGap = 10
+    rows.forEach((r, idx) => {
+      const y = rowTop + idx * (rowH + rowGap)
+      const active = stage === 'all' || stage === r.id
+      pen.save()
+      pen.globalAlpha = active ? 1.0 : 0.28
+
+      // Left box
+      pen.fillStyle = active && stage === r.id ? C.green + '1a' : C.panel
+      pen.strokeStyle = active ? C.green : C.border
+      pen.lineWidth = active && stage === r.id ? 1.8 : 1.1
+      pen.beginPath(); pen.roundRect(c1, y, colW, rowH, 6); pen.fill(); pen.stroke()
+
+      // Right box
+      pen.fillStyle = active && stage === r.id ? C.blue + '1a' : C.panel
+      pen.strokeStyle = active ? C.blue : C.border
+      pen.lineWidth = active && stage === r.id ? 1.8 : 1.1
+      pen.beginPath(); pen.roundRect(c2, y, colW, rowH, 6); pen.fill(); pen.stroke()
+
+      // Stage pill centered on top border
+      const pillW = cw.narrow ? 76 : 96
+      pen.fillStyle = active ? C.primary : C.muted
+      pen.beginPath(); pen.roundRect(mid - pillW / 2, y - 6, pillW, 15, 7); pen.fill()
+      pen.fillStyle = '#ffffff'; pen.font = '700 9px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillText(L(r.tagKo, r.tagEn), mid, y + 4.5)
+
+      pen.fillStyle = C.ink
+      pen.font = `500 ${cw.narrow ? 9.5 : 11}px -apple-system, BlinkMacSystemFont, sans-serif`
+      const t1 = L(r.l1Ko, r.l1En), t2 = L(r.l2Ko, r.l2En)
+      pen.fillText(t1[0], c1 + colW / 2, y + 25)
+      pen.fillText(t1[1], c1 + colW / 2, y + 41)
+      pen.fillText(t2[0], c2 + colW / 2, y + 25)
+      pen.fillText(t2[1], c2 + colW / 2, y + 41)
+      pen.restore()
+    })
+
+    // Bottom Fisher bar
+    const by = H - 28
+    pen.fillStyle = C.primary + '16'; pen.strokeStyle = C.primary; pen.lineWidth = 1.2
+    pen.beginPath(); pen.roundRect(padX, by, W - padX * 2, 24, 6); pen.fill(); pen.stroke()
+    pen.fillStyle = C.primary; pen.font = `700 ${cw.narrow ? 9.5 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+    pen.textAlign = 'center'
+    pen.fillText(L('VP = VA + VD + VI + VEnv  |  먼저 분산을 분해한 뒤 해석한다', 'VP = VA + VD + VI + VEnvironment  |  Decompose first, then interpret'), mid, by + 15)
+
+    if (stage === '1') {
+      noteEl.textContent = L(
+        `두 연구 모두 처음에는 자폐와 관련이 있어 보이는 관찰 상관관계(장내 미생물 차이, 산전 약물 노출)에서 출발했습니다.`,
+        `Both studies began with an apparent observational correlation linked to autism—gut microbiome differences in one and prenatal acetaminophen exposure in the other.`
+      )
+    } else if (stage === '2') {
+      noteEl.textContent = L(
+        `Yap 연구진은 생물학적 층위별 b²로, Ahlqvist 연구진은 가족 내 형제자매 비교로 섞여 있던 분산을 분리해 냈습니다.`,
+        `Yap et al. partitioned variance across biological layers using b², whereas Ahlqvist et al. partitioned shared familial factors from unique pregnancy exposures using sibling controls.`
+      )
+    } else if (stage === '3') {
+      noteEl.textContent = L(
+        `분산을 제대로 분해하고 나면 두 경우 모두 처음의 직접 인과 가설은 지지되지 않으며, 행동 매개와 가족 교란이라는 본래 구조가 드러납니다.`,
+        `Once variance is partitioned properly, neither direct-causation claim holds up: diet mediates the microbiome signal and shared familial factors confound the prenatal exposure signal.`
+      )
+    } else {
+      noteEl.textContent = L(
+        `Fisher의 분산 분할 원리(VP = VA + VD + VI + VEnv)는 유전력 계산을 넘어 생물학적 층위(b²)와 가족 교란 통제(형제자매 설계)까지 동일하게 적용됩니다.`,
+        `Fisher's variance-partitioning logic extends beyond classical heritability into multi-layer microbiome modeling (b²) and within-family confounding controls.`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    stage = t.dataset.stage
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

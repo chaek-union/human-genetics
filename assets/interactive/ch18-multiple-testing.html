@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Multiple Testing Problem in GWAS</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="GWAS 다중 검정 문제와 전장 유전체 유의성 기준" data-en="The Multiple Testing Problem and Genome-Wide Significance">The Multiple Testing Problem and Genome-Wide Significance</h3>
+      <p class="cw-subtitle" data-ko="검정 SNP 수와 유의수준(p-value 임계값)을 조절해 귀무가설 아래 예상되는 위양성 개수를 확인합니다." data-en="Adjust the number of tested SNPs and the p-value cutoff to see how many false positives arise by chance under the null hypothesis.">Adjust the number of tested SNPs and the p-value cutoff to see how many false positives arise by chance under the null hypothesis.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="Bonferroni 보정" data-en="Bonferroni cutoff">Bonferroni cutoff</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="검정 SNP 수" data-en="SNPs tested">SNPs tested</span>
+        <span class="cw-value" id="snps-val">1,000,000</span>
+      </span>
+      <input type="range" id="snps-slider" min="0" max="100" step="2" value="100">
+    </label>
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="유의수준 (p-value)" data-en="Significance threshold">Significance threshold</span>
+        <span class="cw-value" id="thresh-val">0.05</span>
+      </span>
+      <input type="range" id="thresh-slider" min="0" max="100" step="1" value="100">
+    </label>
+    <div class="cw-btn-row" id="presets">
+      <button type="button" class="cw-chip is-active" data-s="100" data-t="100">1M SNPs, p &lt; 0.05</button>
+      <button type="button" class="cw-chip" data-s="100" data-t="55">1M SNPs, p &lt; 1×10⁻⁴</button>
+      <button type="button" class="cw-chip" data-s="100" data-t="0">1M SNPs, p &lt; 5×10⁻⁸</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="귀무가설 아래 균일 분포 p-value 산점도와 임계값에 따른 기대 위양성 비율" data-en-aria="Null uniform p-value scatter and expected false-positive bar across tested SNPs and significance thresholds"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const sSnps = document.getElementById('snps-slider')
+  const sThresh = document.getElementById('thresh-slider')
+  const vSnps = document.getElementById('snps-val')
+  const vThresh = document.getElementById('thresh-val')
+  const presets = [...document.querySelectorAll('#presets .cw-chip')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const LOG_MIN = Math.log10(5e-8)
+  const LOG_MAX = Math.log10(0.05)
+
+  function toSnps(v) { return Math.round(Math.pow(10, 3 + (v / 100) * 3)) }
+  function toThresh(v) { return Math.pow(10, LOG_MIN + (v / 100) * (LOG_MAX - LOG_MIN)) }
+  function fmtThresh(t) {
+    if (t <= 5.5e-8) return '5×10⁻⁸'
+    if (t >= 0.01) return t.toFixed(2)
+    const exp = Math.floor(Math.log10(t))
+    const mant = t / Math.pow(10, exp)
+    return `${mant.toFixed(1)}×10^(${exp})`
+  }
+  function fmtThreshPretty(t) {
+    if (t <= 5.5e-8) return '5×10⁻⁸'
+    if (t >= 0.01) return t.toFixed(2)
+    const sup = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
+    const exp = Math.floor(Math.log10(t))
+    const mant = t / Math.pow(10, exp)
+    const expStr = String(exp).split('').map((ch) => sup[ch] || ch).join('')
+    return `${mant.toFixed(1)}×10${expStr}`
+  }
+
+  const rng = ChaekWidget.seeded(9876)
+  const DOTS = Array.from({ length: 280 }, () => ({ x: rng(), p: rng() }))
+
+  function draw(cw) {
+    const L = cw.L
+    const nSnps = toSnps(Number(sSnps.value))
+    const thresh = toThresh(Number(sThresh.value))
+    const fp = nSnps * thresh
+    const isGwas = thresh <= 5.5e-8
+
+    vSnps.textContent = nSnps.toLocaleString()
+    vThresh.textContent = fmtThreshPretty(thresh)
+
+    presets.forEach((b) => {
+      const on = Number(b.dataset.s) === Number(sSnps.value) && Math.abs(Number(b.dataset.t) - Number(sThresh.value)) <= 1
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 210 : 230)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 46, padR = 18, padT = 26, padB = 30
+    const pw = W - padL - padR, ph = H - padT - padB
+
+    // Use -log10(p) scatter on y-axis (0..8) so 5e-8 (7.3) vs 0.05 (1.3) is visually dramatic!
+    const yMax = 8.2
+    const sy = (nlp) => padT + ph - (Math.min(nlp, yMax) / yMax) * ph
+    const cutNLP = -Math.log10(thresh)
+    const cutY = sy(cutNLP)
+    const fpCol = isGwas ? C.green : fp > 500 ? C.coral : C.amber
+
+    // Shaded false-positive rejection region above threshold
+    pen.fillStyle = fpCol + '16'
+    pen.fillRect(padL, padT, pw, Math.max(0, cutY - padT))
+
+    // Gridlines
+    pen.strokeStyle = C.border; pen.lineWidth = 1
+    ;[0, 2, 4, 6, 8].forEach((v) => {
+      const y = sy(v)
+      pen.beginPath(); pen.moveTo(padL, y); pen.lineTo(W - padR, y); pen.stroke()
+      pen.fillStyle = C.muted; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'right'
+      pen.fillText(String(v), padL - 6, y + 3)
+    })
+
+    // Null dots (-log10 of uniform p, plus a few tail draws so cutoff crossing is clear)
+    for (const d of DOTS) {
+      const nlp = -Math.log10(Math.max(d.p, 1e-4))
+      const x = padL + d.x * pw
+      const y = sy(nlp)
+      const hit = nlp >= cutNLP
+      pen.fillStyle = hit ? fpCol : C.borderStrong
+      pen.beginPath(); pen.arc(x, y, hit ? 3.2 : 2.1, 0, Math.PI * 2); pen.fill()
+    }
+
+    // Threshold horizontal line + clean pill label that never collides with red dots
+    pen.save()
+    pen.strokeStyle = fpCol; pen.lineWidth = 2; pen.setLineDash([5, 4])
+    pen.beginPath(); pen.moveTo(padL, cutY); pen.lineTo(W - padR, cutY); pen.stroke()
+    pen.restore()
+
+    const lblTxt = `p = ${fmtThreshPretty(thresh)} (\u2212log₁₀p = ${cutNLP.toFixed(1)})`
+    pen.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif'
+    const tw = pen.measureText(lblTxt).width
+    const pillW = tw + 14, pillH = 20
+    const pillX = W - padR - pillW - 4
+    const pillY = cutY > padT + 30 ? cutY - pillH - 6 : cutY + 6
+    pen.fillStyle = 'rgba(255,255,255,0.95)'
+    pen.strokeStyle = fpCol + '66'
+    pen.lineWidth = 1
+    pen.beginPath(); pen.roundRect(pillX, pillY, pillW, pillH, 5); pen.fill(); pen.stroke()
+    pen.fillStyle = fpCol; pen.textAlign = 'center'; pen.textBaseline = 'middle'
+    pen.fillText(lblTxt, pillX + pillW / 2, pillY + pillH / 2 + 0.5)
+    pen.textBaseline = 'alphabetic'
+
+    pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT); pen.lineTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+
+    pen.fillStyle = C.ink; pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+    pen.fillText(L('귀무가설 아래 검정 SNP (실제 연관 없음)', 'Tested SNPs under null hypothesis (no true effect)'), padL + pw / 2, H - 6)
+    pen.save(); pen.translate(13, padT + ph / 2); pen.rotate(-Math.PI / 2)
+    pen.fillText('\u2212log₁₀(p)', 0, 0); pen.restore()
+
+    const fpStr = fp < 0.1 ? '< 0.1' : fp < 1 ? fp.toFixed(2) : Math.round(fp).toLocaleString()
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('검정 SNP 수', 'SNPs tested')}</span><span class="cw-metric-value is-blue">${nSnps.toLocaleString()}</span><span class="cw-metric-sub">${L('동시 가설 검정', 'Simultaneous tests')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('유의수준 기준', 'p-value cutoff')}</span><span class="cw-metric-value is-teal">${fmtThreshPretty(thresh)}</span><span class="cw-metric-sub">\u2212log₁₀(p) = ${cutNLP.toFixed(2)}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('기대 위양성 수', 'Expected false positives')}</span><span class="cw-metric-value ${isGwas ? 'is-green' : fp > 100 ? 'is-coral' : 'is-amber'}">${fpStr}</span><span class="cw-metric-sub">${L('귀무가설 기준', 'By chance alone')}</span></div>
+    `
+
+    if (isGwas) {
+      noteEl.textContent = L(
+        `전장 유전체 유의성 기준(p < 5×10⁻⁸, −log₁₀p = 7.3)은 인간 genome의 약 100만 개 독립 haplotype 블록에 Bonferroni 보정(0.05 / 1,000,000)을 적용한 값으로 100만 개 SNP를 검정해도 기대 위양성이 0.05개(약 20번 연구 중 1번)로 통제됩니다.`,
+        `The genome-wide significance cutoff (p < 5×10⁻⁸, \u2212log₁₀p = 7.3) applies a Bonferroni correction across ~1 million independent human haplotype blocks (0.05 / 1,000,000), holding expected false positives to 0.05 per scan.`
+      )
+    } else if (fp >= 1000) {
+      noteEl.textContent = L(
+        `${nSnps.toLocaleString()}개 SNP에 p < ${fmtThreshPretty(thresh)} 기준을 쓰면 실제 연관성이 전혀 없어도 약 ${Math.round(fp).toLocaleString()}개의 위양성 신호가 쏟아져 진짜 연관 유전자를 가릴 수 없습니다.`,
+        `Testing ${nSnps.toLocaleString()} SNPs at p < ${fmtThreshPretty(thresh)} yields ~${Math.round(fp).toLocaleString()} expected false positives even when zero variants have a true effect, burying real signals in noise.`
+      )
+    } else {
+      noteEl.textContent = L(
+        `${nSnps.toLocaleString()}개 SNP를 p < ${fmtThreshPretty(thresh)} 기준으로 검정하면 우연만으로 약 ${fpStr}개의 위양성이 예상됩니다. 검정 횟수가 늘어날수록 임계값을 더 엄격하게 낮추어야 합니다.`,
+        `Testing ${nSnps.toLocaleString()} SNPs at p < ${fmtThreshPretty(thresh)} produces ~${fpStr} expected false positives by chance; larger genome-wide scans require proportionately stricter cutoffs.`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  sSnps.addEventListener('input', () => draw(cw))
+  sThresh.addEventListener('input', () => draw(cw))
+  presets.forEach((b) => b.addEventListener('click', () => {
+    sSnps.value = b.dataset.s
+    sThresh.value = b.dataset.t
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

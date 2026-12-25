@@ -1,7 +1,5 @@
 # Chapter 17. Partitioned Variance: Learn from Real-World Examples
 
-> **[Interactive Experience: Partitioned Variance](../interactive/ch17.html)** — Explore how variance is partitioned across biological layers (microbiome b² study) and between familial vs unique environmental components (sibling control study).
-
 We've spent the last few sections building up theory—Fisher's model, heritability, additive versus dominant effects. Now let's see how all of this actually works in real biomedical research. How do scientists use the concept of **partitioned variance** to answer messy, complicated questions about health and disease?
 
 The idea is simple but powerful. When you measure a trait in a population, the variation you see comes from multiple sources: genes, environment, behavior, and their interactions. If you can statistically separate these sources—through **variance partitioning**—you can figure out what's really driving the trait. More importantly, you can avoid mistaking correlation for causation.
@@ -67,6 +65,14 @@ This study is a great example of how variance partitioning extends beyond just g
 
 By partitioning variance across these biological layers—host genetics, behavior, diet, and microbiome—Yap's team showed that the apparent link between microbiome and autism is mostly a story about behavior, not microbial causation.
 
+<iframe src="../assets/interactive/ch17-microbiome-b2.html" title="Interactive biological-layer variance partitioning in the Yap et al. 2021 microbiome b² study" loading="lazy" style="display:block;width:100%;height:586px;margin:1.5em 0 1em;border:0">
+
+![Three-stage comparison of genetic h² versus microbiome b² and the downstream genetics-to-diet-to-microbiome pathway in 247 children](../assets/interactive/ch17-microbiome-b2.png)
+
+</iframe>
+
+Extending Fisher's variance partitioning to microbial composition via b² contrasts the 0–7% microbiome estimate for ASD diagnosis against 40–64% for dietary patterns and stool consistency across 247 children, placing gut microbial shifts downstream of host genetics, sensory preferences, and selective eating.
+
 ---
 
 ## Familial Confounding and Additive Factors—Acetaminophen and Autism
@@ -101,6 +107,14 @@ Here's the chain of hidden causation:
 The acetaminophen isn't causing autism. It's just correlated with autism because both are influenced by the same underlying family-level factors.
 
 By comparing siblings, the researchers effectively controlled for **shared family factors**: the mother's genotype, the home, and everything else the two pregnancies have in common. The control for genetics is only partial. Full siblings share about 50% of their DNA, so they still differ in the other half. What's left are the things that differ between siblings, including the **unique environment** of each pregnancy.
+
+<iframe src="../assets/interactive/ch17-sibling-control.html" title="Interactive population versus sibling-control comparison in the Ahlqvist et al. 2024 acetaminophen study" loading="lazy" style="display:block;width:100%;height:586px;margin:1.5em 0 1em;border:0">
+
+![Hazard ratio intervals for prenatal acetaminophen exposure dropping from population estimates of 1.05 and 1.07 to sibling-control estimates of 0.98](../assets/interactive/ch17-sibling-control.png)
+
+</iframe>
+
+Contrasting unpartitioned population hazard ratios (1.05 for autism and 1.07 for ADHD across 2.48 million Swedish children) against within-family sibling controls (0.98 for both outcomes across 1,773,747 siblings) isolates familial confounding from pregnancy-specific exposure.
 
 And the effect of acetaminophen in that comparison? Close to zero.
 
@@ -152,6 +166,14 @@ Here's a side-by-side comparison:
 **Ahlqvist et al. (2024)**: They studied prenatal drug exposure and familial confounding. Their approach used sibling-control analysis (within-family adjustment). The key finding was that the Tylenol–ASD link was explained by shared family factors, not the drug itself. The broader lesson: shared family factors must be accounted for to reveal true environmental effects.
 
 Both studies show how **partitioning variance**—into additive, dominance, environmental, and behavioral components—helps answer complex biological questions. By properly accounting for shared influences and environmental interactions, researchers can distinguish genuine causal effects from correlations shaped by family background or behavior.
+
+<iframe src="../assets/interactive/ch17-variance-framework.html" title="Interactive side-by-side synthesis of variance partitioning in Yap et al. 2021 and Ahlqvist et al. 2024" loading="lazy" style="display:block;width:100%;height:518px;margin:1.5em 0 1em;border:0">
+
+![Parallel three-stage comparison linking observation, variance partitioning, and causal conclusion across both autism studies](../assets/interactive/ch17-variance-framework.png)
+
+</iframe>
+
+Placing both studies side by side across observation, partitioning, and conclusion shows that biological-layer b² modeling and within-family sibling controls implement the same Fisher decomposition principle before making causal claims.
 
 ---
 

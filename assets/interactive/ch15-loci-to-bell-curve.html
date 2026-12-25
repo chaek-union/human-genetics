@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Discrete Mendelian Ratios to a Continuous Bell Curve</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="이산적 멘델 비율에서 연속 종 모양 곡선으로의 수렴" data-en="From Discrete Mendelian Ratios to a Continuous Bell Curve">From Discrete Mendelian Ratios to a Continuous Bell Curve</h3>
+      <p class="cw-subtitle" data-ko="가법 locus 수를 1개에서 1,000개까지 늘려 1:2:1 분포가 정규분포로 바뀌는 과정을 확인합니다." data-en="Increase the number of additive loci from 1 to 1,000 to see a discrete 1:2:1 ratio converge to a normal bell curve.">Increase the number of additive loci from 1 to 1,000 to see a discrete 1:2:1 ratio converge to a normal bell curve.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="Binomial 모형" data-en="Binomial model">Binomial model</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="독립 가법 locus 수" data-en="Independent additive loci">Independent additive loci</span>
+        <span class="cw-value" id="loci-val">1 locus (1 : 2 : 1)</span>
+      </span>
+      <input type="range" id="loci-slider" min="0" max="7" step="1" value="0">
+    </label>
+    <div class="cw-btn-row" id="presets">
+      <button type="button" class="cw-chip is-active" data-idx="0">1</button>
+      <button type="button" class="cw-chip" data-idx="1">2</button>
+      <button type="button" class="cw-chip" data-idx="3">5</button>
+      <button type="button" class="cw-chip" data-idx="5">50</button>
+      <button type="button" class="cw-chip" data-idx="7">1,000</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="가법 locus 수 증가에 따른 표현형 분포 변화 막대그래프 및 정규분포 곡선" data-en-aria="Phenotype distribution shifting from discrete binomial bars to a smooth normal curve as additive loci increase"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const STEPS = [1, 2, 3, 5, 10, 50, 100, 1000]
+  const slider = document.getElementById('loci-slider')
+  const valEl = document.getElementById('loci-val')
+  const presets = [...document.querySelectorAll('#presets .cw-chip')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  function binomCoeff(n, k) {
+    let r = 1
+    for (let i = 0; i < Math.min(k, n - k); i++) r = (r * (n - i)) / (i + 1)
+    return r
+  }
+
+  function distFor(nl) {
+    const n = nl * 2
+    if (n > 40) {
+      const mean = n / 2
+      const sd = Math.sqrt(n * 0.25)
+      const pts = 180
+      const arr = []
+      for (let i = 0; i < pts; i++) {
+        const k = (i / (pts - 1)) * n
+        const z = (k - mean) / sd
+        arr.push(Math.exp(-0.5 * z * z))
+      }
+      const mx = Math.max(...arr)
+      return { vals: arr.map((v) => v / mx), classes: n + 1, continuous: true }
+    }
+    const raw = []
+    let sum = 0
+    for (let k = 0; k <= n; k++) {
+      const v = binomCoeff(n, k)
+      raw.push(v)
+      sum += v
+    }
+    return { vals: raw.map((v) => v / sum), classes: n + 1, continuous: false }
+  }
+
+  function ratioStr(nl) {
+    if (nl === 1) return '1 : 2 : 1'
+    if (nl === 2) return '1 : 4 : 6 : 4 : 1'
+    if (nl === 3) return '1 : 6 : 15 : 20 : 15 : 6 : 1'
+    return `${(nl * 2 + 1).toLocaleString()} classes`
+  }
+
+  function draw(cw) {
+    const L = cw.L
+    const idx = Number(slider.value)
+    const nl = STEPS[idx]
+    const { vals, classes, continuous } = distFor(nl)
+    const mx = Math.max(...vals)
+
+    valEl.textContent = L(
+      `${nl.toLocaleString()}개 locus (${nl <= 3 ? ratioStr(nl) : classes.toLocaleString() + '개 계급'})`,
+      `${nl.toLocaleString()} ${nl === 1 ? 'locus' : 'loci'} (${ratioStr(nl)})`
+    )
+    presets.forEach((b) => {
+      const on = Number(b.dataset.idx) === idx
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 205 : 235)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 32, padR = 18, padT = 22, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+
+    if (!continuous && vals.length <= 21) {
+      const n = vals.length
+      const gap = Math.max(2, Math.min(10, (pw / n) * 0.16))
+      const bw = Math.max(4, (pw - gap * (n - 1)) / n)
+      for (let i = 0; i < n; i++) {
+        const bh = (vals[i] / mx) * ph * 0.9
+        const x = padL + i * (bw + gap)
+        const y = padT + ph - bh
+        pen.fillStyle = C.primary
+        pen.beginPath()
+        pen.roundRect(x, y, bw, bh, [4, 4, 0, 0])
+        pen.fill()
+        if (n <= 11) {
+          pen.fillStyle = C.muted
+          pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'
+          pen.textAlign = 'center'
+          pen.fillText(`${i}`, x + bw / 2, padT + ph + 13)
+        }
+      }
+    } else {
+      pen.beginPath()
+      pen.moveTo(padL, padT + ph)
+      for (let i = 0; i < vals.length; i++) {
+        const x = padL + (i / (vals.length - 1)) * pw
+        const y = padT + ph - (vals[i] / mx) * ph * 0.9
+        pen.lineTo(x, y)
+      }
+      pen.lineTo(padL + pw, padT + ph)
+      pen.closePath()
+      pen.fillStyle = 'rgba(45,106,106,0.18)'
+      pen.fill()
+
+      pen.strokeStyle = C.primary
+      pen.lineWidth = 2.2
+      pen.beginPath()
+      for (let i = 0; i < vals.length; i++) {
+        const x = padL + (i / (vals.length - 1)) * pw
+        const y = padT + ph - (vals[i] / mx) * ph * 0.9
+        if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y)
+      }
+      pen.stroke()
+
+      pen.fillStyle = C.primary
+      pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.textAlign = 'right'
+      pen.fillText(L('정규분포 수렴', 'Converges to normal curve'), W - padR - 4, padT + 14)
+    }
+
+    pen.strokeStyle = C.borderStrong
+    pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+
+    pen.fillStyle = C.ink
+    pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = 'center'
+    pen.fillText(L('증가 allele 보유 개수', 'Count of trait-increasing alleles'), padL + pw / 2, H - 4)
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('가법 locus 수', 'Additive loci')}</span><span class="cw-metric-value is-teal">${nl.toLocaleString()}</span><span class="cw-metric-sub">${L('이배체 allele 2N개', '2N diploid alleles')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('유전형 표현 계급', 'Phenotypic classes')}</span><span class="cw-metric-value is-blue">${classes.toLocaleString()}</span><span class="cw-metric-sub">${nl <= 3 ? ratioStr(nl) : L('매끄러운 연속 곡선', 'Smooth bell curve')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('분포 양상', 'Distribution regime')}</span><span class="cw-metric-value is-amber">${nl <= 2 ? L('이산형', 'Discrete') : nl <= 10 ? L('전이 단계', 'Transitional') : L('다유전자 연속', 'Continuous')}</span><span class="cw-metric-sub">${L('중심극한정리', 'Central limit theorem')}</span></div>
+    `
+
+    if (nl === 1) {
+      noteEl.textContent = L(
+        `1개 locus에서는 AA, Aa, aa의 3개 계급이 1 : 2 : 1 비율로 뚜렷이 갈라집니다.`,
+        `At a single additive locus, three genotypes (AA, Aa, aa) form three discrete classes in a 1 : 2 : 1 ratio.`
+      )
+    } else if (nl === 2) {
+      noteEl.textContent = L(
+        `2개 독립 locus가 합쳐지면 5개 계급이 1 : 4 : 6 : 4 : 1 비율을 이루어 종 모양 윤곽이 나타나기 시작합니다.`,
+        `With two independent loci, five classes appear in a 1 : 4 : 6 : 4 : 1 ratio, already outlining a symmetric bell shape.`
+      )
+    } else if (nl <= 10) {
+      noteEl.textContent = L(
+        `${nl}개 locus만 모여도 계급 수가 ${classes}개로 늘어나 중심극한정리에 따라 정규분포에 빠르게 가까워집니다.`,
+        `Even ${nl} additive loci generate ${classes} classes that rapidly approximate a normal curve through the central limit theorem.`
+      )
+    } else {
+      noteEl.textContent = L(
+        `${nl.toLocaleString()}개 이상의 가법 locus에 환경 변이까지 더해지면 키, BMI, 혈압처럼 매끄러운 연속 종 모양 분포가 만들어집니다.`,
+        `At ${nl.toLocaleString()} or more additive loci combined with environmental variation, discrete Mendelian inheritance produces the smooth bell curves of height, BMI, and blood pressure.`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  slider.addEventListener('input', () => draw(cw))
+  presets.forEach((b) => b.addEventListener('click', () => {
+    slider.value = b.dataset.idx
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

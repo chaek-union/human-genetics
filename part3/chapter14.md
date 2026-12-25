@@ -1,7 +1,5 @@
 # Chapter 14. Additive and Dominant Alleles
 
-> **[Interactive Experience: From Alleles to the Polygenic Model](../interactive/ch14-15.html)** — Text flows around a bell curve and FGFR3 receptor. Explore how 1 locus (1:2:1) becomes a bell curve, compare additive vs dominant effects, and visualize orthogonalized dominance.
-
 So far, we've talked about how mutations can disrupt genes and cause disease. But here's something interesting: not all genetic variants work the same way. Some variants are like a light switch—flip it once, and the whole room changes. Others are more like dimmer switches—you need to adjust many of them to see a real difference.
 
 Let's use height as our example. Height is something we can all relate to, and it turns out genetics influences it in two very different ways. We'll look at **dominant alleles**—the "light switch" kind—that cause dramatic changes with just one mutated copy. Then we'll explore **additive alleles**—the "dimmer switch" kind—where hundreds or even thousands of genetic variants each nudge your height up or down by tiny amounts.
@@ -151,6 +149,14 @@ Let's put everything together (**Figure 14-4**). We've looked at three scenarios
 **Marfan syndrome (Dominant)**: Caused by over 1,000 different mutations in the *FBN1* gene on chromosome 15. These mutations disrupt fibrillin-1 microfibrils, weakening connective tissue and unleashing excessive TGF-β signaling. The result is tall stature—often above 190 cm in males—plus other features like lens dislocation and aortic aneurysms. Like achondroplasia, it's a **dominant allele**: one bad copy is enough, and penetrance is complete.
 
 **Normal height variation (Additive)**: Influenced by thousands of variants across multiple genes—including *FGFR3*, *FBN1*, and many others. The 2022 GWAS identified **12,111 independent SNPs** (almost all common variants with MAF > 1%) spread across 7,209 genomic regions. All variants together, common and rarer, explain about 68% of the phenotypic variance, and rarer variants (MAF < 10%) in low LD account for 31 of those 68 percentage points. Each variant nudges height up or down by a tiny amount—fractions of a centimeter. Your height is the cumulative sum of all these effects. Most people end up somewhere between 157 cm and 183 cm (roughly 5 feet 2 inches to 6 feet), depending on ancestry and sex. These are **additive alleles**: small effects that add up, with variable penetrance depending on how many you inherit.
+
+<iframe src="../assets/interactive/ch14-dominant-vs-additive-height.html" title="Interactive comparison of additive alleles versus FGFR3 and FBN1 dominant mutations in human height" loading="lazy" style="display:block;width:100%;height:656px;margin:1.5em 0 1em;border:0">
+
+![Adult male height distribution showing small cumulative additive shifts alongside large FGFR3 and FBN1 dominant shifts](../assets/interactive/ch14-dominant-vs-additive-height.png)
+
+</iframe>
+
+This comparison highlights the scale gap between polygenic additive variation and single-gene dominance: dozens of small additive alleles move adult male height by only a few centimeters around the 175 cm mean, whereas a single dominant *FGFR3* p.Gly380Arg substitution shifts stature by −44 cm and a dominant *FBN1* mutation pushes height above 190 cm.
 
 The contrast is striking (**Figure 14-5**). Dominant single-gene alleles act like master switches: a single gain-of-function p.Gly380Arg substitution in *FGFR3* keeps growth-inhibitory signaling permanently active in achondroplasia, while over 1,000 *FBN1* mutations destabilize fibrillin-1 microfibrils and unleash excess TGF-β signaling in Marfan syndrome, overpowering the normal copy to produce a predictable phenotype. Additive alleles behave more like a committee, where thousands of common SNPs and rarer low-LD variants each cast a tiny vote that sums into a smooth bell-shaped distribution across populations. Crucially, the exact same genes—including *FGFR3* and *FBN1* themselves—can harbor both rare, completely penetrant dominant mutations and common, small-effect additive variants, linking Mendelian disorders and normal complex-trait variation along a single biological continuum. In Chapter 15, we ask whether this additive polygenic pattern is unique to human height or governs the broad landscape of human traits.
 

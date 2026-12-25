@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a Polygenic Score (Dilated Cardiomyopathy Example)</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="양적유전점수(polygenic score, PGS) 누적 계산기 (확장성 심근병증 예시)" data-en="Building a Polygenic Score (Dilated Cardiomyopathy Example)">Building a Polygenic Score (Dilated Cardiomyopathy Example)</h3>
+      <p class="cw-subtitle" data-ko="20개 예시 위험 allele을 켜고 끄며 누적 PGS와 상대 위험이 집단 분포에서 어떻게 이동하는지 확인합니다." data-en="Toggle 20 illustrative risk alleles to see how summed log-odds weights move a polygenic score and relative DCM risk across the population distribution.">Toggle 20 illustrative risk alleles to see how summed log-odds weights move a polygenic score and relative DCM risk across the population distribution.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="DCM 예시 모형" data-en="Illustrative DCM PGS">Illustrative DCM PGS</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-btn-row" id="presets">
+      <button type="button" class="cw-btn" id="btn-reset" data-ko="초기화 (0개)" data-en="Clear (0)">Clear (0)</button>
+      <button type="button" class="cw-btn" id="btn-avg" data-ko="평균 수준 (10개)" data-en="Population mean (10)">Population mean (10)</button>
+      <button type="button" class="cw-btn" id="btn-high" data-ko="고위험 상위 1% (18개)" data-en="High risk top 1% (18)">High risk top 1% (18)</button>
+    </div>
+    <div class="cw-btn-row" id="snp-grid" style="width:100%"></div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="집단 PGS 정규분포 곡선과 선택한 위험 allele 누적 점수 및 상위 1% 고위험 구간 표시" data-en-aria="Population PGS bell curve showing individual summed score position, mean, and top 1 percent high-risk tail"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const grid = document.getElementById('snp-grid')
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const SNPS = [
+    { locus: 'TTN', or: 1.15, freq: 0.18, active: true },
+    { locus: 'SCN5A', or: 1.12, freq: 0.25, active: true },
+    { locus: 'LMNA', or: 1.11, freq: 0.22, active: true },
+    { locus: 'MYH7', or: 1.09, freq: 0.31, active: true },
+    { locus: 'PHACTR1', or: 1.08, freq: 0.42, active: true },
+    { locus: 'ELN', or: 1.08, freq: 0.28, active: true },
+    { locus: 'KCNQ1', or: 1.07, freq: 0.35, active: true },
+    { locus: 'COL1A1', or: 1.07, freq: 0.44, active: true },
+    { locus: 'CDKN2B', or: 1.07, freq: 0.47, active: true },
+    { locus: 'CDKN2A', or: 1.06, freq: 0.51, active: true },
+    { locus: 'ATP2B1', or: 1.06, freq: 0.33, active: false },
+    { locus: 'TCF7L2', or: 1.06, freq: 0.29, active: false },
+    { locus: 'CYP17A1', or: 1.05, freq: 0.21, active: false },
+    { locus: 'HDAC9', or: 1.05, freq: 0.16, active: false },
+    { locus: 'CELSR2', or: 1.05, freq: 0.38, active: false },
+    { locus: 'ACE', or: 1.04, freq: 0.55, active: false },
+    { locus: 'PCSK9', or: 1.04, freq: 0.18, active: false },
+    { locus: 'SORT1', or: 1.04, freq: 0.22, active: false },
+    { locus: 'ADAMTS7', or: 1.03, freq: 0.43, active: false },
+    { locus: 'MRAS', or: 1.02, freq: 0.19, active: false },
+  ]
+
+  const MEAN = SNPS.reduce((s, x) => s + 2 * x.freq * Math.log(x.or), 0)
+  const SD = Math.sqrt(SNPS.reduce((s, x) => s + 2 * x.freq * (1 - x.freq) * Math.log(x.or) ** 2, 0))
+
+  const chips = SNPS.map((s, idx) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'cw-chip'
+    b.textContent = `${s.locus} (${s.or.toFixed(2)})`
+    b.dataset.idx = String(idx)
+    grid.appendChild(b)
+    return b
+  })
+
+  function draw(cw) {
+    const L = cw.L
+    let pgs = 0, nAct = 0
+    SNPS.forEach((s, i) => {
+      if (s.active) { pgs += Math.log(s.or); nAct++ }
+      chips[i].classList.toggle('is-active', s.active)
+      chips[i].setAttribute('aria-pressed', String(s.active))
+    })
+
+    const z = (pgs - MEAN) / SD
+    // Zheng et al. (2024) UK Biobank DCM PGS OR per SD = 1.76
+    const rr = Math.exp(z * Math.log(1.76))
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 200 : 225)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 32, padR = 18, padT = 30, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const xMin = MEAN - 3.6 * SD, xMax = MEAN + 3.6 * SD
+    const sx = (v) => padL + ((v - xMin) / (xMax - xMin)) * pw
+    const g = (v) => Math.exp(-0.5 * ((v - MEAN) / SD) ** 2)
+
+    // Top 1% tail shaded
+    const t1 = MEAN + 2.326 * SD
+    pen.fillStyle = C.coral + '24'
+    pen.beginPath()
+    pen.moveTo(sx(t1), padT + ph)
+    for (let i = 0; i <= 60; i++) {
+      const v = t1 + (i / 60) * (xMax - t1)
+      pen.lineTo(sx(v), padT + ph - g(v) * ph * 0.85)
+    }
+    pen.lineTo(sx(xMax), padT + ph)
+    pen.closePath(); pen.fill()
+
+    // Main bell curve
+    pen.beginPath()
+    pen.moveTo(sx(xMin), padT + ph)
+    for (let i = 0; i <= 180; i++) {
+      const v = xMin + (i / 180) * (xMax - xMin)
+      pen.lineTo(sx(v), padT + ph - g(v) * ph * 0.85)
+    }
+    pen.lineTo(sx(xMax), padT + ph)
+    pen.closePath()
+    pen.fillStyle = C.primary + '18'
+    pen.fill()
+
+    pen.strokeStyle = C.primary; pen.lineWidth = 2
+    pen.beginPath()
+    for (let i = 0; i <= 180; i++) {
+      const v = xMin + (i / 180) * (xMax - xMin)
+      const x = sx(v), y = padT + ph - g(v) * ph * 0.85
+      if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y)
+    }
+    pen.stroke()
+
+    // Mean line
+    pen.save(); pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2; pen.setLineDash([4, 3])
+    pen.beginPath(); pen.moveTo(sx(MEAN), padT + 8); pen.lineTo(sx(MEAN), padT + ph); pen.stroke()
+    pen.strokeStyle = C.coral
+    pen.beginPath(); pen.moveTo(sx(t1), padT + 8); pen.lineTo(sx(t1), padT + ph); pen.stroke()
+    pen.restore()
+
+    pen.fillStyle = C.coral; pen.font = '700 10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'right'
+    pen.fillText(L('상위 1% (OR 3.8)', 'Top 1% (OR 3.8)'), W - padR - 2, padT + 14)
+
+    // Current PGS marker
+    const cl = ChaekWidget.clamp(pgs, xMin + 0.01, xMax - 0.01)
+    const mx = sx(cl), my = padT + ph - g(cl) * ph * 0.85
+    const mCol = rr > 2 ? C.coral : rr > 1.25 ? C.amber : C.primary
+    pen.strokeStyle = mCol; pen.lineWidth = 2.4
+    pen.beginPath(); pen.moveTo(mx, padT + 4); pen.lineTo(mx, padT + ph); pen.stroke()
+    pen.fillStyle = mCol; pen.beginPath(); pen.arc(mx, my, 5.5, 0, Math.PI * 2); pen.fill()
+    pen.strokeStyle = '#ffffff'; pen.lineWidth = 1.5; pen.stroke()
+
+    pen.fillStyle = mCol; pen.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = mx < padL + 46 ? 'left' : mx > W - padR - 46 ? 'right' : 'center'
+    pen.fillText(`${rr.toFixed(2)}×`, mx, padT - 6)
+
+    pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+    pen.fillStyle = C.muted; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+    pen.fillText(L('평균', 'Mean'), sx(MEAN), padT + ph + 13)
+    pen.fillStyle = C.ink; pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.fillText(L('양적유전점수 (PGS = Σ log(OR) × 위험 allele)', 'Polygenic score (PGS = Σ log(OR) × risk alleles)'), padL + pw / 2, H - 3)
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('선택 위험 allele', 'Selected alleles')}</span><span class="cw-metric-value is-blue">${nAct} / 20</span><span class="cw-metric-sub">${L('예시 20개 SNP', '20 illustrative SNPs')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">PGS (Σ log OR)</span><span class="cw-metric-value is-teal">${pgs.toFixed(3)}</span><span class="cw-metric-sub">z = ${z >= 0 ? '+' : ''}${ChaekWidget.fmt(z, 2)} SD</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('상대 DCM 위험', 'Relative DCM risk')}</span><span class="cw-metric-value ${rr > 2 ? 'is-coral' : rr > 1.25 ? 'is-amber' : 'is-green'}">${rr.toFixed(2)}×</span><span class="cw-metric-sub">${L('표준편차당 OR 1.76 기준', 'OR 1.76 per SD')}</span></div>
+    `
+
+    noteEl.textContent = L(
+      `실제 확장성 심근병증(DCM) 연구(Zheng et al. 2024: 환자 14,256명, 대조군 1,199,156명, 80개 locus)에서는 PGS 상위 1% 집단이 중간 집단 대비 약 3.8배 높은 DCM 오즈를 보입니다. 위 20개 SNP는 점수 합산 원리를 보여 주는 예시입니다.`,
+      `In the real DCM GWAS (Zheng et al. 2024: 14,256 cases, 1,199,156 controls, 80 loci), individuals in the top 1% of PGS carry ~3.8× higher odds of DCM than the middle of the distribution. These 20 variants illustrate how small log-odds weights add up.`
+    )
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  chips.forEach((c) => c.addEventListener('click', () => {
+    const i = Number(c.dataset.idx)
+    SNPS[i].active = !SNPS[i].active
+    draw(cw)
+  }))
+  document.getElementById('btn-reset').addEventListener('click', () => { SNPS.forEach((s) => { s.active = false }); draw(cw) })
+  document.getElementById('btn-avg').addEventListener('click', () => { SNPS.forEach((s, i) => { s.active = i < 10 }); draw(cw) })
+  document.getElementById('btn-high').addEventListener('click', () => { SNPS.forEach((s, i) => { s.active = i < 18 }); draw(cw) })
+})()
+</script>
+</body>
+</html>

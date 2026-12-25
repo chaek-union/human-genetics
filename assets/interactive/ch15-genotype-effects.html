@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-Locus Genotype Effects: Additive, Dominant, and Overdominant</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="유전형별 작용 양식: AA, AB, BB 비교" data-en="Single-Locus Genotype Effects: AA, AB, and BB">Single-Locus Genotype Effects: AA, AB, and BB</h3>
+      <p class="cw-subtitle" data-ko="가법, 우성, 초우성 양식을 전환해 이형접합체(AB)가 가법 기대선에서 어떻게 벗어나거나 일치하는지 비교합니다." data-en="Switch between additive, dominant, and overdominant modes to compare the heterozygote (AB) against the additive midpoint.">Switch between additive, dominant, and overdominant modes to compare the heterozygote (AB) against the additive midpoint.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="단일 locus 모형" data-en="Single-locus modes">Single-locus modes</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-tabs" id="mode-tabs" role="tablist">
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-mode="additive" data-ko="가법 (0 → 1 → 2)" data-en="Additive (0 → 1 → 2)">Additive (0 → 1 → 2)</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-mode="dominant" data-ko="완전 우성 (0 → 1 → 1)" data-en="Dominant (0 → 1 → 1)">Dominant (0 → 1 → 1)</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-mode="overdominant" data-ko="초우성 (0 → 1.5 → 1)" data-en="Overdominant (0 → 1.5 → 1)">Overdominant (0 → 1.5 → 1)</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="AA, AB, BB 유전형별 표현형 효과 막대그래프와 가법 기대선 비교" data-en-aria="Bar chart comparing AA, AB, and BB genotype trait values against the additive expectation line"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const tabs = [...document.querySelectorAll('#mode-tabs .cw-tab')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  let mode = 'additive'
+  const MODES = {
+    additive: { vals: [0, 1.0, 2.0], col: C.primary },
+    dominant: { vals: [0, 1.0, 1.0], col: C.coral },
+    overdominant: { vals: [0, 1.5, 1.0], col: C.amber },
+  }
+
+  function draw(cw) {
+    const L = cw.L
+    const spec = MODES[mode]
+    const vals = spec.vals
+    const midpoint = (vals[0] + vals[2]) / 2
+    const dev = vals[1] - midpoint
+
+    tabs.forEach((t) => {
+      const on = t.dataset.mode === mode
+      t.classList.toggle('is-active', on)
+      t.setAttribute('aria-selected', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 200 : 225)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 44, padR = 24, padT = 26, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const yMax = 2.2
+    const sy = (v) => padT + ph - (v / yMax) * ph
+    const labels = ['AA', 'AB', 'BB']
+    const bw = Math.min(82, pw / 4.8)
+    const centers = [padL + pw * 0.2, padL + pw * 0.5, padL + pw * 0.8]
+
+    // Y gridlines
+    pen.strokeStyle = C.border
+    pen.lineWidth = 1
+    ;[0, 0.5, 1.0, 1.5, 2.0].forEach((v) => {
+      const y = sy(v)
+      pen.beginPath(); pen.moveTo(padL, y); pen.lineTo(W - padR, y); pen.stroke()
+      pen.fillStyle = C.muted
+      pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.textAlign = 'right'
+      pen.fillText(v.toFixed(1), padL - 6, y + 3)
+    })
+
+    // Bars
+    const barCols = [C.muted, spec.col, C.blue]
+    for (let i = 0; i < 3; i++) {
+      const bh = (vals[i] / yMax) * ph
+      const x = centers[i] - bw / 2
+      const y = sy(vals[i])
+      pen.fillStyle = barCols[i]
+      pen.beginPath()
+      pen.roundRect(x, y, bw, Math.max(bh, 3), [5, 5, 0, 0])
+      pen.fill()
+
+      pen.fillStyle = C.ink
+      pen.font = '700 13px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.textAlign = 'center'
+      pen.fillText(vals[i].toFixed(1), centers[i], y - 7)
+
+      pen.fillStyle = C.ink
+      pen.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText(labels[i], centers[i], padT + ph + 16)
+    }
+
+    // Additive expectation line from AA to BB
+    pen.save()
+    pen.strokeStyle = C.ink
+    pen.lineWidth = 1.6
+    pen.setLineDash([5, 4])
+    pen.beginPath()
+    pen.moveTo(centers[0], sy(vals[0]))
+    pen.lineTo(centers[2], sy(vals[2]))
+    pen.stroke()
+    pen.restore()
+
+    // Midpoint marker & deviation bracket at AB
+    const yMid = sy(midpoint), yAB = sy(vals[1])
+    pen.fillStyle = '#ffffff'
+    pen.strokeStyle = C.ink
+    pen.lineWidth = 1.8
+    pen.beginPath(); pen.arc(centers[1], yMid, 4.5, 0, Math.PI * 2); pen.fill(); pen.stroke()
+
+    if (Math.abs(dev) > 0.01) {
+      const bx = centers[1] + bw / 2 + 8
+      pen.strokeStyle = spec.col
+      pen.lineWidth = 2
+      pen.beginPath(); pen.moveTo(bx, yMid); pen.lineTo(bx, yAB); pen.stroke()
+      pen.fillStyle = spec.col
+      pen.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.textAlign = 'left'
+      pen.fillText(`+${dev.toFixed(1)}`, bx + 5, (yMid + yAB) / 2 + 4)
+    }
+
+    pen.strokeStyle = C.borderStrong
+    pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT); pen.lineTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('가법 기대값 (AB)', 'Additive midpoint (AB)')}</span><span class="cw-metric-value is-blue">${midpoint.toFixed(2)}</span><span class="cw-metric-sub">(AA + BB) / 2</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('실제 AB 값', 'Observed AB')}</span><span class="cw-metric-value ${mode === 'dominant' ? 'is-coral' : mode === 'overdominant' ? 'is-amber' : 'is-teal'}">${vals[1].toFixed(2)}</span><span class="cw-metric-sub">${L('이형접합체 표현형', 'Heterozygote value')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('이형접합체 편차', 'Dominance deviation')}</span><span class="cw-metric-value ${Math.abs(dev) > 0 ? 'is-coral' : 'is-teal'}">${dev > 0 ? '+' : ''}${ChaekWidget.fmt(dev, 2)}</span><span class="cw-metric-sub">${Math.abs(dev) < 0.01 ? L('직선 위 정확히 일치', 'Exactly on straight line') : L('가법 직선에서 이탈', 'Deviates from line')}</span></div>
+    `
+
+    if (mode === 'additive') {
+      noteEl.textContent = L(
+        `가법 양식(0 → 1 → 2)에서는 B allele 사본이 늘 때마다 표현형이 일정하게 증가해 이형접합체(AB)가 두 동형접합체의 정확한 중간에 놓입니다. UK Biobank 1,060개 형질 중 약 700개에서 뚜렷한 가법 유전력이 관찰됩니다.`,
+        `Under additive inheritance (0 → 1 → 2), each B allele adds a fixed increment so the heterozygote (AB) sits exactly at the midpoint between AA and BB. Roughly 700 of 1,060 UK Biobank traits show clear additive heritability.`
+      )
+    } else if (mode === 'dominant') {
+      noteEl.textContent = L(
+        `완전 우성 양식(0 → 1 → 1)에서는 변이 allele 한 사본만으로 최대 효과가 나타나므로 AB가 가법 기대선(0.5)보다 +0.5 위로 벗어납니다.`,
+        `Under complete dominance (0 → 1 → 1), a single mutant copy reaches the full shift, lifting AB by +0.5 above the additive midpoint (0.5).`
+      )
+    } else {
+      noteEl.textContent = L(
+        `초우성 양식(0 → 1.5 → 1)에서는 이형접합체(AB)가 양쪽 동형접합체보다 모두 높은 값을 보입니다. 말라리아 풍토 지역에서 겸상 적혈구 형질(HbAS)이 유리하게 유지되는 균형 선택이 대표적인 예입니다.`,
+        `Under overdominance (0 → 1.5 → 1), the heterozygote (AB) exceeds both homozygotes, as in sickle-cell heterozygote protection (HbAS) against severe malaria.`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    mode = t.dataset.mode
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

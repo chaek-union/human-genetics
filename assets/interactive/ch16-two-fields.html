@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Two-Fields Analogy: Within-Group Heritability vs Between-Group Environment</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="두 밭의 비유: 집단 내 유전력 대 집단 간 환경 차이" data-en="The Two-Fields Analogy: Within-Field h² vs Between-Field Environment">The Two-Fields Analogy: Within-Field h² vs Between-Field Environment</h3>
+      <p class="cw-subtitle" data-ko="같은 종자를 심은 두 밭의 토양 영양을 조절해 각 밭 내부의 높은 유전력과 밭 간 평균 차이를 구분합니다." data-en="Adjust soil nutrition in two fields planted with identical seed varieties to contrast high within-field heritability with purely environmental mean differences.">Adjust soil nutrition in two fields planted with identical seed varieties to contrast high within-field heritability with purely environmental mean differences.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="Lewontin 비유" data-en="Lewontin analogy">Lewontin analogy</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="A 밭 토양 영양" data-en="Field A soil nutrition">Field A soil nutrition</span>
+        <span class="cw-value" id="fa-val">90%</span>
+      </span>
+      <input type="range" id="fa-slider" min="10" max="100" step="5" value="90">
+    </label>
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="B 밭 토양 영양" data-en="Field B soil nutrition">Field B soil nutrition</span>
+        <span class="cw-value" id="fb-val">30%</span>
+      </span>
+      <input type="range" id="fb-slider" min="10" max="100" step="5" value="30">
+    </label>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="동일한 유전적 다양성을 지닌 두 밭의 식물 키 분포와 평균 차이 비교" data-en-aria="Side-by-side plant height stems in Field A and Field B showing identical genetic variance and environmental mean shift"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const sA = document.getElementById('fa-slider')
+  const sB = document.getElementById('fb-slider')
+  const vA = document.getElementById('fa-val')
+  const vB = document.getElementById('fb-val')
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const N = 26
+  const rng = ChaekWidget.seeded(42)
+  function nrand() {
+    const u1 = Math.max(rng(), 1e-6), u2 = rng()
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2)
+  }
+  const genEff = Array.from({ length: N }, () => nrand() * 12)
+  const noiseA = Array.from({ length: N }, () => nrand() * 4.5)
+  const noiseB = Array.from({ length: N }, () => nrand() * 4.5)
+  const genVar = genEff.reduce((s, g) => s + g * g, 0) / N
+  const withinH2 = genVar / (genVar + 4.5 * 4.5)
+
+  function draw(cw) {
+    const L = cw.L
+    const nA = Number(sA.value), nB = Number(sB.value)
+    vA.textContent = `${nA}%`; vB.textContent = `${nB}%`
+
+    const plantsA = genEff.map((g, i) => 82 + nA * 0.95 + g + noiseA[i]).sort((a, b) => a - b)
+    const plantsB = genEff.map((g, i) => 82 + nB * 0.95 + g + noiseB[i]).sort((a, b) => a - b)
+    const meanA = plantsA.reduce((a, b) => a + b, 0) / N
+    const meanB = plantsB.reduce((a, b) => a + b, 0) / N
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 210 : 235)
+    pen.clearRect(0, 0, W, H)
+
+    const padT = 36, padB = 30, padS = 22, gap = cw.narrow ? 24 : 44
+    const fW = (W - padS * 2 - gap) / 2
+    const fH = H - padT - padB
+    const minH = 55, maxH = 215
+    const toY = (v) => padT + fH - ChaekWidget.clamp((v - minH) / (maxH - minH), 0.04, 0.96) * fH
+
+    function renderField(fx, title, plants, mean, col, nutr) {
+      pen.fillStyle = col + '10'
+      pen.fillRect(fx, padT, fW, fH)
+      pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2
+      pen.beginPath(); pen.moveTo(fx, padT + fH); pen.lineTo(fx + fW, padT + fH); pen.stroke()
+
+      const step = fW / (N + 1)
+      for (let i = 0; i < N; i++) {
+        const x = fx + step * (i + 1)
+        const y = toY(plants[i])
+        pen.strokeStyle = col; pen.lineWidth = 1.8
+        pen.beginPath(); pen.moveTo(x, padT + fH); pen.lineTo(x, y); pen.stroke()
+        pen.fillStyle = col
+        pen.beginPath(); pen.arc(x, y, 2.6, 0, Math.PI * 2); pen.fill()
+      }
+
+      const my = toY(mean)
+      pen.save()
+      pen.strokeStyle = C.ink; pen.lineWidth = 1.4; pen.setLineDash([4, 3])
+      pen.beginPath(); pen.moveTo(fx, my); pen.lineTo(fx + fW, my); pen.stroke()
+      pen.restore()
+
+      pen.fillStyle = C.ink
+      pen.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.textAlign = 'center'
+      pen.fillText(`${title} (${nutr}%)`, fx + fW / 2, 14)
+      pen.fillStyle = col
+      pen.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText(`μ = ${mean.toFixed(0)} cm`, fx + fW / 2, 28)
+
+      pen.fillStyle = C.muted
+      pen.font = '600 10.5px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText(`h² ≈ ${withinH2.toFixed(2)}`, fx + fW / 2, H - 9)
+    }
+
+    renderField(padS, L('A 밭', 'Field A'), plantsA, meanA, C.green, nA)
+    renderField(padS + fW + gap, L('B 밭', 'Field B'), plantsB, meanB, C.amber, nB)
+
+    const diff = meanA - meanB
+    const diffStr = diff > 0 ? `+${diff.toFixed(0)} cm` : `${ChaekWidget.fmt(diff, 0)} cm`
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('A 밭 내부 유전력', 'Field A within h²')}</span><span class="cw-metric-value is-green">${withinH2.toFixed(2)}</span><span class="cw-metric-sub">${L('평균', 'Mean')} ${meanA.toFixed(0)} cm</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('B 밭 내부 유전력', 'Field B within h²')}</span><span class="cw-metric-value is-amber">${withinH2.toFixed(2)}</span><span class="cw-metric-sub">${L('평균', 'Mean')} ${meanB.toFixed(0)} cm</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('밭 간 평균 차이 (A − B)', 'Between-field Δ')}</span><span class="cw-metric-value is-coral">${diffStr}</span><span class="cw-metric-sub">${L('100% 환경 요인', '100% environmental')}</span></div>
+    `
+
+    noteEl.textContent = Math.abs(nA - nB) < 10
+      ? L(
+          `두 밭의 토양 영양이 비슷해 평균 키가 거의 같습니다. 각 밭 내부에서는 환경이 균일하므로 유전 차이가 키 변동의 대부분(h² ≈ ${withinH2.toFixed(2)})을 설명합니다.`,
+          `With similar soil nutrition, both fields share nearly the same mean height, and within each field genetic differences account for most variation (h² ≈ ${withinH2.toFixed(2)}).`
+        )
+      : L(
+          `두 밭 모두 내부 유전력은 동일하게 높지만(h² ≈ ${withinH2.toFixed(2)}) 같은 종자를 심었으므로 두 밭 평균 차이(${diffStr})는 전적으로 토양 영양이라는 환경 차이 때문입니다. 집단 내 유전력은 집단 간 차이의 원인을 설명하지 못합니다.`,
+          `Within-field heritability is equally high in both fields (h² ≈ ${withinH2.toFixed(2)}), yet because both fields received identical seeds, the mean gap (${diffStr}) is 100% environmental. Within-group h² cannot explain between-group differences.`
+        )
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  sA.addEventListener('input', () => draw(cw))
+  sB.addEventListener('input', () => draw(cw))
+})()
+</script>
+</body>
+</html>

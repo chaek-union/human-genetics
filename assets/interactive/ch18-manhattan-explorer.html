@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Manhattan Plot Explorer</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="맨해튼 플롯 탐색기 (염색체 1~22 연관 피크)" data-en="Interactive Manhattan Plot Explorer (Chromosomes 1–22)">Interactive Manhattan Plot Explorer (Chromosomes 1–22)</h3>
+      <p class="cw-subtitle" data-ko="유의성 기준선(p = 5×10⁻⁸) 위의 피크 점이나 아래 유전자 버튼을 눌러 대표 GWAS 연관 locus를 확인합니다." data-en="Click any genome-wide significant peak above p = 5×10⁻⁸ or select a locus button to inspect classic GWAS associations.">Click any genome-wide significant peak above p = 5×10⁻⁸ or select a locus button to inspect classic GWAS associations.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="예시 GWAS 스캔" data-en="Illustrative scan">Illustrative scan</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-btn-row" id="locus-btns"></div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" style="cursor:pointer" data-ko-aria="1번부터 22번 상염색체에 걸친 예시 GWAS 맨해튼 플롯과 유의성 기준선" data-en-aria="Illustrative chromosome 1 to 22 GWAS Manhattan plot with genome-wide significance line at negative log10 p equals 7.3"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const btnWrap = document.getElementById('locus-btns')
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const PEAKS = [
+    { chr: 1, posF: 0.22, nlp: 9.4, rsid: 'rs1801133', gene: 'MTHFR', ko: '1p36.22 엽산 및 호모시스테인 대사 효소로 심혈관 위험 관련 GWAS에서 반복 보고됩니다.', en: '1p36.22 folate and homocysteine metabolism enzyme repeatedly associated with cardiovascular traits.' },
+    { chr: 2, posF: 0.62, nlp: 10.6, rsid: 'rs10497520', gene: 'TTN', ko: '2q31.2 심근 근절 단백질 티틴(titin) 영역으로 확장성 심근병증(DCM) GWAS 대표 피크입니다.', en: '2q31.2 titin sarcomere locus, a hallmark peak in dilated cardiomyopathy (DCM) GWAS.' },
+    { chr: 5, posF: 0.25, nlp: 9.8, rsid: 'rs1173771', gene: 'NPR3', ko: '5p13.3 나트륨이뇨펩타이드 수용체 3 영역으로 혈압 조절 GWAS에서 핵심 신호를 보입니다.', en: '5p13.3 natriuretic peptide receptor 3 locus strongly associated with blood pressure regulation.' },
+    { chr: 6, posF: 0.26, nlp: 14.5, rsid: 'rs2395185', gene: 'HLA-DRA', ko: '6p21.3 주조직적합성복합체(MHC) II군 영역으로 자가면역 질환 GWAS에서 가장 강한 신호가 나타납니다.', en: '6p21.3 MHC class II region carrying the strongest GWAS signals across autoimmune diseases.' },
+    { chr: 9, posF: 0.22, nlp: 10.9, rsid: 'rs10757278', gene: 'CDKN2B', ko: '9p21.3 비코딩 조절 영역으로 관상동맥질환과 제2형 당뇨병의 대표 연관 locus입니다.', en: '9p21.3 non-coding regulatory locus linked to coronary artery disease and type 2 diabetes.' },
+    { chr: 12, posF: 0.80, nlp: 9.9, rsid: 'rs11066015', gene: 'ALDH2', ko: '12q24.12 알데하이드 탈수소효소 영역으로 동아시아 집단의 알코올 대사 및 혈압과 강하게 연관됩니다.', en: '12q24.12 aldehyde dehydrogenase locus strongly associated with alcohol metabolism and blood pressure in East Asians.' },
+    { chr: 16, posF: 0.56, nlp: 11.4, rsid: 'rs9939609', gene: 'FTO', ko: '16q12.2 비만 및 BMI 대표 GWAS 피크로 실제 표적은 원거리 IRX3/IRX5 인핸서 조절입니다.', en: '16q12.2 hallmark BMI peak whose non-coding variants act via long-range enhancer control of IRX3/IRX5.' },
+    { chr: 19, posF: 0.76, nlp: 12.6, rsid: 'rs4420638', gene: 'APOE', ko: '19q13.32 지질 수송과 알츠하이머병 위험을 좌우하는 대표 GWAS 신호입니다.', en: '19q13.32 apolipoprotein E locus governing LDL cholesterol and late-onset Alzheimer disease risk.' },
+  ]
+
+  const CHR_LENS = [248, 242, 198, 190, 181, 171, 159, 145, 138, 133, 135, 133, 115, 107, 102, 90, 83, 80, 59, 63, 48, 51]
+  const TOTAL_LEN = CHR_LENS.reduce((a, b) => a + b, 0)
+  const OFFSETS = []
+  let acc = 0
+  for (let i = 0; i < 22; i++) { OFFSETS.push(acc); acc += CHR_LENS[i] }
+
+  const rng = ChaekWidget.seeded(31337)
+  const nrand = () => Math.sqrt(-2 * Math.log(Math.max(rng(), 1e-8))) * Math.cos(2 * Math.PI * rng())
+  const SNPS = []
+  for (let chr = 1; chr <= 22; chr++) {
+    const pkIdx = PEAKS.findIndex((p) => p.chr === chr)
+    const pk = pkIdx >= 0 ? PEAKS[pkIdx] : null
+    const nPts = 42
+    for (let i = 0; i < nPts; i++) {
+      const posF = (i + 0.15 + rng() * 0.7) / nPts
+      const z = nrand()
+      const bg = Math.min(5.2, -Math.log10(Math.max(1e-6, Math.exp(-0.5 * z * z))) * 0.8 + rng() * 0.9)
+      if (pk && Math.abs(posF - pk.posF) < 0.12) {
+        const d = Math.abs(posF - pk.posF) / 0.12
+        const val = Math.min(pk.nlp + 0.4, bg + pk.nlp * (1 - d * d) * (0.72 + rng() * 0.28))
+        SNPS.push({ chr, posF, nlp: val, pkIdx })
+      } else {
+        SNPS.push({ chr, posF, nlp: bg, pkIdx: -1 })
+      }
+    }
+    if (pk) SNPS.push({ chr, posF: pk.posF, nlp: pk.nlp, pkIdx })
+  }
+
+  let selectedIdx = 3 // HLA-DRA default
+
+  PEAKS.forEach((p, idx) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'cw-chip'
+    b.dataset.idx = String(idx)
+    b.textContent = `Chr ${p.chr} ${p.gene}`
+    btnWrap.appendChild(b)
+  })
+  const btns = [...btnWrap.querySelectorAll('.cw-chip')]
+
+  let lastGeom = null
+
+  function draw(cw) {
+    const L = cw.L
+    const sel = PEAKS[selectedIdx]
+    btns.forEach((b) => {
+      const on = Number(b.dataset.idx) === selectedIdx
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 215 : 240)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 40, padR = 14, padT = 28, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const maxY = 17.0, thr = 7.3
+    const sx = (chr, posF) => padL + ((OFFSETS[chr - 1] + posF * CHR_LENS[chr - 1]) / TOTAL_LEN) * pw
+    const sy = (nlp) => padT + ph - (nlp / maxY) * ph
+    lastGeom = { sx, sy, padL, padT, pw, ph, W, H }
+
+    // Alternating chromosome bands
+    for (let i = 0; i < 22; i++) {
+      if (i % 2 === 0) {
+        const x0 = padL + (OFFSETS[i] / TOTAL_LEN) * pw
+        const x1 = padL + ((OFFSETS[i] + CHR_LENS[i]) / TOTAL_LEN) * pw
+        pen.fillStyle = C.panel
+        pen.fillRect(x0, padT, x1 - x0, ph)
+      }
+    }
+
+    // Y gridlines
+    pen.strokeStyle = C.border; pen.lineWidth = 1
+    ;[0, 5, 10, 15].forEach((v) => {
+      const y = sy(v)
+      pen.beginPath(); pen.moveTo(padL, y); pen.lineTo(W - padR, y); pen.stroke()
+      pen.fillStyle = C.muted; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'right'
+      pen.fillText(String(v), padL - 5, y + 3)
+    })
+
+    // Significance line
+    const ty = sy(thr)
+    pen.save(); pen.strokeStyle = C.coral; pen.lineWidth = 1.5; pen.setLineDash([5, 4])
+    pen.beginPath(); pen.moveTo(padL, ty); pen.lineTo(W - padR, ty); pen.stroke()
+    pen.restore()
+
+    // Dots
+    for (const s of SNPS) {
+      const x = sx(s.chr, s.posF), y = sy(s.nlp)
+      const isSig = s.pkIdx >= 0 && s.nlp >= thr
+      const isSel = s.pkIdx === selectedIdx && s.nlp >= thr
+      pen.fillStyle = isSel ? C.coral : isSig ? C.amber : s.chr % 2 === 0 ? C.blue + '99' : C.primary + '99'
+      pen.beginPath(); pen.arc(x, y, isSel ? 3.5 : isSig ? 2.8 : 1.7, 0, Math.PI * 2); pen.fill()
+    }
+
+    // Cutoff pill label centered over Chr 7–8 (empty high-y gap) so it never touches peaks
+    const thrLbl = 'p = 5×10⁻⁸ (7.3)'
+    pen.font = '700 9.5px -apple-system, BlinkMacSystemFont, sans-serif'
+    const thrW = pen.measureText(thrLbl).width + 10
+    const thrCx = padL + 0.475 * pw
+    pen.fillStyle = 'rgba(255,255,255,0.94)'
+    pen.strokeStyle = C.coral + '66'
+    pen.lineWidth = 1
+    pen.beginPath(); pen.roundRect(thrCx - thrW / 2, ty - 20, thrW, 16, 4); pen.fill(); pen.stroke()
+    pen.fillStyle = C.coral; pen.textAlign = 'center'; pen.textBaseline = 'middle'
+    pen.fillText(thrLbl, thrCx, ty - 11.5)
+    pen.textBaseline = 'alphabetic'
+
+    // Highlight selected peak lead SNP with clean halo label
+    const lx = sx(sel.chr, sel.posF), ly = sy(sel.nlp)
+    pen.fillStyle = C.coral; pen.strokeStyle = '#ffffff'; pen.lineWidth = 1.8
+    pen.beginPath(); pen.arc(lx, ly, 5.2, 0, Math.PI * 2); pen.fill(); pen.stroke()
+    pen.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = lx > W - 70 ? 'right' : lx < padL + 50 ? 'left' : 'center'
+    pen.strokeStyle = 'rgba(255,255,255,0.92)'; pen.lineWidth = 3; pen.lineJoin = 'round'
+    pen.strokeText(sel.gene, lx, ly - 10)
+    pen.fillStyle = C.ink
+    pen.fillText(sel.gene, lx, ly - 10)
+
+    // Chromosome labels
+    pen.fillStyle = C.muted; pen.font = '9px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+    for (let i = 0; i < 22; i++) {
+      const midX = padL + ((OFFSETS[i] + CHR_LENS[i] / 2) / TOTAL_LEN) * pw
+      const wChr = (CHR_LENS[i] / TOTAL_LEN) * pw
+      if (wChr >= (cw.narrow ? 14 : 11) || i === 0 || i === 21) {
+        pen.fillText(String(i + 1), midX, padT + ph + 13)
+      }
+    }
+
+    pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT); pen.lineTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+
+    pen.fillStyle = C.ink; pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+    pen.fillText(L('염색체 위치 (1–22)', 'Chromosome (1–22)'), padL + pw / 2, H - 4)
+    pen.save(); pen.translate(12, padT + ph / 2); pen.rotate(-Math.PI / 2)
+    pen.fillText('\u2212log₁₀(p)', 0, 0); pen.restore()
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('선택 유전자 / 영역', 'Selected locus')}</span><span class="cw-metric-value is-coral">${sel.gene}</span><span class="cw-metric-sub">Chr ${sel.chr} (${sel.rsid})</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">−log₁₀(p)</span><span class="cw-metric-value is-teal">${sel.nlp.toFixed(1)}</span><span class="cw-metric-sub">${L('기준선 7.3 초과', 'Above 7.3 cutoff')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('피크 형성 이유', 'Why peaks stack')}</span><span class="cw-metric-value is-blue">LD</span><span class="cw-metric-sub">${L('인접 SNP 공동 상승', 'Linked neighbor SNPs')}</span></div>
+    `
+
+    noteEl.textContent = L(
+      `${sel.gene} (${sel.rsid}, ${sel.chr}번 염색체): ${sel.ko}`,
+      `${sel.gene} (${sel.rsid}, Chr ${sel.chr}): ${sel.en}`
+    )
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  btns.forEach((b) => b.addEventListener('click', () => {
+    selectedIdx = Number(b.dataset.idx)
+    draw(cw)
+  }))
+  canvas.addEventListener('click', (e) => {
+    if (!lastGeom) return
+    const rect = canvas.getBoundingClientRect()
+    const mx = ((e.clientX - rect.left) / rect.width) * lastGeom.W
+    const my = ((e.clientY - rect.top) / rect.height) * lastGeom.H
+    let best = -1, bestD = 26
+    PEAKS.forEach((p, idx) => {
+      const d = Math.hypot(mx - lastGeom.sx(p.chr, p.posF), my - lastGeom.sy(p.nlp))
+      if (d < bestD) { bestD = d; best = idx }
+    })
+    if (best >= 0) {
+      selectedIdx = best
+      draw(cw)
+    }
+  })
+})()
+</script>
+</body>
+</html>

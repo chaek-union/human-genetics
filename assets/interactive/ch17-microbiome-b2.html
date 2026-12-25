@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partitioning Variance Across Biological Layers (Microbiome b² Study)</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="생물학적 층위별 분산 분할: 장내 미생물군집 b² 연구" data-en="Partitioning Variance Across Biological Layers (Microbiome b²)">Partitioning Variance Across Biological Layers (Microbiome b²)</h3>
+      <p class="cw-subtitle" data-ko="Yap et al. (2021, Cell, 아동 247명)의 b² 지표를 3단계로 살펴보며 유전과 식단, 미생물군집의 방향을 확인합니다." data-en="Step through Yap et al. (2021, Cell, n = 247 children) to contrast genetic h² against microbiome b² across autism, diet, and stool traits.">Step through Yap et al. (2021, Cell, n = 247 children) to contrast genetic h² against microbiome b² across autism, diet, and stool traits.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge">Yap et al. 2021</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-tabs" id="step-tabs" role="tablist">
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-step="1" data-ko="1. b² 지표란" data-en="1. What is b²?">1. What is b²?</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="2" data-ko="2. 형질별 h² 대 b²" data-en="2. h² vs b² Across Traits">2. h² vs b² Across Traits</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="3" data-ko="3. 층위별 인과 경로" data-en="3. Layered Pathway">3. Layered Pathway</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="Yap et al. 2021 연구의 b² 개념, 형질별 h² 대 b² 비교, 유전-행동-식단-미생물군집 인과 경로" data-en-aria="Three-step visual of Yap et al. 2021 comparing h² and b² metrics and the downstream genetics-behavior-diet-microbiome pathway"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const tabs = [...document.querySelectorAll('#step-tabs .cw-tab')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  let step = 1
+
+  function arrow(pen, x1, y1, x2, y2, col) {
+    const a = Math.atan2(y2 - y1, x2 - x1), hl = 7
+    pen.strokeStyle = col; pen.lineWidth = 1.8
+    pen.beginPath(); pen.moveTo(x1, y1); pen.lineTo(x2, y2); pen.stroke()
+    pen.fillStyle = col; pen.beginPath()
+    pen.moveTo(x2, y2)
+    pen.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4))
+    pen.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4))
+    pen.closePath(); pen.fill()
+  }
+
+  function draw(cw) {
+    const L = cw.L
+    tabs.forEach((t) => {
+      const on = Number(t.dataset.step) === step
+      t.classList.toggle('is-active', on)
+      t.setAttribute('aria-selected', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 235 : 240)
+    pen.clearRect(0, 0, W, H)
+
+    if (step === 1) {
+      const gap = cw.narrow ? 56 : 78
+      const bw = Math.min(242, (W - gap - 28) / 2), bh = 128, by = 38
+      const x1 = W / 2 - gap / 2 - bw, x2 = W / 2 + gap / 2
+
+      // h² card
+      pen.fillStyle = C.amber + '18'; pen.strokeStyle = C.amber; pen.lineWidth = 1.5
+      pen.beginPath(); pen.roundRect(x1, by, bw, bh, 8); pen.fill(); pen.stroke()
+      pen.fillStyle = C.amber; pen.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillText('h²', x1 + bw / 2, by + 34)
+      pen.fillStyle = C.ink; pen.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText('= VA / VP', x1 + bw / 2, by + 56)
+      pen.fillStyle = C.muted; pen.font = `${cw.narrow ? 10 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.fillText(L('숙주 유전이 설명하는', 'Variance explained by'), x1 + bw / 2, by + 82)
+      pen.fillText(L('형질 분산의 비율', 'host genetics'), x1 + bw / 2, by + 100)
+
+      // b² card
+      pen.fillStyle = C.green + '18'; pen.strokeStyle = C.green; pen.lineWidth = 1.5
+      pen.beginPath(); pen.roundRect(x2, by, bw, bh, 8); pen.fill(); pen.stroke()
+      pen.fillStyle = C.green; pen.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText('b²', x2 + bw / 2, by + 34)
+      pen.fillStyle = C.ink; pen.font = '600 12px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText('= VMicrobiome / VP', x2 + bw / 2, by + 56)
+      pen.fillStyle = C.muted; pen.font = `${cw.narrow ? 10 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.fillText(L('장내 미생물군집이 설명하는', 'Variance explained by'), x2 + bw / 2, by + 82)
+      pen.fillText(L('형질 분산의 비율', 'gut microbiome'), x2 + bw / 2, by + 100)
+
+      arrow(pen, x1 + bw + 8, by + bh / 2, x2 - 8, by + bh / 2, C.muted)
+      pen.fillStyle = C.muted; pen.font = `600 ${cw.narrow ? 9.5 : 10.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.fillText(L('같은 원리', 'same logic'), W / 2, by + bh / 2 - 12)
+
+      pen.fillStyle = C.ink; pen.font = '600 11.5px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText(L('Yap et al. (2021, Cell): 아동 247명의 ASD 진단, 식단, 대변, 장내 미생물 분석', 'Yap et al. (2021, Cell): 247 children profiled across ASD, diet, stool, and gut microbiome'), W / 2, H - 20)
+    } else if (step === 2) {
+      const padL = cw.narrow ? 76 : 118, padR = 16, padT = 32, padB = 22
+      const gap = cw.narrow ? 14 : 26
+      const colW = (W - padL - padR - gap) / 2
+      const x1 = padL, x2 = padL + colW + gap
+      const rows = [
+        { ko: 'ASD 진단', en: 'ASD diagnosis', h2: 0.80, b2: 0.07, hTxt: '~80%', bTxt: '0–7%' },
+        { ko: '식단 다양성', en: 'Dietary patterns', h2: 0.15, b2: 0.58, hTxt: '~15%', bTxt: '13–58%' },
+        { ko: '대변 성상', en: 'Stool consistency', h2: 0.10, b2: 0.64, hTxt: '~10%', bTxt: '5–64%' },
+      ]
+      pen.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillStyle = C.amber; pen.fillText(L('h² (숙주 유전)', 'h² (Host genetics)'), x1 + colW / 2, 16)
+      pen.fillStyle = C.green; pen.fillText(L('b² (미생물군집)', 'b² (Microbiome)'), x2 + colW / 2, 16)
+
+      const rowH = (H - padT - padB) / rows.length
+      const bh = Math.min(28, rowH * 0.54)
+      rows.forEach((r, i) => {
+        const cy = padT + i * rowH + rowH / 2
+        const y = cy - bh / 2
+        pen.fillStyle = C.ink; pen.font = `600 ${cw.narrow ? 10.5 : 12}px -apple-system, BlinkMacSystemFont, sans-serif`
+        pen.textAlign = 'right'; pen.textBaseline = 'middle'
+        pen.fillText(L(r.ko, r.en), padL - 8, cy)
+
+        // h2 bar
+        pen.fillStyle = C.surface; pen.beginPath(); pen.roundRect(x1, y, colW, bh, 4); pen.fill()
+        const w1 = Math.max(6, r.h2 * colW)
+        pen.fillStyle = C.amber; pen.beginPath(); pen.roundRect(x1, y, w1, bh, [4, 0, 0, 4]); pen.fill()
+        pen.fillStyle = w1 > 42 ? '#ffffff' : C.ink; pen.font = '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif'
+        pen.textAlign = w1 > 42 ? 'center' : 'left'
+        pen.fillText(r.hTxt, w1 > 42 ? x1 + w1 / 2 : x1 + w1 + 5, cy)
+
+        // b2 bar
+        pen.fillStyle = C.surface; pen.beginPath(); pen.roundRect(x2, y, colW, bh, 4); pen.fill()
+        const w2 = Math.max(6, r.b2 * colW)
+        pen.fillStyle = r.b2 < 0.1 ? C.coral : C.green
+        pen.beginPath(); pen.roundRect(x2, y, w2, bh, [4, 0, 0, 4]); pen.fill()
+        pen.fillStyle = w2 > 46 ? '#ffffff' : C.coral
+        pen.textAlign = w2 > 46 ? 'center' : 'left'
+        pen.fillText(r.bTxt, w2 > 46 ? x2 + w2 / 2 : x2 + w2 + 5, cy)
+      })
+    } else {
+      const cx = W * 0.44
+      const bw = Math.min(210, W * 0.50), bh = 38, gap = 14
+      const boxes = [
+        { ko: '숙주 유전 요인과 신경발달', en: 'Host genetics & neurodevelopment', col: C.primary },
+        { ko: '감각 특성과 선택적 식사 (행동)', en: 'Selective eating (behavior)', col: C.blue },
+        { ko: '제한된 식단 다양성 (식이)', en: 'Narrowed dietary diversity', col: C.amber },
+        { ko: '장내 미생물군집 구성 변화', en: 'Altered gut microbiome', col: C.green },
+      ]
+      const y0 = 14
+      boxes.forEach((b, i) => {
+        const y = y0 + i * (bh + gap)
+        pen.fillStyle = b.col + '18'; pen.strokeStyle = b.col; pen.lineWidth = 1.5
+        pen.beginPath(); pen.roundRect(cx - bw / 2, y, bw, bh, 7); pen.fill(); pen.stroke()
+        pen.fillStyle = C.ink; pen.font = `600 ${cw.narrow ? 10 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+        pen.textAlign = 'center'; pen.textBaseline = 'middle'
+        pen.fillText(L(b.ko, b.en), cx, y + bh / 2)
+        if (i < 3) arrow(pen, cx, y + bh + 2, cx, y + bh + gap - 2, C.primary)
+      })
+
+      // Crossed-out reverse causal arrow on right
+      const rx = cx + bw / 2 + (cw.narrow ? 24 : 44)
+      const yTop = y0 + bh / 2
+      const yBot = y0 + 3 * (bh + gap) + bh / 2
+      pen.save()
+      pen.strokeStyle = C.coral; pen.lineWidth = 1.8; pen.setLineDash([5, 4])
+      pen.beginPath()
+      pen.moveTo(cx + bw / 2 + 6, yBot)
+      pen.lineTo(rx, yBot)
+      pen.lineTo(rx, yTop)
+      pen.lineTo(cx + bw / 2 + 8, yTop)
+      pen.stroke()
+      pen.setLineDash([])
+      const ym = (yTop + yBot) / 2
+      pen.lineWidth = 2.6
+      pen.beginPath(); pen.moveTo(rx - 8, ym - 8); pen.lineTo(rx + 8, ym + 8); pen.stroke()
+      pen.beginPath(); pen.moveTo(rx + 8, ym - 8); pen.lineTo(rx - 8, ym + 8); pen.stroke()
+      pen.fillStyle = C.coral; pen.font = '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.textAlign = 'center'
+      pen.fillText(L('직접 인과 아님', 'Not causal'), rx, ym + 20)
+      pen.restore()
+    }
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('ASD b² (미생물군집)', 'Microbiome b² (ASD)')}</span><span class="cw-metric-value is-coral">0–7%</span><span class="cw-metric-sub">${L('0과 통계적 차이 없음', 'Not different from zero')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('식단과 대변 b²', 'Diet & stool b²')}</span><span class="cw-metric-value is-green">40–64%</span><span class="cw-metric-sub">${L('미생물군집과 직접 연관', 'Substantial variance')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('표본 크기', 'Study cohort')}</span><span class="cw-metric-value is-teal">n = 247</span><span class="cw-metric-sub">Yap et al. (2021, Cell)</span></div>
+    `
+
+    if (step === 1) {
+      noteEl.textContent = L(
+        `유전력(h²)이 형질 분산 중 유전 요인의 비중을 측정하듯 b²는 장내 미생물군집 구성이 설명하는 형질 분산의 비율을 측정합니다.`,
+        `Just as heritability (h²) measures the fraction of trait variance explained by host genetics, b² measures the fraction explained by gut microbiome composition.`
+      )
+    } else if (step === 2) {
+      noteEl.textContent = L(
+        `ASD 진단에 대한 미생물군집 b²는 0–7%로 통계적으로 0과 구별되지 않는 반면 식단 패턴과 대변 성상에서는 40–64%에 달합니다. 미생물군집은 신경발달이 아니라 식이와 장 기능 분산을 반영합니다.`,
+        `Microbiome b² is 0–7% for ASD diagnosis (statistically indistinguishable from zero) versus 40–64% for dietary patterns and stool consistency, showing that gut microbes partition variance in diet rather than autism.`
+      )
+    } else {
+      noteEl.textContent = L(
+        `숙주 유전 요인이 신경발달과 감각 특성에 영향을 미치고 선택적 식사가 식단 다양성을 좁혀 결과적으로 장내 미생물군집이 달라집니다. 단회 시점 표본만으로 진단 이전 효과를 완전히 배제할 수는 없으나 식단을 보정하면 ASD 연관성은 사라집니다.`,
+        `Host genetics shapes neurodevelopment and sensory preferences, leading to selective eating and narrower diets that reshape gut bacteria. Adjusting for diet removes the apparent diagnostic association (though single-timepoint sampling cannot exclude pre-diagnosis effects).`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    step = Number(t.dataset.step)
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partitioning Phenotypic Variance and Heritability</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="표현형 분산 분할과 유전력 (VP = VA + VD + VI + VEnv)" data-en="Partitioning Phenotypic Variance (VP = VA + VD + VI + VEnv)">Partitioning Phenotypic Variance (VP = VA + VD + VI + VEnv)</h3>
+      <p class="cw-subtitle" data-ko="가법, 우성, 상위성, 환경 분산을 조절해 좁은 의미 유전력(h²)과 넓은 의미 유전력(H²) 변화를 확인합니다." data-en="Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.">Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="Fisher 분산 분해" data-en="Fisher decomposition">Fisher decomposition</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="VA (가법 유전)" data-en="VA (Additive)">VA (Additive)</span>
+        <span class="cw-value" id="va-val">55</span>
+      </span>
+      <input type="range" id="va-slider" min="0" max="100" step="1" value="55">
+    </label>
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="VD (우성)" data-en="VD (Dominance)">VD (Dominance)</span>
+        <span class="cw-value" id="vd-val">5</span>
+      </span>
+      <input type="range" id="vd-slider" min="0" max="100" step="1" value="5">
+    </label>
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="VI (상위성)" data-en="VI (Epistasis)">VI (Epistasis)</span>
+        <span class="cw-value" id="vi-val">2</span>
+      </span>
+      <input type="range" id="vi-slider" min="0" max="100" step="1" value="2">
+    </label>
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="VEnv (환경)" data-en="VEnv (Environment)">VEnv (Environment)</span>
+        <span class="cw-value" id="ve-val">38</span>
+      </span>
+      <input type="range" id="ve-slider" min="0" max="100" step="1" value="38">
+    </label>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="VA, VD, VI, VEnv 구성비를 원형 도넛 차트와 누적 막대로 나타낸 표현형 분산 분할 그래프" data-en-aria="Donut and stacked bar chart decomposing total phenotypic variance into VA, VD, VI, and VEnv"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const sVA = document.getElementById('va-slider')
+  const sVD = document.getElementById('vd-slider')
+  const sVI = document.getElementById('vi-slider')
+  const sVE = document.getElementById('ve-slider')
+  const vVA = document.getElementById('va-val')
+  const vVD = document.getElementById('vd-val')
+  const vVI = document.getElementById('vi-val')
+  const vVE = document.getElementById('ve-val')
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  function draw(cw) {
+    const L = cw.L
+    const va = Number(sVA.value), vd = Number(sVD.value), vi = Number(sVI.value), ve = Number(sVE.value)
+    vVA.textContent = String(va); vVD.textContent = String(vd); vVI.textContent = String(vi); vVE.textContent = String(ve)
+
+    const total = va + vd + vi + ve || 1
+    const fracs = [va / total, vd / total, vi / total, ve / total]
+    const h2 = va / total
+    const H2 = (va + vd + vi) / total
+    const cols = [C.primary, C.blue, C.purple, C.amber]
+    const names = [
+      L('VA (가법)', 'VA (Additive)'),
+      L('VD (우성)', 'VD (Dominance)'),
+      L('VI (상위성)', 'VI (Epistasis)'),
+      L('VEnv (환경)', 'VEnv (Environment)'),
+    ]
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 230 : 235)
+    pen.clearRect(0, 0, W, H)
+
+    // Left donut
+    const cx = cw.narrow ? W * 0.30 : W * 0.25
+    const cy = H * 0.50
+    const outerR = Math.min(cx - 16, H * 0.38)
+    const innerR = outerR * 0.54
+    let ang = -Math.PI / 2
+    for (let i = 0; i < 4; i++) {
+      if (fracs[i] <= 0.001) continue
+      const sw = fracs[i] * Math.PI * 2
+      pen.beginPath()
+      pen.arc(cx, cy, outerR, ang, ang + sw)
+      pen.arc(cx, cy, innerR, ang + sw, ang, true)
+      pen.closePath()
+      pen.fillStyle = cols[i]
+      pen.fill()
+      pen.strokeStyle = '#ffffff'
+      pen.lineWidth = 1.5
+      pen.stroke()
+      ang += sw
+    }
+
+    pen.fillStyle = C.primary
+    pen.font = `700 ${cw.narrow ? 14 : 16}px -apple-system, BlinkMacSystemFont, sans-serif`
+    pen.textAlign = 'center'
+    pen.textBaseline = 'middle'
+    pen.fillText(`h² = ${h2.toFixed(2)}`, cx, cy - 6)
+    pen.fillStyle = C.muted
+    pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.fillText(`H² = ${H2.toFixed(2)}`, cx, cy + 10)
+
+    // Right stacked vertical bar
+    const barX = cw.narrow ? W * 0.58 : W * 0.50
+    const barW = cw.narrow ? W * 0.36 : Math.min(240, W * 0.36)
+    const barTop = 22
+    const barH = H - 52
+    let y = barTop
+    for (let i = 0; i < 4; i++) {
+      const sh = fracs[i] * barH
+      if (sh < 1) continue
+      pen.fillStyle = cols[i] + '22'
+      pen.fillRect(barX, y, barW, sh)
+      pen.fillStyle = cols[i]
+      pen.fillRect(barX, y, 6, sh)
+      pen.strokeStyle = '#ffffff'
+      pen.lineWidth = 1
+      pen.strokeRect(barX, y, barW, sh)
+      if (sh > 16) {
+        pen.fillStyle = C.ink
+        pen.font = `${cw.narrow ? 10 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+        pen.textAlign = 'left'
+        pen.textBaseline = 'middle'
+        pen.fillText(`${names[i]} ${(fracs[i] * 100).toFixed(0)}%`, barX + 12, y + sh / 2)
+      }
+      y += sh
+    }
+
+    // VP axis caption
+    pen.fillStyle = C.muted
+    pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = 'center'
+    pen.textBaseline = 'alphabetic'
+    pen.fillText(L('전체 표현형 분산 (VP = 100%)', 'Total phenotypic variance (VP = 100%)'), barX + barW / 2, barTop + barH + 18)
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('좁은 의미 유전력 (h²)', 'Narrow-sense h²')}</span><span class="cw-metric-value is-teal">${h2.toFixed(2)}</span><span class="cw-metric-sub">VA / VP (${(h2 * 100).toFixed(1)}%)</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('넓은 의미 유전력 (H²)', 'Broad-sense H²')}</span><span class="cw-metric-value is-blue">${H2.toFixed(2)}</span><span class="cw-metric-sub">(VA + VD + VI) / VP</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('환경 비중', 'Environment share')}</span><span class="cw-metric-value is-amber">${(fracs[3] * 100).toFixed(1)}%</span><span class="cw-metric-sub">VEnv / VP</span></div>
+    `
+
+    if (fracs[3] > 0.6) {
+      noteEl.textContent = L(
+        `환경 분산이 전체의 ${(fracs[3] * 100).toFixed(0)}%를 차지합니다. 식단, 운동, 생활습관 영향이 큰 BMI나 혈압처럼 유전 요인이 작용해도 환경 차이가 커지면 유전력 h²는 낮아집니다.`,
+        `Environment accounts for ${(fracs[3] * 100).toFixed(0)}% of total variance. As in BMI or blood pressure, large environmental variation lowers h² even when genetic variants contribute.`
+      )
+    } else if (fracs[0] > 0.6) {
+      noteEl.textContent = L(
+        `가법 유전 분산이 지배적입니다(h² = ${h2.toFixed(2)}). 영양이 균일한 집단의 키처럼 개인 간 차이의 대부분이 가법 allele의 합으로 설명됩니다.`,
+        `Additive genetic variance dominates (h² = ${h2.toFixed(2)}), resembling human height in well-nourished populations where Fisher's additive model captures most trait variance.`
+      )
+    } else if (fracs[1] > 0.15) {
+      noteEl.textContent = L(
+        `우성 분산이 ${(fracs[1] * 100).toFixed(0)}%로 매우 높게 설정되어 있습니다. 실제 UK Biobank 대규모 분석에서 우성 분산은 평균적으로 가법 분산의 1% 미만이므로 현실 복합 형질에서는 이례적인 경우입니다.`,
+        `Dominance variance is set unusually high (${(fracs[1] * 100).toFixed(0)}%). Across UK Biobank complex traits, dominance averages less than 1% of additive variance.`
+      )
+    } else {
+      noteEl.textContent = L(
+        `가법 유전(${(fracs[0] * 100).toFixed(0)}%)과 환경(${(fracs[3] * 100).toFixed(0)}%)이 함께 작용하는 혼합 상태입니다. 좁은 의미 유전력 h² = ${h2.toFixed(2)}는 집단 내 개인 간 분산 중 ${(h2 * 100).toFixed(0)}%가 가법 유전 차이에서 비롯함을 뜻합니다.`,
+        `A mixed regime with VA = ${(fracs[0] * 100).toFixed(0)}% and VEnv = ${(fracs[3] * 100).toFixed(0)}%. Narrow-sense h² = ${h2.toFixed(2)} means ${(h2 * 100).toFixed(0)}% of population variation reflects additive genetic differences.`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  ;[sVA, sVD, sVI, sVE].forEach((s) => s.addEventListener('input', () => draw(cw)))
+})()
+</script>
+</body>
+</html>

@@ -1,7 +1,5 @@
 # 15장. 형질의 다유전자 모형
 
-> **[인터랙티브 체험: Allele에서 다유전자 모형까지](../interactive/ch14-15.html)**: 종 모양 곡선과 FGFR3 수용체를 중심으로 내용을 탐색합니다. Genotype 패턴, 직교화된 우성 효과(orthogonalized dominance), 다유전자 모형(polygenic model)을 직접 살펴볼 수 있습니다.
-
 앞 장에서는 연골무형성증(achondroplasia)과 마르판 증후군(Marfan syndrome)을 일으키는 우성 allele(dominant allele)이 mutation이 있는 사본 하나만으로 키를 극적으로 바꿀 수 있음을 보았습니다. 동시에 대부분 사람의 키는 형질 값을 조금씩 높이거나 낮추는 수천 개의 가법 allele(additive allele)에서 비롯된다는 점도 배웠습니다.
 
 이제 시야를 넓혀 질문해 봅시다. 키가 특이한 예외일까요, 아니면 대부분의 인간 형질이 이 방식으로 작동할까요? 그리고 과학자들은 어떤 형질이 가법 효과(additive effect)와 우성 효과(dominance effect) 중 어느 쪽의 영향을 더 크게 받는지 실제로 어떻게 측정할까요?
@@ -20,6 +18,14 @@
 - **BB**(B 사본 2개)라면 AA보다 정확히 1 cm 더 큰 171 cm가 됩니다.
 
 규칙이 보이십니까? B allele이 하나 늘 때마다 정확히 같은 양(0.5 cm)이 더해집니다. 이것이 이형접합체(heterozygote)가 직선에서 벗어나는 우성(dominance)이나 **초우성**(overdominance)과 구별되는 가법성(additivity)의 본질입니다(**그림15-1**). 블록을 쌓는 것과 같아서 블록 하나를 올릴 때마다 같은 높이만큼 높아집니다.
+
+<iframe src="../assets/interactive/ch15-loci-to-bell-curve.html" title="이산적 멘델 분리비에서 연속 정규분포 곡선으로 수렴하는 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:578px;margin:1.5em 0 1em;border:0">
+
+![가법 locus 수가 1개에서 1,000개로 늘어나며 1:2:1 비율이 매끄러운 다유전자 종 모양 곡선으로 바뀌는 분포 화면](../assets/interactive/ch15-loci-to-bell-curve.png)
+
+</iframe>
+
+독립적인 가법 locus를 합산하면 이산적 멘델 유전과 연속 양적 형질이 자연스럽게 연결됩니다. 1개 locus는 세 계급(1:2:1)을, 2개 locus는 다섯 계급(1:4:6:4:1)을 만들며 50개에서 1,000개 locus가 모이면 매끄러운 종 모양 분포가 형성됩니다.
 
 ![양적 형질에 대한 세 가지 allele 효과 양상: 가법, 우성, 초우성](../assets/figures/Palmer2021-bioRxiv-Fig1.jpg)
 
@@ -81,6 +87,14 @@ UK Biobank는 현존하는 최대 규모의 유전학 데이터셋 중 하나입
 
 우성 부호화(dominance encoding)가 0–1–0이라는 점에 주목하십시오. 이는 단순히 allele 개수를 세는 것만으로는 설명되지 않는 이형접합체(AB)만의 특별한 효과가 있는지 포착합니다. AB가 AA와 BB 사이의 직선 추세에서 벗어난다면 그것이 바로 우성입니다.
 
+<iframe src="../assets/interactive/ch15-genotype-effects.html" title="AA, AB, BB 유전형의 가법, 우성, 초우성 작용 양식 인터랙티브 비교" loading="lazy" style="display:block;width:100%;height:570px;margin:1.5em 0 1em;border:0">
+
+![세 가지 유전 양식에서 AA, AB, BB 표현형 막대와 가법 기대 중간값 직선을 대조한 화면](../assets/interactive/ch15-genotype-effects.png)
+
+</iframe>
+
+두 동형접합체(AA와 BB)를 잇는 직선과 이형접합체(AB)를 직접 비교하면 선형 allele 용량(0, 1, 2)과 이형접합체가 가법 중간값에서 벗어나는 우성(0, 1, 1) 및 초우성(0, 1.5, 1) 양식이 뚜렷이 구별됩니다.
+
 여기서 핵심 단어는 "직교화된(orthogonalized)"입니다. 수학에서 직교(orthogonal)는 서로 겹치지 않는 "수직인" 상태를 뜻합니다. 우성 부호화를 직교화하면 가법 부호와 우성 부호 사이의 공분산이 0이 되어(서로 직교하여) 두 성분의 고유한 기여도를 구분해 추정할 수 있습니다. 한 allele이 다른 allele보다 더 흔할 때는 단순한 0–1–0 부호가 다시 가법 부호와 겹치게 됩니다. 그래서 연구진은 어느 allele 빈도에서도 겹침이 0이 되도록 allele 빈도에서 계산한 서로 다른 값을 AA와 BB에 부여했습니다.
 
 <iframe src="../assets/animations/heterozygote-deviation.html" title="우성 효과를 보이는 variant에서 직선을 빼고 남는 잔차" loading="lazy" style="display:block;width:100%;height:600px;margin:1.5em 0 1em;border:0">
@@ -106,6 +120,14 @@ UK Biobank는 현존하는 최대 규모의 유전학 데이터셋 중 하나입
 유전학 용어로 옮기면 다음과 같습니다.
 - **가법 효과**는 allele 사본이 0개에서 1개, 2개로 늘 때의 일정한 증가를 측정합니다.
 - **우성 효과**는 가법 추세에 따른 효과를 제거한 뒤에도 남는 이형접합체(AB)만의 추가 변화를 측정합니다.
+
+<iframe src="../assets/interactive/ch15-orthogonalized-dominance.html" title="가법 용량과 이형접합체 편차를 독립 분해하는 직교화된 우성 효과 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
+
+![AA, AB, BB에서 가법 벡터(0, 1, 2)와 직교 우성 편차 벡터(0, 1, 0)가 합산되는 누적 막대 화면](../assets/interactive/ch15-orthogonalized-dominance.png)
+
+</iframe>
+
+가법 벡터(0, 1, 2)와 우성 벡터(두 allele 빈도가 같을 때 0, 1, 0)를 통계적으로 직교하게 유지하면 선형 용량 기울기와 이형접합체 잔여 편차를 서로 교란하지 않고 독립적으로 추정할 수 있습니다.
 
 따라서 분석에서 직교화된 우성 부호화를 쓴다는 것은 "AB라는 상태가 단순히 B allele 하나를 가졌다는 사실만으로 설명되지 않는 특별한 추가 효과를 주는가?"라고 묻는 셈입니다. 답이 예라면 그것이 바로 우성입니다.
 

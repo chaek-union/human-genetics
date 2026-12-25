@@ -1,7 +1,5 @@
 # Chapter 19. Genetic Architecture of Traits and Disorders
 
-> **[Interactive Experience: Genetic Architecture](../interactive/ch19.html)** — Explore composite architecture, risk accumulation, and how genetic heterogeneity converges on shared pathways.
-
 We've learned that GWAS can identify hundreds or even thousands of genetic variants associated with a trait. But here's a question that might be puzzling you: if we've found all these variants, why can't we fully predict who will get a disease? Why do some people with "high-risk" genes stay healthy, while others with seemingly lower genetic risk develop the condition?
 
 The answer lies in **genetic architecture**—the full structure of genetic influences on a trait or disorder. Understanding genetic architecture requires looking beyond raw risk-allele counts to see how rare large-effect variants and common small-effect variants work together, how genes act in specific tissues, developmental windows, and biological contexts, and how distinct genetic routes can lead to the same clinical diagnosis.
@@ -29,6 +27,14 @@ Think of genetic architecture like the layout of a city, where roads, utilities,
 Modern genomics—whole-genome sequencing (WGS) and large GWAS cohorts with hundreds of thousands of people—reveals that most traits and diseases follow a **composite genetic architecture**. That means they're shaped by a mixture of rare and common variants, with modifiers and interactions layered on top. There's no single "disease gene" that explains everything. Instead, you have a complex landscape of genetic influences.
 
 Let's look at three examples to see how this plays out.
+
+<iframe src="../assets/interactive/ch19-composite-architecture.html" title="Interactive frequency-versus-effect-size map of composite genetic architecture" loading="lazy" style="display:block;width:100%;height:588px;margin:1.5em 0 1em;border:0">
+
+![Log-scale allele frequency versus odds ratio scatterplot contrasting rare high-impact variants, common GWAS variants, and APOE epsilon 4](../assets/interactive/ch19-composite-architecture.png)
+
+</iframe>
+
+Mapping risk alleles across minor allele frequency and odds ratio visualizes composite genetic architecture: purifying selection keeps large-effect mutations (*TTN*, *LMNA*, *PSEN1*, *APP*) rare (<1%), common GWAS variants cluster at small effects (OR 1.03–1.3), and *APOE* ε4 (~15% frequency, OR 3–12×) bridges the middle.
 
 ---
 
@@ -140,6 +146,14 @@ A recent study from the K-ROAD consortium looked at individuals with **multiple 
 
 **Figure 19-3. Genetic risk factors accumulate to worsen amyloid burden and cognitive decline in Alzheimer's disease.** Violin plots showing how the number of genetic risk factors relates to Alzheimer's disease outcomes across non-carriers, single-factor carriers (rare non-coding variants only, structural variants only, high polygenic score only, or *APOE* ε4 only), and individuals carrying 2 or 3 combined risk factors (p-values compare each purple group with non-carriers). Carriers of *APOE* ε4 only, 2 factors, or 3 factors have higher amyloid-β (Aβ) burden, lower cognitive function (lower K-MMSE scores), worse dementia severity (higher CDR-SB scores), and poorer verbal and visual memory, whereas rare non-coding variants, structural variants, or a high polygenic score alone did not differ significantly from non-carriers. *APOE* ε4 alone already has a large effect, and additional factors matter most in people who carry it, illustrating composite genetic architecture in action. Source: Kim, J. P. et al. (2025). Whole-genome sequencing analyses suggest novel genetic factors associated with Alzheimer's disease and a cumulative effects model for risk liability. *Nature Communications*, 16:4870 ([DOI](https://doi.org/10.1038/s41467-025-59949-y)). License: CC BY-NC-ND 4.0.
 
+<iframe src="../assets/interactive/ch19-risk-accumulation.html" title="Interactive multi-hit genetic risk accumulation model for amyloid burden and cognition in Alzheimer disease" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
+
+![Dual-axis trajectory showing rising amyloid burden and falling cognitive score as APOE epsilon 4, high PGS, rare variants, and structural variants stack](../assets/interactive/ch19-risk-accumulation.png)
+
+</iframe>
+
+Layering *APOE* ε4, a high polygenic score, a rare variant, and a structural variant sequentially illustrates how multi-hit genetic combinations compound amyloid-β pathology and cognitive decline—explaining why individuals sharing the same primary *APOE* genotype can follow markedly different clinical trajectories.
+
 ---
 
 ## Example 3: Autism Spectrum Disorder (ASD)
@@ -228,6 +242,14 @@ How is this possible? Because of **biological convergence**. Despite the genetic
 - In Autism: synaptic signaling, chromatin regulation, neuronal development
 
 Think of it like a river system. Many small streams start in different places—some in mountains, some in forests, some in plains. But they all flow into the same major rivers, which eventually reach the ocean. The starting points are heterogeneous, but the end point converges.
+
+<iframe src="../assets/interactive/ch19-pathway-convergence.html" title="Interactive pathway convergence diagram across dilated cardiomyopathy, Alzheimer disease, and autism" loading="lazy" style="display:block;width:100%;height:620px;margin:1.5em 0 1em;border:0">
+
+![Convergence funnel showing heterogeneous rare, common, and modifier genetic inputs focusing onto shared cellular pathways across DCM, Alzheimer disease, and ASD](../assets/interactive/ch19-pathway-convergence.png)
+
+</iframe>
+
+Across dilated cardiomyopathy (sarcomere and ECM integrity), Alzheimer disease (microglial efferocytosis and lipid clearance), and autism (mid-fetal cortical synaptic signaling and chromatin regulation), distinct rare and common inputs funnel into shared cellular pathways—pointing drug discovery toward convergent pathway bottlenecks rather than individual private mutations.
 
 ### Features of Complex Genetic Architecture
 

@@ -1,7 +1,5 @@
 # 18장. 전장 유전체 연관 분석(GWAS) 입문
 
-> **[인터랙티브 체험: GWAS](../interactive/ch18.html)**: 맨해튼 플롯(Manhattan plot)을 탐색하고 다중 검정 문제를 이해하며 polygenic score를 직접 구성해 볼 수 있습니다.
-
 앞선 여러 장에서 복합 형질(complex trait)의 이론을 차근차근 쌓아 왔습니다. 대부분의 형질은 작은 가법 효과(additive effect)를 지닌 수천 개의 유전적 variant가 빚어내는 다유전자 형질(polygenic trait)이며 분산을 유전 성분(genetic component)과 환경 성분(environmental component)으로 나눌 수 있다는 사실도 배웠습니다. 이제 실용적인 질문으로 넘어가 봅시다. 그 수천 개의 variant를 실제로 어떻게 *찾아낼* 수 있을까요?
 
 바로 여기에 **전장 유전체 연관 분석**(genome-wide association study, GWAS)이 등장합니다. GWAS는 복합 형질과 연관된 유전적 variant를 발굴하는 핵심 방법입니다. 키, 심장병, 자폐 등 어떤 형질을 연구하든 보통 GWAS가 첫걸음이 됩니다. 관심 있는 형질과 상관관계를 보이는 위치를 찾기 위해 DNA의 수백만 개 지점을 훑는 genome 전역 탐색과 같습니다.
@@ -64,6 +62,14 @@ p < 5 × 10⁻⁸
 
 따라서 GWAS 결과에서 p < 5 × 10⁻⁸을 만족하는 신호를 본다면 표본추출에 따른 잡음(sampling noise)이 아니라 실제 연관성을 반영할 가능성이 높다고 신뢰할 수 있습니다.
 
+<iframe src="../assets/interactive/ch18-multiple-testing.html" title="GWAS 다중 검정 위양성 계산과 전장 유전체 유의성 임계값 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:628px;margin:1.5em 0 1em;border:0">
+
+![검정 SNP 수와 유의수준 변화에 따른 null distribution p-value 산점도(p = 5 × 10⁻⁸ 기준 포함)와 기대 위양성 개수를 표시한 화면](../assets/interactive/ch18-multiple-testing.png)
+
+</iframe>
+
+단일 검정에서 1,000,000개 동시 SNP 검정으로 규모가 커지면 통상적인 p < 0.05 기준만으로 귀무가설 아래 약 50,000개의 위양성이 발생하므로 약 100만 개 독립 haplotype 블록에 맞춘 Bonferroni 기준 p < 5 × 10⁻⁸이 필요합니다.
+
 ---
 
 ## GWAS 결과 시각화: 맨해튼 플롯과 QQ 플롯
@@ -92,6 +98,14 @@ y ≈ 7.3에 그은 수평 점선이 genome-wide significance 기준선입니다
 
 **그림 18-1. 새롭게 발견된 연관 영역과 기존에 보고된 연관 영역을 규명한 확장성 심근병증 GWAS 맨해튼 플롯.** 각 점은 하나의 SNP를 나타냅니다. 이 맨해튼 플롯은 옆으로 눕힌 형태여서 1–22번 염색체가 가운데를 따라 세로로 놓이고 −log₁₀(p-value)가 가로축으로 뻗어 나가므로 중심에서 멀리 떨어진 점일수록 연관성의 통계적 유의성이 높습니다. 왼쪽은 DCM GWAS 결과이고 오른쪽은 관련 심장 영상 형질 정보를 결합한 MTAG 결과입니다. 빨간색 peak는 새로 발견된 연관 locus, 주황색 peak는 기존에 알려진 연관 locus를 표시합니다. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
 
+<iframe src="../assets/interactive/ch18-manhattan-explorer.html" title="1번부터 22번 염색체 대표 연관 피크를 탐색하는 GWAS 맨해튼 플롯 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:614px;margin:1.5em 0 1em;border:0">
+
+![−log₁₀(p) = 7.3 기준선 위로 솟은 1~22번 염색체 대표 GWAS 연관 피크들을 선택해 보는 화면](../assets/interactive/ch18-manhattan-explorer.png)
+
+</iframe>
+
+전장 유전체 유의성 기준선(−log₁₀p = 7.3) 위로 솟아오른 각 마천루 모양 피크는 단일 variant 하나가 아니라 linkage disequilibrium(LD)으로 함께 묶여 유전되는 연관 locus 주변 SNP 집단을 반영합니다.
+
 ### 분위수-분위수(QQ) 플롯
 
 **분위수-분위수**(quantile-quantile, QQ) 플롯은 품질 관리(quality control, QC) 도구입니다. 관찰된 p-value 분포가 null hypothesis 아래에서 기대되는 분포와 일치하는지 점검합니다.
@@ -109,6 +123,14 @@ DCM 연구의 QQ 플롯은 양호했습니다. 대부분의 점이 대각선 위
 ![GWAS 작업 흐름과 맨해튼 플롯 및 QQ 플롯 해석 안내](../assets/figures/ch18_fig02_gwas_manhattan_qq_guide.png)
 
 **그림 18-2. GWAS 작업 흐름과 맨해튼 플롯 및 QQ 플롯 해석을 위한 시뮬레이션 안내.** (a) 환자-대조군 genotyping(500,000개에서 100만 개, 즉 1 million SNP 직접 측정 및 수백만 개 imputation)과 다중 검정 보정(p < 5 × 10⁻⁸, −log₁₀ p ≈ 7.3으로 100만 회, 즉 1 million 독립 검정의 Bonferroni correction에 해당하며 p < 0.05를 쓰면 100만 회, 즉 1 million 검정에서 약 50,000개 위양성 발생)을 거쳐 경로 및 세포 유형 수렴과 polygenic score(PGS)로 이어지는 4단계 GWAS 흐름입니다. 이 장의 확장성 심근병증(DCM) 사례(Zheng et al. 2024: 환자 14,256명, 대조군 1,199,156명)에서는 MTAG 포함 80개 연관 locus가 근육 구조, 세포 접착, 세포외기질(ECM)에 수렴하는 62개 유전자를 우선 선정했으며 541,841개 SNP로 만든 PGS 상위 1%는 중간 40–60백분위 대비 오즈(odds)가 약 3.8배(최하위 1% 대비 약 7배)였고 rare variant 보유자 1,546명에서도 침투도(penetrance)에 영향을 미쳤습니다(상위 20% 집단 7.3% 대 하위 20% 집단 1.7%). (b) 핵심 GWAS 플롯의 교육용 시뮬레이션 안내로 점선 p = 5 × 10⁻⁸ 위로 LD로 인해 형성된 연관 peak가 솟아오른 1–22번 염색체 맨해튼 플롯(왼쪽)과 귀무 대각선(y = x, 회색), 상단 꼬리에서만 상승하는 통계적 calibration이 양호한 GWAS(남색), population stratification에 의한 검정통계량의 전반적 인플레이션(global inflation, 산호색)을 대조한 QQ 플롯(오른쪽)입니다.
+
+<iframe src="../assets/interactive/ch18-qq-plot.html" title="잘 통제된 GWAS와 교란된 GWAS의 QQ 플롯 및 λ 값을 대비하는 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:590px;margin:1.5em 0 1em;border:0">
+
+![정상 GWAS(λ 약 1.00)와 교란된 GWAS(λ 약 1.45)의 기대 대 관측 음의 로그 p-value 곡선을 비교한 화면](../assets/interactive/ch18-qq-plot.png)
+
+</iframe>
+
+관측 p-value가 귀무 대각선에서 어느 지점부터 벗어나는지 점검하면 꼬리 구간에서만 신호가 올라가는 정상 GWAS(유전체 인플레이션 계수 λ ≈ 1.00)와 population stratification 등으로 전체가 조기 상승하는 교란 GWAS(λ ≈ 1.45)를 구별할 수 있습니다.
 
 ---
 
@@ -178,6 +200,14 @@ PGS **상위 1%** 집단은 분포 중간층(40–60백분위)에 비해 DCM **�
 ![UK Biobank에서 확장성 심근병증 polygenic score와 질환 오즈 및 rare variant 침투도의 연관성](../assets/figures/Zheng2024-NatGenet-Fig6.png)
 
 **그림 18-4. UK Biobank에서 질환 상태와 연관되고 rare variant 침투도에 영향을 미치는 확장성 심근병증 polygenic score.** (a) DCM 환자와 비환자의 polygenic score(PGS) 분포입니다. (b) 중간 집단(40–60백분위) 대비 점수 분위별 DCM odds ratio로 상위 1% 집단은 중간 집단 대비 오즈가 약 3.8배입니다. (c) 일반 집단에서 연령에 따른 누적 DCM 진단률로 점수가 높은 집단에서 더 빠르게 누적됩니다. (d) 병원성 rare variant 보유자의 누적 DCM 진단률로 점수 상위 20% 집단 보유자가 중간이나 하위 20% 집단보다 DCM을 더 자주 겪음을 보여 줍니다. (e) 다른 임상 형질들과의 전장 표현형 연관 분석(phenome-wide association) 결과입니다. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
+
+<iframe src="../assets/interactive/ch18-polygenic-score.html" title="확장성 심근병증 위험 allele의 log(OR) 가중치를 누적하는 양적유전점수(polygenic score, PGS) 인터랙티브 계산기" loading="lazy" style="display:block;width:100%;height:718px;margin:1.5em 0 1em;border:0">
+
+![예시 DCM 위험 allele 20개의 log(OR) 합산 점수와 상위 1% 고위험 구간을 집단 정규분포에 표시한 화면](../assets/interactive/ch18-polygenic-score.png)
+
+</iframe>
+
+예시 위험 allele 20개의 log(OR) 가중치를 합산해 보면 개별 효과가 작은 common variant(OR 1.02–1.15)가 모여 종 모양 PGS 분포를 이루며 상위 1% 극단 꼬리에서는 실질적으로 높은 상대 위험(환자 14,256명과 80개 locus DCM GWAS에서 중간 집단 대비 OR 3.8)에 도달함을 이해할 수 있습니다.
 
 ---
 

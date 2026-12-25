@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Additive Alleles vs Single-Gene Dominant Mutations in Human Height</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="가법 allele 대 단일 유전자 우성 mutation의 키 효과" data-en="Additive Alleles vs Single-Gene Dominant Mutations in Height">Additive Alleles vs Single-Gene Dominant Mutations in Height</h3>
+      <p class="cw-subtitle" data-ko="가법 allele 수 슬라이더와 FGFR3 또는 FBN1 우성 mutation을 전환해 연속 분포 속 미세 이동과 수십 cm 이동을 비교합니다." data-en="Compare small cumulative shifts from additive alleles against large single-gene dominant shifts from FGFR3 or FBN1.">Compare small cumulative shifts from additive alleles against large single-gene dominant shifts from FGFR3 or FBN1.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="성인 남성 모형" data-en="Adult male scale">Adult male scale</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <label class="cw-control">
+      <span class="cw-control-head">
+        <span class="cw-label" data-ko="순 가법 allele 수 (각 ±0.10 cm)" data-en="Net additive alleles (±0.10 cm each)">Net additive alleles (±0.10 cm each)</span>
+        <span class="cw-value" id="add-val">0</span>
+      </span>
+      <input type="range" id="add-slider" min="-50" max="50" step="1" value="0">
+    </label>
+    <div class="cw-btn-row" id="dom-btns">
+      <button type="button" class="cw-chip is-active" data-dom="none" data-ko="우성 mutation 없음" data-en="No dominant mutation">No dominant mutation</button>
+      <button type="button" class="cw-chip" data-dom="achondroplasia" data-ko="FGFR3 G380R (연골무형성증)" data-en="FGFR3 G380R (Achondroplasia)">FGFR3 G380R (Achondroplasia)</button>
+      <button type="button" class="cw-chip" data-dom="marfan" data-ko="FBN1 (마르판 증후군)" data-en="FBN1 (Marfan syndrome)">FBN1 (Marfan syndrome)</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="인간 성인 남성 키 분포에서 가법 allele과 FGFR3 및 FBN1 우성 mutation의 이동 비교" data-en-aria="Adult male height bell curve comparing additive allele shifts against FGFR3 and FBN1 dominant mutations"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const slider = document.getElementById('add-slider')
+  const valEl = document.getElementById('add-val')
+  const btns = [...document.querySelectorAll('#dom-btns .cw-chip')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  let dom = 'none'
+  const MEAN = 175
+  const SD = 7
+  const STEP_CM = 0.1
+
+  function draw(cw) {
+    const L = cw.L
+    const nAdd = Number(slider.value)
+    const addShift = nAdd * STEP_CM
+    const domShift = dom === 'achondroplasia' ? -44 : dom === 'marfan' ? 18 : 0
+    const heightCm = MEAN + domShift + addShift
+
+    valEl.textContent = nAdd > 0 ? `+${nAdd}` : ChaekWidget.fmt(nAdd, 0)
+    btns.forEach((b) => {
+      const on = b.dataset.dom === dom
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 210 : 240)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 34, padR = 20, padT = 32, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const minH = 120, maxH = 210
+    const sx = (cm) => padL + ((cm - minH) / (maxH - minH)) * pw
+    const gauss = (cm) => Math.exp(-0.5 * ((cm - MEAN) / SD) ** 2)
+
+    // General adult male normal band (157–183 cm general adult range shaded softly)
+    const xLo = sx(157), xHi = sx(183)
+    pen.fillStyle = 'rgba(45,106,106,0.06)'
+    pen.fillRect(xLo, padT, xHi - xLo, ph)
+
+    // Bell curve fill & stroke
+    pen.beginPath()
+    pen.moveTo(sx(minH), padT + ph)
+    for (let i = 0; i <= 200; i++) {
+      const cm = minH + (i / 200) * (maxH - minH)
+      pen.lineTo(sx(cm), padT + ph - gauss(cm) * ph * 0.84)
+    }
+    pen.lineTo(sx(maxH), padT + ph)
+    pen.closePath()
+    pen.fillStyle = 'rgba(45,106,106,0.14)'
+    pen.fill()
+
+    pen.strokeStyle = C.primary
+    pen.lineWidth = 2
+    pen.beginPath()
+    for (let i = 0; i <= 200; i++) {
+      const cm = minH + (i / 200) * (maxH - minH)
+      const x = sx(cm), y = padT + ph - gauss(cm) * ph * 0.84
+      if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y)
+    }
+    pen.stroke()
+
+    // Mean vertical guide
+    const xMean = sx(MEAN)
+    pen.save()
+    pen.setLineDash([4, 4])
+    pen.strokeStyle = C.borderStrong
+    pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(xMean, padT); pen.lineTo(xMean, padT + ph); pen.stroke()
+    pen.restore()
+
+    // Dominant shift arrow when active
+    const markerCol = dom === 'achondroplasia' ? C.coral : dom === 'marfan' ? C.blue : C.amber
+    if (dom !== 'none') {
+      const xTarget = sx(MEAN + domShift)
+      const ay = padT + ph * 0.34
+      pen.save()
+      pen.strokeStyle = markerCol
+      pen.lineWidth = 2
+      pen.setLineDash([5, 3])
+      pen.beginPath(); pen.moveTo(xMean, ay); pen.lineTo(xTarget, ay); pen.stroke()
+      pen.setLineDash([])
+      const dir = xTarget > xMean ? 1 : -1
+      pen.fillStyle = markerCol
+      pen.beginPath()
+      pen.moveTo(xTarget, ay)
+      pen.lineTo(xTarget - dir * 8, ay - 4.5)
+      pen.lineTo(xTarget - dir * 8, ay + 4.5)
+      pen.closePath()
+      pen.fill()
+      pen.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.textAlign = 'center'
+      const shiftTxt = domShift < 0 ? `\u2212${Math.abs(domShift)} cm` : `+${domShift} cm`
+      pen.fillText(shiftTxt, (xMean + xTarget) / 2, ay - 8)
+      pen.restore()
+    }
+
+    // Individual position marker
+    const clampedCm = ChaekWidget.clamp(heightCm, minH + 1, maxH - 1)
+    const xPos = sx(clampedCm)
+    pen.strokeStyle = markerCol
+    pen.lineWidth = 2.4
+    pen.beginPath(); pen.moveTo(xPos, padT + 4); pen.lineTo(xPos, padT + ph); pen.stroke()
+    pen.fillStyle = markerCol
+    pen.beginPath(); pen.arc(xPos, padT + 8, 5, 0, Math.PI * 2); pen.fill()
+
+    pen.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = xPos < padL + 44 ? 'left' : xPos > W - padR - 44 ? 'right' : 'center'
+    pen.fillText(`${heightCm.toFixed(1)} cm`, xPos, padT - 8)
+
+    // X-axis
+    pen.strokeStyle = C.borderStrong
+    pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+    pen.fillStyle = C.muted
+    pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.textAlign = 'center'
+    const ticks = cw.narrow ? [130, 150, 175, 195] : [130, 145, 160, 175, 190, 205]
+    ticks.forEach((v) => pen.fillText(`${v}`, sx(v), padT + ph + 14))
+    pen.fillStyle = C.ink
+    pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'
+    pen.fillText(L('성인 남성 키 (cm)', 'Adult male height (cm)'), padL + pw / 2, H - 4)
+
+    const addStr = addShift > 0 ? `+${addShift.toFixed(1)} cm` : `${ChaekWidget.fmt(addShift, 1)} cm`
+    const domStr = domShift > 0 ? `+${domShift} cm` : domShift < 0 ? `\u2212${Math.abs(domShift)} cm` : '0 cm'
+    const regimeTxt = dom === 'achondroplasia'
+      ? L('우성 (FGFR3)', 'Dominant (FGFR3)')
+      : dom === 'marfan'
+        ? L('우성 (FBN1)', 'Dominant (FBN1)')
+        : L('다유전자 가법', 'Polygenic additive')
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('예측 키', 'Modeled height')}</span><span class="cw-metric-value ${dom === 'achondroplasia' ? 'is-coral' : dom === 'marfan' ? 'is-blue' : 'is-teal'}">${heightCm.toFixed(1)} cm</span><span class="cw-metric-sub">${L('기준 평균 175.0 cm', 'Mean baseline 175.0 cm')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('가법 누적 효과', 'Additive sum')}</span><span class="cw-metric-value is-amber">${addStr}</span><span class="cw-metric-sub">${L('개별 SNP당 ±0.10 cm', '±0.10 cm per SNP')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('우성 단일 유전자 이동', 'Dominant shift')}</span><span class="cw-metric-value ${domShift < 0 ? 'is-coral' : domShift > 0 ? 'is-blue' : ''}">${domStr}</span><span class="cw-metric-sub">${regimeTxt}</span></div>
+    `
+
+    if (dom === 'none') {
+      noteEl.textContent = L(
+        `각 가법 SNP는 키를 1 cm 미만(여기서는 예시로 ±0.10 cm)만 움직입니다. 540만 명 GWAS에서 규명된 12,111개 독립 SNP처럼 수천 개 변이가 합산되어 157–183 cm 중심의 연속 종 모양 분포를 만듭니다.`,
+        `Each additive SNP nudges stature by a fraction of a centimeter (illustrated here as ±0.10 cm). Across 12,111 independent SNPs from the 5.4M-person height GWAS, thousands of tiny increments sum into the continuous bell curve.`
+      )
+    } else if (dom === 'achondroplasia') {
+      noteEl.textContent = L(
+        `4번 염색체 FGFR3의 단일 우성 p.Gly380Arg 치환은 수용체를 지속적으로 활성화해 성장판 연골 증식을 억제합니다. 단 한 사본만으로 성인 남성 평균 키가 175 cm에서 약 131 cm(−44 cm)로 이동하며 약 80%는 de novo로 발생합니다.`,
+        `A single dominant FGFR3 p.Gly380Arg substitution on chromosome 4 keeps the receptor constitutively active and suppresses growth-plate chondrocyte proliferation, shifting adult male stature from 175 cm to ~131 cm (\u221244 cm; ~80% de novo).`
+      )
+    } else {
+      noteEl.textContent = L(
+        `15번 염색체 FBN1의 1,000개 이상 서로 다른 우성 mutation은 피브릴린-1 microfibril을 약화시켜 과도한 TGF-β 신호를 일으키고 긴뼈 과성장을 유도해 성인 남성 키를 190 cm 이상(모형 기준 +18 cm)으로 이동시킵니다.`,
+        `Over 1,000 distinct dominant FBN1 mutations on chromosome 15 destabilize fibrillin-1 microfibrils and unleash excess TGF-β signaling, driving long-bone elongation beyond 190 cm (modeled here as +18 cm).`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  slider.addEventListener('input', () => draw(cw))
+  btns.forEach((b) => b.addEventListener('click', () => {
+    dom = b.dataset.dom
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

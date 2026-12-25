@@ -1,7 +1,5 @@
 # 19장. 형질과 질환의 유전적 조성
 
-> **[인터랙티브 체험: 유전적 조성](../interactive/ch19.html)**: 복합 유전적 조성(composite architecture), 위험 누적, 그리고 유전적 이질성(genetic heterogeneity)이 공통된 경로로 수렴하는 과정을 직접 탐색할 수 있습니다.
-
 GWAS가 어떤 형질(trait)과 연관된 수백 개, 심지어 수천 개의 유전적 variant를 찾아낼 수 있다는 점을 배웠습니다. 그런데 여기서 의문이 남습니다. 이처럼 수많은 variant를 발견했는데도 왜 누가 질환에 걸릴지 완벽하게 예측하지 못할까요? 왜 "고위험" 유전자를 가진 사람이 건강하게 지내는 반면 유전적 위험이 낮아 보이는 사람이 질환을 겪기도 할까요?
 
 그 해답은 형질이나 질환에 작용하는 유전적 영향의 전체 구조인 **유전적 조성**(genetic architecture)에 있습니다. 유전적 조성을 이해하려면 단순히 risk allele 개수를 세는 수준을 넘어 영향력이 큰 rare variant와 효과가 작은 common variant가 어떻게 함께 작동하는지, 유전자가 특정 조직과 발달 시기 및 생물학적 맥락에서 어떻게 기능하는지, 그리고 서로 다른 유전적 경로가 어떻게 동일한 임상 진단으로 이어지는지 살펴야 합니다.
@@ -29,6 +27,14 @@ GWAS가 어떤 형질(trait)과 연관된 수백 개, 심지어 수천 개의 �
 전장 유전체 시퀀싱(whole-genome sequencing, WGS)과 수십만 명 규모의 대규모 GWAS 코호트를 비롯한 현대 유전체학은 대부분의 형질과 질환이 **복합 유전적 조성**(composite genetic architecture)을 따른다는 사실을 보여 줍니다. 즉 rare variant와 common variant가 섞여 작용하고 그 위에 modifier(특정 유전적 variant의 침투도나 표현형의 정도를 변화시키는 요인)와 상호작용이 겹겹이 쌓여 있습니다. 모든 것을 설명하는 단 하나의 "질환 유전자"는 존재하지 않으며 대신 복잡한 유전적 영향의 지형이 펼쳐집니다.
 
 세 가지 사례를 통해 이 구조가 실제로 어떻게 펼쳐지는지 살펴봅시다.
+
+<iframe src="../assets/interactive/ch19-composite-architecture.html" title="복합 유전적 조성의 allele 빈도 대 효과 크기(odds ratio, OR) 지형 인터랙티브 탐색기" loading="lazy" style="display:block;width:100%;height:588px;margin:1.5em 0 1em;border:0">
+
+![로그 allele 빈도 축과 odds ratio (OR) 축 위에 희귀 고영향 변이, common GWAS 변이, APOE ε4 분포를 표시한 화면](../assets/interactive/ch19-composite-architecture.png)
+
+</iframe>
+
+Allele 빈도와 odds ratio (OR) 공간에 위험 variant를 배치하면 복합 유전적 조성의 전체 지형이 한눈에 드러납니다. 정화 선택으로 큰 효과 변이(*TTN*, *LMNA*, *PSEN1*, *APP*)는 1% 미만으로 희귀하게 유지되고 common GWAS 변이는 작은 효과(OR 1.03–1.3)에 모이며 *APOE* ε4(빈도 약 15%, OR 3–12배)가 중간 영역을 차지합니다.
 
 ---
 
@@ -140,6 +146,14 @@ Microglia를 뇌의 청소부로 생각해 보십시오. 뇌를 순찰하며 손
 
 **그림 19-3. 알츠하이머병에서 amyloid burden과 인지 저하를 악화시키는 유전적 위험 요인의 누적.** 연구에서 정의한 유전적 위험 요인을 보유하지 않은 집단, 한 가지 위험 요인만 보유한 집단(rare non-coding variant 단독, structural variant 단독, 높은 polygenic score 단독, 또는 *APOE* ε4 단독), 그리고 2개 또는 3개의 위험 요인을 함께 지닌 집단 사이에서 유전적 위험 요인 수가 알츠하이머병 결과와 어떻게 연관되는지 보여 주는 바이올린 플롯(violin plot)입니다(p-value는 각 보라색 집단을 위험 요인 비보유 집단과 비교한 값). *APOE* ε4 단독, 2개 요인, 3개 요인 집단은 아밀로이드-β(Aβ) burden이 더 높고 인지 기능이 낮으며(낮은 K-MMSE 점수) 치매 중증도가 높고(높은 CDR-SB 점수) 언어 및 시각 기억력이 더 떨어졌지만 rare non-coding variant, structural variant, 높은 polygenic score 단독 집단은 위험 요인 비보유 집단과 유의한 차이를 보이지 않았습니다. *APOE* ε4 단독으로도 이미 큰 효과가 있으며 추가 요인들은 이를 지닌 사람에서 가장 두드러지게 작용해 복합 유전적 조성이 실제로 작동하는 모습을 보여 줍니다. Source: Kim, J. P. et al. (2025). Whole-genome sequencing analyses suggest novel genetic factors associated with Alzheimer's disease and a cumulative effects model for risk liability. *Nature Communications*, 16:4870 ([DOI](https://doi.org/10.1038/s41467-025-59949-y)). License: CC BY-NC-ND 4.0.
 
+<iframe src="../assets/interactive/ch19-risk-accumulation.html" title="알츠하이머병의 아밀로이드 축적과 인지 저하를 단계별로 추적하는 다중 요인 위험 누적 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
+
+![APOE ε4, 높은 PGS, 희귀 변이, 구조 변이가 중첩될 때 아밀로이드 축적 상승과 인지 점수 하락을 이중 축으로 나타낸 화면](../assets/interactive/ch19-risk-accumulation.png)
+
+</iframe>
+
+*APOE* ε4 위에 높은 PGS, 희귀 변이, 구조 변이를 차례로 겹쳐 보면 다중 유전 요인이 아밀로이드-β 병리와 인지 저하를 누적 악화시키는 양상이 드러나며 동일한 *APOE* genotype 보유자 사이에서도 임상 경과가 크게 갈리는 이유를 설명합니다.
+
 ---
 
 ## 사례 3: 자폐스펙트럼장애(ASD)
@@ -228,6 +242,14 @@ DCM에서는 어떤 환자가 *TTN* mutation을, 다른 환자가 높은 다유�
 - 자폐: 시냅스 신호 전달, 염색질 조절, 신경세포 발달
 
 강물 체계를 떠올려 보십시오. 수많은 작은 시냇물이 산, 숲, 평야 등 각기 다른 곳에서 발원하지만 결국 같은 큰 강으로 흘러들어 바다에 이릅니다. 출발점은 이질적이지만 도착점은 하나로 수렴합니다.
+
+<iframe src="../assets/interactive/ch19-pathway-convergence.html" title="확장성 심근병증, 알츠하이머병, 자폐에서 유전적 이질성이 공통 세포 경로로 수렴하는 인터랙티브 도식" loading="lazy" style="display:block;width:100%;height:620px;margin:1.5em 0 1em;border:0">
+
+![DCM, 알츠하이머병, ASD의 이질적인 희귀 변이와 common 변이가 공통 생물학적 경로로 모이는 수렴 깔때기 화면](../assets/interactive/ch19-pathway-convergence.png)
+
+</iframe>
+
+확장성 심근병증(근절 구조와 세포외기질), 알츠하이머병(microglia의 efferocytosis와 지질 제거), 자폐(태아 중기 피질 시냅스 신호와 염색질 조절) 모두 이질적인 희귀 변이와 common 변이가 공통 세포 경로로 수렴하며 이는 개별 희귀 변이보다 공유 경로 병목을 겨냥하는 치료 전략의 근거가 됩니다.
 
 ### 복합 유전적 조성의 특징
 

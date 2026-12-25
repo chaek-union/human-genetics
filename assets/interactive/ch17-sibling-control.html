@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familial Confounding vs Sibling-Control Analysis (Acetaminophen Study)</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="가족 내 공유 요인 교란 대 형제자매 비교 분석 (산전 아세트아미노펜 연구)" data-en="Familial Confounding vs Sibling-Control Analysis (Acetaminophen Study)">Familial Confounding vs Sibling-Control Analysis (Acetaminophen Study)</h3>
+      <p class="cw-subtitle" data-ko="Ahlqvist et al. (2024, JAMA, 스웨덴 아동 248만 명)에서 일반 집단 비교와 형제자매 비교의 결과를 3단계로 대조합니다." data-en="Step through Ahlqvist et al. (2024, JAMA, n = 2.48 million Swedish children) to see how sibling controls remove familial confounding.">Step through Ahlqvist et al. (2024, JAMA, n = 2.48 million Swedish children) to see how sibling controls remove familial confounding.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge">Ahlqvist et al. 2024</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-tabs" id="step-tabs" role="tablist">
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-step="1" data-ko="1. 집단 수준 분석" data-en="1. Population Level">1. Population Level</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="2" data-ko="2. 형제자매 통제" data-en="2. Sibling Control">2. Sibling Control</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="3" data-ko="3. 가족 내 공유 요인 교란 구조" data-en="3. Confounding Structure">3. Confounding Structure</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="산전 아세트아미노펜 노출과 자폐 및 ADHD hazard ratio (HR)의 집단 분석 대 형제자매 비교 및 교란 도식" data-en-aria="Three-step comparison of population versus sibling-control hazard ratios for prenatal acetaminophen exposure and familial confounding diagram"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const tabs = [...document.querySelectorAll('#step-tabs .cw-tab')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  let step = 1
+
+  function arrow(pen, x1, y1, x2, y2, col) {
+    const a = Math.atan2(y2 - y1, x2 - x1), hl = 7
+    pen.strokeStyle = col; pen.lineWidth = 1.8
+    pen.beginPath(); pen.moveTo(x1, y1); pen.lineTo(x2, y2); pen.stroke()
+    pen.fillStyle = col; pen.beginPath()
+    pen.moveTo(x2, y2)
+    pen.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4))
+    pen.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4))
+    pen.closePath(); pen.fill()
+  }
+
+  function draw(cw) {
+    const L = cw.L
+    tabs.forEach((t) => {
+      const on = Number(t.dataset.step) === step
+      t.classList.toggle('is-active', on)
+      t.setAttribute('aria-selected', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 230 : 240)
+    pen.clearRect(0, 0, W, H)
+
+    if (step === 1 || step === 2) {
+      const padL = 54, padR = 24, padT = 30, padB = 42
+      const pw = W - padL - padR, ph = H - padT - padB
+      const hrMin = 0.90, hrMax = 1.12
+      const sy = (hr) => padT + ph - ((hr - hrMin) / (hrMax - hrMin)) * ph
+
+      // Grid & HR=1.0 null line
+      ;[0.95, 1.00, 1.05, 1.10].forEach((v) => {
+        const y = sy(v)
+        pen.save()
+        pen.strokeStyle = v === 1.0 ? C.ink : C.border
+        pen.lineWidth = v === 1.0 ? 1.5 : 1
+        if (v === 1.0) pen.setLineDash([5, 4])
+        pen.beginPath(); pen.moveTo(padL, y); pen.lineTo(W - padR, y); pen.stroke()
+        pen.restore()
+        pen.fillStyle = v === 1.0 ? C.ink : C.muted
+        pen.font = `${v === 1.0 ? 700 : 400} 10px -apple-system, BlinkMacSystemFont, sans-serif`
+        pen.textAlign = 'right'; pen.textBaseline = 'middle'
+        pen.fillText(v.toFixed(2), padL - 6, y)
+      })
+
+      const items = step === 1
+        ? [
+            { ko: '자폐 (집단)', en: 'Autism (Pop.)', hr: 1.05, lo: 1.02, hi: 1.08, col: C.coral },
+            { ko: 'ADHD (집단)', en: 'ADHD (Pop.)', hr: 1.07, lo: 1.05, hi: 1.10, col: C.amber },
+          ]
+        : [
+            { ko: '자폐 (집단)', en: 'Autism (Pop.)', hr: 1.05, lo: 1.02, hi: 1.08, col: C.coral },
+            { ko: '자폐 (형제자매)', en: 'Autism (Sibling)', hr: 0.98, lo: 0.93, hi: 1.04, col: C.primary },
+            { ko: 'ADHD (집단)', en: 'ADHD (Pop.)', hr: 1.07, lo: 1.05, hi: 1.10, col: C.amber },
+            { ko: 'ADHD (형제자매)', en: 'ADHD (Sibling)', hr: 0.98, lo: 0.94, hi: 1.02, col: C.green },
+          ]
+
+      const slotW = pw / items.length
+      items.forEach((it, i) => {
+        const cx = padL + slotW * (i + 0.5)
+        const yHr = sy(it.hr), yLo = sy(it.lo), yHi = sy(it.hi)
+
+        // CI vertical whisker
+        pen.strokeStyle = it.col; pen.lineWidth = 2.4
+        pen.beginPath(); pen.moveTo(cx, yLo); pen.lineTo(cx, yHi); pen.stroke()
+        pen.beginPath(); pen.moveTo(cx - 7, yLo); pen.lineTo(cx + 7, yLo); pen.stroke()
+        pen.beginPath(); pen.moveTo(cx - 7, yHi); pen.lineTo(cx + 7, yHi); pen.stroke()
+
+        // Point estimate
+        pen.fillStyle = it.col
+        pen.beginPath(); pen.arc(cx, yHr, 6, 0, Math.PI * 2); pen.fill()
+        pen.strokeStyle = '#ffffff'; pen.lineWidth = 1.5; pen.stroke()
+
+        pen.fillStyle = it.col; pen.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+        pen.fillText(`HR ${it.hr.toFixed(2)}`, cx, yHi - 12)
+        pen.fillStyle = C.ink; pen.font = `600 ${cw.narrow ? 9.5 : 11}px -apple-system, BlinkMacSystemFont, sans-serif`
+        pen.fillText(L(it.ko, it.en), cx, padT + ph + 16)
+      })
+
+      pen.fillStyle = C.muted; pen.font = '600 10.5px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'right'
+      pen.fillText(L('점선: HR = 1.00 (연관 없음)', 'Dashed: HR = 1.00 (null)'), W - padR, 14)
+
+      pen.save(); pen.translate(14, padT + ph / 2); pen.rotate(-Math.PI / 2)
+      pen.fillStyle = C.ink; pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillText(L('Hazard ratio (HR, 95% CI)', 'Hazard ratio (95% CI)'), 0, 0)
+      pen.restore()
+    } else {
+      const cx = W / 2
+      const topW = Math.min(270, W - 36)
+      pen.fillStyle = C.amber + '20'; pen.strokeStyle = C.amber; pen.lineWidth = 1.6
+      pen.beginPath(); pen.roundRect(cx - topW / 2, 16, topW, 48, 8); pen.fill(); pen.stroke()
+      pen.fillStyle = C.ink; pen.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillText(L('공유 가족 요인 (교란 변수)', 'Shared family factors (confounders)'), cx, 34)
+      pen.fillStyle = C.muted; pen.font = `${cw.narrow ? 9.5 : 10.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.fillText(L('모계 유전, 부모 건강, 스트레스, 가정 환경', 'Maternal genetics, health, stress, home'), cx, 52)
+
+      const boxW = Math.min(165, W * 0.40)
+      const lx = cx - boxW - (cw.narrow ? 12 : 28), rx = cx + (cw.narrow ? 12 : 28), by = 104
+      pen.fillStyle = C.blue + '18'; pen.strokeStyle = C.blue; pen.lineWidth = 1.5
+      pen.beginPath(); pen.roundRect(lx, by, boxW, 44, 8); pen.fill(); pen.stroke()
+      pen.fillStyle = C.ink; pen.font = `600 ${cw.narrow ? 10 : 11.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.fillText(L('임신 중 아세트아미노펜', 'Prenatal acetaminophen'), lx + boxW / 2, by + 26)
+
+      pen.fillStyle = C.coral + '18'; pen.strokeStyle = C.coral; pen.lineWidth = 1.5
+      pen.beginPath(); pen.roundRect(rx, by, boxW, 44, 8); pen.fill(); pen.stroke()
+      pen.fillStyle = C.ink
+      pen.fillText(L('자녀 ASD / ADHD 위험', 'Child ASD / ADHD risk'), rx + boxW / 2, by + 26)
+
+      arrow(pen, cx - 36, 66, lx + boxW / 2, by - 2, C.amber)
+      arrow(pen, cx + 36, 66, rx + boxW / 2, by - 2, C.amber)
+
+      // Crossed-out direct arrow
+      const my = by + 22
+      pen.save(); pen.strokeStyle = C.coral; pen.lineWidth = 1.8; pen.setLineDash([4, 3])
+      pen.beginPath(); pen.moveTo(lx + boxW + 4, my); pen.lineTo(rx - 4, my); pen.stroke(); pen.setLineDash([])
+      pen.lineWidth = 2.6
+      pen.beginPath(); pen.moveTo(cx - 7, my - 7); pen.lineTo(cx + 7, my + 7); pen.stroke()
+      pen.beginPath(); pen.moveTo(cx + 7, my - 7); pen.lineTo(cx - 7, my + 7); pen.stroke()
+      pen.restore()
+
+      // Bottom summary box
+      const bw = Math.min(460, W - 28)
+      pen.fillStyle = C.primary + '14'; pen.strokeStyle = C.primary; pen.lineWidth = 1.2
+      pen.beginPath(); pen.roundRect(cx - bw / 2, 168, bw, 56, 8); pen.fill(); pen.stroke()
+      pen.fillStyle = C.primary; pen.font = '700 11.5px -apple-system, BlinkMacSystemFont, sans-serif'
+      pen.fillText(L('형제자매 비교 설계 (n = 1,773,747 형제자매)', 'Sibling-control design (1,773,747 siblings)'), cx, 186)
+      pen.fillStyle = C.ink; pen.font = `${cw.narrow ? 9.5 : 11}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.fillText(L('같은 부모, 같은 가정, 상염색체 ~50% 공유 통제 → 약물 효과 ≈ 0', 'Same parents, same home, ~50% DNA shared controlled → drug effect ≈ 0'), cx, 206)
+    }
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('집단 분석 자폐 HR', 'Population ASD HR')}</span><span class="cw-metric-value is-coral">1.05</span><span class="cw-metric-sub">95% CI 1.02–1.08</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('형제자매 자폐 HR', 'Sibling ASD HR')}</span><span class="cw-metric-value is-teal">0.98</span><span class="cw-metric-sub">95% CI 0.93–1.04</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('형제자매 ADHD HR', 'Sibling ADHD HR')}</span><span class="cw-metric-value is-green">0.98</span><span class="cw-metric-sub">95% CI 0.94–1.02</span></div>
+    `
+
+    if (step === 1) {
+      noteEl.textContent = L(
+        `스웨덴 아동 248만 명(2,480,797명)을 가족 구분 없이 비교하면 산전 아세트아미노펜 노출군에서 자폐(HR = 1.05)와 ADHD(HR = 1.07)의 작은 겉보기 연관성이 나타납니다. 이 단계에서는 가족 유전과 가정 환경 분산이 뒤섞여 있습니다.`,
+        `Across 2.48 million Swedish children, unpartitioned population comparisons yield small apparent associations for autism (HR = 1.05) and ADHD (HR = 1.07), mixing genetic, familial, and unique exposure variance.`
+      )
+    } else if (step === 2) {
+      noteEl.textContent = L(
+        `같은 부모에게서 태어나 한 임신만 노출된 형제자매(177만 명)를 비교하면 자폐와 ADHD 모두 HR = 0.98로 떨어지며 95% 신뢰구간이 1.0을 포함해 연관성이 사라집니다.`,
+        `Comparing full siblings discordant for exposure within the same family drops both autism (HR = 0.98, 95% CI 0.93–1.04) and ADHD (HR = 0.98, 95% CI 0.94–1.02) to the null.`
+      )
+    } else {
+      noteEl.textContent = L(
+        `형제자매 비교는 공유 가정 환경, 모계 유전형, 상염색체 약 50% 공유 배경을 통제합니다(나머지 약 50% 비공유 유전 차이와 각 임신의 고유 환경은 남음). 공유 가족 요인을 빼내면 약물 자체의 추정 효과는 0에 가까워집니다.`,
+        `Sibling comparisons control for shared home environment, maternal genotype, and ~50% shared autosomal DNA while leaving unshared sibling genetics and pregnancy-specific exposures; once shared familial background is removed, the drug estimate approaches zero.`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    step = Number(t.dataset.step)
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

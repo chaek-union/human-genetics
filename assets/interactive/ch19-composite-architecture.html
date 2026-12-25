@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composite Genetic Architecture: Allele Frequency vs Effect Size</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="복합 유전적 조성: Allele 빈도 대 효과 크기 (odds ratio, OR)" data-en="Composite Genetic Architecture: Allele Frequency vs Effect Size">Composite Genetic Architecture: Allele Frequency vs Effect Size</h3>
+      <p class="cw-subtitle" data-ko="희귀 고영향 변이, common GWAS 변이, APOE ε4 층을 켜고 끄며 질환 위험 지형을 탐색합니다." data-en="Toggle rare high-impact variants, common GWAS loci, and APOE ε4 to inspect how distinct variant classes populate the frequency-effect space.">Toggle rare high-impact variants, common GWAS loci, and APOE ε4 to inspect how distinct variant classes populate the frequency-effect space.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="빈도-효과 지형" data-en="Frequency vs OR">Frequency vs OR</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-btn-row" id="layer-btns">
+      <button type="button" class="cw-chip is-active" data-layer="rare" data-ko="희귀 고영향 변이 (산호색)" data-en="Rare high-impact variants">Rare high-impact variants</button>
+      <button type="button" class="cw-chip is-active" data-layer="common" data-ko="Common GWAS 변이 (호박색)" data-en="Common GWAS variants">Common GWAS variants</button>
+      <button type="button" class="cw-chip is-active" data-layer="apoe" data-ko="APOE ε4 (파란색)" data-en="APOE ε4">APOE ε4</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="Allele 빈도 로그 축과 odds ratio (OR) 축 위에 희귀 변이, common GWAS 변이, APOE ε4를 배치한 산점도" data-en-aria="Scatterplot of allele frequency on log scale versus odds ratio showing rare variants, common GWAS variants, and APOE epsilon 4"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const btns = [...document.querySelectorAll('#layer-btns .cw-chip')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const active = new Set(['rare', 'common', 'apoe'])
+  const rng = ChaekWidget.seeded(42)
+  const PTS = []
+  const rareLabels = [
+    { f: 0.0014, or: 18.5, lbl: 'PSEN1' },
+    { f: 0.0019, or: 14.3, lbl: 'APP' },
+    { f: 0.0030, or: 11.4, lbl: 'LMNA' },
+    { f: 0.0052, or: 7.9, lbl: 'TTN' },
+    { f: 0.0038, or: 4.5, lbl: 'TREM2' },
+  ]
+  // Background rare points with collision exclusion around labeled genes and their right-side text boxes
+  let placed = 0, tries = 0
+  while (placed < 14 && tries < 300) {
+    tries++
+    const freq = 0.001 + rng() * 0.0085
+    const or = 2.3 + rng() * 14.5
+    const logF = Math.log10(freq)
+    const tooClose = rareLabels.some((rl) => {
+      const dLog = logF - Math.log10(rl.f)
+      const dOr = Math.abs(or - rl.or)
+      return (dLog > -0.10 && dLog < 0.28 && dOr < 2.1)
+    })
+    if (!tooClose) {
+      PTS.push({ freq, or, cat: 'rare' })
+      placed++
+    }
+  }
+  for (let i = 0; i < 28; i++) {
+    PTS.push({ freq: 0.04 + rng() * 0.45, or: 1.03 + rng() * 0.30, cat: 'common' })
+  }
+  rareLabels.forEach((p) => PTS.push({ freq: p.f, or: p.or, label: p.lbl, cat: 'rare' }))
+  PTS.push({ freq: 0.15, or: 4.2, label: 'APOE ε4', cat: 'apoe' })
+
+  function draw(cw) {
+    const L = cw.L
+    btns.forEach((b) => {
+      const on = active.has(b.dataset.layer)
+      b.classList.toggle('is-active', on)
+      b.setAttribute('aria-pressed', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 220 : 245)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 48, padR = 20, padT = 22, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const logMin = Math.log10(0.0008), logMax = Math.log10(0.6)
+    const sx = (f) => padL + ((Math.log10(f) - logMin) / (logMax - logMin)) * pw
+    const sy = (or) => padT + ph - ((or - 0.8) / (20.5 - 0.8)) * ph
+
+    // Zones
+    const xBound = sx(0.01)
+    if (active.has('rare')) { pen.fillStyle = C.coral + '0d'; pen.fillRect(padL, padT, xBound - padL, ph) }
+    if (active.has('common')) { pen.fillStyle = C.amber + '0d'; pen.fillRect(xBound, padT, W - padR - xBound, ph) }
+
+    // Grid
+    pen.strokeStyle = C.border; pen.lineWidth = 1
+    ;[0.001, 0.01, 0.1, 0.5].forEach((f) => {
+      const x = sx(f)
+      pen.beginPath(); pen.moveTo(x, padT); pen.lineTo(x, padT + ph); pen.stroke()
+      pen.fillStyle = C.muted; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+      pen.fillText(`${(f * 100).toFixed(f < 0.01 ? 1 : 0)}%`, x, padT + ph + 14)
+    })
+    ;[1, 5, 10, 15, 20].forEach((v) => {
+      const y = sy(v)
+      pen.beginPath(); pen.moveTo(padL, y); pen.lineTo(W - padR, y); pen.stroke()
+      pen.fillStyle = C.muted; pen.textAlign = 'right'
+      pen.fillText(v === 1 ? 'OR 1' : `${v}×`, padL - 6, y + 3)
+    })
+
+    // OR=1 baseline
+    pen.save(); pen.strokeStyle = C.ink; pen.lineWidth = 1.2; pen.setLineDash([4, 4])
+    pen.beginPath(); pen.moveTo(padL, sy(1)); pen.lineTo(W - padR, sy(1)); pen.stroke()
+    pen.restore()
+
+    // Points
+    for (const p of PTS) {
+      if (!active.has(p.cat)) continue
+      const x = sx(p.freq), y = sy(p.or)
+      const col = p.cat === 'rare' ? C.coral : p.cat === 'apoe' ? C.blue : C.amber
+      const r = p.cat === 'apoe' ? 6.5 : p.cat === 'rare' ? 4.2 : 3.4
+      pen.fillStyle = col
+      pen.beginPath(); pen.arc(x, y, r, 0, Math.PI * 2); pen.fill()
+      if (p.cat === 'apoe') { pen.strokeStyle = '#ffffff'; pen.lineWidth = 1.5; pen.stroke() }
+      if (p.label) {
+        pen.font = '700 10px -apple-system, BlinkMacSystemFont, sans-serif'
+        pen.textAlign = 'left'
+        pen.strokeStyle = 'rgba(255,255,255,0.92)'; pen.lineWidth = 3; pen.lineJoin = 'round'
+        pen.strokeText(p.label, x + r + 4, y + 3)
+        pen.fillStyle = C.ink
+        pen.fillText(p.label, x + r + 4, y + 3)
+      }
+    }
+
+    pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT); pen.lineTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+
+    pen.fillStyle = C.ink; pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'center'
+    pen.fillText(L('Allele 빈도 (로그 스케일)', 'Allele frequency (log scale)'), padL + pw / 2, H - 4)
+    pen.save(); pen.translate(13, padT + ph / 2); pen.rotate(-Math.PI / 2)
+    pen.fillText(L('효과 크기 (odds ratio, OR)', 'Effect size (Odds Ratio)'), 0, 0); pen.restore()
+
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('희귀 변이 (<1%)', 'Rare (<1%)')}</span><span class="cw-metric-value is-coral">OR 2–20×</span><span class="cw-metric-sub">TTN, LMNA, PSEN1</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">APOE ε4 (~15%)</span><span class="cw-metric-value is-blue">OR 3–12×</span><span class="cw-metric-sub">${L('1사본 ~3×, 2사본 ~12×', '1 copy ~3×, 2 ~12×')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('Common GWAS (>5%)', 'Common (>5%)')}</span><span class="cw-metric-value is-amber">OR 1.03–1.3×</span><span class="cw-metric-sub">${L('수백 locus 누적 합산', 'Summed via PGS')}</span></div>
+    `
+
+    const hasR = active.has('rare'), hasC = active.has('common'), hasA = active.has('apoe')
+    if (hasR && hasC && hasA) {
+      noteEl.textContent = L(
+        `복합 질환의 유전적 조성은 드물고 효과가 큰 변이(왼쪽 위, 정화 선택 압력), 흔하고 효과가 작은 GWAS 변이(오른쪽 아래, PGS 합산), 그리고 예외적으로 흔하면서도 큰 효과를 내는 APOE ε4가 함께 겹쳐져 형성됩니다.`,
+        `Complex disease risk combines rare high-impact variants (upper left, constrained by selection), common small-effect GWAS variants (lower right, summed in PGS), and unusual intermediate exceptions such as APOE ε4.`
+      )
+    } else if (hasR && !hasC && !hasA) {
+      noteEl.textContent = L(
+        `희귀 고영향 변이는 가계에서 뚜렷한 발병 위험을 보이지만 DCM 환자의 약 20–35%, 알츠하이머병의 1% 미만(조기 발병 가족성)만 단독으로 설명합니다.`,
+        `Rare high-impact variants produce strong individual effects yet account for only ~20–35% of clinical DCM cases and <1% of Alzheimer disease (early-onset familial forms).`
+      )
+    } else if (!hasR && hasC && !hasA) {
+      noteEl.textContent = L(
+        `개별 common GWAS 변이의 효과(OR 1.03–1.3)는 작지만 수백 개 locus를 합산한 다유전자 배경은 질환 발병 위험을 연속적으로 끌어올리고 희귀 변이의 침투도까지 바꿉니다.`,
+        `Individual common GWAS variants shift odds modestly (OR 1.03–1.3), yet summed across hundreds of loci they create a continuous liability gradient and modify rare-variant penetrance.`
+      )
+    } else {
+      noteEl.textContent = L(
+        `APOE ε4는 유럽 계통 allele의 약 15%(대략 4명 중 1명 보유)를 차지할 만큼 흔하면서도 1사본 약 3배, 2사본 약 12배의 높은 알츠하이머병 위험을 부여하는 예외적 변이입니다.`,
+        `APOE ε4 (~15% allele frequency in Europeans, ~1 in 4 carriers) sits uniquely between rare and common regimes, raising Alzheimer disease odds ~3× with one copy and ~12× with two.`
+      )
+    }
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.layer
+    if (active.has(k) && active.size === 1) return
+    if (active.has(k)) active.delete(k); else active.add(k)
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

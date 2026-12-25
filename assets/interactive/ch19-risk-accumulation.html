@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Hit Risk Accumulation in Alzheimer Disease</title>
+<link rel="stylesheet" href="widget.css">
+</head>
+<body>
+<div class="cw-card">
+  <div class="cw-header">
+    <div class="cw-header-text">
+      <h3 class="cw-title" data-ko="알츠하이머병 다중 요인 위험 누적 모형" data-en="Multi-Hit Genetic Risk Accumulation in Alzheimer Disease">Multi-Hit Genetic Risk Accumulation in Alzheimer Disease</h3>
+      <p class="cw-subtitle" data-ko="APOE ε4, 높은 PGS, 희귀 변이, 구조 변이를 단계별로 더해 아밀로이드 축적과 인지 점수 변화를 확인합니다." data-en="Stack APOE ε4, high PGS, rare variants, and structural variants step by step to see amyloid burden rise and cognition decline.">Stack APOE ε4, high PGS, rare variants, and structural variants step by step to see amyloid burden rise and cognition decline.</p>
+    </div>
+    <div class="cw-header-right">
+      <span class="cw-badge" data-ko="다중 요인 모형" data-en="Multi-hit model">Multi-hit model</span>
+    </div>
+  </div>
+
+  <div class="cw-controls">
+    <div class="cw-tabs" id="step-tabs" role="tablist">
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="0" data-ko="기준선" data-en="Baseline">Baseline</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="1">+ APOE ε4</button>
+      <button type="button" class="cw-tab is-active" role="tab" aria-selected="true" data-step="2" data-ko="+ 높은 PGS" data-en="+ High PGS">+ High PGS</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="3" data-ko="+ 희귀 변이" data-en="+ Rare variant">+ Rare variant</button>
+      <button type="button" class="cw-tab" role="tab" aria-selected="false" data-step="4" data-ko="+ 구조 변이" data-en="+ Structural variant">+ Structural variant</button>
+    </div>
+  </div>
+
+  <div class="cw-stage">
+    <canvas id="plot" role="img" data-ko-aria="유전적 위험 요인 누적에 따른 아밀로이드 축적 증가와 인지 점수 하락 추이 그래프" data-en-aria="Dual-axis line chart showing rising amyloid burden and declining cognitive score as genetic risk layers accumulate"></canvas>
+  </div>
+
+  <div class="cw-metrics" id="metrics"></div>
+  <div class="cw-note" id="note"></div>
+</div>
+
+<script src="widget.js"></script>
+<script>
+(() => {
+  const C = ChaekWidget.COLORS
+  const tabs = [...document.querySelectorAll('#step-tabs .cw-tab')]
+  const canvas = document.getElementById('plot')
+  const metricsEl = document.getElementById('metrics')
+  const noteEl = document.getElementById('note')
+
+  const STEPS = [
+    {
+      koLbl: '기준선', enLbl: 'Baseline', amyloid: 20, cog: 28,
+      ko: '추가 유전 위험 요인이 없는 기준 상태입니다. 정상 노화에 따른 기저 아밀로이드 수준(20%)과 정상 인지 점수(28/30)를 나타냅니다.',
+      en: 'Baseline state without elevated genetic risk factors: normal age-related amyloid level (20%) and preserved cognition (28/30).',
+    },
+    {
+      koLbl: '+ APOE ε4', enLbl: '+ APOE ε4', amyloid: 45, cog: 26,
+      ko: 'APOE ε4 사본이 더해지면 아밀로이드-β 제거 효율이 떨어져 축적이 뚜렷하게 증가하고(45%) 발병 위험이 약 3–4배 높아집니다.',
+      en: 'Adding an APOE ε4 copy impairs amyloid-β clearance, raising amyloid burden (45%) and elevating risk ~3–4× over baseline.',
+    },
+    {
+      koLbl: '+ 높은 PGS', enLbl: '+ High PGS', amyloid: 60, cog: 24,
+      ko: 'APOE ε4 위에 높은 양적유전점수(polygenic score, PGS)가 겹치면 아밀로이드 축적과 기억력 저하가 함께 악화됩니다(K-ROAD 코호트 패턴 반영).',
+      en: 'Stacking a high polygenic score onto APOE ε4 compounds amyloid burden (60%) and accelerates cognitive decline (mirroring K-ROAD cohort findings).',
+    },
+    {
+      koLbl: '+ 희귀 변이', enLbl: '+ Rare var.', amyloid: 75, cog: 21,
+      ko: 'TREM2나 비코딩 조절 영역의 희귀 변이가 추가되면 microglia 제거 경로 손상이 심화되어 임상적 인지 저하가 뚜렷해집니다.',
+      en: 'Adding a rare coding or regulatory variant (such as in TREM2 or BIN1/CLU regions) further accelerates pathology and measurable cognitive impairment.',
+    },
+    {
+      koLbl: '+ 구조 변이', enLbl: '+ SV', amyloid: 85, cog: 18,
+      ko: '구조 변이(SV)까지 중첩되면 아밀로이드 축적이 85%까지 치솟고 인지 점수가 18/30으로 낮아집니다. 같은 APOE ε4 보유자라도 배경 유전 조합에 따라 경과가 크게 갈립니다.',
+      en: 'Layering a structural variant drives amyloid burden to 85% and cognition to 18/30, illustrating why identical APOE ε4 carriers experience widely different clinical trajectories.',
+    },
+  ]
+
+  let cur = 2
+
+  function draw(cw) {
+    const L = cw.L
+    tabs.forEach((t) => {
+      const on = Number(t.dataset.step) === cur
+      t.classList.toggle('is-active', on)
+      t.setAttribute('aria-selected', String(on))
+    })
+
+    const { ctx: pen, width: W, height: H } = ChaekWidget.hiDpiCanvas(canvas, 0, cw.narrow ? 215 : 235)
+    pen.clearRect(0, 0, W, H)
+
+    const padL = 44, padR = 40, padT = 32, padB = 34
+    const pw = W - padL - padR, ph = H - padT - padB
+    const sx = (i) => padL + (i / (STEPS.length - 1)) * pw
+    const syA = (v) => padT + ph - (v / 100) * ph
+    const syC = (v) => padT + ph - (v / 30) * ph
+
+    // Legend
+    pen.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'left'
+    pen.fillStyle = C.coral; pen.fillRect(padL, 8, 12, 4)
+    pen.fillStyle = C.ink; pen.fillText(L('아밀로이드 축적 (%)', 'Amyloid burden (%)'), padL + 16, 13)
+    const lx2 = padL + (cw.narrow ? 128 : 158)
+    pen.fillStyle = C.primary; pen.fillRect(lx2, 8, 12, 4)
+    pen.fillStyle = C.ink; pen.fillText(L('인지 점수 (/30)', 'Cognition (/30)'), lx2 + 16, 13)
+
+    // Grid
+    pen.strokeStyle = C.border; pen.lineWidth = 1
+    ;[0, 25, 50, 75, 100].forEach((v) => {
+      const y = syA(v)
+      pen.beginPath(); pen.moveTo(padL, y); pen.lineTo(W - padR, y); pen.stroke()
+      pen.fillStyle = C.coral; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'right'
+      pen.fillText(`${v}%`, padL - 6, y + 3)
+    })
+    ;[0, 10, 20, 30].forEach((v) => {
+      pen.fillStyle = C.primary; pen.font = '10px -apple-system, BlinkMacSystemFont, sans-serif'; pen.textAlign = 'left'
+      pen.fillText(`${v}`, W - padR + 6, syC(v) + 3)
+    })
+
+    // Faint future projection lines
+    pen.save(); pen.setLineDash([4, 4]); pen.lineWidth = 1.4
+    pen.strokeStyle = C.coral + '55'
+    pen.beginPath(); STEPS.forEach((s, i) => { const x = sx(i), y = syA(s.amyloid); if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y) }); pen.stroke()
+    pen.strokeStyle = C.primary + '55'
+    pen.beginPath(); STEPS.forEach((s, i) => { const x = sx(i), y = syC(s.cog); if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y) }); pen.stroke()
+    pen.restore()
+
+    // Active solid trajectories up to cur
+    pen.strokeStyle = C.coral; pen.lineWidth = 2.6
+    pen.beginPath()
+    for (let i = 0; i <= cur; i++) { const x = sx(i), y = syA(STEPS[i].amyloid); if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y) }
+    pen.stroke()
+
+    pen.strokeStyle = C.primary; pen.lineWidth = 2.6
+    pen.beginPath()
+    for (let i = 0; i <= cur; i++) { const x = sx(i), y = syC(STEPS[i].cog); if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y) }
+    pen.stroke()
+
+    // Points & X labels
+    STEPS.forEach((s, i) => {
+      const x = sx(i)
+      const active = i <= cur, isCur = i === cur
+      if (active) {
+        pen.fillStyle = C.coral; pen.beginPath(); pen.arc(x, syA(s.amyloid), isCur ? 6 : 4, 0, Math.PI * 2); pen.fill()
+        pen.fillStyle = C.primary; pen.beginPath(); pen.arc(x, syC(s.cog), isCur ? 6 : 4, 0, Math.PI * 2); pen.fill()
+        if (isCur) {
+          const yA = syA(s.amyloid), yC = syC(s.cog)
+          pen.strokeStyle = '#ffffff'; pen.lineWidth = 1.5
+          pen.beginPath(); pen.arc(x, yA, 6, 0, Math.PI * 2); pen.stroke()
+          pen.beginPath(); pen.arc(x, yC, 6, 0, Math.PI * 2); pen.stroke()
+          pen.font = '700 11px -apple-system, BlinkMacSystemFont, sans-serif'
+          pen.textAlign = cur === 0 ? 'left' : cur === STEPS.length - 1 ? 'right' : 'center'
+          const lx = cur === 0 ? x + 4 : cur === STEPS.length - 1 ? x - 4 : x
+          const amyloidAbove = yA <= yC
+          const yLblA = amyloidAbove ? yA - 10 : yA + 17
+          const yLblC = amyloidAbove ? yC + 17 : yC - 10
+          pen.strokeStyle = 'rgba(255,255,255,0.92)'; pen.lineWidth = 3; pen.lineJoin = 'round'
+          pen.strokeText(`${s.amyloid}%`, lx, yLblA)
+          pen.fillStyle = C.coral; pen.fillText(`${s.amyloid}%`, lx, yLblA)
+          pen.strokeText(`${s.cog}/30`, lx, yLblC)
+          pen.fillStyle = C.primary; pen.fillText(`${s.cog}/30`, lx, yLblC)
+        }
+      }
+      pen.fillStyle = isCur ? C.ink : C.muted
+      pen.font = `${isCur ? 700 : 500} ${cw.narrow ? 9 : 10.5}px -apple-system, BlinkMacSystemFont, sans-serif`
+      pen.textAlign = 'center'
+      pen.fillText(L(s.koLbl, s.enLbl), x, padT + ph + 16)
+    })
+
+    pen.strokeStyle = C.borderStrong; pen.lineWidth = 1.2
+    pen.beginPath(); pen.moveTo(padL, padT); pen.lineTo(padL, padT + ph); pen.lineTo(W - padR, padT + ph); pen.stroke()
+
+    const st = STEPS[cur]
+    metricsEl.innerHTML = `
+      <div class="cw-metric"><span class="cw-metric-label">${L('누적 단계', 'Accumulation stage')}</span><span class="cw-metric-value is-amber">${cur} / 4</span><span class="cw-metric-sub">${L(st.koLbl, st.enLbl)}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('아밀로이드 축적', 'Amyloid burden')}</span><span class="cw-metric-value is-coral">${st.amyloid}%</span><span class="cw-metric-sub">${L('모의 누적 지수', 'Illustrative index')}</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('인지 점수 (MMSE 모형)', 'Cognition (MMSE scale)')}</span><span class="cw-metric-value is-teal">${st.cog} / 30</span><span class="cw-metric-sub">${L('기준선 28/30 대비', 'Baseline 28/30')}</span></div>
+    `
+
+    noteEl.textContent = L(st.ko, st.en)
+    cw.fit()
+  }
+
+  const cw = ChaekWidget.init({ render: draw })
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    cur = Number(t.dataset.step)
+    draw(cw)
+  }))
+})()
+</script>
+</body>
+</html>

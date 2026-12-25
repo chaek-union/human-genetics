@@ -1,7 +1,5 @@
 # Chapter 18. Introduction to Genome-Wide Association Studies
 
-> **[Interactive Experience: GWAS](../interactive/ch18.html)** — Explore Manhattan plots, understand the multiple testing problem, and build a polygenic score.
-
 We've been building up the theory of complex traits for several sections now. We know that most traits are polygenic—shaped by thousands of genetic variants, each with a small additive effect. We know how to partition variance into genetic and environmental components. But here's the practical question: how do we actually *find* those thousands of variants?
 
 That's where **genome-wide association studies (GWAS)** come in. GWAS is the workhorse method for discovering genetic variants associated with complex traits. Whether you're studying height, heart disease, autism, or anything else, GWAS is usually the first step. It's like a genome-wide search, scanning millions of positions in the DNA to find which ones correlate with the trait you care about.
@@ -64,6 +62,14 @@ p < 5 × 10⁻⁸
 
 So when you see a GWAS result with p < 5 × 10⁻⁸, you can be fairly confident it reflects a real association rather than sampling noise.
 
+<iframe src="../assets/interactive/ch18-multiple-testing.html" title="Interactive GWAS multiple-testing simulator and genome-wide significance threshold calculator" loading="lazy" style="display:block;width:100%;height:628px;margin:1.5em 0 1em;border:0">
+
+![Null p-value scatter showing expected false positives across tested SNP counts and thresholds down to p = 5 × 10⁻⁸](../assets/interactive/ch18-multiple-testing.png)
+
+</iframe>
+
+Scaling from a single test to 1,000,000 simultaneous SNPs demonstrates why a nominal p < 0.05 threshold floods a scan with ~50,000 false positives under the null hypothesis, motivating the Bonferroni-calibrated genome-wide significance threshold of p < 5 × 10⁻⁸.
+
 ---
 
 ## Visualizing GWAS Results: Manhattan and QQ Plots
@@ -92,6 +98,14 @@ Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—
 
 **Figure 18-1. Manhattan plot of the dilated cardiomyopathy GWAS identifying novel and previously reported genomic loci.** Each dot represents a SNP. This Manhattan plot is turned on its side: chromosomes 1–22 run vertically down the center, and −log₁₀(p-value) extends along the horizontal axis so dots farther from the center indicate stronger associations. The left side shows the DCM GWAS, and the right side shows MTAG, which incorporates information from related heart-imaging traits. Red peaks mark newly discovered loci, whereas orange peaks show previously known loci. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
 
+<iframe src="../assets/interactive/ch18-manhattan-explorer.html" title="Interactive GWAS Manhattan plot explorer across chromosomes 1 to 22" loading="lazy" style="display:block;width:100%;height:614px;margin:1.5em 0 1em;border:0">
+
+![Chromosome 1 to 22 illustrative Manhattan plot with selectable significant peaks above −log₁₀(p) = 7.3](../assets/interactive/ch18-manhattan-explorer.png)
+
+</iframe>
+
+Each skyscraper peak rising above the genome-wide significance line (−log₁₀p = 7.3) represents a block of correlated SNPs in linkage disequilibrium around a trait-associated locus, rather than a single isolated variant.
+
 ### Quantile-Quantile (QQ) Plot
 
 The **quantile-quantile (QQ) plot** is a quality-control tool. It checks whether the distribution of observed p-values matches what you'd expect under the null hypothesis.
@@ -109,6 +123,14 @@ Together, the Manhattan plot tells you *where* the associations are, and the QQ 
 ![GWAS workflow and visual guide to reading Manhattan and QQ plots](../assets/figures/ch18_fig02_gwas_manhattan_qq_guide.png)
 
 **Figure 18-2. GWAS workflow and simulated guide to interpreting Manhattan and QQ plots.** (a) Four-stage GWAS workflow from case-control genotyping (500,000–1 million SNPs directly genotyped plus millions imputed) and multiple-testing correction (p < 5 × 10⁻⁸, −log₁₀ p ≈ 7.3, roughly a Bonferroni correction for 1 million independent tests, whereas p < 0.05 would produce ~50,000 false positives among 1 million tests) to pathway and cell type convergence and polygenic scores (PGS). In this chapter's dilated cardiomyopathy (DCM) example (Zheng et al. 2024: 14,256 cases and 1,199,156 controls), 80 loci (including MTAG) prioritized 62 genes converging on muscle structure, cell adhesion, and ECM, and a 541,841-SNP PGS gave the top 1% ~3.8-fold higher odds than the middle 40th–60th percentiles (~7-fold vs lowest 1%) while modifying penetrance in 1,546 rare-variant carriers (7.3% in the top fifth vs 1.7% in the bottom fifth). (b) Simulated pedagogical guide to core GWAS plots: a Chr 1–22 Manhattan plot (left) showing correlated LD peaks rising above the dashed p = 5 × 10⁻⁸ line, paired with a QQ plot (right) contrasting the null diagonal (y = x, gray), a well-calibrated GWAS with upward deviation only in the upper tail (navy), and global inflation from population stratification (coral).
+
+<iframe src="../assets/interactive/ch18-qq-plot.html" title="Interactive GWAS QQ plot contrasting well-controlled association signals with confounded inflation" loading="lazy" style="display:block;width:100%;height:590px;margin:1.5em 0 1em;border:0">
+
+![Quantile-quantile plot comparing a well-controlled GWAS with lambda near 1.00 against a confounded GWAS with lambda near 1.45](../assets/interactive/ch18-qq-plot.png)
+
+</iframe>
+
+Evaluating where observed p-values depart from the null diagonal separates clean polygenic signal (genomic inflation factor λ ≈ 1.00 with lift-off confined to the upper tail) from systematic confounding such as population stratification (λ ≈ 1.45 lifting the entire curve early).
 
 ---
 
@@ -178,6 +200,14 @@ This shows that polygenic background modifies penetrance. Having a rare mutation
 ![Association of dilated cardiomyopathy polygenic score with disease odds and rare-variant penetrance in UK Biobank](../assets/figures/Zheng2024-NatGenet-Fig6.png)
 
 **Figure 18-4. Dilated cardiomyopathy polygenic score associates with disease status and modifies rare-variant penetrance in the UK Biobank.** (a) Distribution of polygenic scores (PGS) in individuals with and without DCM. (b) Odds ratios for DCM across score quantiles compared with the middle group (40th–60th percentiles), rising so that people in the top 1% have about 3.8 times the odds of the middle group. (c) Cumulative DCM diagnoses with age in the general population, accumulating faster in people with high scores. (d) Cumulative DCM diagnoses among carriers of rare pathogenic variants, showing that carriers in the top fifth of scores develop DCM more often than those in the middle or bottom fifth. (e) Phenome-wide associations of the score with other clinical traits. Source: Zheng, S. L. et al. (2024). Genome-wide association analysis provides insights into the molecular etiology of dilated cardiomyopathy. *Nature Genetics*, 56(12):2646–2658 ([DOI](https://doi.org/10.1038/s41588-024-01952-y)). License: CC BY 4.0.
+
+<iframe src="../assets/interactive/ch18-polygenic-score.html" title="Interactive polygenic score accumulator modeled on dilated cardiomyopathy GWAS risk alleles" loading="lazy" style="display:block;width:100%;height:718px;margin:1.5em 0 1em;border:0">
+
+![Population PGS bell curve tracking summed log-odds weights across 20 illustrative DCM risk alleles relative to the top 1 percent tail](../assets/interactive/ch18-polygenic-score.png)
+
+</iframe>
+
+Summing log(odds ratio) weights across 20 illustrative common risk alleles demonstrates how individually modest effects (OR 1.02–1.15) accumulate into a bell-shaped polygenic score distribution where extreme upper tails carry substantially elevated relative disease risk (such as OR 3.8 in the top 1% of the 14,256-case, 80-locus DCM GWAS).
 
 ---
 
