@@ -8,7 +8,7 @@ Every human genome differs from the reference sequence at roughly four to five m
 
 When Mendel crossed purple and white pea plants, he observed predictable patterns but didn't know what caused the difference. Today, we can answer his question at the molecular level: the difference is a change in DNA sequence—a **genetic variant**.
 
-When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You get *millions of differences* from the reference genome (Figure 8-1). Understanding these differences is the foundation of modern genetics. This chapter explains what variants are, how we classify them, and what effects they have.
+When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You get *millions of differences* from the reference genome (**Figure 8-1**). Understanding these differences is the foundation of modern genetics. This chapter explains what variants are, how we classify them, and what effects they have.
 
 ![Single-base DNA variant compared against a gray reference genome and taxonomy of variants, mutations, and polymorphisms](../assets/figures/ch08_fig01_genetic_variant_definition.png)
 
@@ -18,7 +18,7 @@ When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You 
 
 ## Terminology: Quick Reference
 
-The terms **mutation**, **variant**, and **polymorphism** are often used inconsistently in the literature, so clinical genomics adopts clear practical boundaries among them (Table 8-1).
+The terms **mutation**, **variant**, and **polymorphism** are often used inconsistently in the literature, so clinical genomics adopts clear practical boundaries among them (**Table 8-1**).
 
 **Table 8-1. Practical distinctions among variant, mutation, polymorphism, and SNP.**
 
@@ -29,7 +29,7 @@ The terms **mutation**, **variant**, and **polymorphism** are often used inconsi
 | **Polymorphism** | Common variant (>1% frequency) | Usually benign | Common variation like blood types |
 | **SNP** | Single-nucleotide polymorphism | Common, benign | Pronounced "snip"—common single-base changes |
 
-**The relationship**: All variants encompass both rare or new mutations (often disease-causing) and common polymorphisms (>1% frequency, usually benign), as illustrated in Figure 8-1(b).
+**The relationship**: All variants encompass both rare or new mutations (often disease-causing) and common polymorphisms (>1% frequency, usually benign), as illustrated in **Figure 8-1b**.
 
 **Examples**:
 - "*CFTR* mutation" = rare disease-causing change (cystic fibrosis)
@@ -42,7 +42,7 @@ In this chapter, we use "variant" as the default neutral term.
 
 ## Variant Classification Framework
 
-Understanding variants requires multiple perspectives. The same variant can be described simultaneously by its size—such as a **single-nucleotide variant (SNV)**, an **insertion or deletion (indel)**, or a **structural variant (SV)**—as well as its genomic location, functional effect—including **loss-of-function (LoF)**, missense, or synonymous changes—and population frequency (Figure 8-2).
+Understanding variants requires multiple perspectives. The same variant can be described simultaneously by its size—such as a **single-nucleotide variant (SNV)**, an **insertion or deletion (indel)**, or a **structural variant (SV)**—as well as its genomic location, functional effect—including **loss-of-function (LoF)**, missense, or synonymous changes—and population frequency (**Figure 8-2**).
 
 ![Four-lens classification framework for genetic variants by size, genomic location, functional effect, and population frequency](../assets/figures/ch08_fig02_classification_framework.png)
 
@@ -50,7 +50,7 @@ Understanding variants requires multiple perspectives. The same variant can be d
 
 ### Comparing the Four Classification Lenses
 
-Detecting and interpreting these variant classes depends on assay choice—particularly **whole-exome sequencing (WES)** versus **whole-genome sequencing (WGS)**—as summarized across all four lenses (Table 8-2).
+Detecting and interpreting these variant classes depends on assay choice—particularly **whole-exome sequencing (WES)** versus **whole-genome sequencing (WGS)**—as summarized across all four lenses (**Table 8-2**).
 
 **Table 8-2. Four classification lenses for genetic variants across detection methods and clinical interpretation.**
 
@@ -117,7 +117,7 @@ Variant:   ...ATGCAAAGATCG... (AAA inserted)
 - Translocations (DNA moved between chromosomes)
 - Copy-number variants (CNVs)
 
-These three size classes—SNVs, indels, and SVs—span from a single base to entire chromosomal segments (Figure 8-3).
+These three size classes—SNVs, indels, and SVs—span from a single base to entire chromosomal segments (**Figure 8-3**).
 
 ![Comparison of genetic variants by size across single-nucleotide variants, indels, and structural variants](../assets/figures/ch08_fig03_variants_by_size.png)
 
@@ -125,7 +125,7 @@ These three size classes—SNVs, indels, and SVs—span from a single base to en
 
 **Impact**: ~7,400 SVs per person (median from short-read genomes in gnomAD-SV, see Chapter 13), affecting more total bases than all SNVs combined.
 
-Detecting structural variants depends strongly on sequencing read length and genomic coverage (Table 8-3).
+Detecting structural variants depends strongly on sequencing read length and genomic coverage (**Table 8-3**).
 
 **Table 8-3. Structural variant detection capabilities across sequencing technologies and strategies.**
 
@@ -170,7 +170,7 @@ Protein: Met-His-Ala-Leu-Lys
 
 ### Comparing Coding Variant Classes
 
-Depending on how a DNA change alters the codon sequence or reading frame, coding variants fall into five principal classes—**synonymous variants**, **missense variants**, **nonsense variants**, **frameshift variants**, and **in-frame indels**—with distinct protein and clinical consequences (Table 8-4).
+Depending on how a DNA change alters the codon sequence or reading frame, coding variants fall into five principal classes—**synonymous variants**, **missense variants**, **nonsense variants**, **frameshift variants**, and **in-frame indels**—with distinct protein and clinical consequences (**Table 8-4**).
 
 **Table 8-4. Five major classes of protein-coding variants and their typical clinical impact.**
 
@@ -213,7 +213,7 @@ The animation follows one codon of *HBB*, the gene for β-globin. Four ribosomes
 
 ### Frameshift vs In-Frame Indels
 
-Whether an indel length is divisible by three determines whether the downstream reading frame stays intact or scrambles into a premature stop codon (Figure 8-4).
+Whether an indel length is divisible by three determines whether the downstream reading frame stays intact or scrambles into a premature stop codon (**Figure 8-4**).
 
 ![Reading-frame comparison between a 1 bp frameshift deletion and a 3 bp in-frame deletion](../assets/figures/ch08_fig04_frameshift_vs_inframe.png)
 
@@ -272,7 +272,7 @@ The animation splices a schematic gene with three exons. In normal splicing, the
 
 ### Regulatory Variants: Affecting Gene Expression
 
-Regulatory variants act through distinct non-coding elements positioned near or far from their target genes (Table 8-5).
+Regulatory variants act through distinct non-coding elements positioned near or far from their target genes (**Table 8-5**).
 
 **Table 8-5. Non-coding regulatory elements affected by genetic variants.**
 
@@ -306,7 +306,7 @@ When you sequence a genome and find millions of variants, you need a systematic 
 
 ### The Clinical Filtering Pipeline
 
-Sequential filters narrow ~4–5 million detected whole-genome variants down to a handful of likely causal candidates (Figure 8-5).
+Sequential filters narrow ~4–5 million detected whole-genome variants down to a handful of likely causal candidates (**Figure 8-5**).
 
 ![Five-step clinical variant filtering funnel narrowing millions of whole-genome variants to candidate causal variants](../assets/figures/ch08_fig05_filtering_funnel.png)
 
@@ -353,7 +353,7 @@ Together, these five lines of evidence classify the variant as pathogenic and es
 
 ## WGS vs WES: What Can You Detect?
 
-Choosing between WES and WGS depends on which classes of genomic variation are most likely to explain a patient's phenotype (Table 8-6).
+Choosing between WES and WGS depends on which classes of genomic variation are most likely to explain a patient's phenotype (**Table 8-6**).
 
 **Table 8-6. Variant classes detectable by whole-genome sequencing versus whole-exome sequencing.**
 

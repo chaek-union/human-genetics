@@ -10,7 +10,7 @@ Here's why a single reference is problematic:
 
 **The diagnosis problem**: A patient of African ancestry has a large deletion in a gene region. Is this a disease-causing mutation, or a normal variant common in their population? A single reference genome built from only a few people can't tell you—but a diverse pangenome can.
 
-The solution? Don't use just one reference genome—use many (Figure 4-1).
+The solution? Don't use just one reference genome—use many (**Figure 4-1**).
 
 ![Alignment of diverse genomes to a single linear reference versus a multi-haplotype pangenome](../assets/figures/ch04_fig01_single_vs_multiple_reference.png)
 
@@ -22,7 +22,7 @@ The solution? Don't use just one reference genome—use many (Figure 4-1).
 
 A **pangenome** is a collection of multiple complete, high-quality genome sequences from diverse individuals, designed to capture the full range of genetic variation in a population or species. Instead of comparing everyone's DNA to a single reference, you compare it to a set of genomes representing different ancestries.
 
-**The textbook analogy**: If a single reference genome is like having one textbook, a pangenome is like having a library. Different books might explain the same concept in different ways, include different examples, or contain chapters the others don't have. By consulting multiple books, you get a more complete understanding (Figure 4-2).
+**The textbook analogy**: If a single reference genome is like having one textbook, a pangenome is like having a library. Different books might explain the same concept in different ways, include different examples, or contain chapters the others don't have. By consulting multiple books, you get a more complete understanding (**Figure 4-2**).
 
 ![Single linear reference backbone compared with a branching pangenome variation graph](../assets/figures/ch04_fig02_linear_vs_pangenome_graph.png)
 
@@ -45,7 +45,7 @@ In 2023, the **Human Pangenome Reference Consortium (HPRC)** released the first 
 - **Asian populations**: 13% (Chinese, Vietnamese, Punjabi)
 - **European ancestry**: 2% (one Ashkenazi Jewish individual)
 
-Because humans are diploid (we have two copies of each chromosome—one from each parent), these 47 individuals provide 94 **haplotypes**—94 distinct chromosome sequences (Figure 4-3(a)).
+Because humans are diploid (we have two copies of each chromosome—one from each parent), these 47 individuals provide 94 **haplotypes**—94 distinct chromosome sequences (**Figure 4-3a**).
 
 ![Genetic diversity and ancestry composition of the 47 individuals in the HPRC draft pangenome](../assets/figures/Liao2023-Nature-Figure1.png)
 
@@ -55,7 +55,7 @@ Because humans are diploid (we have two copies of each chromosome—one from eac
 
 ## What the Pangenome Revealed
 
-The draft human pangenome expanded our view across four major classes of human genetic variation (Figure 4-4).
+The draft human pangenome expanded our view across four major classes of human genetic variation (**Figure 4-4**).
 
 ![Four classes of human genetic variation captured more accurately by the HPRC draft pangenome](../assets/figures/ch04_fig04_pangenome_variation_types.png)
 
@@ -74,7 +74,7 @@ About **90 million base pairs** of this new sequence comes from structural varia
 
 ### Genes Come in Different Copy Numbers
 
-One of the most important findings was the discovery of **1,115 gene duplications** that vary between individuals. Some people have multiple copies of certain genes, while others have just one or two (Figure 4-5(b–c)).
+One of the most important findings was the discovery of **1,115 gene duplications** that vary between individuals. Some people have multiple copies of certain genes, while others have just one or two (**Figure 4-5b–c**).
 
 ![Gene copy-number variation and population duplication profiles across the HPRC pangenome](../assets/figures/Liao2023-Nature-Figure2.png)
 
@@ -156,7 +156,7 @@ The animation below shows the idea behind phasing. Long reads from the two copie
 
 **Before (single reference)**: A patient of African ancestry is found to have a 50 kb deletion in a gene. The clinical report flags it as "likely pathogenic" because it differs from GRCh38.
 
-**With pangenome**: The same deletion is found in 30% of the African haplotypes in the pangenome. It's reclassified as "benign variant, common in African populations," illustrating how diverse references directly counter **reference bias** and spare the patient unnecessary worry and invasive testing (Figure 4-6).
+**With pangenome**: The same deletion is found in 30% of the African haplotypes in the pangenome. It's reclassified as "benign variant, common in African populations," illustrating how diverse references directly counter **reference bias** and spare the patient unnecessary worry and invasive testing (**Figure 4-6**).
 
 ![Clinical reclassification of a 50 kb deletion using the HPRC pangenome compared with GRCh38](../assets/figures/ch04_fig06_reference_bias_reduction.png)
 
@@ -228,7 +228,7 @@ Pangenome graphs have also begun bridging human diversity with primate evolution
 
 ## Comparing Genome References: The Evolution
 
-The progression from a single mosaic linear reference to population-scale pangenome graphs reflects an expanding effort to capture both complete chromosome architecture and global diversity (Table 4-1).
+The progression from a single mosaic linear reference to population-scale pangenome graphs reflects an expanding effort to capture both complete chromosome architecture and global diversity (**Table 4-1**).
 
 **Table 4-1. Evolution of human reference genomes from single linear assemblies to population-scale pangenomes.**
 

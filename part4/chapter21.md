@@ -32,7 +32,7 @@ This is why geneticists emphasize that **population structure does not reflect b
 
 ## Race, Ethnicity, Ancestry, and Population—Different Concepts
 
-In everyday conversation, people use words like "race," "ethnicity," and "ancestry" interchangeably, but in genetics these terms have distinct meanings that must be kept separate (Table 21-1).
+In everyday conversation, people use words like "race," "ethnicity," and "ancestry" interchangeably, but in genetics these terms have distinct meanings that must be kept separate (**Table 21-1**).
 
 **Table 21-1. Distinctions among race, ethnicity, ancestry, and population in human genetics.**
 
@@ -115,7 +115,7 @@ That's where dimensionality reduction comes in.
 
 **Principal component analysis (PCA)** is a mathematical method for simplifying high-dimensional data. It finds new axes—called **principal components (PCs)**—that capture the largest sources of variation in the data.
 
-Think of it like finding the best vantage points to photograph a crowd. PCA identifies angles from which you can see the most variation. The first principal component (PC1) is the direction that shows the biggest differences. The second (PC2) is the next biggest, independent of the first (Figure 21-1).
+Think of it like finding the best vantage points to photograph a crowd. PCA identifies angles from which you can see the most variation. The first principal component (PC1) is the direction that shows the biggest differences. The second (PC2) is the next biggest, independent of the first (**Figure 21-1**).
 
 ![Bivariate Gaussian scatter plot showing first and second principal component vectors](../assets/figures/wikimedia-gaussian-scatter-pca.png)
 
@@ -141,7 +141,7 @@ PCA works well, but it's linear. It finds straight-line directions that capture 
 
 ### Mapping Human Genetic Diversity
 
-gnomAD v3.1 contains 76,156 sequenced genomes from people of diverse backgrounds. Applying UMAP to these data reveals the global landscape of human genetic variation (Figure 21-2). A similar plot for the earlier gnomAD v2 dataset of 141,456 people appears in the flagship gnomAD study ([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)).
+gnomAD v3.1 contains 76,156 sequenced genomes from people of diverse backgrounds. Applying UMAP to these data reveals the global landscape of human genetic variation (**Figure 21-2**). A similar plot for the earlier gnomAD v2 dataset of 141,456 people appears in the flagship gnomAD study ([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)).
 
 ![UMAP projection of global human genetic ancestry clusters from gnomAD v3.1](../assets/figures/gnomAD_v3.1_umap_pops.jpg)
 
@@ -191,7 +191,7 @@ For human populations, FST typically ranges from 0.05 to 0.15 between major cont
 
 This is a striking finding. It tells us that humans are genetically very similar despite visible diversity. The differences we perceive—skin color, facial features—are controlled by a tiny fraction of the genome. The vast majority of our DNA is shared.
 
-FST also varies across the genome. Some regions have low FST (similar across populations), while others have high FST (more differentiated). High-FST regions often point to local adaptation—selection acting differently in different environments. For example, genes involved in skin pigmentation show high FST between African and European populations because skin color adapted to different levels of UV radiation. The evolutionary drivers of population structure, continental FST partitioning, and local adaptation alleles are brought together in Figure 21-3.
+FST also varies across the genome. Some regions have low FST (similar across populations), while others have high FST (more differentiated). High-FST regions often point to local adaptation—selection acting differently in different environments. For example, genes involved in skin pigmentation show high FST between African and European populations because skin color adapted to different levels of UV radiation. The evolutionary drivers of population structure, continental FST partitioning, and local adaptation alleles are brought together in **Figure 21-3**.
 
 ![Evolutionary drivers of population structure, FST partitioning, and local adaptation](../assets/figures/ch21_fig03_population_structure_fst.png)
 

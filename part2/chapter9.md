@@ -16,7 +16,7 @@ Where did they come from?
 
 2. **Newly arisen (*de novo*) variants** (<0.01%): Brand-new mutations—occurred for the first time in you, not present in either parent
 
-Understanding this distinction is crucial for genetics, medicine, and evolution (Figure 9-1). This chapter explores both.
+Understanding this distinction is crucial for genetics, medicine, and evolution (**Figure 9-1**). This chapter explores both.
 
 ![Family pedigree contrasting inherited genetic variants with newly arisen de novo variants](../assets/figures/ch09_fig01_inherited_vs_denovo.png)
 
@@ -45,7 +45,7 @@ This is **Mendelian segregation** directly observable in DNA sequences.
 
 ### Identity by Descent (IBD): Relatedness in DNA
 
-When you inherit a DNA segment, you get an exact copy—**identity by descent (IBD)**. The expected fraction of the genome shared IBD declines predictably with generational distance, revealing biological relationships across a family (Table 9-1).
+When you inherit a DNA segment, you get an exact copy—**identity by descent (IBD)**. The expected fraction of the genome shared IBD declines predictably with generational distance, revealing biological relationships across a family (**Table 9-1**).
 
 **Table 9-1. Expected identity-by-descent sharing across family relationships.**
 
@@ -63,7 +63,7 @@ At each position, you and a sibling each randomly received one parental chromoso
 - 50%: Same from one parent (half-identical)
 - 25%: Different from both (non-identical)
 
-Average: 50% IBD, but actual sharing varies (45–55% typical range), as illustrated alongside Mendelian segregation in Figure 9-2.
+Average: 50% IBD, but actual sharing varies (45–55% typical range), as illustrated alongside Mendelian segregation in **Figure 9-2**.
 
 ![Mendelian segregation of maternal and paternal chromosomes and identity by descent sharing between siblings](../assets/figures/ch09_fig02_mendelian_segregation_ibd.png)
 
@@ -81,7 +81,7 @@ Position 50–200 Mb:  From maternal grandfather
 Position 200–250 Mb: From maternal grandmother
 ```
 
-**Impact** (Figure 9-3):
+**Impact** (**Figure 9-3**):
 - Creates novel allele combinations
 - Explains sibling diversity
 - ~1–2 crossovers per chromosome per generation
@@ -100,7 +100,7 @@ The animation follows the example above. In a cell that forms an egg, the mother
 
 ### Common vs Rare Inherited Variants
 
-Inherited variants span a spectrum from ancient polymorphisms shared across continents to private family alleles that arose within recent centuries, carrying very different evolutionary histories and clinical roles (Table 9-2).
+Inherited variants span a spectrum from ancient polymorphisms shared across continents to private family alleles that arose within recent centuries, carrying very different evolutionary histories and clinical roles (**Table 9-2**).
 
 **Table 9-2. Comparison of common and rare inherited genetic variants.**
 
@@ -155,7 +155,7 @@ A father's age at conception is the single strongest biological determinant of a
 
 ### The Biology
 
-The asymmetry between maternal and paternal mutation loads reflects sharply different germline cell-division histories in oogenesis versus spermatogenesis (Table 9-3).
+The asymmetry between maternal and paternal mutation loads reflects sharply different germline cell-division histories in oogenesis versus spermatogenesis (**Table 9-3**).
 
 **Table 9-3. Germline cell-division dynamics in human oogenesis versus spermatogenesis.**
 
@@ -172,7 +172,7 @@ The asymmetry between maternal and paternal mutation loads reflects sharply diff
 - Father age 40: ~610 divisions
 - Father age 50: ~840 divisions
 
-Each division creates an opportunity for replication errors, producing a stark contrast between paternal and maternal mutation accumulation (Figure 9-4).
+Each division creates an opportunity for replication errors, producing a stark contrast between paternal and maternal mutation accumulation (**Figure 9-4**).
 
 ![Germline cell divisions across parental age and accumulation of paternal and maternal de novo mutations](../assets/figures/ch09_fig04_paternal_age_effect.png)
 
@@ -245,7 +245,7 @@ A more comprehensive study from the same Icelandic research group analyzed **1,5
 
 5. **Parent-of-origin ratio**: ~80% paternal (4:1 ratio, consistent with Kong et al. 2012)
 
-Figure 9-4(b) summarizes these paternal and maternal age slopes; visual comparisons of paternal versus maternal age effects across all mutations and by mutation class appear in the original study ([Jónsson et al. 2017, Nature](https://doi.org/10.1038/nature24018), Figures 1e and 2c).
+**Figure 9-4b** summarizes these paternal and maternal age slopes; visual comparisons of paternal versus maternal age effects across all mutations and by mutation class appear in the original study ([Jónsson et al. 2017, Nature](https://doi.org/10.1038/nature24018), Figures 1e and 2c).
 
 **Key implications**:
 
@@ -255,13 +255,13 @@ The discovery of maternal age effects and regional mutation hotspots fundamental
 
 Short-read trio studies could measure *de novo* variation accurately only across unique, non-repetitive DNA. A landmark four-generation near-T2T phased pedigree—the 28-member **CEPH 1463** family sequenced across five complementary platforms (PacBio HiFi, ultra-long Oxford Nanopore, Strand-seq, Illumina, and Element AVITI)—provided the first comprehensive census of *de novo* mutations across both euchromatin and previously inaccessible repeats ([Porubsky et al. 2025, Nature](https://doi.org/10.1038/s41586-025-08922-2)).
 
-Across each transmission, children carried **98–206 total *de novo* mutations** when repetitive loci were included (Figure 9-5):
+Across each transmission, children carried **98–206 total *de novo* mutations** when repetitive loci were included (**Figure 9-5**):
 
 - **74.5 *de novo* SNVs** and **7.4 non-repeat indels** per generation in non-repetitive sequence
 - **65.3 tandem-repeat indels and structural variants** per generation—nearly matching the entire SNV burden and largely invisible to short-read sequencing—including 32 loci that mutated recurrently within this single family
 - **4.4 centromeric *de novo* mutations** per generation within satellite repeats, plus **12.4 Y-chromosome events per male transmission**
 
-Germline mutations confirmed a **75–81% paternal contribution**, driven by paternal age. By contrast, **16% of autosomal *de novo* SNVs (119 of 745)** arose as **postzygotic mosaic** mutations after fertilization, displaying lower allele balance (<0.25), no parent-of-origin bias, and **no paternal age effect** (Figure 9-5(b–c)). Equally striking, none of the 27 euchromatic *de novo* structural variants detected in the pedigree coincided with meiotic crossovers, indicating that new euchromatic structural rearrangements frequently arise outside classical meiotic crossing over (a point explored further in Chapter 13).
+Germline mutations confirmed a **75–81% paternal contribution**, driven by paternal age. By contrast, **16% of autosomal *de novo* SNVs (119 of 745)** arose as **postzygotic mosaic** mutations after fertilization, displaying lower allele balance (<0.25), no parent-of-origin bias, and **no paternal age effect** (**Figure 9-5b–c**). Equally striking, none of the 27 euchromatic *de novo* structural variants detected in the pedigree coincided with meiotic crossovers, indicating that new euchromatic structural rearrangements frequently arise outside classical meiotic crossing over (a point explored further in Chapter 13).
 
 ![De novo variant counts, allele balance, parental age effects, and regional mutation rates in the CEPH 1463 pedigree](../assets/figures/Porubsky2025-Nature-Figure2.png)
 
@@ -277,7 +277,7 @@ Extending phased assemblies across the same CEPH 1463 pedigree into the short ar
 
 ### For Genetic Counseling
 
-From the Icelandic trio cohorts, a father's age at conception predicts a steady increase in the baseline count of transmitted *de novo* mutations (Table 9-4).
+From the Icelandic trio cohorts, a father's age at conception predicts a steady increase in the baseline count of transmitted *de novo* mutations (**Table 9-4**).
 
 **Table 9-4. Approximate *de novo* SNV burden across paternal ages at conception.**
 
@@ -294,7 +294,7 @@ From the Icelandic trio cohorts, a father's age at conception predicts a steady 
 
 **When a child has a disorder not present in parents**:
 
-**1. Look for *de novo* mutations** (Figure 9-1):
+**1. Look for *de novo* mutations** (**Figure 9-1**):
 - Sequence the family trio (affected child and both parents)
 - Identify variants present in the child but absent from both parents
 - Prioritize loss-of-function (LoF) or damaging missense variants in disease-relevant genes
@@ -318,11 +318,11 @@ The standard clinical method for separating newly arisen mutations from inherite
 
 1. **Sequence**: Generate matched exome or genome reads for the proband, mother, and father.
 2. **Compare**: Contrast every variant called in the child against the reads observed at the same coordinate in both parents.
-3. **Select *de novo* candidates**: Retain variants present in the child, absent in both parents, and passing the quality-control thresholds in Table 9-5 (illustrated in the accompanying animation).
+3. **Select *de novo* candidates**: Retain variants present in the child, absent in both parents, and passing the quality-control thresholds in **Table 9-5** (illustrated in the accompanying animation).
 
 ### Quality Control Steps
 
-Sequencing errors, alignment artifacts, and low-level parental mosaicism can all mimic genuine *de novo* mutations, so pipelines enforce strict read-level filters across all three family members (Table 9-5).
+Sequencing errors, alignment artifacts, and low-level parental mosaicism can all mimic genuine *de novo* mutations, so pipelines enforce strict read-level filters across all three family members (**Table 9-5**).
 
 **Table 9-5. Standard quality-control filters for identifying *de novo* variants in trio sequencing.**
 
@@ -387,7 +387,7 @@ The common SNPs distinguishing populations were once *de novo* mutations in indi
 
 ## Comparing Inherited and *De Novo* Variants
 
-Because inherited alleles have already passed through previous generations of natural selection whereas *de novo* mutations appear unfiltered in the current generation, the two classes differ sharply in abundance, detection strategy, and clinical interpretation (Table 9-6).
+Because inherited alleles have already passed through previous generations of natural selection whereas *de novo* mutations appear unfiltered in the current generation, the two classes differ sharply in abundance, detection strategy, and clinical interpretation (**Table 9-6**).
 
 **Table 9-6. Contrasting properties of inherited and *de novo* genetic variants.**
 
@@ -409,7 +409,7 @@ We have focused on *de novo* variants in individuals, but these mutations are al
 
 ### From Individuals to Species: Time Scales
 
-The same mutational processes operate continuously across individual, population, species, and deep evolutionary timescales (Table 9-7).
+The same mutational processes operate continuously across individual, population, species, and deep evolutionary timescales (**Table 9-7**).
 
 **Table 9-7. Genetic variation across individual, population, species, and gene-origin timescales.**
 

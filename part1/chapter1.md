@@ -6,7 +6,7 @@ Scientists knew about individual genes. They could identify genes responsible fo
 
 Each discovery required years of painstaking work to isolate and characterize a single gene. If you wanted to study a new gene, you had to start almost from scratch, using indirect methods to figure out roughly which chromosome it was on, then narrowing down its location bit by bit. It was like searching for a specific house in a city without having a map or knowing the address.
 
-The **Human Genome Project (HGP)**, launched in 1990, aimed to change this fundamentally. The goal was audacious: sequence all 3 billion DNA base pairs in the human genome and create a complete reference map that any scientist could use. This would be biology's equivalent of the periodic table in chemistry or the standard model in physics—a foundational resource that would accelerate all future research (Figure 1-1).
+The **Human Genome Project (HGP)**, launched in 1990, aimed to change this fundamentally. The goal was audacious: sequence all 3 billion DNA base pairs in the human genome and create a complete reference map that any scientist could use. This would be biology's equivalent of the periodic table in chemistry or the standard model in physics—a foundational resource that would accelerate all future research (**Figure 1-1**).
 
 ![Comparison of gene-by-gene research before the Human Genome Project and genome-wide analysis afterward](../assets/figures/ch01_fig01_gene_to_genome_biology.png)
 
@@ -40,7 +40,7 @@ The HGP needed to drive innovation in sequencing technology, robotics, and compu
 
 Beyond the reference sequence, the HGP aimed to create genetic and physical maps showing landmarks along chromosomes—like mile markers on a highway. These landmarks, particularly **single-nucleotide polymorphisms (SNPs)**—single-letter DNA differences between individuals—would help scientists link specific genes to diseases or traits.
 
-This mapping laid the groundwork for understanding how humans differ genetically, which became crucial for personalized medicine (Figure 1-2).
+This mapping laid the groundwork for understanding how humans differ genetically, which became crucial for personalized medicine (**Figure 1-2**).
 
 ![Four interconnected goals of the Human Genome Project](../assets/figures/ch01_fig02_hgp_goals_reference.png)
 
@@ -99,7 +99,7 @@ One of the HGP's most striking discoveries was how few genes humans actually hav
 
 Wait—rice has more genes than humans? How can that be?
 
-This discovery forced scientists to rethink what makes organisms complex (Figure 1-3). Organismal complexity depends far less on gene count than on how those genes are regulated, combined, and expressed. Human genes can produce multiple proteins through processes like **alternative splicing** (where one gene can be read in different ways to make different proteins). Gene regulation—when and where genes are turned on or off—is also far more sophisticated in humans than in simpler organisms.
+This discovery forced scientists to rethink what makes organisms complex (**Figure 1-3**). Organismal complexity depends far less on gene count than on how those genes are regulated, combined, and expressed. Human genes can produce multiple proteins through processes like **alternative splicing** (where one gene can be read in different ways to make different proteins). Gene regulation—when and where genes are turned on or off—is also far more sophisticated in humans than in simpler organisms.
 
 The animation below follows alternative splicing in a real human gene, *CALCA*. Thyroid C cells and sensory neurons copy the same gene into RNA. The C cell joins exons 1, 2, 3 and 4 and makes calcitonin, a hormone that lowers calcium in the blood. The neuron skips exon 4, joins exons 1, 2, 3, 5 and 6, and makes calcitonin gene-related peptide (CGRP), which widens blood vessels.
 
@@ -170,7 +170,7 @@ These regions aren't genetic "junk." Centromeres are essential for cell division
 
 The HGP's sequencing technology—Sanger sequencing, which read DNA only several hundred bases at a time—couldn't reliably distinguish between nearly identical repeats. It's like trying to assemble a book where several pages are identical—you know those pages exist, but you can't tell where each one goes.
 
-These limitations were addressed two decades later by the Telomere-to-Telomere project, which used long-read sequencing and the CHM13 cell line to finally complete these challenging regions, producing the first truly gapless human genome in 2022 (Figure 1-4).
+These limitations were addressed two decades later by the Telomere-to-Telomere project, which used long-read sequencing and the CHM13 cell line to finally complete these challenging regions, producing the first truly gapless human genome in 2022 (**Figure 1-4**).
 
 ![Comparison of chromosome 22 gaps in the 2003 Human Genome Project assembly and complete resolution in T2T-CHM13](../assets/figures/ch01_fig04_hgp_unfinished_gaps.png)
 
@@ -180,7 +180,7 @@ These limitations were addressed two decades later by the Telomere-to-Telomere p
 
 ## Timeline at a Glance
 
-The trajectory from early model-organism pilots to the gapless T2T-CHM13 assembly spans more than three decades of coordinated technical advances (Table 1-1).
+The trajectory from early model-organism pilots to the gapless T2T-CHM13 assembly spans more than three decades of coordinated technical advances (**Table 1-1**).
 
 **Table 1-1. Key milestones in human reference genome sequencing from 1990 to 2022.**
 

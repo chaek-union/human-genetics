@@ -98,7 +98,7 @@ The biggest genetic risk factor for late-onset AD—the common form that affects
 
 ### Polygenic Background
 
-Large GWAS meta-analyses have identified many additional loci with smaller effects. These variants implicate pathways involved in **immune function** (especially microglia, the brain's immune cells), **lipid metabolism** (how the brain handles cholesterol and other fats), and **endocytosis** (how cells take in material from outside) ([Bellenguez et al. 2022, Nature Genetics](https://doi.org/10.1038/s41588-022-01024-z); [Andrews et al. 2023, EBioMedicine](https://doi.org/10.1016/j.ebiom.2023.104511); Figure 19-1).
+Large GWAS meta-analyses have identified many additional loci with smaller effects. These variants implicate pathways involved in **immune function** (especially microglia, the brain's immune cells), **lipid metabolism** (how the brain handles cholesterol and other fats), and **endocytosis** (how cells take in material from outside) ([Bellenguez et al. 2022, Nature Genetics](https://doi.org/10.1038/s41588-022-01024-z); [Andrews et al. 2023, EBioMedicine](https://doi.org/10.1016/j.ebiom.2023.104511); **Figure 19-1**).
 
 ![Alzheimer's disease risk variants plotted by minor allele frequency and effect size](../assets/figures/Andrews2023-EBioMed-Fig1.jpg)
 
@@ -116,7 +116,7 @@ Here's the problem: many AD risk genes—both rare and common—affect this proc
 3. Digesting material through lysosomal fusion
 4. Processing metabolic byproducts like cholesterol
 
-If this clearance system is impaired, amyloid and other toxic proteins accumulate, driving neurodegeneration (Figure 19-2).
+If this clearance system is impaired, amyloid and other toxic proteins accumulate, driving neurodegeneration (**Figure 19-2**).
 
 <iframe src="../assets/animations/microglia-efferocytosis.html" title="How a microglial cell clears debris, and where Alzheimer's risk genes stall it" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -134,7 +134,7 @@ The animation first follows one fragment through all four stages. It then runs f
 
 Late-onset Alzheimer's is influenced by a composite model: rare variants (and *APOE* ε4 homozygosity, which acts almost like a rare variant in terms of effect size), common polygenic risk, and environmental/vascular factors (hypertension, diabetes, cardiovascular health).
 
-A recent study from the K-ROAD consortium looked at individuals with **multiple genetic risk factors**. Among *APOE* ε4 carriers, those who also had a high polygenic score or a structural variant had more amyloid, and those with a high polygenic score also had worse memory. Risk accumulates ([Kim et al. 2025, Nature Communications](https://doi.org/10.1038/s41467-025-59949-y); Figure 19-3).
+A recent study from the K-ROAD consortium looked at individuals with **multiple genetic risk factors**. Among *APOE* ε4 carriers, those who also had a high polygenic score or a structural variant had more amyloid, and those with a high polygenic score also had worse memory. Risk accumulates ([Kim et al. 2025, Nature Communications](https://doi.org/10.1038/s41467-025-59949-y); **Figure 19-3**).
 
 ![Cumulative impact of genetic risk factors on amyloid burden and cognitive scores in Alzheimer's disease](../assets/figures/KROAD2025-NatCommun-Fig5.png)
 
@@ -194,7 +194,7 @@ Despite involving hundreds of different genes, autism-associated variants conver
 - **Synaptic signaling** (how neurons communicate at synapses)
 - **Chromatin regulation** (how DNA is packaged and which genes are turned on or off)
 
-Many of these genes are especially active during **mid-fetal cortical development**—the period when the cortex is forming. This suggests that autism often arises from disruptions during a specific developmental window ([Willsey et al. 2013, Cell](https://pmc.ncbi.nlm.nih.gov/articles/PMC3995413/)). Together, these *de novo*, rare, and common variants combine under a **liability threshold model** that differs between sexes (Figure 19-4) while converging onto a compact set of gene-expression and synaptic-communication pathways (Figure 19-5).
+Many of these genes are especially active during **mid-fetal cortical development**—the period when the cortex is forming. This suggests that autism often arises from disruptions during a specific developmental window ([Willsey et al. 2013, Cell](https://pmc.ncbi.nlm.nih.gov/articles/PMC3995413/)). Together, these *de novo*, rare, and common variants combine under a **liability threshold model** that differs between sexes (**Figure 19-4**) while converging onto a compact set of gene-expression and synaptic-communication pathways (**Figure 19-5**).
 
 ![Liability threshold model of multiple genetic contributors and sex differences in autism](../assets/figures/Kim2025-MolCells-Fig3.jpg)
 
@@ -212,7 +212,7 @@ Many of these genes are especially active during **mid-fetal cortical developmen
 
 **Figure 19-6. Diverse genetic routes converge onto shared biological pathways across three complex disorders.** (a) Composite genetic architectures of dilated cardiomyopathy (DCM; clinical testing identifies a genetic cause in ~20–35% of cases; ~19 of ~51 panel genes have definitive, strong, or moderate monogenic evidence; 80 GWAS loci where the top 1% of polygenic risk carries ~3.8× the odds of the middle 40th–60th percentiles and ~7× the lowest 1%, and among 1,546 UK Biobank carriers of rare pathogenic DCM-gene variants prevalence rises from 1.7% in the bottom PGS fifth to 7.3% in the top fifth), Alzheimer's disease (*APOE* ε4 makes up ~15% of European alleles—roughly 1 in 4 people carrying ≥1 copy—raising risk ~3× with 1 copy and ~12× with 2 copies), and autism spectrum disorder (ASD; *de novo* and inherited rare variants, syndromic genes such as *FMR1*, *MECP2*, and *TSC1*/*TSC2*, common-SNP liability estimates ranging from ~12% in Grove et al. 2019 to ~49% in Gaugler et al. 2014, and a ~4:1 male-to-female diagnosis ratio). (b) Functional convergence of heterogeneous variants onto shared biological hubs in each disorder.
 
-Let's step back and see the pattern (Figure 19-6). All three disorders—DCM, Alzheimer's, and autism—show **genetic heterogeneity**: different patients have different causal genes or variants leading to clinically similar outcomes.
+Let's step back and see the pattern (**Figure 19-6**). All three disorders—DCM, Alzheimer's, and autism—show **genetic heterogeneity**: different patients have different causal genes or variants leading to clinically similar outcomes.
 
 In DCM, one patient might have a *TTN* mutation, another might have high polygenic risk, and a third might have multiple rare variants in different genes. Yet they all end up with a dilated, weakened heart.
 

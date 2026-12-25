@@ -132,7 +132,7 @@ This demonstrates why **additive variance (VA)** matters so much in real-world r
 
 **Figure 17-1. Variance partitioning separates confounding from direct association in two autism studies.** (a) Yap et al. (2021, n = 247): causal pathway consistent with diet-mediated rather than microbiome-driven association (left; single-timepoint sampling cannot rule out pre-diagnosis microbiome effects), alongside reported microbiome-association index (b²) ranges of 0–7% for ASD diagnosis (none statistically different from zero; coral) versus 40–64% for dietary patterns and stool consistency (teal; right). (b) Ahlqvist et al. (2024, n = 2.48 million): shared familial genetic and environmental factors confound both prenatal acetaminophen use and child ASD (left; sibling comparison removes shared environment and the shared half of genetics while leaving non-shared sibling genetic differences); the population-level association (HR = 1.05, 95% CI 1.02–1.08, coral) disappears in sibling-control analysis (HR = 0.98, 95% CI 0.93–1.04, teal; right).
 
-Let's step back and see what these two studies have in common (Figure 17-1).
+Let's step back and see what these two studies have in common (**Figure 17-1**).
 
 Yap et al. (2021) focused on the microbiome and behavioral mediation. They asked: Does the gut microbiome explain autism? Their approach was to partition variance using b² (the microbiome analog of heritability). They found that the apparent ASD–microbiome link was really a story about diet and behavior. The microbiome reflects dietary patterns, which in turn reflect autism-related eating behaviors. Once you account for behavior, the direct microbiome effect on autism vanishes.
 

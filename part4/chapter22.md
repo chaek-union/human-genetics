@@ -34,7 +34,7 @@ In 1910, an extraordinary discovery emerged. Among thousands of normal red-eyed 
 
 The F₁ generation? All red-eyed. Red was dominant, just like Mendel would have predicted. But in the F₂ generation, something unexpected happened: white eyes appeared only among the **males**. About half the males had white eyes, while all the females had red eyes. This wasn't Mendel's 3:1 ratio. This was something tied to sex.
 
-An explanation emerged based on sex chromosomes. Females have two X chromosomes (XX), while males have one X and one Y (XY). What if the eye-color gene was on the X chromosome? That would explain the pattern perfectly (Figure 22-1):
+An explanation emerged based on sex chromosomes. Females have two X chromosomes (XX), while males have one X and one Y (XY). What if the eye-color gene was on the X chromosome? That would explain the pattern perfectly (**Figure 22-1**):
 
 - The original white-eyed male had the white allele on his only X chromosome (Xʷ Y).
 - F₁ females inherited one X with the white allele from dad and one X with the red allele from mom (Xʷ X⁺, written Xʷ⁺ Xʷ in Morgan's diagram). They looked red because red is dominant.
@@ -85,7 +85,7 @@ Here's how it works. Suppose you're studying three genes: A, B, and C, all on th
 - **Genes B and C**: Recombination occurs in 5% of offspring. They're 5 cM apart.
 - **Genes A and C**: If A and C are on opposite sides of B, they should be about 15 cM apart (10 + 5). And when you test it, that's roughly what you find.
 
-So the gene order is A–B–C, with B in the middle. The linear arrangement matches the recombination distances perfectly (Figure 22-2).
+So the gene order is A–B–C, with B in the middle. The linear arrangement matches the recombination distances perfectly (**Figure 22-2**).
 
 ![Sturtevant 1913 linear genetic linkage map of six sex-linked genes on the Drosophila X chromosome](../assets/figures/Sturtevant1913-JExpZool-Diagram1.png)
 
@@ -99,7 +99,7 @@ This was monumental. It proved that genes are arranged linearly along chromosome
 
 </iframe>
 
-The animation repeats this reasoning with three genes that Sturtevant followed together, O, P, and R, in 308 flies (his Table 5, shown in Figure 22-4). Each small bar is the X chromosome that one fly received from its mother, and a change of color marks a crossover. O and P came from different X chromosomes in 103 flies (33.4%), P and R in 12 (3.9%), and O and R in 113 (36.7%). Only one order fits these three distances: P lies between O and R. The numbers differ a little from Figure 22-2 because this table counts only these 308 flies. The order of the flies and the exact position of each crossover within an interval are illustrative.
+The animation repeats this reasoning with three genes that Sturtevant followed together, O, P, and R, in 308 flies (his Table 5, shown in **Figure 22-4**). Each small bar is the X chromosome that one fly received from its mother, and a change of color marks a crossover. O and P came from different X chromosomes in 103 flies (33.4%), P and R in 12 (3.9%), and O and R in 113 (36.7%). Only one order fits these three distances: P lies between O and R. The numbers differ a little from **Figure 22-2** because this table counts only these 308 flies. The order of the flies and the exact position of each crossover within an interval are illustrative.
 
 ---
 
@@ -109,7 +109,7 @@ Let's zoom in on what's actually happening during crossing over. This process oc
 
 Each chromosome has already replicated, so it consists of two sister chromatids joined at the centromere. When homologous chromosomes pair, they align side by side. At various points along their length, the chromosomes physically touch and form structures called **chiasmata** (singular: chiasma). At each chiasma, non-sister chromatids exchange DNA segments.
 
-Think of it like two ribbons lying side by side. You cut both ribbons at the same position and swap the cut ends. Now each ribbon has a segment from the other. That's crossing over (Figure 22-3).
+Think of it like two ribbons lying side by side. You cut both ribbons at the same position and swap the cut ends. Now each ribbon has a segment from the other. That's crossing over (**Figure 22-3**).
 
 ![Diagram of chromosomal crossing over between homologous chromosomes during meiosis I](../assets/figures/512px-Chromosomal_Crossover.png)
 
@@ -123,7 +123,7 @@ Each chromosome acts as a **linkage group**—a set of genes physically connecte
 
 ### Double Crossing Over
 
-Here's a complication: sometimes two crossovers—a **double crossover**—occur in the same chromosome region. When this happens between three genes in a row (say A, B, and C), a crossover between A and B plus another between B and C can make it look like A and C never recombined at all—even though two exchanges actually happened (Figure 22-4).
+Here's a complication: sometimes two crossovers—a **double crossover**—occur in the same chromosome region. When this happens between three genes in a row (say A, B, and C), a crossover between A and B plus another between B and C can make it look like A and C never recombined at all—even though two exchanges actually happened (**Figure 22-4**).
 
 ![Sturtevant 1913 tables showing parental, single-crossover, and double-crossover offspring counts](../assets/figures/Sturtevant1913-JExpZool-Tables4-7.png)
 
@@ -137,7 +137,7 @@ Here's a complication: sometimes two crossovers—a **double crossover**—occur
 
 The animation shows why the middle gene matters. One crossover moves B away from M, so the fly counts as a recombinant. A second crossover brings B back, and only the piece between the two crossovers, which carries P, stays swapped. If you look only at B and M, that fly looks as if nothing happened. Adding up short distances avoids most of this loss, because a short stretch leaves little room for two crossovers. On Sturtevant's map, B and M are 57.6 units apart, but counting B and M directly in Table 6 gives 161 recombinants among 439 flies, or 36.7%. The positions of the two crossovers are illustrative.
 
-The data revealed something else important: one crossover makes another nearby crossover less likely. This is called **crossover interference** (or simply **interference**). It's as if the chromosome has a memory—once it's been cut and repaired at one spot, it resists being cut again nearby. For genes far apart on a chromosome, the observed recombination frequency is actually less than you'd predict by adding up the distances between intermediate genes—but that shortfall comes from double crossovers, which restore the outer markers' parental arrangement and go uncounted, not from interference. Interference works in the opposite direction: by suppressing nearby double crossovers, it keeps the observed frequency closer to the additive sum, as summarized in Figure 22-5 ([Sturtevant 1913, Journal of Experimental Zoology](https://doi.org/10.1002/jez.1400140104)).
+The data revealed something else important: one crossover makes another nearby crossover less likely. This is called **crossover interference** (or simply **interference**). It's as if the chromosome has a memory—once it's been cut and repaired at one spot, it resists being cut again nearby. For genes far apart on a chromosome, the observed recombination frequency is actually less than you'd predict by adding up the distances between intermediate genes—but that shortfall comes from double crossovers, which restore the outer markers' parental arrangement and go uncounted, not from interference. Interference works in the opposite direction: by suppressing nearby double crossovers, it keeps the observed frequency closer to the additive sum, as summarized in **Figure 22-5** ([Sturtevant 1913, Journal of Experimental Zoology](https://doi.org/10.1002/jez.1400140104)).
 
 ![Single versus double crossovers and Sturtevant's map distance versus observed recombination](../assets/figures/ch22_fig05_crossover_and_mapping.png)
 

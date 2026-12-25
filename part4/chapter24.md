@@ -79,7 +79,7 @@ After the INFO field comes FORMAT, which defines what information appears for ea
 
 ### Genotype Codes
 
-Standard unphased genotype codes distinguish reference homozygotes, heterozygotes, alternate homozygotes, and missing calls (Table 24-1).
+Standard unphased genotype codes distinguish reference homozygotes, heterozygotes, alternate homozygotes, and missing calls (**Table 24-1**).
 
 **Table 24-1. Standard unphased VCF genotype (GT) codes and biological meanings.**
 
@@ -132,7 +132,7 @@ Population statistics in INFO:
 
 The key insight: **variant** and **genotype** are different concepts. A **variant** is a site where an alternate allele exists in the population—"there's a T at this position in some people." A **genotype** is an individual's allele combination—"Alice has one A and one T."
 
-One variant, many genotypes. The variant is population-level. The genotypes are individual-level (Figure 24-1(a)).
+One variant, many genotypes. The variant is population-level. The genotypes are individual-level (**Figure 24-1a**).
 
 The animation below builds this row from aligned reads. The variant caller counts the bases at one position in Alice's reads and calls 0/1. Bob's and Carol's reads at the same position give 1/1 and 0/0, and each person adds a column to the same row. AC, AN, and AF are then counted from the three genotypes. The reads are simulated.
 
@@ -176,7 +176,7 @@ Most of those genotypes are 0/0—homozygous reference. For rare variants (which
 
 ### Dense vs Sparse VCF Comparison
 
-Comparing dense and sparse VCF layouts highlights why omitting redundant homozygous-reference entries is essential at biobank scale (Table 24-2).
+Comparing dense and sparse VCF layouts highlights why omitting redundant homozygous-reference entries is essential at biobank scale (**Table 24-2**).
 
 **Table 24-2. Comparison of dense and sparse VCF storage strategies across cohort scales.**
 
@@ -195,7 +195,7 @@ Sparse formats drastically reduce file size. A variant present in 10 people out 
 
 But there is a catch. If a file simply leaves out both 0/0 and ./., you can't tell a person who matches the reference from a person with no data, and the read depth of the 0/0 samples is gone too. Practical sparse formats solve this with **reference blocks**. Each block records a stretch where a person was covered and matched the reference, along with the depth and quality ([Poterba et al. 2024, Bioinformatics](https://doi.org/10.1093/bioinformatics/btae746)).
 
-Reference blocks come from the **genomic VCF (gVCF)**. GATK's HaplotypeCaller can write one gVCF per person, which stores variant sites and blocks of non-variant sites. The gVCFs are then combined and passed to [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java), which outputs a jointly genotyped VCF. That final file is an ordinary dense VCF. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) can also write and merge gVCF blocks. For large cohorts, sparse storage comes from formats such as Sparse Project VCF (spVCF) and Hail's VDS. gnomAD v3, for example, was stored in a [sparse Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). These formats make large-scale genomics computationally feasible (Figure 24-1(b)).
+Reference blocks come from the **genomic VCF (gVCF)**. GATK's HaplotypeCaller can write one gVCF per person, which stores variant sites and blocks of non-variant sites. The gVCFs are then combined and passed to [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java), which outputs a jointly genotyped VCF. That final file is an ordinary dense VCF. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) can also write and merge gVCF blocks. For large cohorts, sparse storage comes from formats such as Sparse Project VCF (spVCF) and Hail's VDS. gnomAD v3, for example, was stored in a [sparse Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). These formats make large-scale genomics computationally feasible (**Figure 24-1b**).
 
 ![Multi-sample VCF structure, joint genotyping, and dense versus sparse biobank storage](../assets/figures/ch24_fig01_vcf_anatomy_scaling.png)
 

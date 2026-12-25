@@ -12,7 +12,7 @@ Gene regulation determines what a cell is and what it does, governing how much, 
 
 The classic central dogma says: DNA → RNA → protein. That's true, but incomplete. The interesting question isn't *can* DNA be transcribed into RNA—it's *is* it transcribed, and how much?
 
-Gene expression has five major control points from DNA to functional protein (Figure 28-3(a)):
+Gene expression has five major control points from DNA to functional protein (**Figure 28-3a**):
 
 1. **Transcriptional regulation (primary control)**: Promoters (local control), enhancers (long-range control), silencers (repression), and chromatin accessibility—if a gene is not transcribed, nothing downstream matters.
 2. **RNA processing**: Alternative splicing (exon selection), 5′ capping, 3′ polyadenylation, and RNA editing (pre-mRNA → mature mRNA).
@@ -28,7 +28,7 @@ The first step—transcriptional regulation—is the most fundamental. If a gene
 
 A **promoter** is the DNA region immediately upstream of a gene where RNA polymerase II and its associated transcription factors assemble to begin transcription. Think of it as the on-ramp to the gene.
 
-Promoters contain short DNA sequence motifs that anchor and orient the transcriptional machinery (Table 28-1).
+Promoters contain short DNA sequence motifs that anchor and orient the transcriptional machinery (**Table 28-1**).
 
 **Table 28-1. Core eukaryotic promoter motifs and their roles in transcription initiation.**
 
@@ -40,7 +40,7 @@ Promoters contain short DNA sequence motifs that anchor and orient the transcrip
 | **DPE (Downstream Promoter Element)** | +28 to +32 bp | RGWYV | Alternative to TATA box | Common in *Drosophila* |
 | **BRE (TFIIB Recognition Element)** | Flanking TATA box | G/C-rich | TFIIB binding site | Modulates transcription level |
 
-For transcription to start, RNA polymerase II doesn't just land on the DNA and start copying. It needs help from a set of **general transcription factors (GTFs)**—proteins like TFIIA, TFIIB, TFIID, TFIIE, TFIIF, and TFIIH. Together, they form the **pre-initiation complex (PIC)** at the promoter and proceed through promoter-proximal pausing and pause release (Figure 28-1).
+For transcription to start, RNA polymerase II doesn't just land on the DNA and start copying. It needs help from a set of **general transcription factors (GTFs)**—proteins like TFIIA, TFIIB, TFIID, TFIIE, TFIIF, and TFIIH. Together, they form the **pre-initiation complex (PIC)** at the promoter and proceed through promoter-proximal pausing and pause release (**Figure 28-1**).
 
 ![Sequential assembly of the pre-initiation complex on promoter DNA and P-TEFb release of promoter-proximal pausing](../assets/figures/ch28_fig01_pic_assembly.png)
 
@@ -66,7 +66,7 @@ Enhancers are short (50–1,500 bp) sequences that serve as binding platforms fo
 
 ### Key Properties of Enhancers
 
-Enhancers share a distinct set of spatial, chromatin, and evolutionary properties that separate them from core promoters (Table 28-2).
+Enhancers share a distinct set of spatial, chromatin, and evolutionary properties that separate them from core promoters (**Table 28-2**).
 
 **Table 28-2. Defining molecular, spatial, and evolutionary properties of transcriptional enhancers.**
 
@@ -90,7 +90,7 @@ For example, the *SHH* (sonic hedgehog) gene—essential for limb and brain deve
 
 ### They Integrate Multiple Signals
 
-Enhancers typically bind multiple transcription factors simultaneously. This creates **combinatorial logic**: the enhancer is only active when the right combination of factors is present (Figure 28-3(a)).
+Enhancers typically bind multiple transcription factors simultaneously. This creates **combinatorial logic**: the enhancer is only active when the right combination of factors is present (**Figure 28-3a**).
 
 For example, muscle-specific enhancers require binding of **MYOD**, **MEF2**, and **SRF** to recruit Mediator and p300 and loop to the target promoter, whereas liver cells lack MYOD and leave the same enhancer inactive and silent. Neuron-specific enhancers use other factors, such as **NEUROD1** and **SOX11**. This combinatorial binding allows precise spatial and temporal control—the same DNA produces different cell types because each expresses a different transcription factor combination. SRF, for example, is found in almost every cell type, but MYOD is not.
 
@@ -112,7 +112,7 @@ At the same time, species-specific enhancers drive evolutionary diversity. Chang
 
 ## How Enhancers Contact Promoters: 3D Chromatin Looping
 
-Enhancers are far away in linear DNA sequence, but they get physically close to promoters through **chromatin looping**. DNA isn't a straight line in the nucleus—it's folded into complex 3D structures (Figure 28-2).
+Enhancers are far away in linear DNA sequence, but they get physically close to promoters through **chromatin looping**. DNA isn't a straight line in the nucleus—it's folded into complex 3D structures (**Figure 28-2**).
 
 ![Convergent CTCF motif orientation and cohesin loop extrusion bringing enhancers to target gene promoters](../assets/figures/Osato2019-bioRxiv-Fig1.jpg)
 
@@ -138,7 +138,7 @@ The animation below shows why the direction of CTCF matters. Cohesin reels in ch
 
 This structure prevents enhancers from accidentally activating the wrong genes. For instance, if an enhancer controlling a developmental gene is in TAD A, and an oncogene is in TAD B, the enhancer won't activate the oncogene—they're in separate neighborhoods.
 
-But sometimes things go wrong. **Enhancer hijacking** occurs when a chromosomal rearrangement (like a translocation or deletion) breaks a TAD boundary and brings an enhancer into contact with a new target gene. A classic example is T-cell acute lymphoblastic leukemia (T-ALL), where a t(8;14) translocation places a potent T-cell receptor super-enhancer near the *MYC* oncogene, silencing the original developmental target while driving massive *MYC* overexpression and cancer (Figure 28-3).
+But sometimes things go wrong. **Enhancer hijacking** occurs when a chromosomal rearrangement (like a translocation or deletion) breaks a TAD boundary and brings an enhancer into contact with a new target gene. A classic example is T-cell acute lymphoblastic leukemia (T-ALL), where a t(8;14) translocation places a potent T-cell receptor super-enhancer near the *MYC* oncogene, silencing the original developmental target while driving massive *MYC* overexpression and cancer (**Figure 28-3**).
 
 ![Multi-level gene regulation, combinatorial enhancer logic, and TAD enhancer hijacking](../assets/figures/ch28_fig03_regulation_3d_architecture.png)
 
@@ -146,7 +146,7 @@ But sometimes things go wrong. **Enhancer hijacking** occurs when a chromosomal 
 
 ### A Real Example: *IGF2*/*H19* Imprinting
 
-The *IGF2*/*H19* locus provides a beautiful example of how 3D chromatin architecture controls gene expression (Figure 28-4). This locus contains two genes—*IGF2* (insulin-like growth factor 2) and *H19* (a long non-coding RNA)—that are regulated by genomic imprinting, meaning they're expressed differently depending on whether they came from mom or dad.
+The *IGF2*/*H19* locus provides a beautiful example of how 3D chromatin architecture controls gene expression (**Figure 28-4**). This locus contains two genes—*IGF2* (insulin-like growth factor 2) and *H19* (a long non-coding RNA)—that are regulated by genomic imprinting, meaning they're expressed differently depending on whether they came from mom or dad.
 
 Both genes share the same distal enhancer, but CTCF-mediated looping determines which gene gets activated:
 

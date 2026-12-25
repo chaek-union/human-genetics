@@ -19,7 +19,7 @@ With **additive alleles**, each B allele adds a consistent small effect. Let's u
 - If you have **AB** (one copy of B), you might be 170.5 cm—half a centimeter taller.
 - If you have **BB** (two copies of B), you'd be 171 cm—a full centimeter taller than AA.
 
-Notice the pattern: each additional B allele adds the same amount (0.5 cm). That's what makes it additive—unlike dominance or **overdominance**, where heterozygotes deviate from a straight line (Figure 15-1). It's like stacking blocks—each block adds the same height.
+Notice the pattern: each additional B allele adds the same amount (0.5 cm). That's what makes it additive—unlike dominance or **overdominance**, where heterozygotes deviate from a straight line (**Figure 15-1**). It's like stacking blocks—each block adds the same height.
 
 ![Three modes of allelic effects on quantitative traits: additive, dominance, and overdominance](../assets/figures/Palmer2021-bioRxiv-Fig1.jpg)
 
@@ -31,7 +31,7 @@ The result? About **700 of the 1,060 traits** showed detectable additive heritab
 
 But what about dominant effects? Remember, **dominant alleles** have a strong impact with just one copy. We've seen this with achondroplasia (*FGFR3*) and Marfan syndrome (*FBN1*), where a single mutated allele overrides the normal one and causes extreme changes.
 
-The study found **183 trait–locus pairs** with detectable dominance effects. Each pair is one genomic locus linked to one trait. One example is *MC1R*, a gene affecting hair color. Most people with red hair carry two copies of red-hair *MC1R* variants, so people with one copy do not fall halfway between the two homozygotes ([Morgan et al. 2018, Nature Communications](https://pmc.ncbi.nlm.nih.gov/articles/PMC6288091/)). But here's the kicker: even though 183 pairs were identified, dominance explained **less than 1% as much variance as additive effects** on average (about 1/120 in this study, and about 1/200, or 0.5%, in earlier estimates). They're there, but they're rare and weak compared to the cumulative power of additive effects (Figure 15-2).
+The study found **183 trait–locus pairs** with detectable dominance effects. Each pair is one genomic locus linked to one trait. One example is *MC1R*, a gene affecting hair color. Most people with red hair carry two copies of red-hair *MC1R* variants, so people with one copy do not fall halfway between the two homozygotes ([Morgan et al. 2018, Nature Communications](https://pmc.ncbi.nlm.nih.gov/articles/PMC6288091/)). But here's the kicker: even though 183 pairs were identified, dominance explained **less than 1% as much variance as additive effects** on average (about 1/120 in this study, and about 1/200, or 0.5%, in earlier estimates). They're there, but they're rare and weak compared to the cumulative power of additive effects (**Figure 15-2**).
 
 ![Genome-wide distribution of dominance and additive effects across UK Biobank traits](../assets/figures/Palmer2021-bioRxiv-Fig2.jpg)
 
@@ -121,7 +121,7 @@ Here's what was found:
 
 **Figure 15-3. Orthogonalized dominance encoding and additive versus dominance variance across 1,060 UK Biobank traits.** (a) Left: additive encoding (0–1–2) using the chapter height example (AA = 170.0, AB = 170.5, BB = 171.0 cm; +0.5 cm per B allele, navy fit). Center: complete dominance (0–1–1) fitted with an additive regression line under equal allele frequencies (p = q = 0.5, HWE weights 1/4, 1/2, 1/4; fitted values 0.25, 0.75, 1.25, navy dashed). Right: exact residuals after subtracting the additive line (AA = −0.25, AB = +0.25, BB = −0.25, amber), isolating the heterozygote deviation captured by orthogonalized 0–1–0 dominance encoding when alleles are equally common (adjusted by allele frequency otherwise). (b) Empirical UK Biobank d-LDSC summary (361,194 participants, 13.7 million variants, 1,060 traits; Palmer et al. 2023): about 700 traits show detectable additive heritability (top), dominance effects are detected at 183 trait–locus pairs, and dominance variance averages less than 1% of additive genetic variance (~1/120 in Palmer et al. 2023, ~0.5% in earlier estimates; bottom).
 
-In other words, dominance effects are real—they exist—but they're rare and weak compared to additive effects (Figure 15-3). For the vast majority of traits, what matters is the cumulative sum of thousands of small additive variants, not a handful of dominant ones.
+In other words, dominance effects are real—they exist—but they're rare and weak compared to additive effects (**Figure 15-3**). For the vast majority of traits, what matters is the cumulative sum of thousands of small additive variants, not a handful of dominant ones.
 
 <iframe src="../assets/animations/sum-across-genome.html" title="Additive and dominance effects added up along the genome" loading="lazy" style="display:block;width:100%;height:582px;margin:1.5em 0 1em;border:0">
 

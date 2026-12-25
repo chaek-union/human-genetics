@@ -40,7 +40,7 @@ This high concentration of disease variants in exons created an opportunity: if 
 
 ## Head-to-Head Comparison: WES vs WGS
 
-Before diving into details, let's compare the scope, data footprint, cost, and variant sensitivity of both approaches (Figure 6-1; Table 6-1).
+Before diving into details, let's compare the scope, data footprint, cost, and variant sensitivity of both approaches (**Figure 6-1**; **Table 6-1**).
 
 ![Side-by-side comparison of whole-exome sequencing and whole-genome sequencing coverage and depth](../assets/figures/ch06_fig01_wes_vs_wgs.png)
 
@@ -81,7 +81,7 @@ WES doesn't actually sequence only exons—that would be technically challenging
 6. Wash away non-exonic DNA (introns, intergenic regions get discarded)
 7. Release and sequence only the captured exonic fragments
 
-Think of it like using a magnet to pick out just the metal pieces from a mixed pile of materials (Figure 6-2).
+Think of it like using a magnet to pick out just the metal pieces from a mixed pile of materials (**Figure 6-2**).
 
 The animation below follows DNA pieces from one stretch of the *DHODH* gene through these steps. Probes pair only with pieces that contain enough exon, and the magnet holds those pieces while the rest is washed away. When the captured pieces are placed back on the gene, they cover the exons and a little of the neighboring introns.
 
@@ -99,7 +99,7 @@ The animation below follows DNA pieces from one stretch of the *DHODH* gene thro
 
 **Figure 6-3. Why target capture works and why it fails.** (a) When exons are intact, biotinylated capture probes hybridize cleanly and produce high-depth WES read coverage across all targeted exons. (b) When a structural deletion removes Exons 2–3, probes cannot bind and yield zero reads—an absence indistinguishable from poor capture in WES alone. This limitation explains why WES misses 5–10% of pathogenic variants that WGS can detect.
 
-**Commercial capture kits** from companies like Agilent SureSelect, Illumina TruSeq, and Twist Bioscience each target slightly different exon sets with varying capture efficiencies. Not all exons capture equally well—regions with extreme GC content, repetitive sequences, or complex secondary structures often have coverage gaps, and exon deletions abolish probe binding altogether (Figure 6-3).
+**Commercial capture kits** from companies like Agilent SureSelect, Illumina TruSeq, and Twist Bioscience each target slightly different exon sets with varying capture efficiencies. Not all exons capture equally well—regions with extreme GC content, repetitive sequences, or complex secondary structures often have coverage gaps, and exon deletions abolish probe binding altogether (**Figure 6-3**).
 
 ### The Historic Success: Miller Syndrome (2010)
 
@@ -151,7 +151,7 @@ WGS is conceptually simpler than WES—you just sequence everything:
 3. Sequence all fragments
 4. Align to the reference genome
 
-No target capture step. No enrichment. Just sequence the whole thing (Figure 6-4).
+No target capture step. No enrichment. Just sequence the whole thing (**Figure 6-4**).
 
 The animation below reads the same stretch of *DHODH* with both methods. WGS reads cover the gene evenly, while WES reads pile up on the captured exons. A variant in an exon appears in both. A variant in the middle of an intron appears only in WGS, because WES has no reads there.
 
@@ -191,7 +191,7 @@ WGS opens up the study of non-coding variants, which make up 98% of the genome. 
 
 ## The Technical Process: From Sample to Variants
 
-Whether you're sequencing a whole genome or just the exome, the basic workflow is similar with one key difference for WES: target capture to isolate exons. This section walks through the laboratory and computational steps that transform a blood sample into a list of genetic variants (Figure 6-5).
+Whether you're sequencing a whole genome or just the exome, the basic workflow is similar with one key difference for WES: target capture to isolate exons. This section walks through the laboratory and computational steps that transform a blood sample into a list of genetic variants (**Figure 6-5**).
 
 ![Six-step computational pipeline transforming raw sequencing reads into annotated genetic variants](../assets/figures/ch06_fig05_variant_calling_pipeline.png)
 
@@ -330,7 +330,7 @@ Nanopore library prep is the simplest and fastest, enabling ultra-long reads and
 
 #### Comparison: Which Platform for Which Application?
 
-Library preparation steps, read length, accuracy, and amplification requirements differ substantially across sequencing platforms (Table 6-2).
+Library preparation steps, read length, accuracy, and amplification requirements differ substantially across sequencing platforms (**Table 6-2**).
 
 **Table 6-2. Library preparation and performance comparison across Illumina, PacBio HiFi, and Oxford Nanopore platforms.**
 
@@ -480,7 +480,7 @@ Initial variant calls contain false positives. Filtering removes artifacts based
 
 ## The Clinical Decision Tree: Which Test to Order?
 
-Choosing between WES and WGS depends on the clinical presentation, suspected variant class, and prior testing history (Figure 6-6).
+Choosing between WES and WGS depends on the clinical presentation, suspected variant class, and prior testing history (**Figure 6-6**).
 
 ![Clinical decision tree guiding test selection between whole-exome and whole-genome sequencing](../assets/figures/ch06_fig06_clinical_decision_tree.png)
 
@@ -518,7 +518,7 @@ This deletion was missed by WES (no exons to capture) and too small for microarr
 
 ### The Cost Trajectory
 
-The cost gap between WES and WGS narrowed sharply between 2010 and 2024 (Table 6-3).
+The cost gap between WES and WGS narrowed sharply between 2010 and 2024 (**Table 6-3**).
 
 **Table 6-3. Historical cost convergence between whole-exome sequencing (WES) and whole-genome sequencing (WGS) from 2010 to 2024.**
 

@@ -8,7 +8,7 @@ Building the reference assemblies in Chapters 1–4—from the first Human Genom
 
 When the Human Genome Project finished in 2003, it was an extraordinary achievement. But let's be honest about what it took: over a decade of work, contributions from sequencing centers around the world, and approximately USD 300 million for the draft sequence alone. All of that effort produced one reference genome.
 
-The method used was **Sanger sequencing**, developed in the 1970s by Frederick Sanger (who won his second Nobel Prize for it). Sanger sequencing is remarkably accurate—error rates of less than 0.1%—but it has a fundamental limitation: it reads one DNA fragment at a time (Figures 5-1 and 5-2).
+The method used was **Sanger sequencing**, developed in the 1970s by Frederick Sanger (who won his second Nobel Prize for it). Sanger sequencing is remarkably accurate—error rates of less than 0.1%—but it has a fundamental limitation: it reads one DNA fragment at a time (**Figures 5-1 and 5-2**).
 
 ![Serial processing bottleneck of Sanger sequencing compared with genome-scale demand](../assets/figures/ch05_fig01_sanger_bottleneck.png)
 
@@ -28,7 +28,7 @@ The field needed a revolution: faster sequencing, cheaper sequencing, more seque
 
 ## What Makes NGS "Next-Generation"?
 
-The key innovation of NGS is simple but powerful: **parallelization**. Instead of reading one DNA fragment at a time, NGS reads millions of fragments simultaneously (Figure 5-3).
+The key innovation of NGS is simple but powerful: **parallelization**. Instead of reading one DNA fragment at a time, NGS reads millions of fragments simultaneously (**Figure 5-3**).
 
 ![Comparison of serial Sanger sequencing and massively parallel next-generation sequencing](../assets/figures/ch05_fig03_ngs_parallelization.png)
 
@@ -61,7 +61,7 @@ Two related but distinct concepts measure how thoroughly we've sequenced a genom
 
 **Coverage** tells us what percentage of the target DNA (like a genome or a specific gene region) we've sequenced at all. For example, 95% coverage means we successfully read 95% of the genome, but 5% has no data—usually in very repetitive regions that are hard to sequence.
 
-**Depth** (or coverage depth) tells us how many times, on average, each base was sequenced. If we sequence a genome at 30× depth (pronounced "30-times depth"), each base position is covered by an average of 30 different reads (Figure 5-4).
+**Depth** (or coverage depth) tells us how many times, on average, each base was sequenced. If we sequence a genome at 30× depth (pronounced "30-times depth"), each base position is covered by an average of 30 different reads (**Figure 5-4**).
 
 ![Illustration of genome coverage versus sequencing read depth at 2x and 30x](../assets/figures/ch05_fig04_reads_coverage_depth.png)
 
@@ -106,7 +106,7 @@ After alignment, you can identify **variants**—positions where the sequenced D
 
 ## The NGS Technology Landscape
 
-NGS platforms fall into two main categories: **second-generation** (short-read, high-throughput) and **third-generation** (long-read, single-molecule). Each has distinct strengths and uses, driven in large part by read length (Figure 5-5).
+NGS platforms fall into two main categories: **second-generation** (short-read, high-throughput) and **third-generation** (long-read, single-molecule). Each has distinct strengths and uses, driven in large part by read length (**Figure 5-5**).
 
 ![Comparison of Illumina short reads, PacBio HiFi long reads, and Oxford Nanopore ultra-long reads spanning a repeat](../assets/figures/ch05_fig05_read_length_matters.png)
 
@@ -124,7 +124,7 @@ Illumina sequencing uses a clever method called **sequencing by synthesis**. Her
 4. A camera takes a picture after each addition, recording which color (and therefore which base) appeared at each spot
 5. The fluorescent tag is removed, and the process repeats for the next base
 
-This happens simultaneously for millions of clusters, generating billions of bases of sequence data in a single run (Figure 5-6).
+This happens simultaneously for millions of clusters, generating billions of bases of sequence data in a single run (**Figure 5-6**).
 
 The animation below shows one cluster from the side and the whole surface from above. In each cycle, every copy in the cluster gains one base and the camera takes one photo of all the spots. Following a single spot from photo to photo spells out the read for that fragment, and every other spot is read from the same photos.
 
@@ -163,7 +163,7 @@ Here's the concept:
 1. A single DNA polymerase enzyme (the molecular machine that copies DNA) is placed at the bottom of a tiny well called a **zero-mode waveguide (ZMW)**
 2. A single DNA molecule threads through this polymerase
 3. As the polymerase adds bases to the growing DNA strand, fluorescently labeled nucleotides flash briefly as they're incorporated
-4. A detector at the bottom of the well records these flashes in real time, determining the sequence (Figure 5-7)
+4. A detector at the bottom of the well records these flashes in real time, determining the sequence (**Figure 5-7**)
 
 ![Principle of PacBio single-molecule real-time sequencing inside a zero-mode waveguide](../assets/figures/microbenotes-pacbio-sequencing.jpg)
 
@@ -208,7 +208,7 @@ The concept:
 2. An electrical current flows through the pore
 3. A single strand of DNA is threaded through the nanopore
 4. As each base passes through, it disrupts the current in a characteristic way
-5. The pattern of current changes reveals the DNA sequence (Figure 5-8)
+5. The pattern of current changes reveals the DNA sequence (**Figure 5-8**)
 
 The animation below shows the strand and the current together. Several neighboring bases sit in the narrowest part of the pore at the same time, so each move by one base changes how strongly the ions are blocked, and the current steps to a new level. Software reads the series of levels and works out the bases while the strand is still moving.
 
@@ -240,7 +240,7 @@ Nanopore excels in situations requiring rapid results, ultra-long reads, or fiel
 
 ## Comparing the Technologies
 
-Selecting a sequencing platform requires balancing read length, per-base accuracy, throughput, and cost against the biological question (Table 5-1).
+Selecting a sequencing platform requires balancing read length, per-base accuracy, throughput, and cost against the biological question (**Table 5-1**).
 
 **Table 5-1. Comparison of major next-generation sequencing platforms by read length, accuracy, cost, and primary applications.**
 
@@ -280,7 +280,7 @@ Perhaps most dramatically, NGS—specifically long-read sequencing from PacBio a
 
 ## The Economics of Sequencing
 
-One way to appreciate NGS's impact is through the steep decline in sequencing cost over two decades (Figure 5-9):
+One way to appreciate NGS's impact is through the steep decline in sequencing cost over two decades (**Figure 5-9**):
 
 - **2001** (HGP draft): ~USD 300 million per genome
 - **2007** (first NGS platforms): ~USD 10 million per genome

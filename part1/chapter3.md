@@ -8,7 +8,7 @@ Here's why: when you sequence DNA, you break it into millions of fragments and t
 
 The earlier human reference genome, GRCh38, was constructed from **bacterial artificial chromosomes (BACs)**—large pieces of DNA (100–200 kb) cloned into bacteria and then sequenced using Sanger technology. These BACs were opportunistically assembled from multiple individuals, creating a **mosaic of haplotypes** (different genetic variants from different people). This approach resulted in about **151 million base pairs of unknown sequence (gaps)**, mostly in repetitive regions where the heterozygous variants and structural differences between individuals made assembly too complex with available technology.
 
-The T2T Consortium needed a different approach. They needed DNA where both chromosome copies were identical—eliminating the confusion caused by heterozygous variants (Figure 3-1). That's where CHM13 comes in.
+The T2T Consortium needed a different approach. They needed DNA where both chromosome copies were identical—eliminating the confusion caused by heterozygous variants (**Figure 3-1**). That's where CHM13 comes in.
 
 ![Heterozygosity causing ambiguous read placement and forked assembly paths across repeats](../assets/figures/ch03_fig01_heterozygosity_assembly_breaks.png)
 
@@ -18,7 +18,7 @@ The T2T Consortium needed a different approach. They needed DNA where both chrom
 
 ## What Is a Complete Hydatidiform Mole?
 
-The CHM13 cell line comes from a rare biological phenomenon called a **complete hydatidiform mole (CHM)**. To understand what this is, let's compare normal fertilization with complete hydatidiform mole formation (Figure 3-2).
+The CHM13 cell line comes from a rare biological phenomenon called a **complete hydatidiform mole (CHM)**. To understand what this is, let's compare normal fertilization with complete hydatidiform mole formation (**Figure 3-2**).
 
 ### Normal Fertilization vs CHM Formation
 
@@ -54,7 +54,7 @@ CHM13 has a **46,XX karyotype**, with all chromosomes derived from a single fath
 
 ### Understanding "Functionally Haploid"
 
-This creates what geneticists call a **functionally haploid** genome. Comparing true haploid gametes, normal diploid somatic cells, and CHM13 clarifies what this term means for genome assembly (Figure 3-3; Table 3-1).
+This creates what geneticists call a **functionally haploid** genome. Comparing true haploid gametes, normal diploid somatic cells, and CHM13 clarifies what this term means for genome assembly (**Figure 3-3**; **Table 3-1**).
 
 ![Comparison of chromosome count, heterozygosity, and haplotype complexity across haploid, diploid, and CHM13 cells](../assets/figures/ch03_fig03_functionally_haploid.png)
 
@@ -86,7 +86,7 @@ However, these variants represent **less than 0.01% of the genome**. For compari
 - CHM13: ~few thousand heterozygous variants
 - **Reduction in heterozygosity**: about 99.9%
 
-So while CHM13 isn't perfectly homozygous, it's close enough—it has about 99.9% fewer heterozygous variants than a typical diploid genome, which was exactly what the T2T project needed to resolve repetitive regions, while karyotyping confirmed an intact 46,XX chromosome complement (Figure 3-4).
+So while CHM13 isn't perfectly homozygous, it's close enough—it has about 99.9% fewer heterozygous variants than a typical diploid genome, which was exactly what the T2T project needed to resolve repetitive regions, while karyotyping confirmed an intact 46,XX chromosome complement (**Figure 3-4**).
 
 ![Spectral karyotyping and G-banding confirming the normal 46,XX karyotype of CHM13](../assets/figures/Miga2020-Nature-ExtFig1.png)
 
@@ -122,7 +122,7 @@ The full name of the cell line is **CHM13hTERT**. The "hTERT" part refers to a g
 
 Normal human cells can only divide a limited number of times—typically **40 to 60 divisions** (known as the **Hayflick limit**)—before they stop. This limit exists because of structures called **telomeres**, which are repetitive DNA sequences (TTAGGG repeated thousands of times) that cap the ends of chromosomes, like the plastic tips on shoelaces.
 
-Every time a cell divides and copies its DNA, the telomeres get slightly shorter. This happens because of the **end-replication problem**: the DNA copying machinery (DNA polymerase) can't fully replicate the very ends of linear chromosomes. Each cell division results in the loss of approximately **50–200 base pairs** from the telomeres (Figure 3-5).
+Every time a cell divides and copies its DNA, the telomeres get slightly shorter. This happens because of the **end-replication problem**: the DNA copying machinery (DNA polymerase) can't fully replicate the very ends of linear chromosomes. Each cell division results in the loss of approximately **50–200 base pairs** from the telomeres (**Figure 3-5**).
 
 ![Telomere shortening across cell divisions in normal somatic cells versus stable telomere maintenance in CHM13hTERT](../assets/figures/ch03_fig05_telomere_shortening_htert.png)
 
@@ -186,7 +186,7 @@ The T2T Consortium performed extensive quality control to ensure CHM13's stabili
 - Proper chromosome structure (no translocations, deletions, or duplications)
 - No evidence of aneuploidy (extra or missing chromosomes)
 
-Results confirmed a **normal, stable 46,XX karyotype** with no observable chromosomal abnormalities (Figure 3-4; [Miga et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2547-7)).
+Results confirmed a **normal, stable 46,XX karyotype** with no observable chromosomal abnormalities (**Figure 3-4**; [Miga et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2547-7)).
 
 ### Sequence-Level Validation
 
@@ -208,7 +208,7 @@ This stability is crucial for creating a reference genome. If the cells were acc
 
 ## Ancestry and Genetic Background
 
-The CHM13 genome doesn't represent all of humanity—it comes from a single source of DNA (one father's duplicated genome). Genetic ancestry analysis was performed using **maximum likelihood admixture analysis** to understand the genetic background of CHM13 (Figure 3-6).
+The CHM13 genome doesn't represent all of humanity—it comes from a single source of DNA (one father's duplicated genome). Genetic ancestry analysis was performed using **maximum likelihood admixture analysis** to understand the genetic background of CHM13 (**Figure 3-6**).
 
 ![Maximum likelihood admixture analysis showing predominantly European ancestry of CHM13](../assets/figures/Miga2020-Nature-ExtFig2.png)
 
@@ -326,7 +326,7 @@ This achievement wouldn't have been possible with DNA from a typical diploid ind
 
 ## Comparing Haploid and Diploid Approaches
 
-Table 3-2 compares CHM13's functionally haploid assembly against the diploid mosaic approach used to construct GRCh38.
+**Table 3-2** compares CHM13's functionally haploid assembly against the diploid mosaic approach used to construct GRCh38.
 
 **Table 3-2. Comparison of the functionally haploid CHM13 assembly and the diploid mosaic GRCh38 reference genome.**
 

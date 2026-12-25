@@ -33,7 +33,7 @@ Here's something that might surprise you: about 80% of achondroplasia cases pop 
 
 Achondroplasia is caused by mutations in the *FGFR3* gene, which sits on the short arm of chromosome 4. *FGFR3* stands for "fibroblast growth factor receptor 3"—quite a mouthful, but the name tells you what it does. This gene makes a receptor protein that sits on the surface of cartilage cells (chondrocytes) in your growth plates. Growth plates are the zones of growing tissue near the ends of your long bones—they're what make you taller during childhood.
 
-Now here's the kicker: nearly everyone with achondroplasia has the exact same mutation. It's a single amino acid swap—glycine gets replaced by arginine at position 380 of the protein. Scientists write this as **p.Gly380Arg** (or G380R for short). This one-letter change in the genetic code shows up in achondroplasia patients across different populations worldwide. It's like finding the same typo in books printed on different continents—it tells us this particular mutation is the main troublemaker (Figure 14-1).
+Now here's the kicker: nearly everyone with achondroplasia has the exact same mutation. It's a single amino acid swap—glycine gets replaced by arginine at position 380 of the protein. Scientists write this as **p.Gly380Arg** (or G380R for short). This one-letter change in the genetic code shows up in achondroplasia patients across different populations worldwide. It's like finding the same typo in books printed on different continents—it tells us this particular mutation is the main troublemaker (**Figure 14-1**).
 
 ![FGFR3 receptor domains and achondroplasia mutation sites](../assets/figures/Sobreira2024-HealthMed-Fig1.jpg)
 
@@ -45,7 +45,7 @@ Normally, FGFR3 acts like a brake on bone growth. When growth factors bind to th
 
 But the G380R mutation changes everything. This mutation sits in the transmembrane domain—the part of the receptor buried in the cell membrane. The swap from glycine (a small, flexible amino acid) to arginine (a much larger one with a bulky side chain) makes the receptor behave differently. It promotes dimerization even when no growth factor is around ([Hartl et al. 2022, bioRxiv](https://doi.org/10.1101/2022.04.11.487861)).
 
-Think of it like a car alarm that goes off even when nobody's trying to break in. The receptor is stuck in the "on" position, constantly telling growth plate chondrocytes to slow down—even when they should be growing normally. The receptor activates signaling pathways (MAPK and STAT1) that suppress chondrocyte proliferation and maturation. Fewer dividing chondrocytes and less cartilage production means less bone growth, especially in the long bones, reflecting the elevated ligand-independent signaling measured in quantitative receptor assays (Figure 14-2).
+Think of it like a car alarm that goes off even when nobody's trying to break in. The receptor is stuck in the "on" position, constantly telling growth plate chondrocytes to slow down—even when they should be growing normally. The receptor activates signaling pathways (MAPK and STAT1) that suppress chondrocyte proliferation and maturation. Fewer dividing chondrocytes and less cartilage production means less bone growth, especially in the long bones, reflecting the elevated ligand-independent signaling measured in quantitative receptor assays (**Figure 14-2**).
 
 ![Signaling activity of FGFR3 variants measured by GRB2 recruitment](../assets/figures/Hartl2022-bioRxiv-Fig3.jpg)
 
@@ -90,7 +90,7 @@ Fibrillin-1 proteins assemble into long, strong fibers that reinforce connective
 
 It turns out fibrillin-1 has a second job beyond structural support: it regulates a signaling molecule called **TGF-β** (transforming growth factor beta). Normally, fibrillin-1 microfibrils capture and sequester TGF-β, keeping it in check. When fibrillin-1 is defective, TGF-β escapes this regulation and becomes overactive.
 
-Excessive TGF-β signaling promotes abnormal growth in connective tissues, including bones. It drives long bone elongation beyond normal limits, resulting in the tall stature and elongated limbs characteristic of Marfan syndrome. So even though you have one normal *FBN1* copy, the defective copy disrupts the scaffolding and unleashes too much TGF-β—enough to override the normal copy's function (Figure 14-3). That's why it's dominant.
+Excessive TGF-β signaling promotes abnormal growth in connective tissues, including bones. It drives long bone elongation beyond normal limits, resulting in the tall stature and elongated limbs characteristic of Marfan syndrome. So even though you have one normal *FBN1* copy, the defective copy disrupts the scaffolding and unleashes too much TGF-β—enough to override the normal copy's function (**Figure 14-3**). That's why it's dominant.
 
 <iframe src="../assets/animations/fibrillin-tgfb.html" title="Microfibrils that contain mutated fibrillin-1 break and release TGF-β, and the long bone grows more" loading="lazy" style="display:block;width:100%;height:391px;margin:1.5em 0 1em;border:0">
 
@@ -144,7 +144,7 @@ Rare variants enhance this picture by capturing additional variance that common 
 
 **Figure 14-4. Dominant single-gene effects and polygenic additive variation across the human height spectrum.** (a) Schematic adult male height distribution centered on the chapter mean of 175 cm (no standard deviation is implied; adult female mean 162 cm), contrasted with single-gene dominant extremes in *FGFR3* (achondroplasia, p.Gly380Arg, chr 4; male mean 131 cm, female 124 cm, ~1 in 15,000–25,000, ~80% *de novo*; coral triangle) and *FBN1* (Marfan syndrome, chr 15; male >190 cm, female 175–180+ cm; teal diamond with rightward arrow). The bar below the axis marks the general adult stature range across sex and ancestry (157–183 cm). (b) Mechanistic comparison linked to each regime: complete-penetrance dominant switches in *FGFR3* and *FBN1* versus polygenic additive variation documented across two separate studies—5.4M-person GWAS (12,111 SNPs, almost all common, across 7,209 regions; Yengo et al. 2022) and European WGS (n = 25,465; common and rarer variants together explain h² = 0.68, with low-LD rarer variants at MAF < 10% accounting for 0.31 and high-LD rarer variants for 0.03; Wainschtein et al. 2022).
 
-Let's put everything together (Figure 14-4). We've looked at three scenarios:
+Let's put everything together (**Figure 14-4**). We've looked at three scenarios:
 
 **Achondroplasia (Dominant)**: Caused by mutations in the *FGFR3* gene on chromosome 4, almost always the p.Gly380Arg substitution. This single mutation is enough to cause short stature—about 131 cm in adult males and 124 cm in females. The mutation makes the FGFR3 receptor overactive, suppressing growth plate chondrocyte proliferation. It's a **dominant allele**: one copy is enough to cause the disorder, and penetrance is complete (everyone with the mutation has the disorder). Two copies cause a much more severe form that is almost always fatal in the newborn period.
 

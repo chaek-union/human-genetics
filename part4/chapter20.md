@@ -51,7 +51,7 @@ The general formula is simple:
 
 **Allele frequency = (number of variant alleles) ÷ (2 × number of individuals)**
 
-The key is remembering to count both alleles from homozygotes and one allele from heterozygotes. Four carrier scenarios in the gnomAD dataset (141,456 people = 282,912 alleles) illustrate how these counts translate into frequencies (Table 20-1).
+The key is remembering to count both alleles from homozygotes and one allele from heterozygotes. Four carrier scenarios in the gnomAD dataset (141,456 people = 282,912 alleles) illustrate how these counts translate into frequencies (**Table 20-1**).
 
 **Table 20-1. Worked allele-frequency calculations across carrier scenarios in gnomAD (282,912 total alleles).**
 
@@ -96,7 +96,7 @@ Geneticists divide variants into categories based on allele frequency. However, 
 
 ### Commonly Used Classification Schemes
 
-Multiple classification systems exist in the literature, reflecting different research questions and study designs (Table 20-2).
+Multiple classification systems exist in the literature, reflecting different research questions and study designs (**Table 20-2**).
 
 **Table 20-2. Representative allele-frequency classification thresholds across major human genetics studies.**
 
@@ -124,7 +124,7 @@ When reading genetic studies, always check how the authors define their frequenc
 
 ### General Framework
 
-Despite variation in exact thresholds across studies, most analyses follow the general pattern summarized in Table 20-3.
+Despite variation in exact thresholds across studies, most analyses follow the general pattern summarized in **Table 20-3**.
 
 **Table 20-3. General minor allele frequency categories, typical allele ages, selection patterns, and study implications.**
 
@@ -208,7 +208,7 @@ The animation below starts with drift alone, as each generation copies randomly 
 
 Human populations have moderate effective sizes (Ne ≈ 10,000–50,000, depending on ancestry), so selection can act on variants with effect sizes down to about 0.01–0.001%. But that still means many mildly deleterious variants persist at low frequency, drifting around until selection eventually removes them or they disappear by chance.
 
-This explains why loss-of-function variants are overwhelmingly rare but not completely absent. They keep arising through mutation, and in a finite population, it takes time for selection to purge them. Some stick around for a few generations before disappearing. A few get lucky and drift to higher frequency before selection catches up. Both the minor allele frequency categories and the selection–drift threshold are summarized in Figure 20-1.
+This explains why loss-of-function variants are overwhelmingly rare but not completely absent. They keep arising through mutation, and in a finite population, it takes time for selection to purge them. Some stick around for a few generations before disappearing. A few get lucky and drift to higher frequency before selection catches up. Both the minor allele frequency categories and the selection–drift threshold are summarized in **Figure 20-1**.
 
 ![Minor allele frequency categories and the selection-versus-drift boundary](../assets/figures/ch20_fig01_maf_selection_drift.png)
 
@@ -216,7 +216,7 @@ This explains why loss-of-function variants are overwhelmingly rare but not comp
 
 ### The Allele Frequency-Effect Size Spectrum
 
-This inverse relationship between allele frequency and effect size creates a distinctive pattern in genetic disease. Variants across the genome occupy different positions along two dimensions: how common they are (minor allele frequency) and how much they affect disease risk (effect size), as illustrated for Alzheimer's disease (Figure 20-2).
+This inverse relationship between allele frequency and effect size creates a distinctive pattern in genetic disease. Variants across the genome occupy different positions along two dimensions: how common they are (minor allele frequency) and how much they affect disease risk (effect size), as illustrated for Alzheimer's disease (**Figure 20-2**).
 
 ![Genetic architecture of Alzheimer's disease plotting minor allele frequency against effect size](../assets/figures/Andrews2023-EBioMed-Fig1.jpg)
 

@@ -86,7 +86,7 @@ The horizontal dashed line at y ≈ 7.3 marks the genome-wide significance thres
 
 The animation shows why a skyscraper is made of many dots. SNPs that sit close together on a chromosome tend to be inherited together, so when one of them is more common in cases, its neighbors often are too. This correlation between nearby alleles is **linkage disequilibrium**. It means that a peak points to a region, and the highest SNP is not always the one that affects the trait. The chromosomes are simulated, and each p-value is calculated from the 160 chromosomes on screen.
 
-Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—a heart condition where the heart muscle becomes weak and enlarged—**14,256 cases** and **1,199,156 controls** were analyzed. Together with a joint analysis of related heart-imaging traits (called MTAG), the study identified **80 genomic loci** associated with DCM. Many of these loci clustered near genes like *MAP3K7*, *NEDD4L*, and *SSPN*, which are involved in heart muscle function ([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y); Figure 18-1).
+Let's look at a real example. In a large GWAS of dilated cardiomyopathy (DCM)—a heart condition where the heart muscle becomes weak and enlarged—**14,256 cases** and **1,199,156 controls** were analyzed. Together with a joint analysis of related heart-imaging traits (called MTAG), the study identified **80 genomic loci** associated with DCM. Many of these loci clustered near genes like *MAP3K7*, *NEDD4L*, and *SSPN*, which are involved in heart muscle function ([Zheng et al. 2024, Nature Genetics](https://doi.org/10.1038/s41588-024-01952-y); **Figure 18-1**).
 
 ![Sideways Manhattan plot of dilated cardiomyopathy GWAS and MTAG associations across chromosomes 1 to 22](../assets/figures/Zheng2024-NatGenet-Fig2.png)
 
@@ -104,7 +104,7 @@ But if the *entire* distribution is shifted upward—across the full curve rathe
 
 In the DCM study, the QQ plot looked good. Most points fell on the diagonal, with upward deviation only at the tail where the 80 significant loci lived. This confirms the associations are real, not artifacts of confounding.
 
-Together, the Manhattan plot tells you *where* the associations are, and the QQ plot tells you *whether* they're trustworthy (Figure 18-2).
+Together, the Manhattan plot tells you *where* the associations are, and the QQ plot tells you *whether* they're trustworthy (**Figure 18-2**).
 
 ![GWAS workflow and visual guide to reading Manhattan and QQ plots](../assets/figures/ch18_fig02_gwas_manhattan_qq_guide.png)
 
@@ -127,7 +127,7 @@ All of these are core components of heart muscle integrity. If the ECM is weak, 
 
 Single-nucleus RNA sequencing was also used to see which cell types express these genes. The analysis found that several risk genes are highly expressed in specific **cardiomyocyte states** (the muscle cells of the heart) and **fibroblasts** (cells that produce ECM). This specificity across cell types tells you *where* in the heart the genetic risk plays out.
 
-This is an example of **functional convergence**. Even though the 80 loci are scattered across the genome, they participate in shared biological pathways. It's like having 80 different entry points into the same building—they all lead to the same place (Figure 18-3).
+This is an example of **functional convergence**. Even though the 80 loci are scattered across the genome, they participate in shared biological pathways. It's like having 80 different entry points into the same building—they all lead to the same place (**Figure 18-3**).
 
 ![Tissue, cell type, and gene-expression enrichment of dilated cardiomyopathy risk loci](../assets/figures/Zheng2024-NatGenet-Fig5.png)
 
@@ -173,7 +173,7 @@ This association was seen **in the general population**, where only about 0.5% o
 
 But here's the really interesting part: among the 1,546 people who *did* carry pathogenic variants—mostly truncating variants in *TTN*, a known cause of cardiomyopathy—those with high PGS were **significantly more likely** to have DCM than carriers with low PGS. DCM was found in 7.3% of carriers in the top fifth of scores, but in only 1.7% of those in the bottom fifth.
 
-This shows that polygenic background modifies penetrance. Having a rare mutation doesn't guarantee you'll get the disease. Your polygenic score acts as a modifier, tipping you toward or away from clinical disease (Figure 18-4).
+This shows that polygenic background modifies penetrance. Having a rare mutation doesn't guarantee you'll get the disease. Your polygenic score acts as a modifier, tipping you toward or away from clinical disease (**Figure 18-4**).
 
 ![Association of dilated cardiomyopathy polygenic score with disease odds and rare-variant penetrance in UK Biobank](../assets/figures/Zheng2024-NatGenet-Fig6.png)
 

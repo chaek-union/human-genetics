@@ -2,7 +2,7 @@
 
 Author: [Joon-Yong An, Korea University](https://joonanlab.github.io/team/)
 
-*Last updated: December 24, 2026*
+*Last updated: December 25, 2026*
 
 ![Front cover of Human Genetics](assets/human-genetics-cover-en.png)
 

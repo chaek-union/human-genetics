@@ -20,7 +20,7 @@ Finding those needle-in-a-haystack variants requires annotation (adding meaning 
 
 ## What Is Variant Annotation?
 
-**Variant annotation** adds biological and clinical context to each variant. For every difference you find, annotation helps answer four key questions (Figure 7-1):
+**Variant annotation** adds biological and clinical context to each variant. For every difference you find, annotation helps answer four key questions (**Figure 7-1**):
 
 1. **LOCATION**: Gene? Exon? Regulatory region?
 2. **FUNCTION**: Protein change? Splicing effect?
@@ -43,7 +43,7 @@ The animation asks the four questions about four real variants in the *CFTR* gen
 
 ## Annotation Tools
 
-Three major software tools automate variant annotation, each with complementary strengths (Table 7-1).
+Three major software tools automate variant annotation, each with complementary strengths (**Table 7-1**).
 
 **Table 7-1. Major variant annotation software tools and their primary strengths.**
 
@@ -62,7 +62,7 @@ In practice, researchers often use multiple tools for cross-validation. For exam
 
 ## Variant Databases: The Three-Tier System
 
-Variant databases form a hierarchical information structure: known variants → population frequency → clinical significance (Figure 7-2).
+Variant databases form a hierarchical information structure: known variants → population frequency → clinical significance (**Figure 7-2**).
 
 ### Tier 1: dbSNP (Variant Catalog)
 
@@ -130,7 +130,7 @@ The animation shows a real case from ClinVar, *SCN1A* p.Ala104Asp. In 2018 a lab
 
 ## Predicting Variant Pathogenicity
 
-For variants not yet in ClinVar, computational tools predict likely functional effects from evolutionary conservation, sequence context, protein structure, and human population data (Table 7-2).
+For variants not yet in ClinVar, computational tools predict likely functional effects from evolutionary conservation, sequence context, protein structure, and human population data (**Table 7-2**).
 
 **Table 7-2. Computational pathogenicity predictors for coding and non-coding variants.**
 
@@ -141,7 +141,7 @@ For variants not yet in ClinVar, computational tools predict likely functional e
 | **AlphaMissense** | AI-based classification | Benign/Ambiguous/Pathogenic | Structure-based predictions for 71M variants |
 | **popEVE** | Proteome-wide calibrated severity score | Comparable directly across all human genes | Ranking severe missense variants proteome-wide (including proband-only WES) |
 
-**Important limitation**: These are *predictions*, not proof. Functional studies or clinical evidence are required for confirmation, integrating multiple evidence streams together (Figure 7-3).
+**Important limitation**: These are *predictions*, not proof. Functional studies or clinical evidence are required for confirmation, integrating multiple evidence streams together (**Figure 7-3**).
 
 ![Integration of population frequency, clinical databases, phenotype, and computational predictions for variant interpretation](../assets/figures/ch07_fig03_clinical_evidence_integration.png)
 
@@ -173,7 +173,7 @@ Before annotating variants, we need a map of the genome showing where genes, exo
 
 ### GENCODE vs RefSeq
 
-Researchers and clinical laboratories rely on two primary reference gene catalogs—**GENCODE** and **RefSeq**—whose scope and curation philosophies serve complementary needs (Table 7-3).
+Researchers and clinical laboratories rely on two primary reference gene catalogs—**GENCODE** and **RefSeq**—whose scope and curation philosophies serve complementary needs (**Table 7-3**).
 
 **Table 7-3. Comparison of GENCODE and RefSeq human genome annotation sets.**
 
@@ -195,7 +195,7 @@ Researchers and clinical laboratories rely on two primary reference gene catalog
 
 ### Major Biobanks Comparison
 
-Large-scale population biobanks pair genomic sequencing with longitudinal health records across diverse ancestries (Table 7-4).
+Large-scale population biobanks pair genomic sequencing with longitudinal health records across diverse ancestries (**Table 7-4**).
 
 **Table 7-4. Major global population biobanks linking genetic variation to clinical phenotypes.**
 
@@ -213,7 +213,7 @@ Large-scale population biobanks pair genomic sequencing with longitudinal health
 
 ## Clinical Case: Integrating All Resources
 
-**Patient**: 4-year-old with developmental delays, seizures, and abnormal brain MRI (Figure 7-4).
+**Patient**: 4-year-old with developmental delays, seizures, and abnormal brain MRI (**Figure 7-4**).
 
 ![Stepwise diagnostic variant filtering from 25,000 exome variants down to one causal SCN1A variant](../assets/figures/ch07_fig04_diagnostic_filtering_case.png)
 

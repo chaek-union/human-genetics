@@ -72,13 +72,13 @@ The calculation starts with an expectation. Based on a gene's length and the bac
 
 Then they compare this to the *observed* number of PTVs actually found in the ExAC data. If the observed number is dramatically lower than expected—say, near zero—that is strong evidence that purifying selection has been removing PTVs because they reduce fitness. The study identified 3,230 genes with pLI ≥ 0.9, indicating they are highly intolerant to loss of function. These genes tend to be involved in core cell machinery like the spliceosome, the ribosome, and the proteasome.
 
-For example, *SCN2A*—a sodium channel gene critical for brain development—has a pLI of 1.0, the maximum score. In the 60,706 people of ExAC, about 60 PTVs are expected in this gene, but only 2 were observed. The later gnomAD v4.1 release, with 730,947 exomes, shows the same pattern for **predicted loss-of-function (pLoF)** variants: 165.8 expected and only 18 observed (Figure 11-1). This dramatic depletion (o/e = 0.11 in gnomAD v4.1) reflects strong purifying selection removing harmful PTVs because they cause epilepsy and neurodevelopmental disorders.
+For example, *SCN2A*—a sodium channel gene critical for brain development—has a pLI of 1.0, the maximum score. In the 60,706 people of ExAC, about 60 PTVs are expected in this gene, but only 2 were observed. The later gnomAD v4.1 release, with 730,947 exomes, shows the same pattern for **predicted loss-of-function (pLoF)** variants: 165.8 expected and only 18 observed (**Figure 11-1**). This dramatic depletion (o/e = 0.11 in gnomAD v4.1) reflects strong purifying selection removing harmful PTVs because they cause epilepsy and neurodevelopmental disorders.
 
 ![Constraint metrics table for SCN2A in gnomAD v4.1 showing expected and observed variant counts](../assets/figures/gnomad-SCN2A.png)
 
 **Figure 11-1. Mutational constraint metrics for *SCN2A* in gnomAD v4.1.** The table compares expected and observed variant counts across functional categories. For predicted loss-of-function (pLoF) variants, *SCN2A* expects 165.8 variants but only 18 are observed, yielding an observed/expected (o/e) ratio of 0.11 and a pLI score of 1.0. This extreme constraint indicates that PTVs in *SCN2A* are strongly selected against because they cause disease. The missense Z-score of 8.73 also shows substantial depletion of missense variants, reflecting the gene's overall intolerance to functional disruption. Source: gnomAD Browser, [*SCN2A* constraint metrics](https://gnomad.broadinstitute.org/gene/ENSG00000136531?dataset=gnomad_r4). License: Used with attribution.
 
-Across the full ExAC gene set, missense and PTV constraint scores separate known severe haploinsufficient genes from recessive disease and olfactory receptor genes and correlate with broad tissue expression and regulatory variation (Figure 11-2).
+Across the full ExAC gene set, missense and PTV constraint scores separate known severe haploinsufficient genes from recessive disease and olfactory receptor genes and correlate with broad tissue expression and regulatory variation (**Figure 11-2**).
 
 ![Gene-level missense and PTV constraint distributions and biological correlates in ExAC](../assets/figures/Lek2016-Nature-Figure3.png)
 
@@ -86,7 +86,7 @@ Across the full ExAC gene set, missense and PTV constraint scores separate known
 
 #### Why Focus on Adults Without Developmental Delays?
 
-This is a smart design choice. Haploinsufficient genes often cause developmental disorders when disrupted. By studying adults who *haven't* been diagnosed with these conditions, the study ensured they were looking at a population where harmful PTVs are rare because affected individuals either didn't survive or didn't reproduce. It is like inspecting a library's intact books to figure out which ones are essential—you won't find torn-up copies of the critical ones because those were removed from circulation. Across the 60,706 ExAC participants, protein-truncating and frameshift variants are sharply depleted and skewed toward singletons compared with synonymous variants (Figure 11-3).
+This is a smart design choice. Haploinsufficient genes often cause developmental disorders when disrupted. By studying adults who *haven't* been diagnosed with these conditions, the study ensured they were looking at a population where harmful PTVs are rare because affected individuals either didn't survive or didn't reproduce. It is like inspecting a library's intact books to figure out which ones are essential—you won't find torn-up copies of the critical ones because those were removed from circulation. Across the 60,706 ExAC participants, protein-truncating and frameshift variants are sharply depleted and skewed toward singletons compared with synonymous variants (**Figure 11-3**).
 
 ![Population diversity, allele-frequency spectrum, and functional depletion of coding variants in ExAC](../assets/figures/Lek2016-Nature-Figure1.png)
 
@@ -110,7 +110,7 @@ After identifying 443,769 high-confidence PTVs across the dataset, the observed-
 
 #### Why Continuous Scoring?
 
-pLI is essentially a yes/no test: a gene either meets the threshold for intolerance (pLI ≥ 0.9) or it doesn't. LOEUF is more like a dimmer switch—it shows *how* intolerant a gene is on a spectrum. This granularity helps identify genes with moderate intolerance that pLI might miss, and it is particularly useful for genes involved in less severe disorders or for prioritizing variants in clinical diagnosis (Figure 11-4).
+pLI is essentially a yes/no test: a gene either meets the threshold for intolerance (pLI ≥ 0.9) or it doesn't. LOEUF is more like a dimmer switch—it shows *how* intolerant a gene is on a spectrum. This granularity helps identify genes with moderate intolerance that pLI might miss, and it is particularly useful for genes involved in less severe disorders or for prioritizing variants in clinical diagnosis (**Figure 11-4**).
 
 <iframe src="../assets/animations/observed-expected.html" title="From expected and observed PTVs to LOEUF and pLI" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
 
@@ -118,13 +118,13 @@ pLI is essentially a yes/no test: a gene either meets the threshold for intolera
 
 </iframe>
 
-The animation counts PTVs in three genes drawn to the same scale, using expected and observed numbers from gnomAD v4.1. *SCN2A* has the same values as in Figure 11-1. *ELN*, which encodes elastin, shows what a continuous score adds. Its pLI is 0.00, the same as for *CFTR*, but its LOEUF of 0.70 shows that a large share of the expected PTVs is missing. The placement of the variants along each gene is partly simulated.
+The animation counts PTVs in three genes drawn to the same scale, using expected and observed numbers from gnomAD v4.1. *SCN2A* has the same values as in **Figure 11-1**. *ELN*, which encodes elastin, shows what a continuous score adds. Its pLI is 0.00, the same as for *CFTR*, but its LOEUF of 0.70 shows that a large share of the expected PTVs is missing. The placement of the variants along each gene is partly simulated.
 
 ![Derivation and comparison of pLI and LOEUF mutational constraint metrics across SCN2A, ELN, and CFTR](../assets/figures/ch11_fig04_constraint_pli_loeuf.png)
 
 **Figure 11-4. How population PTV counts yield pLI and LOEUF constraint scores.** (a) Workflow linking sequence-based expected PTV counts and observed PTVs in healthy adult cohorts (ExAC, n = 60,706; gnomAD, n = 141,456 with LOFTEE filtering yielding 443,769 high-confidence PTVs) to the observed/expected (o/e) ratio, pLI (probability 0–1; ≥0.9 indicates intolerance, 3,230 genes in ExAC), and continuous LOEUF (90% upper bound of o/e; typically <0.35 for strongly constrained genes). (b) Exact gnomAD v4.1 metrics from this chapter. Top: *SCN2A* shows two-sided 90% confidence intervals across synonymous (753/809.1, o/e 0.93 [0.88–0.99], gray), missense (1,179/2,333.3, o/e 0.51 [0.48–0.53], Z = 8.73, navy), and pLoF variants (18/165.8, o/e 0.11 [0.07–0.16], coral). Bottom: gene-level pLoF comparison plots each exact o/e point (circle) linked rightward to its LOEUF upper bound (diamond): *SCN2A* (LOEUF 0.16, pLI 1.00), *ELN* (60/106.8, o/e 0.56, LOEUF 0.70, pLI 0.00), and *CFTR* (116/117.5, o/e 0.99, LOEUF 1.15, pLI 0.00). Dashed lines mark the typical LOEUF <0.35 cutoff (pLoF block only) and neutral o/e = 1.0.
 
-Independent biological evidence—including human haploinsufficient disease genes, structural deletions, mouse heterozygous knockout lethality, and cellular essentiality screens—closely tracks LOEUF deciles (Figure 11-5).
+Independent biological evidence—including human haploinsufficient disease genes, structural deletions, mouse heterozygous knockout lethality, and cellular essentiality screens—closely tracks LOEUF deciles (**Figure 11-5**).
 
 ![Correlation of LOEUF deciles with haploinsufficiency, deletion depletion, mouse lethality, and cellular essentiality](../assets/figures/Karczewski2020-Nature-Figure3.png)
 

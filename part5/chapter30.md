@@ -82,7 +82,7 @@ QTLs come in two flavors:
 
 </iframe>
 
-The animation shows why *cis*- and *trans*-QTLs look so different on a genome-wide map. A *cis* variant and its gene share almost the same position, so their dot falls on the diagonal. A variant in a transcription factor gene has one position but affects genes on many chromosomes, so its dots form a vertical column. The axes and colors match Figure 30-1(b) later in this chapter. Chromosome lengths are real, and the genes, variants, and QTL positions are simulated.
+The animation shows why *cis*- and *trans*-QTLs look so different on a genome-wide map. A *cis* variant and its gene share almost the same position, so their dot falls on the diagonal. A variant in a transcription factor gene has one position but affects genes on many chromosomes, so its dots form a vertical column. The axes and colors match **Figure 30-1b** later in this chapter. Chromosome lengths are real, and the genes, variants, and QTL positions are simulated.
 
 ### Multiple Testing
 
@@ -132,7 +132,7 @@ The pQTLs mapped to key biological pathways:
 
 Using **Mendelian randomization**—a statistical method that uses genetic variants as natural experiments—the study linked **41 causal genes** to **33 cardiometabolic traits** like cholesterol, blood sugar, and inflammatory markers.
 
-The key finding? Genetic control of protein levels is established early in life and persists into adulthood. When the analysis was replicated in adults, the same pQTLs were still active. This means that genetic variants shaping metabolism and immunity in childhood continue to influence lifelong health (Figure 30-1).
+The key finding? Genetic control of protein levels is established early in life and persists into adulthood. When the analysis was replicated in adults, the same pQTLs were still active. This means that genetic variants shaping metabolism and immunity in childhood continue to influence lifelong health (**Figure 30-1**).
 
 ![Genome-wide distribution, cis versus trans architecture, and variant classes of plasma pQTLs in children and adolescents](../assets/figures/Niu2025-NatGenet-Fig3.png)
 
@@ -184,7 +184,7 @@ Among the causal pQTLs linked to these diseases, about **29%** were coding varia
 
 Importantly, **ancestry-specific signals** were found. For example, novel loci for alcohol use disorder appeared only in African-ancestry data. This highlights that genetic architecture isn't universal—some regulatory variants are population-specific.
 
-Predictive models trained on one ancestry generally worked well in others, but not perfectly. This means multi-ancestry studies are essential for capturing the full picture of genetic regulation (Figure 30-2).
+Predictive models trained on one ancestry generally worked well in others, but not perfectly. This means multi-ancestry studies are essential for capturing the full picture of genetic regulation (**Figure 30-2**).
 
 ![LocusZoom plots comparing African-American-specific DDX58 brain pQTL and multi-ancestry shared PPIL3 brain pQTL](../assets/figures/Wingo2025-NatGenet-Fig2.png)
 
@@ -291,7 +291,7 @@ This systems view reveals:
 - **Shared regulation**: Gene modules that are co-regulated by the same variants
 - **Pathway-level effects**: How variants influence entire biological processes, not just individual genes
 
-For example, variants in immune genes often form *trans*-eQTL hotspots—single loci affecting dozens of immune response genes. This suggests they regulate a shared immune pathway rather than acting on each gene independently (Figure 30-3).
+For example, variants in immune genes often form *trans*-eQTL hotspots—single loci affecting dozens of immune response genes. This suggests they regulate a shared immune pathway rather than acting on each gene independently (**Figure 30-3**).
 
 ![Multi-layer variant-to-disease QTL cascade and GWAS-QTL causal interpretation](../assets/figures/ch30_fig03_qtl_gwas_cascade.png)
 

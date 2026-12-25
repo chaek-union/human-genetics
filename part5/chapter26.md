@@ -62,7 +62,7 @@ These tools have been workhorses of mouse genetics for 30 years. They're still w
 
 CRISPR changed everything. Instead of needing different tools for different tasks—one system for knockouts, another for overexpression, another for epigenetic modification—CRISPR provides a single, programmable platform that can do all of it ([Zhang et al. 2025, Genomics, Proteomics & Bioinformatics](https://doi.org/10.1093/gpbjnl/qzaf034)).
 
-The core mechanism is simple: a guide RNA directs a Cas protein to a specific DNA sequence. What happens next depends on which version of Cas you use (Figure 26-1).
+The core mechanism is simple: a guide RNA directs a Cas protein to a specific DNA sequence. What happens next depends on which version of Cas you use (**Figure 26-1**).
 
 ![Overview of CRISPR-Cas base editing, prime editing, epigenome editing, CRISPRa/CRISPRi, and Cas13 transcriptome editing](../assets/figures/Zhang2025-GenProtBio-Figure2.jpg)
 
@@ -147,7 +147,7 @@ The animation below follows 16 cells carrying four guide RNAs (A, B, C, and D) i
 
 Pooled screens tell you *which* genes affect a phenotype, but not *how*. Enter **Perturb-seq**, which combines CRISPR perturbations with single-cell RNA sequencing.
 
-Here's the workflow: knock out thousands of genes using a pooled CRISPR library, then do single-cell RNA-seq on the entire population. Each cell's transcriptome tells you (1) which gene was knocked out (because the guide RNA is barcoded) and (2) how the knockout changed the cell's gene expression program (Figure 26-2).
+Here's the workflow: knock out thousands of genes using a pooled CRISPR library, then do single-cell RNA-seq on the entire population. Each cell's transcriptome tells you (1) which gene was knocked out (because the guide RNA is barcoded) and (2) how the knockout changed the cell's gene expression program (**Figure 26-2**).
 
 ![Experimental workflow and single-nucleus readout of in vivo AAV-Perturb-seq in mouse brain](../assets/figures/Santinha2023-Nature-Figure1.png)
 
@@ -159,7 +159,7 @@ This is reverse genetics at scale: a single pooled experiment reveals both wheth
 
 CRISPR screens focus on genes. But what about the 98% of the genome that doesn't code for proteins? How do you test whether a non-coding variant in an enhancer region affects gene regulation?
 
-**Massively parallel reporter assays (MPRA)** let you test thousands of DNA sequences simultaneously. You synthesize a library of short DNA fragments—each one containing a different variant or regulatory element—and clone them upstream of a reporter gene (like GFP or a barcode). Transfect the library into cells, measure reporter expression, and you can see which sequences drive high or low expression (Figure 26-3).
+**Massively parallel reporter assays (MPRA)** let you test thousands of DNA sequences simultaneously. You synthesize a library of short DNA fragments—each one containing a different variant or regulatory element—and clone them upstream of a reporter gene (like GFP or a barcode). Transfect the library into cells, measure reporter expression, and you can see which sequences drive high or low expression (**Figure 26-3**).
 
 ![Large-scale lentiviral massively parallel reporter assay experimental design and activity measurements](../assets/figures/Agarwal2025-Nature-Figure1.png)
 
@@ -222,7 +222,7 @@ Here's the full workflow:
 3. **Functional rescue confirms causality** (complementation, correction, activation)
 4. **Mechanistic studies reveal how it works** (Perturb-seq, live imaging, electrophysiology)
 
-At each step, you're moving from association to causation, from correlation to mechanism (Figure 26-4).
+At each step, you're moving from association to causation, from correlation to mechanism (**Figure 26-4**).
 
 ![Reverse genetics CRISPR perturbation toolkit, high-throughput formats, and functional rescue workflow](../assets/figures/ch26_fig04_reverse_genetics_rescue.png)
 

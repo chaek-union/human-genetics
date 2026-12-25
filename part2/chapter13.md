@@ -45,7 +45,7 @@ These variants rearrange DNA without changing the total amount:
 
 **Translocations (CTX)** swap DNA segments between different chromosomes. You are not losing or gaining total DNA; it is just being moved around. You may also see the abbreviation BND, which stands for "breakend." In gnomAD-SV it marks a single breakpoint whose full rearrangement could not be worked out, and these were left out of the analysis.
 
-**Complex SVs** involve multiple types of rearrangements happening together. For example, you might have an inversion flanked by copy-number changes, or **chromothripsis**—a catastrophic event where a chromosome shatters and gets pieced back together in a chaotic way. Depending on how the pieces reassemble, these can be copy-number-neutral or copy-number-altering (Figure 13-1).
+**Complex SVs** involve multiple types of rearrangements happening together. For example, you might have an inversion flanked by copy-number changes, or **chromothripsis**—a catastrophic event where a chromosome shatters and gets pieced back together in a chaotic way. Depending on how the pieces reassemble, these can be copy-number-neutral or copy-number-altering (**Figure 13-1**).
 
 ![Classification of structural variant classes and cohort-level size, ancestry, and allele-frequency distributions in gnomAD-SV](../assets/figures/Collins2020-Nature-Fig1.png)
 
@@ -55,7 +55,7 @@ These variants rearrange DNA without changing the total amount:
 
 ## Distribution of SVs
 
-The gnomAD-SV dataset analyzed 14,237 genomes from diverse populations to understand how SVs are distributed across humanity (Figure 13-1(b–h)). The cohort was remarkably diverse: 54% of individuals were non-European, mainly of African or African American (35%), East Asian (9%), and Latino (9%) ancestry. This diversity matters because SV patterns differ across populations, reflecting their unique evolutionary histories ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)).
+The gnomAD-SV dataset analyzed 14,237 genomes from diverse populations to understand how SVs are distributed across humanity (**Figure 13-1b–h**). The cohort was remarkably diverse: 54% of individuals were non-European, mainly of African or African American (35%), East Asian (9%), and Latino (9%) ancestry. This diversity matters because SV patterns differ across populations, reflecting their unique evolutionary histories ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)).
 
 ### How Many SVs Does Each Person Have?
 
@@ -87,7 +87,7 @@ When a **principal component analysis (PCA)** was performed on 15,395 common SVs
 
 ## Mechanisms of SV Formation
 
-How do these large-scale rearrangements actually happen? Five major molecular mechanisms—**non-allelic homologous recombination (NAHR)**, **non-homologous end joining (NHEJ)**, **mobile element insertion (MEI)**, **fork stalling and template switching (FoSTeS)**, and **chromothripsis**—generate SVs, each leaving characteristic signatures in the genome (Figure 13-2).
+How do these large-scale rearrangements actually happen? Five major molecular mechanisms—**non-allelic homologous recombination (NAHR)**, **non-homologous end joining (NHEJ)**, **mobile element insertion (MEI)**, **fork stalling and template switching (FoSTeS)**, and **chromothripsis**—generate SVs, each leaving characteristic signatures in the genome (**Figure 13-2**).
 
 ![Five major molecular mechanisms generating structural variants in human genomes](../assets/figures/ch13_fig02_sv_mechanisms.png)
 
@@ -183,7 +183,7 @@ Copy-number-neutral SVs—inversions and translocations—don't change gene dosa
 
 ### Selection Pressure
 
-Purifying selection scales directly with the predicted functional consequence of each SV class and aligns closely with SNV constraint across genes (Figure 13-3).
+Purifying selection scales directly with the predicted functional consequence of each SV class and aligns closely with SNV constraint across genes (**Figure 13-3**).
 
 ![Purifying selection across functional classes of structural variants and correlation with SNV constraint in gnomAD-SV](../assets/figures/Collins2020-Nature-Fig4.png)
 

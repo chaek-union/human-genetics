@@ -10,7 +10,7 @@ This chapter covers the experimental toolkit that has revolutionized our underst
 
 If gene regulation determines what a cell is, then measuring gene expression tells you what's actually being produced. The workhorse method for this is **RNA sequencing (RNA-seq)**.
 
-Here's how it works, from RNA extraction and quality checking (RNA integrity number, RIN) through cDNA library preparation (200–500 bp fragments), short-read sequencing (50–150 bp), and bioinformatics processing (quality control with FastQC, alignment with STAR or HISAT2, gene counting with featureCounts or HTSeq, normalization, differential expression with DESeq2 or edgeR, and GO/KEGG pathway enrichment) (Figure 29-1):
+Here's how it works, from RNA extraction and quality checking (RNA integrity number, RIN) through cDNA library preparation (200–500 bp fragments), short-read sequencing (50–150 bp), and bioinformatics processing (quality control with FastQC, alignment with STAR or HISAT2, gene counting with featureCounts or HTSeq, normalization, differential expression with DESeq2 or edgeR, and GO/KEGG pathway enrichment) (**Figure 29-1**):
 
 ![Experimental and computational workflow of bulk RNA-seq from RNA extraction to read alignment](../assets/figures/RNAseq-workflow-bulk.png)
 
@@ -22,7 +22,7 @@ But raw counts aren't directly comparable across genes or samples because:
 - Longer genes generate more reads (simply because there's more RNA to sequence)
 - Some samples might have been sequenced deeper than others
 
-To make expression estimates comparable across genes and samples, analysts apply standardized normalization methods (Table 29-1).
+To make expression estimates comparable across genes and samples, analysts apply standardized normalization methods (**Table 29-1**).
 
 **Table 29-1. Common RNA-seq normalization methods and the technical biases each corrects.**
 
@@ -59,7 +59,7 @@ Traditional RNA-seq (bulk RNA-seq) sequences RNA from thousands or millions of c
 
 But bulk RNA-seq hides cellular heterogeneity. If you sequence a piece of brain tissue, you're mixing neurons, astrocytes, microglia, oligodendrocytes, and endothelial cells. The resulting profile is one population average—showing, for example, 50 TPM for Gene A and 100 TPM for Gene B without revealing whether neurons, glia, or both express them.
 
-**Single-cell RNA-seq (scRNA-seq)** solves this by barcoding and profiling individual cells (Figure 29-2). In the widely used droplet workflow (10x Genomics):
+**Single-cell RNA-seq (scRNA-seq)** solves this by barcoding and profiling individual cells (**Figure 29-2**). In the widely used droplet workflow (10x Genomics):
 
 1. **Cell suspension**: Dissociate tissue into individual cells.
 2. **Droplet generation**: Encapsulate cells in water-in-oil droplets (~100,000 droplets per channel; thousands hold one cell alongside one uniquely barcoded gel bead plus lysis and reverse-transcription reagents, while most remain empty).
@@ -99,7 +99,7 @@ RNA-seq tells you *what* is expressed. But to understand *how* expression is con
 
 DNA in eukaryotic cells is wrapped around histone proteins to form nucleosomes—the DNA–protein complex known as **chromatin**. Each nucleosome is ~147 bp of DNA wound around a protein core made of histones H2A, H2B, H3, and H4. This packaging organizes the genome but also restricts access to transcription factors and RNA polymerase.
 
-Cells control gene expression by adding chemical tags called **histone modifications**—acetylation, methylation, phosphorylation, and others. These modifications recruit different proteins that either open chromatin (making it accessible) or compact it (silencing genes) (Table 29-2).
+Cells control gene expression by adding chemical tags called **histone modifications**—acetylation, methylation, phosphorylation, and others. These modifications recruit different proteins that either open chromatin (making it accessible) or compact it (silencing genes) (**Table 29-2**).
 
 **Table 29-2. Major histone modifications, their genomic locations, and associated chromatin states.**
 
@@ -128,7 +128,7 @@ Some key histone marks explained:
 
 **H3K9me3** (histone H3, lysine 9, trimethylated): Marks constitutive heterochromatin—permanently silenced regions like centromeres and repetitive DNA. This is the most repressive chromatin state.
 
-These marks create a **histone code**—a combinatorial system where different patterns of modifications define eight major chromatin states (Table 29-3; four core states are aligned visually as epigenomic tracks in Figure 29-6(a)).
+These marks create a **histone code**—a combinatorial system where different patterns of modifications define eight major chromatin states (**Table 29-3**; four core states are aligned visually as epigenomic tracks in **Figure 29-6a**).
 
 **Table 29-3. Eight core chromatin states defined by combinatorial histone marks and chromatin accessibility.**
 
@@ -145,7 +145,7 @@ These marks create a **histone code**—a combinatorial system where different p
 
 ### ChIP-seq: Mapping Protein-DNA Interactions
 
-**ChIP-seq** (Chromatin Immunoprecipitation Sequencing) identifies where specific proteins—transcription factors or modified histones—bind to the genome. In the standard protocol, formaldehyde crosslinks proteins to DNA in living cells, nuclei are lysed and chromatin is fragmented (200–500 bp), target-specific antibodies and Protein A/G magnetic beads enrich bound fragments, crosslinks are reversed overnight at 65°C followed by proteinase K digestion and DNA purification, and libraries are sequenced (typically 25–50 million reads) for genome alignment and peak calling (Figure 29-3).
+**ChIP-seq** (Chromatin Immunoprecipitation Sequencing) identifies where specific proteins—transcription factors or modified histones—bind to the genome. In the standard protocol, formaldehyde crosslinks proteins to DNA in living cells, nuclei are lysed and chromatin is fragmented (200–500 bp), target-specific antibodies and Protein A/G magnetic beads enrich bound fragments, crosslinks are reversed overnight at 65°C followed by proteinase K digestion and DNA purification, and libraries are sequenced (typically 25–50 million reads) for genome alignment and peak calling (**Figure 29-3**).
 
 ![ChIP-seq workflow using formaldehyde crosslinking, antibody immunoprecipitation, and DNA sequencing](../assets/figures/ChIPseq-workflow.png)
 
@@ -164,7 +164,7 @@ By integrating multiple ChIP-seq datasets, you can build **epigenomic maps** tha
 
 **ATAC-seq** (Assay for Transposase-Accessible Chromatin) measures how open or closed chromatin is at each genomic position.
 
-The method uses a hyperactive transposase enzyme called **Tn5**. In permeabilized but intact nuclei, Tn5 cuts open DNA and inserts sequencing adapters in a single 30-minute tagmentation reaction at 37°C, followed by purification, 5–12 cycles of PCR barcoding, size selection (100–1,000 bp), paired-end sequencing (2 × 50 bp or 2 × 75 bp), peak calling, fragment-length profiling (<147 bp nucleosome-free, ~200 bp mononucleosome, ~400 bp dinucleosome), and TF footprinting (Figure 29-4).
+The method uses a hyperactive transposase enzyme called **Tn5**. In permeabilized but intact nuclei, Tn5 cuts open DNA and inserts sequencing adapters in a single 30-minute tagmentation reaction at 37°C, followed by purification, 5–12 cycles of PCR barcoding, size selection (100–1,000 bp), paired-end sequencing (2 × 50 bp or 2 × 75 bp), peak calling, fragment-length profiling (<147 bp nucleosome-free, ~200 bp mononucleosome, ~400 bp dinucleosome), and TF footprinting (**Figure 29-4**).
 
 ![ATAC-seq workflow using Tn5 transposase tagmentation to map accessible open chromatin](../assets/figures/ATACseq-workflow.png)
 
@@ -192,7 +192,7 @@ By looking for enriched transcription factor motifs within ATAC-seq peaks, you c
 
 **CUT&RUN** (Cleavage Under Targets and Release Using Nuclease) is a newer method that combines the best features of ChIP-seq and ATAC-seq while avoiding some of their limitations.
 
-Instead of crosslinking and fragmenting chromatin, CUT&RUN immobilizes intact cells on Concanavalin A magnetic beads, permeabilizes them with digitonin, incubates overnight at 4°C with a target antibody, tethers a Protein A–Micrococcal Nuclease (pA-MNase) fusion to the antibody, activates cleavage with Ca²⁺ for 2 hours on ice, and purifies the small DNA fragments that diffuse out of the nuclei for library preparation and sequencing (Figure 29-5).
+Instead of crosslinking and fragmenting chromatin, CUT&RUN immobilizes intact cells on Concanavalin A magnetic beads, permeabilizes them with digitonin, incubates overnight at 4°C with a target antibody, tethers a Protein A–Micrococcal Nuclease (pA-MNase) fusion to the antibody, activates cleavage with Ca²⁺ for 2 hours on ice, and purifies the small DNA fragments that diffuse out of the nuclei for library preparation and sequencing (**Figure 29-5**).
 
 ![CUT&RUN workflow using antibody-tethered pA-MNase cleavage to map protein-DNA binding at high resolution](../assets/figures/CUTandRUN-workflow.png)
 
@@ -210,7 +210,7 @@ The animation below compares ChIP-seq and CUT&RUN at the same CTCF site. ChIP-se
 
 ### Putting It All Together: Integrated Epigenomics
 
-Each functional genomics technique captures a distinct layer of the regulatory architecture and requires a different number of input cells (Table 29-4).
+Each functional genomics technique captures a distinct layer of the regulatory architecture and requires a different number of input cells (**Table 29-4**).
 
 **Table 29-4. Comparison of core transcriptomic and epigenomic profiling assays.**
 
@@ -228,7 +228,7 @@ Each functional genomics technique captures a distinct layer of the regulatory a
 - **ATAC-seq**: Which regions of chromatin are open?
 - **CUT&RUN**: High-resolution mapping of specific chromatin features
 
-By combining these datasets, you can reconstruct the regulatory logic of a cell (Figure 29-6(a)). For example:
+By combining these datasets, you can reconstruct the regulatory logic of a cell (**Figure 29-6a**). For example:
 
 - A region with open chromatin (ATAC-seq peak), H3K4me3 at the transcription start site, H3K27ac, RNA polymerase II, and high RNA-seq signal is an **active promoter** driving transcription
 - A region with open chromatin (ATAC-seq peak), H3K4me1, and H3K27ac (often with RNA polymerase II producing enhancer RNAs) is an **active enhancer** controlling a nearby gene
@@ -255,13 +255,13 @@ These computational models complement rather than replace experimental genomics.
 
 ## Why This Matters for Genetics
 
-Most disease-associated genetic variants identified by GWAS fall in non-coding regions—often in enhancers. A single nucleotide change can disrupt a transcription factor binding site (for instance, breaking one motif in a three-factor enhancer), weakening enhancer activity, reducing target gene expression, and lowering protein output (Figure 29-6(c)).
+Most disease-associated genetic variants identified by GWAS fall in non-coding regions—often in enhancers. A single nucleotide change can disrupt a transcription factor binding site (for instance, breaking one motif in a three-factor enhancer), weakening enhancer activity, reducing target gene expression, and lowering protein output (**Figure 29-6c**).
 
 For example, type 2 diabetes risk variants are enriched in enhancers that are active in pancreatic islets, and some of them disrupt transcription factor binding and enhancer activity ([Pasquali et al. 2014, Nature Genetics](https://doi.org/10.1038/ng.2870)). Each variant has a small effect, but 100+ small-effect variants accumulate across the genome to raise disease risk.
 
 Understanding gene regulation is also essential for interpreting rare variants. If you find a *de novo* variant in a patient and it's in a conserved non-coding region marked by H3K27ac, there's a good chance it's disrupting an enhancer. Functional validation (using reporter assays or CRISPR deletion of the enhancer) can confirm whether the variant is causal.
 
-Finally, gene regulation is a therapeutic target. If a disease is caused by insufficient gene expression, maybe you can use CRISPRa to boost expression of the normal allele—as we saw with *SCN2A* in previous chapters. If a disease is caused by overexpression, maybe you can use CRISPRi to turn it down. Understanding the regulatory landscape tells you where and how to intervene (Figure 29-6).
+Finally, gene regulation is a therapeutic target. If a disease is caused by insufficient gene expression, maybe you can use CRISPRa to boost expression of the normal allele—as we saw with *SCN2A* in previous chapters. If a disease is caused by overexpression, maybe you can use CRISPRi to turn it down. Understanding the regulatory landscape tells you where and how to intervene (**Figure 29-6**).
 
 ![Integrated epigenomic chromatin states, assay input ranges, and non-coding GWAS enhancer disruption](../assets/figures/ch29_fig06_epigenomics_integration.png)
 

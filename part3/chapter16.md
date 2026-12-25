@@ -81,7 +81,7 @@ In Field A, the plants grow to different heights—some are 150 cm, others are 1
 
 In Field B, the plants also vary in height, but they're all shorter on average—maybe 100 to 130 cm. Again, because they all experience the same poor conditions, most of the variation within Field B is genetic. You'd calculate a similar h² = 0.80.
 
-Now here's the key insight: even though heritability is high in both fields, the **difference between the two fields is entirely environmental** (Figure 16-1(a)). The plants in Field A aren't genetically superior—they just had better soil. Heritability tells you nothing about why Field A plants are taller on average. It only tells you why plants within each field differ from each other.
+Now here's the key insight: even though heritability is high in both fields, the **difference between the two fields is entirely environmental** (**Figure 16-1a**). The plants in Field A aren't genetically superior—they just had better soil. Heritability tells you nothing about why Field A plants are taller on average. It only tells you why plants within each field differ from each other.
 
 This is why heritability doesn't mean a trait is "fixed" or that environment doesn't matter. High heritability just means that **within the specific environment you're studying**, most of the remaining variation between individuals comes from genetic differences. Change the environment, and heritability can change too.
 
@@ -169,7 +169,7 @@ The method that compares pairs of people in this way is called **genome-based re
 
 For height, heritability based on common SNPs comes out to about **h² ≈ 0.48** ([Wainschtein et al. 2022, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC9119698/)). That's much lower than the twin-study estimate of 0.80, and there are a few reasons why. SNP-based heritability typically uses common SNPs (MAF > 1%), so it misses many rarer variants. Also, it doesn't capture structural variants or other genetic differences that SNP chips don't detect well.
 
-Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate (Figure 16-1(b)).
+Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate (**Figure 16-1b**).
 
 ![Environmental dependence of heritability and methods for estimating it](../assets/figures/ch16_fig01_two_fields_and_estimation.png)
 
@@ -205,7 +205,7 @@ Let's look at a few examples:
 
 **Blood pressure** has an h² of about 0.25, also relatively low. Diet, stress, physical activity, and medication all have large effects. Genetic differences contribute, but environment is a major player.
 
-This points to a central principle: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (Figure 16-2).
+This points to a central principle: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (**Figure 16-2**).
 
 ![Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/ch16_fig02_variance_heritability.png)
 
