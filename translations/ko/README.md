@@ -56,7 +56,7 @@
 * [21장. 집단 구조](part4/chapter21.md)
 * [22장. 멘델에서 모건까지: 연관의 발견](part4/chapter22.md)
 * [23장. 재조합, 연관, haplotype](part4/chapter23.md)
-* [24장. Allele과 집단을 위한 데이터 형식](part4/chapter24.md)
+* [24장. Allele과 집단에 관한 데이터 형식](part4/chapter24.md)
 
 ### 5부. Variant에서 시스템까지
 * [들어가며](part5/introduction.md)
