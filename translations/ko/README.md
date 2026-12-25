@@ -37,7 +37,7 @@
 * [8장. 유전적 variant](part2/chapter8.md)
 * [9장. 전달: 세대를 거쳐 이어지는 variant](part2/chapter9.md)
 * [10장. 인간 질환에서의 우성 allele](part2/chapter10.md)
-* [11장. 반수체 기능 부전](part2/chapter11.md)
+* [11장. Haploinsufficiency](part2/chapter11.md)
 * [12장. 인간 질환에서의 열성 allele](part2/chapter12.md)
 * [13장. 인간 genome의 구조 변이](part2/chapter13.md)
 
@@ -62,7 +62,7 @@
 * [들어가며](part5/introduction.md)
 * [25장. 순방향 유전학: 표현형에서 유전자까지](part5/chapter25.md)
 * [26장. 역방향 유전학: 유전자에서 기능까지](part5/chapter26.md)
-* [27장. *SCN2A* 반수체 기능 부전을 위한 CRISPRa 치료](part5/chapter27.md)
+* [27장. *SCN2A* haploinsufficiency를 위한 CRISPRa 치료](part5/chapter27.md)
 * [28장. 유전자 조절: 같은 책을 다르게 읽는 세포](part5/chapter28.md)
 * [29장. 유전자 조절: 방법과 응용](part5/chapter29.md)
 * [30장. QTL: allele과 분자 형질의 연결](part5/chapter30.md)

@@ -1,6 +1,6 @@
 # 6장. 유전체학에서의 NGS 응용
 
-대규모 병렬 시퀀서와 단일 분자 시퀀서가 유전체 규모 데이터의 비용을 낮추자, 임상의와 연구자는 현실적인 실험 설계 질문과 마주하게 되었습니다. **전장 유전체 시퀀싱(whole-genome sequencing, WGS)**으로 32억 염기쌍(3.2 billion bp) 전체를 읽을 것인지, 아니면 **전장 엑솜 시퀀싱(whole-exome sequencing, WES)**으로 단백질을 암호화하는 약 1–2%의 DNA에 시퀀싱 역량을 집중할 것인지 하는 선택입니다. 이 결정은 실험실 라이브러리 제작과 데이터 저장부터 어떤 질환 유발 mutation을 찾아내고 무엇을 놓치는지까지 모든 측면을 좌우하며 원시 read가 계산적 variant calling 파이프라인을 거쳐 임상 해석으로 이어지는 흐름을 결정합니다.
+대규모 병렬 시퀀서(massively parallel sequencer)와 단일 분자 시퀀서(single-molecule sequencer)가 유전체 규모 데이터의 비용을 낮추자 임상의와 연구자는 실험 설계상의 현실적인 문제와 마주하게 되었습니다. **전장 유전체 시퀀싱**(whole-genome sequencing, WGS)으로 32억 염기쌍(3.2 billion bp) 전체를 읽을 것인지, 아니면 **전장 엑솜 시퀀싱**(whole-exome sequencing, WES)으로 단백질을 코딩하는 약 1–2%의 DNA에 시퀀싱 자원을 집중할 것인지 하는 선택입니다. 이 결정은 실험실 라이브러리 제작과 데이터 저장부터 어떤 질환 유발 mutation을 찾아내고 무엇을 놓치는지까지 모든 측면을 좌우하며 원시 read가 생물정보학적 variant calling 파이프라인을 거쳐 임상 해석으로 이어지는 흐름을 결정합니다.
 
 ---
 
@@ -11,7 +11,7 @@
 유전체학에서도 비슷한 절충에 직면합니다. 다음 두 방식 중 하나를 선택할 수 있습니다.
 
 1. **전체 genome**: 32억 염기(3.2 billion) 전체, 즉 모든 유전자와 유전자 사이의 모든 구간
-2. **Exome만 선택**: 단백질을 암호화하는 약 3,000만–5,000만 염기(30–50 million, genome의 약 1–2%)
+2. **Exome만 선택**: 단백질을 코딩하는 약 3,000만–5,000만 염기(30–50 million, genome의 약 1–2%)
 
 이 두 접근법 사이의 선택은 우리가 질환 유전자를 발굴하고 환자를 진단하며 연구를 수행하는 방식을 형성해 왔습니다. 각 접근법이 무엇을 제공하고 언제 어떤 방법을 써야 하는지 살펴봅시다.
 
@@ -19,22 +19,22 @@
 
 ## Exome의 이해: 대부분의 질환 variant가 모인 영역
 
-전장 유전체 시퀀싱(WGS)과 전장 엑솜 시퀀싱(WES)을 비교하기 전에 **exome**(엑솜)이 무엇이며 왜 특별한지 이해해야 합니다.
+전장 유전체 시퀀싱(WGS)과 전장 엑솜 시퀀싱(WES)을 비교하기 전에 **exome**이 무엇이며 왜 특별한지 이해해야 합니다.
 
-인간 genome에는 약 20,000개의 단백질 암호화 유전자가 들어 있습니다. 하지만 유전자는 끊김 없이 이어진 DNA 가닥이 아닙니다. 각 유전자는 다음 두 부분으로 나뉩니다.
+인간 genome에는 약 20,000개의 단백질 코딩 유전자가 들어 있습니다. 하지만 유전자는 끊김 없이 이어진 DNA 가닥이 아닙니다. 각 유전자는 다음 두 부분으로 나뉩니다.
 
-- **엑손(exon)**: 단백질을 암호화하는 부분(보통 각 50–200 염기)
-- **인트론(intron)**: 엑손 사이에 놓인 비암호화(non-coding) 부분(종종 수천 염기 길이)
+- **엑손**(exon): RNA 스플라이싱 이후 성숙 RNA에 남는 서열 영역(보통 각 50–200 염기)으로, 단백질 코딩 유전자에서는 단백질 코딩 서열(coding sequence, CDS)뿐 아니라 비번역 영역(untranslated region, UTR)도 포함할 수 있습니다
+- **인트론**(intron): 엑손 사이에 놓인 비코딩(non-coding) 부분(종종 수천 염기 길이)
 
-세포가 단백질을 만들 때는 유전자 전체를 RNA로 전사한 뒤 인트론을 잘라내고 엑손만 이어 붙입니다(스플라이싱). 최종 전령 RNA(mRNA)에는 엑손 서열만 남으며 이 서열이 단백질로 번역됩니다.
+세포가 단백질을 만들 때는 유전자 전체를 RNA로 전사한 뒤 인트론을 잘라내고 엑손만 이어 붙입니다(스플라이싱, splicing). 성숙 전령 RNA(messenger RNA, mRNA)에는 엑손 서열만 남으며 이 가운데 단백질 코딩 서열(CDS)이 단백질로 번역됩니다.
 
 Genome 안의 모든 엑손을 모아 놓은 집합을 **exome**이라고 합니다. Exome은 전체 DNA의 1–2%, 즉 32억 염기쌍(3.2 billion bp) 가운데 약 3,000만–5,000만 염기쌍(30–50 million bp)에 불과합니다. 그럼에도 exome이 중요한 이유가 있습니다.
 
 **알려진 질환 유발 mutation의 약 85%가 엑손에서 발생합니다.**
 
-왜 그럴까요? 엑손이 단백질을 직접 암호화하기 때문입니다. 엑손의 단일 염기 변화 하나만으로도 아미노산 하나가 다른 아미노산으로 바뀌거나(missense), 조기 종결 신호가 생기거나(nonsense), 해독틀이 밀릴 수 있습니다(frameshift). 이러한 변화는 모두 단백질의 기능을 망가뜨려 질환을 일으킬 수 있습니다. 인트론이나 유전자 간 영역의 변화도 유전자 조절이나 RNA 스플라이싱에 *영향을 미칠 수는* 있지만 극적인 효과를 낼 가능성은 상대적으로 낮습니다.
+왜 그럴까요? 엑손에 단백질을 직접 코딩하는 서열이 들어 있기 때문입니다. 엑손의 단일 염기 치환은 아미노산 하나를 다른 아미노산으로 바꾸거나(missense) 조기 종결 신호를 만들 수 있으며(nonsense) 3의 배수가 아닌 염기 수의 insertion이나 deletion은 해독틀(reading frame)을 밀리게 할 수 있습니다(frameshift). 이러한 변화는 모두 단백질의 기능을 망가뜨려 질환을 일으킬 수 있습니다. 인트론이나 유전자 간 영역(intergenic region)의 변화도 유전자 조절(gene regulation)이나 RNA 스플라이싱에 *영향을 미칠 수는* 있지만 큰 기능적 영향을 낼 가능성은 상대적으로 낮습니다.
 
-이처럼 질환 variant가 엑손에 높게 집중되어 있다는 사실은 새로운 기회를 열었습니다. 병원성 variant의 대부분이 genome의 단 1–2%에 모여 있다면 시퀀싱 역량을 바로 그 구간에 집중할 수 있기 때문입니다.
+이처럼 질환 variant가 엑손에 높게 집중되어 있다는 사실은 새로운 기회를 열었습니다. 병원성 variant(pathogenic variant)의 대부분이 genome의 단 1–2%에 모여 있다면 시퀀싱 자원을 바로 그 구간에 집중할 수 있기 때문입니다.
 
 ---
 
@@ -42,28 +42,28 @@ Genome 안의 모든 엑손을 모아 놓은 집합을 **exome**이라고 합니
 
 세부 내용으로 들어가기 전에 두 접근법의 범위, 데이터 크기, 비용, variant 검출 민감도를 비교해 봅시다(**그림6-1**, **표6-1**).
 
-![전장 엑솜 시퀀싱과 전장 유전체 시퀀싱의 coverage와 해당 위치의 read 수를 나란히 비교한 그림](../assets/figures/ch06_fig01_wes_vs_wgs.png)
+![전장 엑솜 시퀀싱과 전장 유전체 시퀀싱의 coverage와 read depth를 나란히 비교한 그림](../assets/figures/ch06_fig01_wes_vs_wgs.png)
 
-**그림 6-1. WES 대 WGS: 무엇이 보일까요?** (a) 전장 엑솜 시퀀싱(WES, 남색 read)은 암호화 엑손(genome의 약 1–2%, 30–50 Mb, 시료당 약 6 GB)을 높은 해당 위치의 read 수(read depth, 100–150×)로 포획하지만 비암호화 영역과 조절 영역은 포획하지 못합니다. (b) 전장 유전체 시퀀싱(WGS, 청록색 read)은 3.2 Gb genome 전체의 100%(시료당 약 90–100 GB)를 30–40×의 해당 위치 read 수로 고르게 덮어 암호화, 비암호화, 조절 영역 variant와 structural variant를 모두 포착합니다. 이중 빗금(`//`)은 축척 생략을 나타냅니다(실제 비율과 다름).
+**그림 6-1. WES 대 WGS: 무엇이 보일까요?** (a) 전장 엑솜 시퀀싱(WES, 남색 read)은 단백질 코딩 엑손(genome의 약 1–2%, 30–50 Mb, 시료당 약 6 GB)을 높은 read depth(특정 염기 위치를 덮는 read의 수 또는 분석 영역의 평균 read 수, 100–150×)로 포획하지만 비코딩 영역과 조절 영역은 포획하지 못합니다. (b) 전장 유전체 시퀀싱(WGS, 청록색 read)은 3.2 Gb genome 전체(표적 범위 100%, 시료당 약 90–100 GB)를 30–40×의 read depth로 비교적 균일하게 시퀀싱하여 코딩, 비코딩, 조절 영역 variant와 다양한 structural variant를 포착합니다. 이중 빗금(`//`)은 축척 생략을 나타냅니다(실제 비율과 다름).
 
 **표 6-1. 전장 엑솜 시퀀싱(WES)과 전장 유전체 시퀀싱(WGS)의 직접 비교.**
 
 | 항목 | 전장 엑솜 시퀀싱(WES) | 전장 유전체 시퀀싱(WGS) |
 |---------|------------------------------|--------------------------------|
-| **Coverage** | Genome의 약 1–2%(엑손만 해당) | Genome의 100% |
+| **Coverage** | Genome의 약 1–2%(엑손만 해당) | Genome 전체를 표적으로 함(100%) |
 | **표적 크기** | 3,000만–5,000만 염기(30–50 million) | 32억 염기(3.2 billion) |
 | **시료당 데이터량** | ~6 GB | ~90–100 GB |
 | **비용(2024년)** | ~USD 400–500 | ~USD 600–1,000 |
-| **일반적인 해당 위치의 read 수** | 100–150× | 30–40× |
+| **일반적인 read depth** | 100–150× | 30–40× |
 | **엑손 내 SNV/indel** | ✓ 우수 | ✓ 우수 |
 | **Structural variant** | ✗ 대부분 놓침 | ✓ 검출 가능 |
 | **Non-coding variant** | ✗ 놓침 | ✓ 검출 가능 |
 | **조절 영역** | ✗ 놓침 | ✓ 검출 가능 |
-| **반복 서열 확장** | ✗ 놓침 | ✓ 검출 가능(특히 롱리드 활용 시) |
+| **반복 서열 확장**(repeat expansion) | ✗ 놓침 | ✓ 검출 가능(특히 롱리드 활용 시) |
 | **분석 복잡도** | 낮음(variant 수가 적음) | 높음(수백만 개 variant) |
-| **해석 난이도** | 상대적으로 쉬움(암호화 영역 집중) | 어려움(비암호화 해석 불확실) |
-| **Diagnostic yield(희귀 질환 진단율)** | 25–50% | 30–55%(소폭 더 높음) |
-| **최적 활용** | 알려진 암호화 질환, 비용 민감 연구 | 복합 사례, structural variant, 신규 발굴 |
+| **해석 난이도** | 상대적으로 쉬움(코딩 영역 집중) | 어려움(비코딩 영역 해석 불확실) |
+| **Diagnostic yield**(희귀 질환 원인 규명 비율) | 25–50% | 30–55%(소폭 더 높음) |
+| **최적 활용** | 코딩 영역의 variant가 원인으로 알려진 질환, 비용 제약이 큰 연구 | 복합 사례, structural variant, 신규 발굴 |
 
 ---
 
@@ -71,15 +71,15 @@ Genome 안의 모든 엑손을 모아 놓은 집합을 **exome**이라고 합니
 
 ### 작동 원리
 
-WES는 실제로 엑손만 골라 시퀀싱하는 것이 아닙니다. 그렇게 하기는 기술적으로 까다롭기 때문입니다. 대신 **표적 포획(target capture)** 또는 **농축(enrichment)**이라는 영리한 방법을 사용합니다.
+WES는 실제로 엑손만 골라 시퀀싱하는 것이 아닙니다. 그렇게 하기는 기술적으로 까다롭기 때문입니다. 대신 **표적 포획**(target capture) 또는 표적 DNA 단편의 비율을 높이는 **농축**(enrichment)이라는 영리한 방법을 사용합니다.
 
 1. DNA를 추출해 작은 조각으로 자릅니다(WGS와 동일합니다)
 2. 바이오틴(biotin)으로 표지된, 엑손 서열에 상보적인 짧은 DNA 조각인 특수 "미끼(bait)" 분자를 넣습니다
-3. 이 미끼 분자들이 상보적 염기쌍 결합을 통해 엑손 DNA 조각에 결합합니다
-4. 바이오틴과 강하게 결합하는 스트렙타비딘(streptavidin) 코팅 자성 비드를 첨가합니다
-5. 자석을 이용해 포획된 엑손이 붙은 비드를 끌어내립니다
+3. 이 미끼 분자들이 상보적 염기쌍 형성(complementary base pairing)을 통해 엑손 DNA 단편에 결합합니다
+4. 바이오틴과 강하게 결합하는 스트렙타비딘(streptavidin) 코팅 자성 비드(magnetic bead)를 첨가합니다
+5. 자석을 이용해 엑손 서열을 포함한 DNA 단편이 결합된 자성 비드를 회수합니다
 6. 엑손이 아닌 DNA(인트론과 유전자 간 영역)는 씻어 내 버립니다
-7. 포획된 엑손 조각만 분리해 시퀀싱합니다
+7. 포획된 엑손 단편만 분리해 시퀀싱합니다
 
 여러 재료가 뒤섞인 더미에서 자석으로 금속 조각만 골라내는 장면을 떠올려 봅시다(**그림6-2**).
 
@@ -93,26 +93,26 @@ WES는 실제로 엑손만 골라 시퀀싱하는 것이 아닙니다. 그렇게
 
 ![바이오틴 표지 표적 포획 프로브와 자성 비드를 사용하는 전장 엑솜 시퀀싱 작업 흐름](../assets/figures/microbenotes-wes.jpg)
 
-**그림 6-2. 표적 포획을 이용한 WES 과정.** DNA 추출과 절편화 이후 바이오틴 표지 프로브(미끼)가 엑손 서열에 특이적으로 결합합니다. 스트렙타비딘 코팅 자성 비드가 프로브가 결합한 조각을 포획해 엑손을 인트론과 유전자 간 영역으로부터 물리적으로 분리함으로써 시퀀싱 자원을 단백질 암호화 영역에 집중합니다. Source: Microbe Notes, [Whole Exome Sequencing](https://microbenotes.com/whole-exome-sequencing/). License: Used with attribution.
+**그림 6-2. 표적 포획을 이용한 WES 과정.** DNA 추출과 단편화(fragmentation) 이후 바이오틴 표지 프로브(미끼)가 엑손 서열에 특이적으로 결합합니다. 스트렙타비딘 코팅 자성 비드가 프로브가 결합한 조각을 포획해 엑손을 인트론과 유전자 간 영역으로부터 물리적으로 분리함으로써 시퀀싱 자원을 단백질 코딩 영역에 집중합니다. Source: Microbe Notes, [Whole Exome Sequencing](https://microbenotes.com/whole-exome-sequencing/). License: Used with attribution.
 
-![온전한 엑손의 혼성화와 다중 엑손 deletion으로 인한 WES read 0건 탈락의 비교](../assets/figures/ch06_fig03_target_capture.png)
+![온전한 엑손의 혼성화와 다중 엑손 deletion으로 인한 WES zero-read dropout의 비교](../assets/figures/ch06_fig03_target_capture.png)
 
-**그림 6-3. 표적 포획이 작동하는 원리와 실패하는 이유.** (a) 엑손이 온전하면 바이오틴 포획 프로브가 깔끔하게 혼성화되어 모든 표적 엑손에서 높은 깊이의 WES read coverage를 생성합니다. (b) Structural deletion이 엑손 2–3을 제거하면 프로브가 결합할 대상이 없어 read가 전혀 나오지 않으며 WES만으로는 이 부재를 단순 포획 불량과 구별하기 어렵습니다. 이러한 한계 때문에 WES는 WGS가 검출할 수 있는 병원성 variant의 5–10%를 놓칩니다.
+**그림 6-3. 표적 포획이 작동하는 원리와 실패하는 이유.** (a) 엑손이 온전하면 바이오틴 포획 프로브가 효율적으로 혼성화(hybridization)되어 모든 표적 엑손에서 높은 read depth의 WES 데이터를 생성합니다. (b) Structural deletion으로 엑손 2–3이 소실되면 프로브가 결합할 대상이 줄거나 사라져 zero-read dropout(두 사본 모두 결실된 경우 read가 전혀 검출되지 않는 현상)이나 read depth 감소가 나타나며 WES만으로는 이를 단순 포획 불량과 구별하기 어렵습니다. 이러한 한계 때문에 WES는 WGS가 검출할 수 있는 병원성 variant의 5–10%를 놓칩니다.
 
-Agilent SureSelect, Illumina TruSeq, Twist Bioscience 등에서 공급하는 **상용 포획 키트**는 제품마다 겨냥하는 엑손 범위와 포획 효율이 조금씩 다릅니다. 모든 엑손이 똑같이 잘 포획되는 것은 아니어서 GC 함량이 극단적이거나 반복 서열, 복잡한 이차 구조를 지닌 구간에는 coverage 공백이 자주 생기며 엑손 deletion이 발생하면 프로브 결합 자체가 사라집니다(**그림6-3**).
+Agilent SureSelect, Illumina TruSeq, Twist Bioscience 같은 회사에서 공급하는 **상용 포획 키트**는 제품마다 겨냥하는 엑손 범위와 포획 효율(capture efficiency)이 조금씩 다릅니다. 모든 엑손이 똑같이 잘 포획되는 것은 아니어서 GC 함량이 극단적이거나 반복 서열, 복잡한 이차 구조(secondary structure)를 지닌 구간에는 coverage 공백이 자주 생기며 엑손 deletion이 발생하면 프로브 결합 자체가 사라집니다(**그림6-3**).
 
 ### 역사적 성과: 밀러 증후군(2010년)
 
-WES는 이 접근법의 전범이 된 2010년 논문으로 결정적 돌파구를 열었습니다. 연구진은 남매 2명과 혈연관계가 없는 환자 2명, 총 4명의 **밀러 증후군(Miller syndrome)** 환자를 연구하고 있었습니다. 밀러 증후군은 안면 기형을 유발하는 희귀 발달 질환으로, 전통적인 유전자 탐색 방법은 모두 실패한 상태였습니다.
+WES는 이 접근법의 대표적인 사례가 된 2010년 논문으로 결정적 돌파구를 열었습니다. 연구진은 서로 형제자매 관계인 환자 2명과 혈연관계가 없는 환자 2명, 총 4명의 **밀러 증후군**(Miller syndrome) 환자를 연구하고 있었습니다. 밀러 증후군은 안면 기형을 유발하는 희귀 발달 질환으로, 전통적인 유전자 탐색 방법은 모두 실패한 상태였습니다.
 
 전략은 단순했지만 획기적이었습니다.
 1. 환자 4명의 모든 엑손을 시퀀싱합니다
-2. 흔한 다형성이 아닌 rare variant에 집중합니다
-3. 열성 질환에서 예상되는 대로 네 환자 모두에서 이러한 variant 두 개를 지닌 유전자를 찾습니다
+2. 흔한 다형성(polymorphism)이 아닌 rare variant에 집중합니다
+3. 열성 질환(recessive disease)에서 예상되는 대로 네 환자 모두에서 이러한 variant 두 개를 지닌 유전자를 찾습니다
 
 네 환자 모두의 조건에 맞는 유전자는 *DHODH* 단 하나뿐이었습니다. 검사를 받은 건강한 부모는 각자 variant를 하나씩만 지니고 있었기 때문에 질환이 나타나지 않았습니다. *DHODH*는 그전까지 어떤 인간 질환과도 연관된 적이 없는 유전자였습니다. 이 발견은 수년 대신 수개월 만에, 수백만 달러 대신 수천 달러의 비용으로 이루어졌습니다.
 
-아래 애니메이션은 논문에 발표된 수치를 바탕으로 이 탐색 과정을 재현합니다. 각 환자에게는 단백질을 바꾸는 variant를 지닌 유전자가 수천 개 있지만 rare variant를 두 개 이상 지닌 유전자는 수십 개에 불과합니다. 모든 환자의 질환을 같은 유전자가 설명해야 하므로 환자를 한 명씩 추가할 때마다 후보가 걸러져 결국 *DHODH* 하나만 남습니다.
+아래 애니메이션은 논문에 발표된 수치를 바탕으로 이 탐색 과정을 재현합니다. 각 환자에게는 단백질의 아미노산 서열을 변화시키는 variant를 지닌 유전자가 수천 개 있지만 rare variant를 두 개 이상 지닌 유전자는 수십 개에 불과합니다. 모든 환자의 질환을 같은 유전자가 설명해야 하므로 환자를 한 명씩 추가할 때마다 후보가 걸러져 결국 *DHODH* 하나만 남습니다.
 
 <iframe src="../assets/animations/miller-shared-gene.html" title="네 명의 exome이 밀러 증후군의 원인을 유전자 하나로 좁히는 과정" loading="lazy" style="display:block;width:100%;height:620px;margin:1.5em 0 1em;border:0">
 
@@ -124,18 +124,18 @@ WES는 이 접근법의 전범이 된 2010년 논문으로 결정적 돌파구�
 
 ### WES의 임상적 파급력
 
-WES는 25–50%의 diagnostic yield(진단율)를 기록하며 희귀 질환 진단의 일차 유전자 검사로 빠르게 자리 잡았습니다. 유전 질환이 의심되는 환자 가운데 대략 3분의 1에서 절반에서 유전적 원인을 규명한다는 뜻입니다. 이 환자들이 대개 수년간 결론 나지 않는 검사를 거쳐 왔다는 점을 생각하면 놀라운 성과입니다.
+WES는 25–50%의 diagnostic yield(유전적 원인을 규명하는 비율)를 기록하며 희귀 질환 진단의 일차 유전학적 검사로 빠르게 자리 잡았습니다. 유전 질환이 의심되는 환자 가운데 약 4분의 1에서 절반의 사례에서 유전적 원인을 규명한다는 뜻입니다. 이 환자들이 대개 수년간 진단에 이르지 못한 검사를 거쳐 왔다는 점을 생각하면 놀라운 성과입니다.
 
 **WES가 잘 작동하는 경우**:
-- 희귀 멘델 질환(단일 유전자 질환)
-- 암호화 영역 variant가 주원인으로 알려진 질환
+- 희귀 멘델 유전 질환(Mendelian disorder, 단일 유전자 질환)
+- 코딩 영역의 variant가 주원인으로 알려진 질환
 - 여러 유전자를 한꺼번에 선별 검사해야 하는 상황
 - 비용이 중요한 고려 요소인 경우
 
 **WES가 한계를 보이는 경우**:
 - 알려진 질환 유전자에서 variant가 발견되지 않은 경우
 - 환자의 질환이 non-coding variant에서 비롯되었을 가능성이 있는 경우
-- Structural variant가 관여했을 가능성이 있는 경우(WES도 다른 시료와 해당 위치의 read 수를 비교해 일부 deletion과 중복을 찾을 수 있으나 작은 deletion이나 중복과 대부분의 재배열은 놓칩니다)
+- Structural variant가 관여했을 가능성이 있는 경우(WES도 다른 시료와 read depth를 비교해 일부 deletion과 duplication을 찾을 수 있으나 작은 deletion이나 duplication과 대부분의 재배열[rearrangement]은 놓칩니다)
 - 기술적으로 포획이 까다로운 엑손에 coverage 공백이 생긴 경우
 
 ---
@@ -149,7 +149,7 @@ WGS는 개념적으로 WES보다 단순합니다. 말 그대로 전체를 시퀀
 1. DNA를 추출해 조각으로 자릅니다
 2. 시퀀싱용 어댑터를 붙입니다
 3. 모든 조각을 시퀀싱합니다
-4. 참조 유전체(reference genome)에 정렬합니다
+4. Reference genome(기준이 되는 참조 유전체)에 정렬(alignment)합니다
 
 표적 포획 단계도, 농축 단계도 없습니다. 전체를 그대로 시퀀싱합니다(**그림6-4**).
 
@@ -161,13 +161,13 @@ WGS는 개념적으로 WES보다 단순합니다. 말 그대로 전체를 시퀀
 
 </iframe>
 
-![표적 농축 없이 암호화 DNA와 비암호화 DNA를 모두 덮는 전장 유전체 시퀀싱 작업 흐름](../assets/figures/microbenotes-wgs.jpg)
+![표적 농축 없이 코딩 DNA와 비코딩 DNA를 모두 덮는 전장 유전체 시퀀싱 작업 흐름](../assets/figures/microbenotes-wgs.jpg)
 
-**그림 6-4. 전장 유전체 시퀀싱(WGS) 작업 흐름.** WGS는 WES에서 사용하는 선택적 농축 단계 없이 암호화 엑손, 인트론, 조절 요소, 유전자 간 서열 등 모든 유전체 영역을 포착해 모든 유형의 variant 검출을 가능하게 합니다. Source: Microbe Notes, [Whole Genome Sequencing](https://microbenotes.com/whole-genome-sequencing/). License: Used with attribution.
+**그림 6-4. 전장 유전체 시퀀싱(WGS) 작업 흐름.** WGS는 WES에서 사용하는 선택적 농축 단계 없이 단백질 코딩 엑손, 인트론, 조절 요소(regulatory element), 유전자 간 서열 등 genome 전반을 시퀀싱 범위에 포함하므로 다양한 유형의 variant를 검출할 수 있습니다. Source: Microbe Notes, [Whole Genome Sequencing](https://microbenotes.com/whole-genome-sequencing/). License: Used with attribution.
 
 ### 전체를 볼 수 있는 힘: 실제 사례
 
-**Structural variant**: 발달 지연과 발작을 보이는 환자가 WES에서는 음성 판정을 받았다고 가정해 봅시다. 이어 시행한 WGS에서 한 신경발달 유전자의 엑손 3개를 통째로 없애는 큰 deletion이 드러납니다. WES가 이를 놓친 이유는 표적 포획에 온전한 DNA가 필요하기 때문입니다. 엑손이 사라지고 나면 미끼 프로브가 붙을 대상이 아예 없습니다. 반면 WGS는 해당 구간의 read 부재를 통해 deletion을 검출했습니다. WES가 원인을 찾지 못한 사례의 약 5–10%에서 이런 일이 일어납니다.
+**Structural variant**: 발달 지연과 발작을 보이는 한 환자의 WES 검사에서는 원인 variant가 검출되지 않았습니다(negative 결과). 이어 시행한 WGS에서 한 신경발달 유전자의 엑손 3개를 통째로 없애는 큰 deletion이 드러났습니다. WES가 이를 놓친 이유는 표적 포획 효율 저하와 엑손 deletion으로 인한 read depth 감소나 부재를 구별하기 어렵기 때문입니다. 반면 WGS는 해당 구간의 read depth 감소와 결실 경계(breakpoint)를 지지하는 read를 통해 deletion을 검출했습니다. WES가 원인을 찾지 못한 사례의 약 5–10%에서 이런 일이 일어납니다.
 
 아래 애니메이션은 WES에서 비어 있는 엑손을 해석하기 어려운 이유를 보여 줍니다. 엑손에 read가 없는 것은 DNA가 실제로 빠져서일 수도 있고 프로브 포획이 부실해서일 수도 있는데 WES에서는 두 상황이 똑같이 보입니다. 반면 WGS는 deletion 주변까지 빠짐없이 덮으므로 비어 있는 구간이 도드라지며 이어 붙은 양 끝을 가로지르는 read가 deletion의 경계를 정확히 표시합니다.
 
@@ -177,13 +177,13 @@ WGS는 개념적으로 WES보다 단순합니다. 말 그대로 전체를 시퀀
 
 </iframe>
 
-**조절 영역 variant**: 베타 지중해빈혈(beta-thalassemia, 헤모글로빈 생성 감소)의 일부 유형은 암호화 서열이 아니라 *HBB* 유전자의 조절 영역에 생긴 mutation 때문에 발생합니다. 이런 variant는 WES에서는 놓치지만 WGS로는 검출할 수 있습니다.
+**조절 영역 variant**(regulatory variant): 베타 지중해빈혈(beta-thalassemia, 헤모글로빈 생성 감소)의 일부 유형은 단백질 코딩 서열(CDS)이 아니라 *HBB* 유전자의 조절 영역에 생긴 mutation 때문에 발생합니다. 이런 variant는 WES에서는 놓치지만 WGS로는 검출할 수 있습니다.
 
-**심부 인트론 variant**: WES가 엑손과 인트론의 경계 부위는 포획하지만 인트론 깊은 곳의 variant는 새로운 스플라이싱 부위(splice site)를 만들거나 기존 부위를 망가뜨릴 수 있습니다. 이러한 "잠재 스플라이스 variant(cryptic splice variant)"는 질환을 일으킬 수 있지만 WES의 범위 밖에 놓여 있습니다.
+**Deep intronic variant**(인트론 내부 깊숙한 곳의 variant): WES가 엑손과 인트론의 경계 부위는 포획하지만 인트론 깊은 곳의 variant는 정상적으로 사용되지 않는 splice site를 활성화하거나 기존 부위를 망가뜨릴 수 있습니다. 이러한 **cryptic splice variant**는 비정상적인 RNA 스플라이싱을 유발해 질환을 일으킬 수 있지만 WES의 범위 밖에 놓여 있습니다.
 
 ### Non-coding variant라는 새로운 개척지
 
-WGS는 genome의 98%를 차지하는 non-coding variant 연구의 문을 열어 줍니다. 비암호화 서열의 상당 부분은 기능적으로 중립이지만 일부 구간은 결정적인 역할을 합니다. 인핸서(enhancer)와 프로모터(promoter)는 유전자가 언제 어디서 발현될지 조절하므로 인핸서의 mutation은 수십만 염기 떨어진 유전자에 영향을 미쳐 유전자 자체를 건드리지 않고도 질환을 일으킬 수 있습니다.
+WGS는 genome의 약 98%를 차지하는 비코딩 영역(non-coding region)에 존재하는 variant 연구의 문을 열어 줍니다. 비코딩 서열의 상당 부분은 기능적으로 중립이지만 일부 구간은 결정적인 역할을 합니다. 인핸서(enhancer)와 프로모터(promoter)는 유전자가 언제 어디서 발현될지 조절하므로 인핸서의 mutation은 수십만 염기 떨어진 유전자에 영향을 미쳐 유전자 자체를 건드리지 않고도 질환을 일으킬 수 있습니다.
 
 **남은 과제**: 어떤 non-coding variant가 실제로 중요한지는 아직 배워 가는 단계입니다. 인간 genome에는 수백만 개의 non-coding variant가 존재하며 기능적 variant와 중립적 variant를 가려내는 일은 여전히 어렵습니다.
 
@@ -195,11 +195,11 @@ WGS는 genome의 98%를 차지하는 non-coding variant 연구의 문을 열어 
 
 ![원시 시퀀싱 read를 주석이 달린 유전적 variant로 변환하는 6단계 계산 파이프라인](../assets/figures/ch06_fig05_variant_calling_pipeline.png)
 
-**그림 6-5. Read에서 variant까지: 계산 파이프라인.** 여섯 단계의 연속 계산 과정이 수백만에서 수십억 개의 원시 시퀀싱 read를 주석이 달린 임상 variant로 변환합니다. (1) 품질 관리(FastQC, 어댑터 트리밍, Q20–Q40), (2) 참조 유전체 정렬(BWA / Minimap2 → BAM), (3) PCR 중복 표시(Picard), (4) variant calling(GATK, FreeBayes, DeepVariant → VCF), (5) 품질 필터링(해당 위치의 read 수 ≥10–20×, Q ≥20–30, allele balance), (6) 기능 및 임상 주석(VEP, ANNOVAR, SnpEff, ClinVar, gnomAD, CADD) 순으로 진행됩니다.
+**그림 6-5. Read에서 variant까지: 계산 파이프라인.** 여섯 단계의 연속 계산 과정이 수백만에서 수십억 개의 원시 시퀀싱 read를 기능적 및 임상적 정보가 주석(annotation)으로 추가된 variant 데이터로 변환합니다. (1) 품질 관리(quality control, QC; FastQC, 어댑터 트리밍[adapter trimming], Q20–Q40), (2) reference genome 정렬(BWA / Minimap2 → BAM), (3) PCR duplicate 표시(PCR duplicate marking; Picard), (4) variant calling(GATK, FreeBayes, DeepVariant → VCF), (5) 품질 필터링(quality filtering; read depth ≥10–20×, Q ≥20–30, allele balance), (6) 기능 및 임상 주석(VEP, ANNOVAR, SnpEff, ClinVar, gnomAD, CADD) 순으로 진행됩니다.
 
 ### 1단계: 라이브러리 제작
 
-**라이브러리 제작(library preparation)**은 DNA 시료를 시퀀싱 장비가 읽을 수 있는 형태로 변환하는 과정입니다. 작업 흐름은 숏리드(short-read) 플랫폼(Illumina)과 롱리드(long-read) 플랫폼(PacBio, Nanopore) 사이에서 크게 다르며 각 플랫폼 고유의 시퀀싱 화학(sequencing chemistry)에 맞추어 최적화되어 있습니다.
+**라이브러리 제작**(library preparation)은 DNA 시료를 시퀀싱 장비가 읽을 수 있는 형태로 변환하는 과정입니다. 작업 흐름은 숏리드(short-read) 플랫폼(Illumina)과 롱리드(long-read) 플랫폼(PacBio, Nanopore) 사이에서 크게 다르며 각 플랫폼 고유의 시퀀싱 화학(sequencing chemistry)에 맞추어 최적화되어 있습니다.
 
 #### Illumina 라이브러리 제작(숏리드 시퀀싱)
 
@@ -212,25 +212,25 @@ Illumina 라이브러리 제작은 WGS와 WES 모두에서 가장 널리 쓰이�
 **1. DNA 추출과 품질 관리**
 - 투입량: WGS 약 1 μg, WES 약 200–500 ng
 - 품질의 중요성: 분해된 DNA는 불량한 결과로 이어집니다
-- 분광광도법(UV 흡광도)과 형광측정법으로 품질을 평가합니다
+- 분광광도법(spectrophotometry, UV 흡광도)과 형광측정법(fluorometry)으로 품질을 평가합니다
 
-**2. 절편화**
-- **절편화가 필요한 이유**: Illumina 시퀀서는 긴 DNA 분자를 읽을 수 없습니다
-- **방법**: 초음파 파쇄(sonication) 또는 효소 절단
+**2. 단편화**
+- **단편화가 필요한 이유**: Illumina 시퀀서는 긴 DNA 분자를 읽을 수 없습니다
+- **방법**: 초음파 파쇄(sonication) 또는 효소 절단(enzymatic digestion)
 - **목표 크기**: 150–500 bp 조각
-- 결과: 숏리드 시퀀싱에 알맞은 크기로 DNA가 분할됩니다
+- 결과: 숏리드 시퀀싱에 적합한 크기의 DNA 단편이 생성됩니다
 
 **3. 말단 수선과 어댑터 연결**
-- 절편화 직후 DNA 조각의 양 끝은 고르지 않은 상태입니다
-- 효소로 끝을 다듬어 깔끔한 평활 말단(blunt end)을 만듭니다
-- 양 끝에 짧은 합성 DNA 서열인 **어댑터(adapter)**를 연결합니다.
-  - 프라이머 결합 부위 제공
+- 단편화 직후 DNA 단편의 양 끝은 고르지 않은 상태입니다
+- 효소로 끝을 다듬어 깔끔한 평활 말단(blunt end)을 만듭니다(말단 수선, end repair)
+- 양 끝에 짧은 합성 DNA 서열인 **어댑터**(adapter)를 연결합니다(어댑터 연결, adapter ligation).
+  - 프라이머 결합 부위(primer binding site) 제공
   - 플로우 셀 부착 기능 부여
   - 여러 시료를 섞어 동시에 읽는 멀티플렉싱(multiplexing)용 바코드 포함
 
-**4. PCR 증폭**
+**4. PCR 증폭**(PCR amplification)
 - 라이브러리를 약 12–15 사이클로 증폭합니다
-- 시퀀싱에 필요한 수십억 개의 사본을 생성합니다
+- 시퀀싱에 필요한 수십억 개의 복제본을 생성합니다
 - **절충점**: GC 함량이 높거나 낮은 영역의 증폭 효율이 달라 일부 편향이 생깁니다
 
 **5. 표적 포획(WES 전용)**
@@ -240,58 +240,58 @@ Illumina 라이브러리 제작은 WGS와 WES 모두에서 가장 널리 쓰이�
 - 비엑손 DNA는 씻어 냅니다
 - 자세한 설명은 앞선 WES 절을 참조하십시오
 
-**6. 품질 관리 점검**
+**6. 품질 관리**
 - Bioanalyzer/TapeStation: 조각 크기 분포 확인
 - qPCR/형광측정법: 라이브러리 농도 측정
 - WES의 경우: 엑손 농축 성공 여부 확인
 
 **핵심 강점**: 높은 정확도(>99.9%), 대규모 처리량(수십억 read), 잘 정립된 프로토콜
 
-**한계**: 숏리드는 반복 영역과 structural variant 해독에 취약합니다
+**한계**: 숏리드는 반복 영역과 structural variant의 구조 규명에 취약합니다
 
 #### PacBio 라이브러리 제작(롱리드 HiFi 시퀀싱)
 
-PacBio 라이브러리 제작은 같은 분자를 여러 번 반복해 읽을 수 있는 원형 DNA 주형을 만들어 고정확도 롱리드를 얻습니다.
+PacBio 라이브러리 제작은 같은 분자를 여러 번 반복해 읽을 수 있는 원형 DNA 주형(DNA template)을 만들어 정확도가 높은 롱리드를 얻습니다.
 
 **동영상 자료**: PacBio와 Nanopore 라이브러리 제작 작업 흐름은 이 [비교 튜토리얼](https://www.youtube.com/watch?v=5U57_0SWFr4)에서 확인할 수 있습니다.
 
 **작업 흐름 개요**:
 
 **1. DNA 추출과 품질 관리**
-- 투입량: 고분자량 DNA 약 500 ng
-- **핵심 조건**: DNA의 품질이 높고 온전해야 하며 절편화가 일어나면 롱리드의 장점이 사라집니다
-- 긴 분자를 보존하기 위해 완만한 추출법을 사용합니다
+- 투입량: 고분자량 DNA(high-molecular-weight DNA, HMW DNA) 약 500 ng
+- **핵심 조건**: DNA의 품질이 높고 온전해야 하며 단편화가 일어나면 롱리드의 장점이 사라집니다
+- 긴 분자를 보존하기 위해 DNA 손상을 최소화하는 추출법을 사용합니다
 
-**2. 절편화(완만한 처리)**
-- **목표 크기**: 15,000–20,000 bp(Illumina보다 100배 긴 크기)
-- 더 긴 조각을 유지하기 위해 **제어된 전단(controlled shearing)**을 사용합니다
-- 초장거리 분자를 다룰 때는 절편화를 완전히 생략할 수도 있습니다
+**2. 단편화(완만한 처리)**
+- **목표 크기**: 15,000–20,000 bp(Illumina read 길이의 약 100배)
+- 더 긴 조각을 유지하기 위해 **제어된 전단 처리**(controlled shearing)를 사용합니다
+- 초장쇄 DNA 분자를 다룰 때는 단편화를 완전히 생략할 수도 있습니다
 
 **3. 말단 수선과 헤어핀 어댑터 연결**
 - 조각 말단을 정돈합니다
-- **핵심 차이**: **헤어핀 어댑터(hairpin adapter)**를 붙여 **SMRTbell 주형**을 만듭니다
-- SMRTbell은 주형이 스스로 되감기는 원형 DNA 분자입니다
+- **핵심 차이**: **헤어핀 어댑터**(hairpin adapter)를 붙여 **SMRTbell 주형**을 만듭니다
+- SMRTbell은 DNA 단편의 양쪽 말단이 헤어핀 어댑터로 연결된 원형 DNA 주형입니다
 - 이 원형 구조 덕분에 중합효소가 같은 분자를 여러 차례 반복해 읽을 수 있습니다
 
 **4. PCR 증폭 없음(일반적으로 생략)**
-- PacBio HiFi는 대부분 **본래의 DNA(native DNA)**를 직접 시퀀싱합니다
-- PCR을 생략하면 증폭 편향이 없어지고 메틸화 같은 DNA 변형이 그대로 보존됩니다
-- 후성유전 표지를 동시에 검출할 수 있습니다
+- PacBio HiFi는 대부분 **native DNA**(PCR 증폭을 거치지 않아 원래의 염기 변형 정보를 보존하고 있는 DNA)를 직접 시퀀싱합니다
+- PCR을 생략하면 증폭 편향이 없어지고 메틸화(methylation) 같은 DNA 변형이 그대로 보존됩니다
+- 후성유전 표지(epigenetic mark)를 동시에 검출할 수 있습니다
 
-**5. 품질 관리 점검**
+**5. 품질 관리**
 - 조각 길이 분포 확인(롱리드에서 결정적으로 중요합니다)
 - SMRTbell 주형 온전성 점검
 - 라이브러리 농도 정량
 
-**HiFi의 강점**: 중합효소가 SMRTbell 주형을 10–20회 순환하며 같은 DNA 서열을 반복해 읽습니다. 여러 회독의 합의 서열(consensus)을 계산해 긴 read에서도 >99.9%의 정확도를 달성합니다.
+**HiFi의 강점**: 중합효소가 SMRTbell 주형을 10–20회 순환하며 같은 DNA 서열을 반복해 읽습니다. 여러 차례 반복 판독한 결과에서 consensus sequence를 계산해 긴 read에서도 >99.9%의 정확도를 달성합니다.
 
 **핵심 강점**: 롱리드(10–20 kb), 높은 정확도, PCR 편향 없음, DNA 변형 검출 가능
 
 **한계**: Illumina보다 낮은 처리량, 염기당 높은 비용
 
-#### Oxford Nanopore 라이브러리 제작(초장거리 리드 시퀀싱)
+#### Oxford Nanopore 라이브러리 제작(ultra-long-read 시퀀싱)
 
-Nanopore 라이브러리 제작은 가장 단순하고 빠르며 초장거리 리드와 휴대형 시퀀싱까지 가능하게 합니다.
+Nanopore 라이브러리 제작은 가장 단순하고 빠르며 ultra-long read와 휴대형 시퀀싱까지 가능하게 합니다.
 
 **동영상 자료**: Nanopore 작업 흐름은 앞서 소개한 [비교 튜토리얼](https://www.youtube.com/watch?v=5U57_0SWFr4)을 참조하십시오.
 
@@ -299,34 +299,34 @@ Nanopore 라이브러리 제작은 가장 단순하고 빠르며 초장거리 �
 
 **1. DNA 추출과 품질 관리**
 - 투입량: 가변적(매우 적은 양으로도 수행 가능)
-- **목표**: 초고분자량 DNA 추출
+- **목표**: 초고분자량 DNA(ultra-high-molecular-weight DNA) 추출
 - 일부 프로토콜에서는 >100 kb, 심지어 >1 Mb의 온전한 분자를 얻습니다
 
-**2. 최소한의 절편화 또는 무절편화**
-- Nanopore는 **절편화하지 않은 본래 DNA**를 그대로 시퀀싱할 수 있습니다
+**2. 최소한의 단편화 또는 무단편화**
+- Nanopore는 **단편화하지 않은 native DNA**를 그대로 시퀀싱할 수 있습니다
 - 분자가 길수록 read도 길어집니다
-- 일부 프로토콜은 절편화 단계를 아예 건너뜁니다
+- 일부 프로토콜은 단편화 단계를 아예 건너뜁니다
 
 **3. 어댑터 연결**
 - **두 가지 방식**:
-  - **연결 기반(Ligation-based)**: DNA 말단에 어댑터를 연결하는 방식(정확도가 더 높습니다)
-  - **트랜스포제이스 기반(Rapid Kit)**: 제작 속도가 빠르지만 AT가 풍부한 영역에서 약간의 편향이 생깁니다
-- 어댑터에는 DNA를 나노포어로 밀어 넣는 **모터 단백질(motor protein)**이 붙어 있습니다
+  - **연결 기반**(Ligation-based): DNA 말단에 어댑터를 연결하는 방식(정확도가 더 높습니다)
+  - **Transposase 기반**(Rapid Kit): 제작 속도가 빠르지만 AT가 풍부한 영역에서 약간의 편향이 생깁니다
+- 어댑터에는 DNA를 나노포어로 밀어 넣는 **모터 단백질**(motor protein)이 붙어 있습니다
 
 **4. PCR 증폭 없음(PCR-Free)**
-- Nanopore는 **본래의 DNA**를 직접 시퀀싱합니다
-- 염기 변형을 포함한 모든 생물학적 정보를 그대로 보존합니다
+- Nanopore는 **native DNA**를 직접 시퀀싱합니다
+- 염기 변형(base modification)을 포함한 모든 생물학적 정보를 그대로 보존합니다
 - 모든 플랫폼 중 라이브러리 제작이 가장 빠릅니다(Rapid Kit 사용 시 약 10분 만에 완료 가능)
 
 **5. 최소한의 품질 관리**
 - 간단한 농도 확인
 - 곧바로 시퀀서에 탑재할 수 있습니다
 
-**Nanopore의 강점**: 가장 단순한 라이브러리 제작, 실시간 시퀀싱(데이터 생성을 실시간으로 확인), 초장거리 리드(ultra-long read, >100 kb, 때로는 >1 Mb), 휴대형 장비(USB 크기의 MinION)입니다.
+**Nanopore의 강점**: 가장 단순한 라이브러리 제작, 실시간 시퀀싱(데이터 생성을 실시간으로 확인), ultra-long read(>100 kb, 때로는 >1 Mb), 휴대형 장비(USB 크기의 MinION)입니다.
 
-**핵심 강점**: 초장거리 리드, 최단 시간 라이브러리 제작, 휴대형 시퀀싱, 실시간 결과, 본래 DNA 시퀀싱
+**핵심 강점**: Ultra-long read, 최단 시간 라이브러리 제작, 휴대형 시퀀싱, 실시간 결과, native DNA 시퀀싱
 
-**한계**: Illumina/PacBio보다 염기당 오류율이 높고(빠르게 개선 중) 구동당 처리량이 낮습니다
+**한계**: Illumina/PacBio보다 염기당 오류율이 높고(빠르게 개선 중) 시퀀싱 run당 처리량이 낮습니다
 
 #### 플랫폼별 비교와 응용 선택
 
@@ -340,31 +340,31 @@ Nanopore 라이브러리 제작은 가장 단순하고 빠르며 초장거리 �
 | **Read 길이** | 150–300 bp | 10–20 kb | 10–100+ kb |
 | **정확도** | >99.9% | >99.9% | 95–99% |
 | **PCR 증폭** | 있음(보통) | 없음(보통) | 없음 |
-| **최적 활용** | WES, 고처리량 WGS | Structural variant, 위상 결정 | 초장거리 리드, genome 조립 |
-| **절편화** | 필수 | 제어된 절편화 | 최소화 또는 생략 |
+| **최적 활용** | WES, 고처리량 WGS | Structural variant, phasing(각 allele이 어느 염색체 사본에 속하는지 결정하는 과정) | Ultra-long read, genome assembly |
+| **단편화** | 필수 | 제어된 단편화 | 최소화 또는 생략 |
 | **핵심 특징** | WES용 표적 포획 | SMRTbell 원형 주형 | 모터 단백질, 휴대성 |
 
 **핵심 판단 기준**: 과학적 질문에 맞추어 플랫폼을 선택하십시오.
 - 저렴하고 정확한 수십억 개의 read가 필요하다면 → Illumina
-- Structural variant 해독이나 haplotype 위상 결정이 필요하다면 → PacBio
-- 초장거리 리드나 휴대형 또는 신속 시퀀싱이 필요하다면 → Nanopore
+- Structural variant의 구조 규명이나 haplotype phasing이 필요하다면 → PacBio
+- Ultra-long read나 휴대형 또는 신속 시퀀싱이 필요하다면 → Nanopore
 
 ### 2단계: 시퀀싱
 
 #### Illumina 시퀀싱(WGS와 WES의 표준)
 
-제작된 라이브러리는 실제 시퀀싱이 일어나는 수백만 개의 미세 지점이 있는 유리 슬라이드인 **플로우 셀(flow cell)**에 탑재합니다.
+제작된 라이브러리는 실제 시퀀싱이 일어나는 수백만 개의 미세 지점이 있는 유리 슬라이드인 **플로우 셀**(flow cell)에 탑재합니다.
 
-**클러스터 생성**: 라이브러리 조각이 플로우 셀 표면의 올리고뉴클레오타이드에 결합한 뒤 "브리지 증폭(bridge amplification)"을 거쳐 약 1,000개의 동일 사본이 밀집된 클러스터를 형성합니다. 단일 분자 하나만으로는 검출할 만큼 충분한 신호가 나오지 않으므로 클러스터로 신호를 증폭합니다.
+**클러스터 생성**: 라이브러리 조각이 플로우 셀 표면의 올리고뉴클레오타이드(oligonucleotide)에 결합한 뒤 "브리지 증폭(bridge amplification)"을 거쳐 약 1,000개의 동일 복제본이 밀집된 클러스터를 형성합니다. 단일 분자 하나만으로는 검출할 만큼 충분한 신호가 나오지 않으므로 클러스터로 신호를 증폭합니다.
 
-**합성 기반 시퀀싱(Sequencing by Synthesis, SBS)**:
+**합성 기반 시퀀싱**(Sequencing by Synthesis, SBS):
 1. 서로 다른 형광 염료가 붙은 네 가지 뉴클레오타이드(A, C, G, T)를 DNA 중합효소와 함께 넣습니다
-2. 중합효소가 자라나는 각 가닥에 염기 하나를 붙입니다. 이 염기는 추가 결합을 막는 **가역 종결자(reversible terminator)**입니다
+2. 중합효소가 합성 중인 각 가닥에 염기 하나를 붙입니다. 이 염기는 추가 결합을 막는 **가역 종결자**(reversible terminator)입니다
 3. 카메라가 각 클러스터에서 어떤 색(즉, 어떤 염기)이 결합했는지 촬영해 기록합니다
 4. 형광 표지와 종결자를 화학적으로 제거합니다
 5. 이 과정을 150–300 사이클 반복합니다
 
-이 과정을 통해 수백만 개의 숏리드가 동시에 생성되며 일반적으로 각 조각의 양 끝을 모두 읽는 **페어드엔드 시퀀싱(paired-end sequencing)**으로 2×150 bp를 산출합니다.
+이 과정을 통해 수백만 개의 숏리드가 동시에 생성되며 일반적으로 각 조각의 양 끝을 모두 읽는 **페어드엔드 시퀀싱**(paired-end sequencing)으로 2×150 bp를 산출합니다.
 
 **일반적인 산출량**:
 - WES: 약 5,000만–1억 개(50–100 million) read(데이터 약 6–10 GB)
@@ -372,19 +372,19 @@ Nanopore 라이브러리 제작은 가장 단순하고 빠르며 초장거리 �
 
 #### PacBio Revio 시퀀싱(WGS, 특히 structural variant용)
 
-PacBio는 **영모드 도파관(zero-mode waveguide, ZMW)**이라 불리는 미세 우물 2,500만 개(25 million)가 배열된 **SMRT Cell**을 사용합니다. 각 우물에는 DNA 중합효소 한 분자가 들어 있습니다.
+PacBio는 **zero-mode waveguide**(ZMW)라 불리는 미세한 well 2,500만 개(25 million)가 배열된 **SMRT Cell**을 사용합니다. 각 well에는 DNA 중합효소 한 분자가 들어 있습니다.
 
-**단일 분자 실시간(SMRT) 시퀀싱**:
+**단일 분자 실시간 시퀀싱**(Single-Molecule Real-Time sequencing, SMRT 시퀀싱):
 - 각 ZMW에 원형 DNA인 SMRTbell 주형 하나를 넣습니다
 - 중합효소가 염기를 결합할 때마다 짧은 빛의 펄스가 반짝입니다
 - 중합효소가 주형을 여러 번 돌며 같은 서열을 반복해서 읽습니다
-- **HiFi read**: 같은 분자를 10–20회 읽고 합의 서열을 구함으로써 >99.9%의 정확도를 달성합니다
+- **HiFi read**: 같은 분자를 10–20회 읽고 consensus sequence를 구함으로써 >99.9%의 정확도를 달성합니다
 
-**Read 길이**: 평균 15,000–20,000 bp이며 일부는 100,000 bp를 넘습니다. 이처럼 길고 정확한 read는 유전자 전체를 가로지르고 structural variant를 해독하며 variant의 위상을 결정하고 반복 영역까지 뚫고 읽을 수 있습니다.
+**Read 길이**: 평균 15,000–20,000 bp이며 일부는 100,000 bp를 넘습니다. 이처럼 길고 정확한 read는 유전자 전체를 가로지르고 structural variant의 구조를 규명하며 variant의 phasing을 수행하고 반복 서열 영역을 가로질러 시퀀싱할 수 있습니다.
 
-#### Oxford Nanopore 시퀀싱(초장거리 리드용)
+#### Oxford Nanopore 시퀀싱(ultra-long read용)
 
-Nanopore 시퀀싱은 막에 박힌 단백질 구멍으로 DNA를 통과시킵니다. 염기가 지나갈 때마다 전류를 고유한 방식으로 교란하므로 초장거리 리드(>100,000 bp, 때로는 >100만 bp[1 million bp]), 실시간 결과, USB 크기의 MinION 같은 휴대형 장비 운용이 가능합니다.
+Nanopore 시퀀싱은 막에 박힌 단백질 구멍으로 DNA를 통과시킵니다. 염기가 지나갈 때마다 전류를 고유한 방식으로 교란하므로 ultra-long read(>100,000 bp, 때로는 >100만 bp[1 million bp]), 실시간 결과, USB 크기의 MinION 같은 휴대형 장비 운용이 가능합니다.
 
 ### 3단계: Variant calling, read에서 생물학적 의미까지
 
@@ -392,56 +392,56 @@ Nanopore 시퀀싱은 막에 박힌 단백질 구멍으로 DNA를 통과시킵�
 
 #### 원시 read 품질 관리
 
-각 염기 판정에는 품질 점수(Q 점수)가 부여됩니다.
+각 base call에는 품질 점수(quality score, Q 점수)가 부여됩니다.
 - Q20 = 99% 정확도(100 염기당 오류 1개)
 - Q30 = 99.9% 정확도(1,000 염기당 오류 1개)
 - Q40 = 99.99% 정확도(10,000 염기당 오류 1개)
 
 **FastQC**는 염기 위치별 품질, 서열 중복 수준, 어댑터 오염, GC 함량 분포를 점검합니다. 주로 read 양 끝에 몰려 있는 저품질 염기와 어댑터 서열을 잘라냅니다(트리밍).
 
-#### 참조 유전체 정렬
+#### Reference genome 정렬
 
-Read를 원래의 유전체 위치에 다시 배치해야 합니다.
+Read를 genome상의 원래 위치에 다시 배치해야 합니다.
 
-**정렬 도구(aligner)**:
-- **BWA(Burrows-Wheeler Aligner)**: Illumina 숏리드의 표준 aligner입니다
+**정렬 도구**(aligner):
+- **BWA**(Burrows-Wheeler Aligner): Illumina 숏리드의 표준 aligner입니다
 - **Minimap2**: 롱리드(PacBio, Nanopore)용으로 설계된 aligner입니다
 
-Aligner는 각 read를 참조 유전체(예: GRCh38 또는 T2T-CHM13)와 비교해 가장 잘 일치하는 위치를 찾고 **BAM 파일**(Binary Alignment Map)을 생성합니다.
+Aligner는 각 read를 reference genome(예: GRCh38 또는 T2T-CHM13)과 비교해 가장 잘 일치하는 위치를 찾고 **BAM 파일**(Binary SAM format, Sequence Alignment/Map의 바이너리 형식)을 생성합니다.
 
 **어려운 점**: 반복 영역은 숏리드에 정렬 모호성을 일으킵니다. Structural variant는 잘못된 정렬을 유발하거나 정렬 자체를 막기도 합니다.
 
-#### PCR 중복 제거
+#### PCR duplicate 식별 및 표시
 
-PCR 과정에서 동일한 원본 DNA 분자의 복사본이 많이 만들어지는데 이를 **PCR 중복(PCR duplicate)**이라고 합니다. **Picard MarkDuplicates** 같은 도구는 정렬 위치와 서열이 동일한 read를 찾아 중복으로 표시합니다. 중복 read는 coverage를 인위적으로 부풀리고 variant calling에 편향을 줄 수 있습니다.
+PCR 과정에서 동일한 원본 DNA 분자의 복제본이 많이 만들어지는데 이를 **PCR duplicate**라고 합니다. **Picard MarkDuplicates** 같은 도구는 read의 정렬 좌표와 방향 등의 정보를 이용해 PCR duplicate를 식별하고 표시합니다. 이러한 duplicate를 독립적인 read로 취급하면 read depth가 인위적으로 부풀려지고 variant calling에 편향이 생길 수 있습니다.
 
 #### Variant 검출
 
 정교한 소프트웨어 도구가 통계 모형을 이용해 실제 variant와 시퀀싱 오류를 구별합니다.
 
 **대표적인 도구**:
-- **GATK(Genome Analysis Toolkit)**: 브로드 연구소(Broad Institute)에서 개발한 표준 도구입니다
+- **GATK**(Genome Analysis Toolkit): 브로드 연구소(Broad Institute)에서 개발한 표준 도구입니다
 - **FreeBayes**: 베이지안(Bayesian) 방식의 variant caller입니다
 - **DeepVariant**: 구글(Google)이 딥러닝과 AI를 적용해 개발한 도구입니다
 
-**작동 방식**: 유전체의 각 위치에서 variant caller는 그 위치를 덮는 모든 read를 쌓아 올려 염기를 세고 시퀀싱 오류 대비 실제 variant일 가능도(likelihood)를 계산하며 품질 점수와 해당 위치의 read 수(20–30개 이상이면 높은 신뢰도)를 확인한 뒤 통계 필터를 적용합니다.
+**작동 방식**: Genome의 각 위치에서 variant caller는 그 위치를 덮는 모든 read를 쌓아 올려 각 염기를 지지하는 read 수를 집계하고 시퀀싱 오류 대비 실제 variant일 가능도(likelihood)를 계산하며 품질 점수와 read depth(20–30개 이상이면 높은 신뢰도)를 확인한 뒤 통계 필터를 적용합니다.
 
 **예시**:
 - 참조 서열의 chr1:12345 위치: G
 - 시료 결과: read 28개가 A를 지지(모두 Q30 이상), read 2개가 G를 지지(Q15, Q20)
-- 결론: G/G가 아닌 실제 **동형접합(homozygous) SNP**(A/A)일 가능성이 높습니다
+- 결론: G/G가 아닌 실제 **동형접합**(homozygous) **SNV**(A/A)일 가능성이 높습니다
 
-**출력**: 검출된 모든 variant의 위치, reference 염기(기준 서열 염기)와 alternate 염기(기준 서열과 다른 염기), 품질 점수, genotype, 해당 위치의 read 수를 정리한 **VCF 파일(Variant Call Format)**이 생성됩니다.
+**출력**: 검출된 모든 variant의 위치, reference allele(REF, 기준 서열 allele)과 alternate allele(ALT, 기준 서열과 다른 allele), 품질 점수, genotype, read depth를 정리한 **VCF 파일**(Variant Call Format)이 생성됩니다.
 
 #### Variant 필터링
 
-초기 variant calling 결과에는 위양성이 섞여 있습니다. 다음 기준에 따라 인위적 오류를 걸러냅니다.
-- 최소 해당 위치의 read 수(≥10–20개 read)
+초기 variant calling 결과에는 위양성(false positive)이 섞여 있습니다. 다음 기준에 따라 분석 artifact를 걸러냅니다.
+- 최소 read depth(≥10–20개 read)
 - 품질 임계값(≥20 또는 ≥30)
 - 가닥 편향(strand bias, 지지하는 read가 모두 한쪽 가닥에서만 나왔다면 오류일 가능성이 큽니다)
-- Allele balance(이형접합 variant라면 각 allele을 지지하는 read가 약 50%씩 나타나는 것이 정상입니다)
+- Allele balance(이형접합[heterozygous] variant라면 각 allele을 지지하는 read가 약 50%씩 나타나는 것이 정상입니다)
 
-**결과**: WGS인지 WES인지에 따라 수천 개에서 수백만 개의 고신뢰 variant 집합이 완성됩니다.
+**결과**: WGS인지 WES인지에 따라 수천 개에서 수백만 개의 신뢰도 높은 variant 집합이 완성됩니다.
 
 #### Variant 주석
 
@@ -450,17 +450,17 @@ PCR 과정에서 동일한 원본 DNA 분자의 복사본이 많이 만들어지
 **유전체 위치**: 유전자 내부인지, 어느 유전자인지, 엑손, 인트론, 유전자 간 영역 중 어디인지 확인합니다.
 
 **기능적 영향**:
-- **Synonymous(동의)**: DNA는 바뀌지만 아미노산은 바뀌지 않습니다
-- **Missense(미스센스)**: 아미노산이 바뀝니다
-- **Nonsense(넌센스)**: 종결 코돈이 생깁니다
-- **Frameshift(프레임시프트)**: Insertion이나 deletion으로 해독틀이 밀립니다
-- **스플라이싱 부위(splice site)**: 엑손 연결 과정에 영향을 미칩니다
+- **Synonymous variant**: DNA 서열은 바뀌지만 아미노산은 바뀌지 않습니다
+- **Missense variant**: 아미노산이 다른 아미노산으로 바뀝니다
+- **Nonsense variant**: 조기 종결 코돈이 생깁니다
+- **Frameshift variant**: Insertion이나 deletion으로 해독틀이 밀립니다
+- **Splice site variant**: RNA 스플라이싱 과정에 영향을 미칩니다
 
-**집단 빈도**: gnomAD 같은 데이터베이스에서 얼마나 흔한지 확인합니다. 흔한 variant(>1%)는 대개 양성입니다.
+**집단 빈도**(population frequency): gnomAD 같은 데이터베이스에서 얼마나 흔한지 확인합니다. 희귀 멘델 유전 질환의 원인 variant를 탐색할 때 흔한 variant(>1%)는 대개 benign(질환을 유발하지 않는 것으로 분류됨)일 가능성이 높아 우선순위가 낮습니다. 다만 집단 빈도만으로 임상적 병원성을 확정할 수는 없습니다.
 
-**임상적 의의**: ClinVar에 등재되어 있는지, 분류 결과(병원성, 양성, VUS)가 무엇인지 확인합니다.
+**임상적 의의**(clinical significance): ClinVar에 등재되어 있는지, 임상적 분류(pathogenic, benign, VUS)가 무엇인지 확인합니다.
 
-**예측 점수**: CADD, REVEL 점수로 유해성과 병원성 가능성을 가늠합니다.
+**예측 점수**: CADD, REVEL 점수로 deleteriousness(기능적 유해성)와 병원성 가능성을 가늠합니다.
 
 **출력**: 주석이 달린 VCF 파일이 만들어지며 해석하기 쉽도록 스프레드시트 형태로 변환하는 경우가 많습니다.
 
@@ -468,46 +468,46 @@ PCR 과정에서 동일한 원본 DNA 분자의 복사본이 많이 만들어지
 
 **1–3일차**: DNA 추출 및 라이브러리 제작(WES는 exome 포획 포함)
 
-**4–5일차**: NovaSeq 6000에서 시퀀싱을 수행해 WES 기준 약 2,500만–5,000만 쌍(25–50 million read pair, 총 5,000만–1억 개[50–100 million] read) 생성
+**4–5일차**: NovaSeq 6000에서 시퀀싱을 수행해 WES 기준 약 2,500만–5,000만 쌍(25–50 million read pairs, 총 5,000만–1억 개[50–100 million] read) 생성
 
-**6–7일차**: 생물정보학 품질 관리, 정렬, 중복 표시, variant calling, 필터링
+**6–7일차**: 생물정보학 품질 관리, 정렬, PCR duplicate 표시, variant calling, 필터링
 
-**8–10일차**: 해석 단계로, rare variant를 추리고 증상과 관련된 유전자에 집중하며 영향력이 큰 variant를 우선순위화하고 ClinVar를 조회한 뒤 생어 시퀀싱으로 검증합니다
+**8–10일차**: 해석 단계로 rare variant를 추리고 증상과 관련된 유전자에 집중하며 기능적 영향이 클 것으로 예측되는 variant를 우선적으로 검토하고 ClinVar를 조회한 뒤 생어 시퀀싱(Sanger sequencing)으로 검증합니다
 
 **결과**: 과거 방식으로 수개월에서 수년이 걸리던 유전 진단이 약 10일 만에 마무리됩니다.
 
 ---
 
-## 임상 의사결정 나무와 검사 선택
+## 임상 의사결정 트리와 검사 선택
 
-WES와 WGS 가운데 무엇을 처방할지는 임상 양상, 의심되는 variant 유형, 이전 검사 이력에 따라 달라집니다(**그림6-6**).
+WES와 WGS 가운데 어떤 검사를 의뢰할지는 임상 양상, 의심되는 variant 유형, 이전 검사 이력에 따라 임상 의사결정 트리(clinical decision tree)를 참고해 결정합니다(**그림6-6**).
 
-![전장 엑솜 시퀀싱과 전장 유전체 시퀀싱 사이의 검사 선택을 안내하는 임상 의사결정 나무](../assets/figures/ch06_fig06_clinical_decision_tree.png)
+![전장 엑솜 시퀀싱과 전장 유전체 시퀀싱 사이의 검사 선택을 안내하는 임상 의사결정 트리](../assets/figures/ch06_fig06_clinical_decision_tree.png)
 
-**그림 6-6. 임상 의사결정 나무: WES 또는 WGS?** WES(남색 점)와 WGS(청록색 점)를 비교하는 임상 검사 경로입니다. 암호화 영역의 멘델 질환이 의심될 때는 WES(diagnostic yield 25–50%)로 시작하고 WES가 음성이면 WGS(WES 음성 사례에서 +10–30% 추가 진단)로 전환합니다. 표현형이 복합적이거나 비전형적이거나 structural variant가 의심될 때는 처음부터 WGS(희귀 질환 전체 diagnostic yield 30–55%)로 바로 시작합니다.
+**그림 6-6. 임상 의사결정 트리: WES 또는 WGS?** WES(남색 점)와 WGS(청록색 점)를 비교하는 임상 검사 경로입니다. 코딩 영역의 variant에 의해 발생하는 멘델 유전 질환이 의심될 때는 WES(diagnostic yield 25–50%)로 시작하고 WES에서 원인 variant가 검출되지 않으면(WES negative) WGS(WES negative 사례에서 +10–30% 추가 진단)로 전환합니다. 표현형(phenotype)이 복합적이거나 비전형적이거나 structural variant가 의심될 때는 처음부터 WGS(희귀 질환 전체 diagnostic yield 30–55%)로 바로 시작합니다.
 
 ### WES로 시작하는 경우
 
-1. **원인 variant 대부분이 암호화 영역에 있는 알려진 멘델 질환의 특징을 보이는 경우**
+1. **원인 variant 대부분이 코딩 영역에 있는 알려진 멘델 유전 질환의 특징을 보이는 경우**
 2. **많은 유전자를 동시에 선별해야 하는 경우**(예: 난청은 100개 이상[>100]의 유전자가 관여할 수 있습니다)
 3. **대규모 연구나 자원이 제한된 환경에서 비용이 중요한 경우**
-4. **단백질 기능 소실 같은 암호화 영역 variant가 시사되는 표현형인 경우**
+4. **단백질 loss-of-function**(단백질의 정상 기능이 사라지는 변화) 같은 코딩 영역 variant가 시사되는 표현형인 경우
 
 ### WGS로 전환하는 경우
 
-1. **WES는 음성이지만 여전히 유전적 원인이 강하게 의심되는 경우**(WGS는 WES 음성 사례의 약 10–30%에서 원인을 찾아냅니다)
-2. **Structural variant가 의심되는 경우**(기형적 특징을 동반한 발달 지연, 다발성 선천 기형 등)
+1. **WES에서 원인 variant가 검출되지 않았지만 여전히 유전적 원인이 강하게 의심되는 경우**(WGS는 WES negative 사례의 약 10–30%에서 원인을 찾아냅니다)
+2. **Structural variant가 의심되는 경우**(비전형적인 형태학적 특징[dysmorphic features]을 동반한 발달 지연, 다발성 선천 기형 등)
 3. **표현형이 복합적이거나 비전형적이어서 조절 영역 variant가 관여했을 가능성이 있는 경우**
 4. **가능한 모든 유전적 원인을 배제하기 위해 포괄적 선별이 필요한 경우**
-5. **비암호화 영역 지식이 늘어남에 따라 향후 재분석할 수 있는 데이터를 확보하고자 하는 경우**
+5. **비코딩 영역 지식이 늘어남에 따라 향후 재분석할 수 있는 데이터를 확보하고자 하는 경우**
 
 ### 실제 임상 의사결정 사례
 
-**환자**: 지적장애, 자폐(autism), 안면 기형 특징을 보이는 8세 남아
+**환자**: 지적장애, 자폐(autism), 비전형적인 안면 형태를 보이는 8세 남아
 
 **검사 전략**:
-1. **염색체 마이크로어레이**(저렴하고 신속함) → 정상
-2. **WES** → 임상적 의의가 불확실한 variant(VUS) 몇 개만 발견, 진단적 소견 없음
+1. **염색체 마이크로어레이**(chromosomal microarray, 저렴하고 신속함) → 정상
+2. **WES** → 임상적 의의가 불확실한 variant(variant of uncertain significance, VUS) 몇 개만 발견, 진단적 소견 없음
 3. **WGS** → 신경발달 유전자의 첫 5개 엑손을 제거하는 150 kb deletion 발견
 
 이 deletion은 포획할 엑손이 없어 WES에서 놓쳤고 마이크로어레이로 검출하기에는 크기가 너무 작았습니다. 다른 방법들이 실패한 뒤 WGS가 해답을 제시했습니다.
@@ -534,16 +534,16 @@ WES와 WGS 가운데 무엇을 처방할지는 임상 양상, 의심되는 varia
 ### 저장 공간과 연산 자원
 
 **저장 공간 수요**:
-- WES: 시료당 6 GB(1,000명 = 6 TB)
-- WGS: 시료당 90 GB(1,000명 = 90 TB)
+- WES: 시료당 6 GB(시료 1,000개 = 6 TB)
+- WGS: 시료당 90 GB(시료 1,000개 = 90 TB)
 
 대규모 바이오뱅크에서는 이 15배 차이가 크게 작용합니다. UK Biobank는 500,000명의 genome을 시료당 90 GB로 시퀀싱했으며 총 45페타바이트(45 PB)에 달해 막대한 인프라가 필요했습니다.
 
-### 분석 병목
+### 분석의 병목 구간
 
 시퀀싱은 빠르지만 해석은 느립니다.
 
-- **WES**: 1인당 약 20,000개의 variant가 나오며 대부분 기능적 효과가 알려진 암호화 영역이어서 수일 내에 분석합니다
+- **WES**: 1인당 약 20,000개의 variant가 나오며 대부분 기능적 효과가 알려진 코딩 영역이어서 수일 내에 분석합니다
 - **WGS**: 1인당 400만–500만 개(4–5 million)의 variant가 나오고 해석이 불확실한 수백만 개의 non-coding variant가 포함되어 수주가 걸립니다
 
 한 유전학자는 이를 두고 "데이터에 굶주리던 시대에서 데이터에 익사하는 시대로 옮겨 왔다"고 표현했습니다.
@@ -556,10 +556,10 @@ WES와 WGS 가운데 무엇을 처방할지는 임상 양상, 의심되는 varia
 
 ### "먼저 WGS 수행, exome 우선 해석" 전략
 
-WGS를 먼저 수행하되 초기 분석은 엑손 영역만 들여다보면 전체 데이터셋을 보존하면서도 WES와 동일한 1차 결과를 얻을 수 있습니다. 이 전략의 이점은 다음과 같습니다.
+WGS를 먼저 수행하되 초기 분석은 엑손 영역만 들여다보면 전체 데이터셋을 보존하면서도 WES에 상응하는 수준의 초기 분석 결과를 얻을 수 있습니다. 이 전략의 이점은 다음과 같습니다.
 1. 즉각적인 WES 수준 분석(엑손만 우선 검토)
-2. 엑손에서 음성이 나오면 비암호화 영역으로 분석을 곧바로 확장할 수 있는 선택권
-3. 미래 대비: 비암호화 variant에 대한 지식이 축적되면 같은 데이터를 재분석 가능
+2. 엑손 영역 분석에서 질환의 원인이 되는 variant를 찾지 못하면 비코딩 영역으로 분석을 곧바로 확장할 수 있는 선택권
+3. 미래 대비: non-coding variant에 대한 지식이 축적되면 같은 데이터를 재분석 가능
 
 ### 전환을 이끄는 동력
 
@@ -572,21 +572,21 @@ WGS를 먼저 수행하되 초기 분석은 엑손 영역만 들여다보면 전
 
 그럼에도 WES에는 여전히 분명한 장점이 남아 있습니다.
 - 규모가 커질수록 저장 공간과 비용이 크게 작용하는 대규모 집단 연구
-- 알려진 암호화 영역 variant에 집중하는 질환 연구
-- 비용 한 푼이 중요한 저소득 환경
-- 높은 coverage가 필요한 경우(같은 비용으로 엑손을 훨씬 더 깊게 덮을 수 있습니다)
+- 알려진 코딩 영역 variant에 집중하는 질환 연구
+- 비용 한 푼이 중요한 경제적 자원이 제한된 환경
+- 높은 read depth가 필요한 경우(같은 비용으로 엑손 영역을 더 높은 depth로 시퀀싱할 수 있습니다)
 
 ---
 
 ## 롱리드 시퀀싱의 미래
 
-오늘날 대부분의 WGS와 WES는 숏리드 시퀀싱(Illumina)에 의존하며 이는 반복 영역과 structural variant, 위상 결정에서 어려움을 겪습니다.
+오늘날 대부분의 WGS와 WES는 숏리드 시퀀싱(Illumina)에 의존하며 이는 반복 영역과 structural variant, phasing에서 어려움을 겪습니다.
 
 **롱리드 시퀀싱**(PacBio HiFi, Oxford Nanopore)은 15,000–20,000 bp 또는 >100,000 bp에 이르는 read로 이 구도를 바꾸고 있으며 다음이 가능합니다.
-- 단일 read 하나로 유전자 전체를 가로지르기
+- 단일 read로 유전자 전체를 가로지르기
 - Structural variant를 직접 드러내기
-- Variant의 위상을 자연스럽게 분리하기
-- 반복 영역을 막힘없이 통과해 시퀀싱하기
+- Variant의 phasing을 직접 수행하기
+- 반복 서열 영역을 가로질러 시퀀싱하기
 
 최초의 완전한 인간 genome인 T2T-CHM13 역시 롱리드로 완성되었습니다. 롱리드 WGS의 비용이 더 내려가면 결국 숏리드 접근법을 대체하게 될 가능성이 큽니다.
 
@@ -594,6 +594,6 @@ WGS를 먼저 수행하되 초기 분석은 엑손 영역만 들여다보면 전
 
 ## 핵심 정리
 
-WES와 WGS는 단순히 같은 검사의 축소판과 확대판이 아니라 서로 다른 절충을 바탕으로 설계된 별개의 실험 전략입니다. 전장 엑솜 시퀀싱은 바이오틴 프로브 포획을 통해 단백질 암호화 exome 약 1–2%(30–50 Mb)를 평균 100–150×로 읽어(시료당 약 6 GB) 알려진 멘델 질환 variant의 약 85%를 포착하고 더 낮은 비용과 저장 부담으로 희귀 질환 사례의 25–50%를 해결합니다. 전장 유전체 시퀀싱은 표적 농축 없이 3.2 Gb 전체를 평균 30–40×로 고르게 읽어(시료당 약 90–100 GB) 희귀 질환 전체 diagnostic yield 30–55%에 도달하고 WES 음성 사례에서 10–30%를 추가로 규명하며 특히 프로브가 붙을 수 없는 다중 엑손 deletion, 심부 인트론 스플라이스 variant, 조절 영역 mutation을 찾아냅니다.
+WES와 WGS는 단순히 같은 검사의 축소판과 확대판이 아니라 서로 다른 절충을 바탕으로 설계된 별개의 실험 전략입니다. 전장 엑솜 시퀀싱은 바이오틴 프로브 포획을 통해 단백질 코딩 exome 약 1–2%(30–50 Mb)를 평균 100–150×의 read depth로 읽어(시료당 약 6 GB) 알려진 멘델 질환 variant의 약 85%를 포착하고 더 낮은 비용과 저장 부담으로 희귀 질환 사례의 25–50%를 해결합니다. 전장 유전체 시퀀싱은 표적 농축 없이 3.2 Gb 전체를 평균 30–40×의 read depth로 비교적 균일하게 읽어(시료당 약 90–100 GB) 희귀 질환 전체 diagnostic yield 30–55%에 도달하고 WES negative 사례에서 10–30%를 추가로 규명하며 특히 WES에서 포획 불량과 구별하기 어려운 다중 엑손 deletion, deep intronic splice variant, 조절 영역 mutation을 찾아냅니다.
 
-표적 범위와 무관하게 DNA 시료를 고신뢰 variant 판정으로 바꾸는 과정은 동일한 종단 간 작업 흐름을 따릅니다. 플랫폼별 라이브러리 제작, 시퀀싱, read 품질 관리(FastQC), 참조 서열 정렬(BWA 또는 Minimap2), 중복 표시(Picard), variant calling(GATK, FreeBayes 또는 DeepVariant), 필터링, 주석 단계가 차례로 이어집니다. WES와 WGS 비용이 수렴함에 따라 "먼저 WGS 수행, exome 우선 해석" 전략과 롱리드 WGS가 포괄적 유전체 시퀀싱을 미래의 임상 표준으로 이끌고 있습니다. 그러나 수만 개에서 수백만 개의 variant가 담긴 필터링된 VCF 파일을 얻는 것은 진단의 절반에 불과합니다. 어느 단 하나의 변화가 환자의 생물학을 실제로 설명하는지 가려내려면 체계적인 variant 주석, 집단 데이터베이스, 계산 예측 도구가 필요하며 이를 7장에서 살펴봅니다.
+표적 범위와 무관하게 DNA 시료를 신뢰도 높은 variant calling 결과로 바꾸는 과정은 동일한 전체 분석 workflow를 따릅니다. 플랫폼별 라이브러리 제작, 시퀀싱, read 품질 관리(FastQC), 참조 서열 정렬(BWA 또는 Minimap2), PCR duplicate 표시(Picard), variant calling(GATK, FreeBayes 또는 DeepVariant), 필터링, 주석 단계가 차례로 이어집니다. WES와 WGS 비용이 수렴함에 따라 "먼저 WGS 수행, exome 우선 해석" 전략과 롱리드 WGS가 포괄적 유전체 시퀀싱을 미래의 임상 표준으로 이끌고 있습니다. 그러나 수만 개에서 수백만 개의 variant가 담긴 필터링된 VCF 파일을 얻는 것은 진단의 절반에 불과합니다. 어느 단 하나의 변화가 환자의 표현형과 질환 발생을 실제로 설명하는지 가려내려면 체계적인 variant 주석, 집단 데이터베이스, 계산 기반 예측 도구가 필요하며 이를 7장에서 살펴봅니다.
