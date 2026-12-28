@@ -68,7 +68,7 @@ The animation below shows how fragments become one sequence. Four copies of the 
 
 **First Success (1999): Chromosome 22**
 
-In 1999, researchers achieved their first major milestone: the complete sequence of human chromosome 22, one of the smallest chromosomes (**Figure 1-3**). This proved that sequencing an entire human chromosome was feasible and provided a test case for the methods that would be used on the rest of the genome.
+In 1999, researchers achieved their first major milestone: a nearly complete sequence of the long arm of human chromosome 22, one of the smallest chromosomes (**Figure 1-3**). This proved that sequencing on the scale of a human chromosome was feasible and provided a test case for the methods that would be used on the rest of the genome.
 
 ![Bars comparing the human genome with the genomes of E. coli, yeast and C. elegans and with human chromosome 22](../assets/figures/ch01_fig03_practice_genomes.png)
 
@@ -216,7 +216,7 @@ The trajectory from early model-organism pilots to the gapless T2T-CHM13 assembl
 |----------|---------------|
 | 1990 | Human Genome Project officially launches with 15-year timeline |
 | 1995–1998 | Practice sequencing: model organism genomes completed (*E. coli*, yeast, *C. elegans*) |
-| 1999 | First complete human chromosome sequenced (chromosome 22) |
+| 1999 | First human chromosome sequenced (long arm of chromosome 22) |
 | 2000 | Draft genome announced by both public HGP and private Celera Genomics (~90% coverage) |
 | 2001 | Draft sequences published in *Nature* and *Science* |
 | 2003 | "Finished" sequence released: 99% of gene-containing regions sequenced with <1/100,000 error rate |
