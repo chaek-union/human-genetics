@@ -2,7 +2,7 @@
 
 지은이 [안준용, 고려대학교](https://joonanlab.github.io/team/)
 
-*마지막 수정: 2026년 12월 27일*
+*마지막 수정: 2026년 12월 28일*
 
 ![인간 유전학 표지](assets/human-genetics-cover-ko.png)
 

@@ -16,7 +16,7 @@
 - **Allele frequency filtering** (allele 빈도 필터링): 희귀한 원인 allele을 집중 선별하기 위해 gnomAD 같은 집단 참조 자료에서 질환 유병률 임계치를 초과하는 variant를 제거하는 임상 유전체학 단계입니다(10장).
 - **Allelic heterogeneity** (allele 이질성): 같은 유전자 안의 서로 다른 여러 원인 variant가 유사하거나 단계적인 임상 표현형을 일으키는 현상입니다(19장).
 - **AlphaGenome / AlphaGenome 2**: 1-Mb 범위와 1-bp 해상도로 11개 modality(데이터 유형, 스플라이싱 접합부 포함)에 걸친 수천 개의 bulk 및 단일세포 기능 유전체 트랙, 640개 조건의 전장 유전체 인핸서-유전자 연결, 510개 세포 상태의 효과 방향 variant 점수를 예측하는 통합 조절 서열-기능 모형입니다(18장, 29장, 31장).
-- **Alternative polyadenylation quantitative trait locus (3′aQTL)**: 개체나 세포 유형에 따른 절단 및 폴리아데닐화 부위 선택과 3′ 비번역 영역(3′ UTR) 길이의 변화와 연관되어 mRNA isoform의 구조, 안정성, 세포 내 위치, 번역을 바꾸는 유전적 variant(대체 폴리아데닐화 QTL)입니다(18장, 30장).
+- **Alternative polyadenylation quantitative trait locus (3′aQTL)**: 개체나 세포 유형에 따른 절단 및 폴리아데닐화 부위 선택과 3′ 비번역 영역(3′ UTR) 길이의 변화와 연관되어 mRNA isoform의 구조, 안정성, 세포 내 위치, 번역을 바꾸는 유전적 variant(선택적 폴리아데닐화 QTL)입니다(18장, 30장).
 - **Alternative splicing**: 단일 유전자의 엑손들이 서로 다른 조합으로 연결되어 여러 개의 구별되는 mRNA 전사산물과 단백질 isoform을 만들어 내는 과정입니다(1장).
 - **Aneuploidy** (이수성): 세포 분열 중 염색체 분리 오류(chromosome missegregation)로 인해 세포의 염색체 수가 비정상적으로 변하는 상태로 배아 치사, 발달 장애, 암과 연관됩니다(2장).
 - **ATAC-seq**: 과활성 Tn5 transposase를 사용해 genome 전반의 열린 뉴클레오솜 비결합 염색질을 절단하고 표지하는 소량 시료 기반 시퀀싱 기법(Assay for Transposase-Accessible Chromatin using sequencing)입니다(29장).
