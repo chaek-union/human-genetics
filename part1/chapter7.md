@@ -22,14 +22,14 @@ Finding those needle-in-a-haystack variants requires annotation (adding meaning 
 
 **Variant annotation** adds biological and clinical context to each variant. For every difference you find, annotation helps answer four key questions (**Figure 7-1**):
 
-1. **LOCATION**: Gene? Exon? Regulatory region?
-2. **FUNCTION**: Protein change? Splicing effect?
-3. **POPULATION**: Common or rare?
-4. **CLINICAL**: Known disease association?
+1. **LOCATION**: Gene? Exon? Regulatory region? (**Figure 7-1a**)
+2. **FUNCTION**: Protein change? Splicing effect? (**Figure 7-1b**)
+3. **POPULATION**: Common or rare? (**Figure 7-1c**)
+4. **CLINICAL**: Known disease association? (**Figure 7-1d**)
 
-![Four core questions of variant annotation from genomic location to clinical classification](../assets/figures/ch07_fig01_annotation_four_questions.png)
+![A variant in the CFTR gene with its place in exon 12, the new stop codon, its share among 10,000 gene copies and its clinical class](../assets/figures/ch07_fig01_four_questions.png)
 
-**Figure 7-1. The four core questions of variant annotation.** (a) Genomic location (for example, *CFTR* exon 11). (b) Functional consequence (for example, the stop-gain variant `p.Gly542*`). (c) Population frequency (common vs rare). (d) Clinical relevance across the five-tier classification spectrum.
+**Figure 7-1. Four questions about one variant.** The variant is *CFTR* p.Gly542\*. (a) *CFTR* to scale, with the exons as vertical bars. The variant lies in exon 12. (b) One changed base, G to T, turns the codon for glycine into a stop codon. The protein ends after 541 of its 1,480 amino acids. (c) Each small square is one gene copy in gnomAD. About 4 of 10,000 copies (red) carry the variant. (d) ClinVar lists it as Pathogenic, the first of five classes.
 
 <iframe src="../assets/animations/variant-annotation.html" title="Four variants in CFTR get their location, effect, population frequency and clinical classification" loading="lazy" style="display:block;width:100%;height:595px;margin:1.5em 0 1em;border:0">
 
@@ -64,12 +64,16 @@ In practice, researchers often use multiple tools for cross-validation. For exam
 
 Variant databases form a hierarchical information structure: known variants → population frequency → clinical significance (**Figure 7-2**).
 
+![A row of bases with marks at known variant sites, squares for the people in gnomAD, and the five classes of ClinVar with one variant that changed its class](../assets/figures/ch07_fig02_three_databases.png)
+
+**Figure 7-2. What three databases add.** (a) Red pins mark known variant sites. With 1.1 billion sites in a genome of 3.2 billion bases, about every third base is one. The sequence is invented. (b) Blue squares are people with a sequenced exome, and yellow squares are people with a sequenced genome. (c) The five classes of ClinVar. A laboratory listed *SCN1A* p.Ala104Asp as uncertain in 2018 and as Pathogenic in 2021, after new evidence.
+
 ### Tier 1: dbSNP (Variant Catalog)
 
 **What it is**: **dbSNP** is the comprehensive catalog of human genetic variation maintained by NCBI since 1998.
 
 **Key features**:
-- Over 1.1 billion variant sites
+- Over 1.1 billion variant sites (**Figure 7-2a**)
 - Each variant gets a unique rs number (e.g., rs429358)
 - Question answered: "Has this variant been documented?"
 
@@ -77,16 +81,20 @@ Variant databases form a hierarchical information structure: known variants → 
 
 ### Tier 2: gnomAD (Population Reference)
 
-**What it is**: The **Genome Aggregation Database (gnomAD)** aggregates high-quality sequencing data from about 807,000 individuals in version 4 (including 730,947 jointly called unrelated exomes alongside whole-genome sequences) across diverse global ancestries.
+**What it is**: The **Genome Aggregation Database (gnomAD)** aggregates high-quality sequencing data from about 807,000 individuals in version 4 (including 730,947 jointly called unrelated exomes alongside whole-genome sequences; **Figure 7-2b**) across diverse global ancestries.
 
 **Key features**:
 - Provides **allele frequencies** by population
 - Question answered: "How common is this variant?"
-- Critical logic: Common variants (>1%) can't cause rare, severe dominant diseases. Recessive diseases are an exception because carriers stay healthy: *CFTR* F508del, the most common cause of cystic fibrosis, has a frequency of about 1.5% in Europeans
+- Critical logic: Common variants (>1%) can't cause rare, severe dominant diseases (**Figure 7-3a**). Recessive diseases are an exception because carriers stay healthy: *CFTR* F508del, the most common cause of cystic fibrosis, has a frequency of about 1.5% in Europeans (**Figure 7-3a,b**)
 
 **Example**: A novel variant in a developmental disorder patient:
 - In gnomAD at 1% → probably not the cause if the disorder is dominant (too common)
 - Absent from all 807,000 individuals → suspicious, investigate further
+
+![Frequencies of five variants on a logarithmic axis, and squares and people for the carriers and patients of a recessive disease](../assets/figures/ch07_fig03_too_common.png)
+
+**Figure 7-3. Too common for a rare disease?** (a) Red points are pathogenic variants, and green points are benign ones. A variant in the green area, above 1%, is too common to cause a rare, severe dominant disease. *CFTR* p.Ile556Val is rare in European people but common in East Asian people. p.Phe508del (also called F508del) lies above 1% in European people, but cystic fibrosis is recessive, so people with one copy stay healthy. *SCN1A* p.Ala104Asp is absent, and *CFTR* p.Val470Met is a common variant. (b) Calculated for a variant with a frequency of 1.5%. About 3 of 100 people carry one copy (yellow) and are healthy. On the right, each square is one person. About 1 of 4,400 (red) has two copies and is ill.
 
 **Why diversity matters**: What's common in one population may be rare in another. Population-specific data prevents misclassification.
 
@@ -104,7 +112,7 @@ The animation follows one real variant, *CFTR* p.Ile556Val, through two referenc
 
 **Classification system**:
 
-Variants are classified on a five-tier scale: **Pathogenic** (causes disease) ← **Likely Pathogenic** ← **Variant of Uncertain Significance (VUS)** ← **Likely Benign** ← **Benign** (harmless).
+Variants are classified on a five-tier scale: **Pathogenic** (causes disease) ← **Likely Pathogenic** ← **Variant of Uncertain Significance (VUS)** ← **Likely Benign** ← **Benign** (harmless) (**Figure 7-2c**).
 
 **Clinical workflow**:
 1. Patient with suspected genetic disease → sequence relevant genes
@@ -122,15 +130,15 @@ Variants are classified on a five-tier scale: **Pathogenic** (causes disease) �
 
 The animation shows a real case from ClinVar, *SCN1A* p.Ala104Asp. In 2018 a laboratory classified it as a VUS: nobody in the population data carried it, prediction tools disagreed, and no patient with it had been described. In 2020 a hospital in Argentina reported the variant in a child with Dravet syndrome ([Juanes et al. 2020, Epilepsy & Behavior](https://doi.org/10.1016/j.yebeh.2020.107322)). It was *de novo*, meaning that neither parent carried it. The laboratory reviewed the evidence again in 2021 and changed the classification to Pathogenic. The variant itself never changed. Only the evidence about it did.
 
-![Three-tier variant database architecture connecting dbSNP, gnomAD, and ClinVar](../assets/figures/ch07_fig02_three_tier_databases.png)
-
-**Figure 7-2. The three-tier variant database system.** dbSNP (>1.1 billion cataloged variants, e.g., rs429358) asks whether a variant has been seen before, gnomAD (140,000+ individuals in version 2 and about 807,000 in version 4) provides population allele frequencies, and ClinVar provides evidence-based five-tier clinical classifications.
-
 ---
 
 ## Predicting Variant Pathogenicity
 
-For variants not yet in ClinVar, computational tools predict likely functional effects from evolutionary conservation, sequence context, protein structure, and human population data (**Table 7-2**).
+For variants not yet in ClinVar, computational tools predict likely functional effects from evolutionary conservation, sequence context, protein structure, and human population data (**Figure 7-4**, **Table 7-2**).
+
+![The same protein stretch in five species, a folded protein with a variant inside and one on the surface, and 1,000 squares ranked by CADD](../assets/figures/ch07_fig04_predictors.png)
+
+**Figure 7-4. What prediction tools look at.** (a) A stretch of an invented protein. Yellow marks amino acids that differ from the human ones. A position that never changed (red frame) is probably important, and a position that changed often (green frame) tolerates other amino acids. (b) Each circle is one amino acid of a folded protein. Those in the packed interior are dark. A change there often disturbs the fold, and a change on the surface is often tolerated. (c) CADD ranks variants. A score above 20 puts a variant among the 10 most harmful of 1,000, and a score above 30 at the very top.
 
 **Table 7-2. Computational pathogenicity predictors for coding and non-coding variants.**
 
@@ -141,11 +149,11 @@ For variants not yet in ClinVar, computational tools predict likely functional e
 | **AlphaMissense** | AI-based classification | Benign/Ambiguous/Pathogenic | Structure-based predictions for 71M variants |
 | **popEVE** | Proteome-wide calibrated severity score | Comparable directly across all human genes | Ranking severe missense variants proteome-wide (including proband-only WES) |
 
-**Important limitation**: These are *predictions*, not proof. Functional studies or clinical evidence are required for confirmation, integrating multiple evidence streams together (**Figure 7-3**).
+**Important limitation**: These are *predictions*, not proof. Functional studies or clinical evidence are required for confirmation, integrating multiple evidence streams together (**Figure 7-5**).
 
-![Integration of population frequency, clinical databases, phenotype, and computational predictions for variant interpretation](../assets/figures/ch07_fig03_clinical_evidence_integration.png)
+![Two balances, one tilted to pathogenic by four pieces of evidence and one tilted to benign by two pieces](../assets/figures/ch07_fig05_evidence.png)
 
-**Figure 7-3. Integration of multiple evidence sources for clinical variant interpretation.** Reliable five-tier classification requires convergence of population frequency (gnomAD and global biobanks), clinical databases (ClinVar), patient phenotype (*de novo* occurrence or family segregation), and computational predictions (CADD, REVEL, AlphaMissense; dashed arrow indicates supportive evidence only, not standalone proof).
+**Figure 7-5. Weighing the evidence.** Red blocks speak for a pathogenic variant, and green blocks for a benign one. The balance tilts to the left for benign and to the right for pathogenic. Thicker blocks stand for stronger evidence, but the thickness is only schematic. (a) A *de novo* variant (new in the child) in *SCN1A* that is absent in gnomAD and fits the symptoms. The predictors (CADD, REVEL, AlphaMissense) add only a little. (b) *CFTR* p.Ile556Val changes an amino acid. Its high frequency in East Asian people weighs much more.
 
 ---
 
@@ -159,11 +167,15 @@ Jointly calling **730,947 unrelated exomes** on GRCh38 in **gnomAD v4** produced
 
 ### Proteome-Wide Missense Scoring with popEVE
 
-A long-standing headache of earlier missense predictors was that scores could not be compared reliably *across* different genes: a high score in one protein did not necessarily indicate the same clinical severity as the same score in another. **popEVE** resolved this gap by coupling deep evolutionary fitness models (EVE and ESM-1v) with human population variation through a Gaussian process, placing missense severity on a single proteome-wide scale ([Orenbuch et al. 2025, Nature Genetics](https://doi.org/10.1038/s41588-025-02400-1)). Across clinical cohorts, `popEVE` separates childhood-onset from adult-onset disease severity (p < 0.001), nominates **123 novel developmental-disorder candidate genes**, and ranks the causal *de novo* missense variant first in **98% of 513 patients** carrying severe variants using proband-only whole-exome sequencing without sequencing either parent.
+A long-standing headache of earlier missense predictors was that scores could not be compared reliably *across* different genes: a high score in one protein did not necessarily indicate the same clinical severity as the same score in another (**Figure 7-6a**). **popEVE** resolved this gap by coupling deep evolutionary fitness models (EVE and ESM-1v) with human population variation through a Gaussian process, placing missense severity on a single proteome-wide scale (**Figure 7-6b**) ([Orenbuch et al. 2025, Nature Genetics](https://doi.org/10.1038/s41588-025-02400-1)). Across clinical cohorts, `popEVE` separates childhood-onset from adult-onset disease severity (p < 0.001), nominates **123 novel developmental-disorder candidate genes**, and ranks the causal *de novo* missense variant first in **98% of 513 patients** carrying severe variants using proband-only whole-exome sequencing without sequencing either parent (**Figure 7-6c**).
+
+![Variants of three genes on separate scales and on one common scale, 513 patients as dots, and two curves with cutoffs for evidence](../assets/figures/ch07_fig06_one_scale.png)
+
+**Figure 7-6. Scores that can be compared.** (a) Each circle is a missense variant in an invented gene. The dashed frame shows the same score in three genes, with a different severity in each. (b) On the scale of popEVE, variants of similar severity have similar scores in all genes. (c) Each circle is one of 513 patients. In 98% of them (blue), popEVE ranked the causal *de novo* variant first. (d) Scores of benign (green) and pathogenic (red) variants, simulated. Low scores count as evidence for benign (BP4), high scores as evidence for pathogenic (PP3), and scores in between count for neither.
 
 ### Quantitative Clinical Calibration Under ClinGen Guidelines
 
-In clinical diagnostic laboratories, computational predictions contribute formal evidence points—supporting pathogenic (**PP3**) or supporting benign (**BP4**)—only when score cutoffs are empirically calibrated against real clinical outcomes. A 2026 benchmark calibrated **AlphaMissense**, **PrimateAI-3D**, and **REVEL** under ClinGen PP3/BP4 thresholds across ClinVar, ClinGen, and clinical whole-exome sequencing cohorts ([Zhuo et al. 2026, Genetics in Medicine](https://doi.org/10.1016/j.gim.2026.102606)). Rather than crowning a single universal winner, the calibration showed complementary strengths depending on inheritance mode (autosomal dominant versus autosomal recessive) and gene constraint (measured by **probability of loss-of-function intolerance [pLI]**). For practicing geneticists, the lesson is clear: modern AI predictors are strongest when calibrated quantitatively to clinical thresholds and integrated alongside ancestry-matched population frequencies and patient phenotypes.
+In clinical diagnostic laboratories, computational predictions contribute formal evidence points—supporting pathogenic (**PP3**) or supporting benign (**BP4**)—only when score cutoffs are empirically calibrated against real clinical outcomes (**Figure 7-6d**). A 2026 benchmark calibrated **AlphaMissense**, **PrimateAI-3D**, and **REVEL** under ClinGen PP3/BP4 thresholds across ClinVar, ClinGen, and clinical whole-exome sequencing cohorts ([Zhuo et al. 2026, Genetics in Medicine](https://doi.org/10.1016/j.gim.2026.102606)). Rather than crowning a single universal winner, the calibration showed complementary strengths depending on inheritance mode (autosomal dominant versus autosomal recessive) and gene constraint (measured by **probability of loss-of-function intolerance [pLI]**). For practicing geneticists, the lesson is clear: modern AI predictors are strongest when calibrated quantitatively to clinical thresholds and integrated alongside ancestry-matched population frequencies and patient phenotypes.
 
 ---
 
@@ -173,7 +185,7 @@ Before annotating variants, we need a map of the genome showing where genes, exo
 
 ### GENCODE vs RefSeq
 
-Researchers and clinical laboratories rely on two primary reference gene catalogs—**GENCODE** and **RefSeq**—whose scope and curation philosophies serve complementary needs (**Table 7-3**).
+Researchers and clinical laboratories rely on two primary reference gene catalogs—**GENCODE** and **RefSeq**—whose scope and curation philosophies serve complementary needs (**Figure 7-7a**, **Table 7-3**).
 
 **Table 7-3. Comparison of GENCODE and RefSeq human genome annotation sets.**
 
@@ -185,17 +197,25 @@ Researchers and clinical laboratories rely on two primary reference gene catalog
 | **Best for** | Research, non-coding RNA studies | Clinical diagnostics |
 | **Updates** | Frequent | Less frequent, more stable |
 
-**Clinical example**: *BRCA1* founder variant reported as "NM_007294.3:c.5266dup" using RefSeq coordinates—the standard in clinical settings.
+**Clinical example**: *BRCA1* founder variant reported as "NM_007294.3:c.5266dup" using RefSeq coordinates (**Figure 7-7b**)—the standard in clinical settings.
+
+![Squares for the genes in GENCODE and RefSeq, and a variant name with lines to a transcript and to a position in it](../assets/figures/ch07_fig07_gene_catalogs.png)
+
+**Figure 7-7. Gene catalogs and variant names.** (a) One square is 1,000 genes. Protein-coding genes are navy, and other genes are purple. (b) The first part of the name is the transcript with its version. The bar shows its coding sequence. The letter c. counts the bases of the coding sequence, 5266 is the position, and dup means duplication. The variant (red) lies near the end of the coding sequence.
 
 ---
 
 ## Biobanks: Connecting Genotype to Phenotype
 
-**Biobanks** are large collections of DNA samples linked to detailed health information. They answer: "Do people with this variant have higher disease rates?"
+**Biobanks** are large collections of DNA samples linked to detailed health information. They answer: "Do people with this variant have higher disease rates?" (**Figure 7-8a**)
 
 ### Major Biobanks Comparison
 
-Large-scale population biobanks pair genomic sequencing with longitudinal health records across diverse ancestries (**Table 7-4**).
+Large-scale population biobanks pair genomic sequencing with longitudinal health records across diverse ancestries (**Figure 7-8b**, **Table 7-4**).
+
+![People with and without a variant, some of them ill, and squares for the number of people in five biobanks](../assets/figures/ch07_fig08_biobanks.png)
+
+**Figure 7-8. Biobanks.** (a) An invented example. Dark people are ill. The disease is more common among people with the variant (12 of 40, or 30%) than among people without it (6 of 80, or 7.5%). (b) Number of people. The values are those of **Table 7-4**.
 
 **Table 7-4. Major global population biobanks linking genetic variation to clinical phenotypes.**
 
@@ -213,11 +233,11 @@ Large-scale population biobanks pair genomic sequencing with longitudinal health
 
 ## Clinical Case: Integrating All Resources
 
-**Patient**: 4-year-old with developmental delays, seizures, and abnormal brain MRI (**Figure 7-4**).
+**Patient**: 4-year-old with developmental delays, seizures, and abnormal brain MRI (**Figure 7-9a**).
 
-![Stepwise diagnostic variant filtering from 25,000 exome variants down to one causal SCN1A variant](../assets/figures/ch07_fig04_diagnostic_filtering_case.png)
+![Squares that shrink from 25,000 variants to a single one, a family with a new variant in the child, and two score axes](../assets/figures/ch07_fig09_diagnosis.png)
 
-**Figure 7-4. Diagnostic variant filtering in a 4-year-old patient with seizures.** (a) Log₁₀-scale reduction in remaining candidate variants across five steps from 25,000 whole-exome variants down to 1 causal variant. (b) Corresponding workflow steps: whole-exome sequencing, functional annotation (VEP + ANNOVAR; ~200 variants), frequency and database filtering (ClinVar + gnomAD <0.5%; 40 variants), phenotype prioritization (3 genes), and computational prediction (CADD 32, REVEL 0.89) identifying a *de novo* *SCN1A* variant causing Dravet syndrome.
+**Figure 7-9. The way to a diagnosis.** (a) Each square is one variant that is left after a step. (b) Both parents lack the variant (red band), so it is new in the child. Blue chromosome copies come from the mother's side and yellow ones from the father's side. The copy that carries it is chosen as an example. (c) Both scores lie in the red area, which is above 30 for CADD (the top 0.1%) and above 0.5 for REVEL.
 
 **Diagnostic workflow**:
 
@@ -226,10 +246,10 @@ Large-scale population biobanks pair genomic sequencing with longitudinal health
 3. **Filtering** (ClinVar + gnomAD <0.5%) → 40 candidate variants
 4. **Prioritization** (genes causing similar symptoms) → 3 variants in relevant genes
 5. **Prediction** (CADD, REVEL, AlphaMissense) → *SCN1A* variant identified:
-   - CADD: 32 (top 0.1%)
+   - CADD: 32 (top 0.1%) (**Figure 7-9c**)
    - REVEL: 0.89 (pathogenic)
    - gnomAD: Absent
-   - *De novo* (new variant, not inherited)
+   - *De novo* (new variant, not inherited) (**Figure 7-9b**)
 6. **DIAGNOSIS**: Dravet syndrome
 
 **Outcome**:
@@ -242,10 +262,6 @@ Large-scale population biobanks pair genomic sequencing with longitudinal health
 
 ## Why This Matters
 
-Turning raw sequencing files into biological understanding or a clinical diagnosis depends on integrating every layer covered in this chapter. Annotation tools such as VEP, ANNOVAR, and SnpEff answer the four core questions of genomic location, protein consequence, population frequency, and clinical relevance, while the three-tier database system—dbSNP as a variant catalog, gnomAD as a population reference, and ClinVar as a curated clinical archive—distinguishes common benign polymorphisms from rare disease-causing alleles. Calibrated computational predictors (CADD, REVEL, AlphaMissense, PrimateAI-3D, and `popEVE`) extend that prioritization to previously unseen missense and non-coding variants, provided they are weighed alongside clinical phenotype, segregation, and ancestry-matched biobank data so common regional alleles are never mistaken for pathogenic mutations (**Figure 7-5**).
-
-![Integration of evolutionary sequence conservation, ancestry-matched population constraint, and clinical predictor calibration for variant interpretation](../assets/figures/ch07_fig05_evolution_population_calibration.png)
-
-**Figure 7-5. Integrating evolutionary conservation, ancestry-matched population constraint, and clinical calibration for variant interpretation.** (a) Cross-species evolutionary conservation (represented across vertebrate lineages) and 3D protein structure (soluble and membrane folds) provide foundational sequence-conservation and structural inputs for deep evolutionary fitness models (EVE and ESM-1v) and structure-based missense predictors such as AlphaMissense (71 million missense variants). (b) Population reference scale in gnomAD v4 (730,947 jointly called unrelated exomes among ~807,000 individuals across five genetic ancestry groups) and global biobanks (UK Biobank 500,000, FinnGen 500,000+, All of Us 245,000+, ToMMo 150,000, and KOVA 5,305, providing 22.8% better filtering than European databases) prevents ancestry misclassification—illustrated by *CFTR* p.Ile556Val (0.001% in European vs 4.2% in East Asian copies; ClinVar Benign/Likely benign)—and refines gene-level constraint via LOFTEE-2 (p_neutral artifact removal) and LOEUF-MIS (combining pLoF with the top 1% most deleterious missense variants). (c) popEVE couples deep evolutionary fitness models (EVE and ESM-1v) with human population variation via a Gaussian process onto one proteome-wide severity scale that separates childhood-onset from adult-onset disease (*p* < 0.001), nominates 123 novel developmental-disorder candidate genes, and ranks the causal *de novo* missense variant first in 98% of 513 patients from proband-only WES; in parallel, 2026 ClinGen calibration maps AlphaMissense, PrimateAI-3D, and REVEL score cutoffs to supporting benign (BP4) and pathogenic (PP3) evidence stratified by inheritance mode (AD vs AR) and gene constraint (pLI).
+Turning raw sequencing files into biological understanding or a clinical diagnosis depends on integrating every layer covered in this chapter. Annotation tools such as VEP, ANNOVAR, and SnpEff answer the four core questions of genomic location, protein consequence, population frequency, and clinical relevance, while the three-tier database system—dbSNP as a variant catalog, gnomAD as a population reference, and ClinVar as a curated clinical archive—distinguishes common benign polymorphisms from rare disease-causing alleles. Calibrated computational predictors (CADD, REVEL, AlphaMissense, PrimateAI-3D, and `popEVE`) extend that prioritization to previously unseen missense and non-coding variants, provided they are weighed alongside clinical phenotype, segregation, and ancestry-matched biobank data so common regional alleles are never mistaken for pathogenic mutations.
 
 As population sequencing scales across global biobanks and clinics, every newly sequenced genome sharpens constraint estimates, resolves variants of uncertain significance, and reduces disparities across underrepresented ancestries. With Part 1 complete—having traced how reference genomes evolved into pangenomes, how sequencing platforms read billions of bases, how WES and WGS pipelines generate VCF files, and how databases annotate variants—we now turn in Part 2 to how individual genetic variants are classified, transmitted across generations, and translated into Mendelian human disorders.

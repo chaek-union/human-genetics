@@ -18,9 +18,9 @@
 
 이 구분을 이해하는 일은 유전학, 의학, 진화학에서 매우 중요합니다(**그림9-1**). 이 장에서는 두 기원을 모두 살펴봅니다.
 
-![유전된 variant와 새로 발생한 de novo variant를 대조한 가족 가계도](../assets/figures/ch09_fig01_inherited_vs_denovo.png)
+![염색체를 함께 그린 가계도 두 개. 하나는 외할머니에게서 온 variant, 다른 하나는 정자와 함께 온 새 variant](../assets/figures/ch09_fig01_two_sources.png)
 
-**그림 9-1. 인간 유전 변이의 두 기원인 유전된 variant와 *de novo* variant.** 가계도(pedigree) 기호는 어머니(원), 아버지(사각형), 해당 질환이 없는 자녀(흰색 마름모)를 나타냅니다. (a) 유전된 variant(전체 variant의 >99.99%, genome당 약 400만–500만 개, 4–5 million; 남색)는 부모에게 존재하며 멘델 분리를 통해 세대를 거쳐 전달됩니다. (b) *De novo* variant(<0.01%, genome당 약 50–200개; 산호색)는 배우자 형성(gametogenesis)이나 초기 배아 발달 과정에서 자녀에게 처음 발생해 양쪽 부모에게는 없으며 트리오 시퀀싱(trio sequencing)으로 찾아냅니다. 여기서 산호색은 시퀀싱 오류나 병원성(pathogenicity)이 아니라 새로 발생한 mutation을 강조한 표시입니다.
+**그림 9-1. Variant의 두 가지 기원.** 원은 여성, 사각형은 남성, 마름모는 자녀입니다. 파란 염색체는 어머니 쪽에서, 노란 염색체는 아버지에게서 왔습니다. 조부모의 옅은 염색체는 여기서 다루지 않습니다. (a) 유전된 variant(보라색)는 외할머니에게 이미 있으며 어머니를 거쳐 자녀에게 전해집니다. (b) *De novo* variant(붉은색)는 양쪽 부모에게 없습니다. 여기서는 정자에서 생겼습니다. 숫자는 한 사람의 genome 전체에 있는 수입니다.
 
 ---
 
@@ -41,11 +41,15 @@
 → G/G (확률 50%)
 ```
 
-이것이 바로 DNA 서열에서 직접 관찰할 수 있는 **멘델 분리**입니다.
+이것이 바로 DNA 서열에서 직접 관찰할 수 있는 **멘델 분리**입니다(**그림9-2**).
+
+![Genotype이 A/G인 어머니와 G/G인 아버지, 두 사람의 난자와 정자, 가능한 자녀 네 가지](../assets/figures/ch09_fig02_segregation.png)
+
+**그림 9-2. 한 위치에서 본 멘델 분리.** *CFTR*의 한 위치를 다룬 본문의 예시입니다. (a) 어머니의 두 copy는 진한 파란색과 옅은 파란색이고 아버지의 두 copy는 진한 노란색과 옅은 노란색입니다. 난자와 정자는 copy를 하나씩 받습니다. (b) 네 조합의 확률은 각각 25%로 같습니다. 둘은 A/G이고 둘은 G/G입니다.
 
 ### 공통 조상 유래 일치(IBD)와 DNA 속 혈연관계
 
-두 사람이 공통 조상의 DNA copy에서 유래한 DNA 단편을 물려받았다면 해당 구간은 **공통 조상 유래 일치**(identity by descent, IBD) 관계에 있습니다. IBD로 공유하는 genome의 기대 비율은 세대 거리에 따라 예측 가능하게 감소하며 가족 내 생물학적 관계를 드러냅니다(**표9-1**).
+두 사람이 공통 조상의 DNA copy에서 유래한 DNA 단편을 물려받았다면 해당 구간은 **공통 조상 유래 일치**(identity by descent, IBD) 관계에 있습니다. IBD로 공유하는 genome의 기대 비율은 세대 거리에 따라 예측 가능하게 감소하며 가족 내 생물학적 관계를 드러냅니다(**그림9-3a**, **표9-1**).
 
 **표 9-1. 가족 관계에 따른 기대 공통 조상 유래 일치(IBD) 공유 비율.**
 
@@ -63,11 +67,11 @@
 - 50%: 부모 중 한쪽에게서만 같은 copy를 받습니다(절반 일치).
 - 25%: 양쪽 부모에게서 모두 다른 copy를 받습니다(불일치).
 
-평균은 50% IBD이지만 실제 공유 비율은 달라지며(전형적 범위 45–55%) 이 양상은 멘델 분리와 함께 **그림9-2**에 나타나 있습니다.
+평균은 50% IBD이지만 실제 공유 비율은 달라집니다(전형적 범위 45–55%, **그림9-3b**).
 
-![모계 및 부계 염색체의 멘델 분리와 형제자매 간 공통 조상 유래 일치 공유](../assets/figures/ch09_fig02_mendelian_segregation_ibd.png)
+![공유하는 genome 비율에 따라 색을 칠한 가계도와 두 형제자매의 염색체 쌍 네 가지](../assets/figures/ch09_fig03_relatives.png)
 
-**그림 9-2. 멘델 분리와 공통 조상 유래 일치(IBD).** (a) 감수분열 동안 각 부모는 두 염색체 중 하나(`M1`/`M2` 모계, `P1`/`P2` 부계; 각 50%)를 무작위로 전달하여 확률이 같은 네 가지 조합(각 25%)을 만듭니다. *CFTR* locus(genome상의 특정 위치 또는 영역; `M1 = A`, `M2 = G`, `P1 = P2 = G`)에서 자녀는 `A/G`(50%) 또는 `G/G`(50%)를 물려받습니다. (b) 두 형제자매의 상염색체(autosomal) locus들을 비교하면 세 가지 IBD 상태가 나타납니다. 양쪽 부모 copy를 모두 공유하거나(`IBD = 2`, 25%), 모계 또는 부계 copy 하나만 공유하거나(`IBD = 1`, 합계 50%), 어느 copy도 공유하지 않습니다(`IBD = 0`, 25%). Genome 전체에서 형제자매는 평균 50% IBD를 공유합니다(전형적 범위 45–55%).
+**그림 9-3. 친족이 공유하는 DNA.** (a) 파란색이 진할수록 여러분과 IBD로 공유하는 genome의 비율이 큽니다. 흰색은 여기서 비율을 표시하지 않은 사람입니다. (b) 어느 위치에서든 두 형제자매는 두 copy를 모두 공유하거나 하나만 공유하거나 하나도 공유하지 않습니다. 파란 copy는 어머니에게서, 노란 copy는 아버지에게서 왔으며 선은 부모의 같은 염색체에서 온 copy를 이어 줍니다. Genome 전체의 평균은 50%이고 대략 45%에서 55% 사이에서 달라집니다.
 
 ### 세대 간 서열을 섞는 재조합
 
@@ -81,14 +85,14 @@
 위치 200–250 Mb: 외할머니 유래
 ```
 
-**영향**(**그림9-3**):
+**영향**(**그림9-4a,b**):
 - 새로운 allele 조합을 만듭니다.
-- 형제자매 간의 다양성을 설명합니다.
+- 형제자매 간의 다양성을 설명합니다(**그림9-4c**).
 - 세대당 염색체 하나당 약 1–2회의 교차가 일어납니다.
 
-![외조부모로부터 세 절편 모자이크 1번 염색체를 만드는 감수분열 재조합](../assets/figures/ch09_fig03_recombination_mosaic.png)
+![두 곳에서 교환이 일어나는 1번 염색체 두 copy, 난자로 들어가는 copy, 나란히 놓은 두 자녀의 염색체](../assets/figures/ch09_fig04_recombination.png)
 
-**그림 9-3. 모자이크 염색체를 만드는 재조합.** 어머니가 자신의 부모(자녀의 외할머니 남색, 외할아버지 호박색)로부터 물려받은 두 상동염색체(homologous chromosomes) 사이에서 50 Mb와 200 Mb 위치에 두 번의 감수분열 교차가 일어나는 1번 염색체(0–250 Mb)의 예시입니다. 전달되는 1번 염색체는 세 구간으로 이루어진 모자이크입니다(0–50 Mb 외할머니, 50–200 Mb 외할아버지, 200–250 Mb 외할머니). 인간 염색체에서는 세대당 염색체 하나당 평균 약 1–2회의 교차가 일어나 새로운 allele 조합과 형제자매 다양성을 만듭니다.
+**그림 9-4. 모자이크 염색체를 만드는 재조합.** 어머니의 1번 염색체를 예로 들었습니다. (a) 외할머니에게서 온 copy(파란색)와 외할아버지에게서 온 copy(초록색)가 50 Mb와 200 Mb에서 구간을 교환합니다. (b) 난자로 들어가는 copy는 세 구간으로 이루어집니다. (c) 둘째 자녀는 다른 위치에서 교차한 copy를 받습니다. 음영 구간에서는 두 자녀의 DNA가 같은 조부모에게서 왔으므로 이 구간이 IBD 구간입니다. 위치는 가상의 값입니다.
 
 <iframe src="../assets/animations/grandparent-mosaic.html" title="재조합이 두 조부모의 서열을 하나의 염색체로 섞는 방식과 두 형제자매의 비교" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -100,7 +104,11 @@
 
 ### 흔한 유전된 variant와 드문 유전된 variant의 비교
 
-유전된 variant는 여러 대륙의 집단에 걸쳐 공유되는 오래된 다형성(polymorphism)부터 최근 수 세기 안에 생겨난 특정 가계에만 존재하는 allele(private family allele)에 이르기까지 넓은 스펙트럼을 이루며 매우 다른 진화적 역사와 임상적 역할을 지닙니다(**표9-2**).
+유전된 variant는 여러 대륙의 집단에 걸쳐 공유되는 오래된 다형성(polymorphism)부터 최근 수 세기 안에 생겨난 특정 가계에만 존재하는 allele(private family allele)에 이르기까지 넓은 스펙트럼을 이루며 매우 다른 진화적 역사와 임상적 역할을 지닙니다(**그림9-5**, **표9-2**).
+
+![한 줄로 선 사람들로 이어지는 조상 나무와 가지 위에 표시한 오래된 variant 하나, 새로운 variant 하나](../assets/figures/ch09_fig05_old_and_young.png)
+
+**그림 9-5. 오래된 variant는 흔하고 새로운 variant는 드뭅니다.** 나무는 오늘날 사람들이 지닌 한 DNA 구간의 copy들이 어떻게 공통 조상으로 거슬러 올라가는지 보여 줍니다. 별은 variant가 생긴 시점이며 그 가지의 자손은 모두 그 variant를 지닙니다. 오래된 variant(남색)는 많은 사람에게 퍼질 시간이 있었습니다. 새로운 variant(붉은색)는 몇몇 친족에게만 있습니다. 나무는 가상의 예입니다.
 
 **표 9-2. 흔한 유전된 variant와 드문 유전된 variant의 비교.**
 
@@ -121,9 +129,13 @@
 
 **발생 시점**:
 - **대부분 배우자 형성 과정**: 정자 또는 난자가 형성되는 동안 발생합니다.
-- **때로는 수정 후(postzygotic)**: 초기 배아 세포 분열 과정에서 일어나 자녀의 세포 중 일부만 mutation을 지니는 **수정 후 모자이크 현상**(postzygotic mosaicism)을 만듭니다.
+- **때로는 수정 후(postzygotic)**: 초기 배아 세포 분열 과정에서 일어나 자녀의 세포 중 일부만 mutation을 지니는 **수정 후 모자이크 현상**(postzygotic mosaicism)을 만듭니다(**그림9-6**).
 
 **개수**: 시퀀싱 기술과 집계 범위에 따라 1인당 약 50–200개입니다.
+
+![세포가 하나, 둘, 넷, 여덟 개인 배아. 모든 세포나 4분의 1의 세포에 mutation이 있으며 자녀의 read를 함께 표시](../assets/figures/ch09_fig06_mosaic.png)
+
+**그림 9-6. 수정 전과 수정 후에 생긴 mutation.** 세포마다 어머니에게서 온 염색체(파란색)와 아버지에게서 온 염색체(노란색)가 하나씩 있습니다. 붉은색은 mutation이고 옅은 붉은색 세포는 이를 지닌 세포입니다. 옅은 파란색 세포에는 mutation이 없습니다. (a) 정자와 함께 들어온 mutation은 모든 세포로 복제되며 read의 약 절반에 나타납니다. (b) 네 세포 중 하나에서 생긴 mutation은 네 세포가 신체에 똑같이 기여한다면 전체 세포의 4분의 1에 전해집니다. Read 여덟 개 중 약 하나에 나타납니다. Read는 가상의 예입니다.
 
 <iframe src="../assets/animations/mosaic-embryo.html" title="정자와 함께 들어온 mutation과 수정 후 발생한 mutation을 지니는 세포의 차이" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -172,11 +184,11 @@ Mutation이 어디서 언제 발생하는지 연구하면 DNA 복제 오류와 �
 - 아버지 나이 40세: 약 610회 분열
 - 아버지 나이 50세: 약 840회 분열
 
-세포 분열이 한 번 일어날 때마다 복제 오류가 생길 기회가 만들어지며 이로 인해 부계와 모계 사이에 뚜렷한 mutation 축적 차이가 나타납니다(**그림9-4**).
+세포 분열이 한 번 일어날 때마다 복제 오류가 생길 기회가 만들어지며 이로 인해 부계와 모계 사이에 뚜렷한 mutation 축적 차이가 나타납니다(**그림9-7a,b**).
 
-![부모 연령에 따른 생식세포 계열 세포 분열 횟수와 부계 및 모계 de novo mutation 축적](../assets/figures/ch09_fig04_paternal_age_effect.png)
+![세포 분열 횟수를 나타낸 동그라미 줄, 나이에 따라 더해지는 mutation을 나타낸 두 선, mutation의 부모 기원을 나타낸 격자](../assets/figures/ch09_fig07_parental_age.png)
 
-**그림 9-4. *De novo* mutation 축적을 이끄는 paternal age effect.** (a) 사춘기 이후 지속적인 정자형성은 나이에 따라 생식세포 계열의 세포 분열을 계속 누적하는 반면(호박색) 난자형성은 출생 전 고정된 약 23회 분열을 마친 뒤 배란 때까지 난모세포가 정지 상태로 유지됩니다(남색). (b) Jónsson et al. (2017; 1,548개 trio, 약 80% 부계 유래)에 근거한 부모 나이 20세 이후 추가 *de novo* mutation 축적 양상입니다. Paternal age는 강한 증가를 이끌며(+1.51 mutation/년, 95% 신뢰구간(confidence interval, CI) 1.45–1.57) maternal age는 더 약하지만 유의한 영향을 미칩니다(+0.37 mutation/년, 95% CI 0.32–0.43). 음영 영역은 20세를 기준점으로 하여 연령 효과 추정치의 95% 신뢰구간을 반영한 범위를 나타냅니다.
+**그림 9-7. Paternal age effect.** 노란색은 아버지, 파란색은 어머니입니다. (a) 정원줄기세포는 평생 분열을 계속하고 난자를 만드는 세포는 출생 전에 분열을 마칩니다. (b) 20세 이후 mutation은 아버지 나이 1년당 1.51개(95% CI 1.45–1.57), 어머니 나이 1년당 0.37개(95% CI 0.32–0.43) 더해집니다. 음영은 이 신뢰구간입니다. (c) 새 mutation의 약 80%는 아버지에게서 옵니다. (b)와 (c)의 값은 1,548개 trio를 분석한 Jónsson et al. (2017)의 결과입니다.
 
 <iframe src="../assets/animations/parental-age.html" title="부모 나이 20세에서 40세 사이에 정자와 난자에 새 mutation이 쌓이는 과정" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -243,9 +255,9 @@ Mutation이 어디서 언제 발생하는지 연구하면 DNA 복제 오류와 �
    - 2p, 7p, 9p, 16p, 16q에서도 유사한 C > G mutation enrichment(배경 수준보다 높은 빈도로 관찰되는 현상)가 관찰되었습니다.
    - 이러한 영역 패턴은 특정 유전자에 국한되지 않고 염색체 영역 전체에 영향을 미칩니다.
 
-5. **부계와 모계 유래 비율**: 약 80% 부계(4:1 비율로 Kong et al. 2012와 일치)
+5. **부계와 모계 유래 비율**: 약 80% 부계(**그림9-7c**, 4:1 비율로 Kong et al. 2012와 일치)
 
-**그림9-4b**는 이러한 부계와 모계의 연령 기울기를 요약하며 전체 mutation과 유형별 부계 대 모계 연령 효과의 시각적 비교는 원논문에서 확인할 수 있습니다([Jónsson et al. 2017, Nature](https://doi.org/10.1038/nature24018), 그림 1e와 2c).
+**그림9-7b**는 이러한 부계와 모계의 연령 기울기를 요약하며 전체 mutation과 유형별 부계 대 모계 연령 효과의 시각적 비교는 원논문에서 확인할 수 있습니다([Jónsson et al. 2017, Nature](https://doi.org/10.1038/nature24018), 그림 1e와 2c).
 
 **핵심 시사점**:
 
@@ -255,21 +267,25 @@ Maternal age effect와 영역별 mutation hotspot의 발견은 인간 mutation�
 
 기존 숏리드 trio 연구는 비반복적인 고유 DNA 서열에서만 *de novo* 변이를 정확하게 측정할 수 있었습니다. 28명으로 구성된 4세대 **CEPH 1463** 가계를 대상으로 PacBio HiFi, Oxford Nanopore ultra-long read(100 kb를 넘는 매우 긴 DNA 서열을 포함하는 read), Strand-seq, Illumina, Element AVITI의 다섯 가지 상호 보완적 플랫폼을 활용하여 haplotype별 near-T2T 수준의 phased assembly(두 상동염색체의 haplotype을 구분하여 조립한 genome 서열)를 구축한 획기적인 가계 연구는 진정염색질(euchromatin)뿐 아니라 기존에 접근할 수 없었던 반복 서열까지 아울러 *de novo* mutation을 최초로 포괄적으로 집계했습니다([Porubsky et al. 2025, Nature](https://doi.org/10.1038/s41586-025-08922-2)).
 
-반복 서열 영역까지 포함하면 각 전달 과정마다 자녀는 *de novo* mutation을 **총 98–206개** 지녔습니다(**그림9-5**).
+반복 서열 영역까지 포함하면 각 전달 과정마다 자녀는 *de novo* mutation을 **총 98–206개** 지녔습니다(평균은 **그림9-8a**, **그림9-9**).
 
 - 비반복 서열에서 세대당 **74.5개의 *de novo* SNV**와 **7.4개의 비반복 서열에서 발생한 indel**
 - 세대당 **65.3개의 tandem repeat indel 및 structural variant**(전체 SNV burden과 거의 맞먹으며 숏리드 시퀀싱에서는 대부분 포착되지 않았고 이 단일 가계 안에서 mutation이 반복적으로 발생한 32개 locus를 포함합니다)
 - 위성 반복 서열(satellite repeat) 내 세대당 **4.4개의 동원체(centromere) *de novo* mutation**과 아버지에서 아들로 Y 염색체가 전달될 때마다 평균 **12.4개의 mutation event**
 
-Germline mutation에서는 paternal age가 이끄는 **75–81%의 부계 기여**가 확인되었습니다. 반면 상염색체 *de novo* SNV의 **16%**(745개 중 119개)는 수정 후 발생한 **postzygotic mosaic** mutation으로 나타났으며 더 낮은 allele balance(해당 위치를 덮는 전체 read 중 variant allele을 지지하는 read의 비율, <0.25)를 보이고 부계와 모계 유래 편향도 없으며 **paternal age effect도 나타나지 않았습니다**(**그림9-5b–c**). 마찬가지로 주목할 점은 이 가계에서 검출된 27개의 진정염색질 *de novo* structural variant 중 어느 것도 감수분열 교차 위치와 겹치지 않았다는 사실입니다. 이는 새로운 진정염색질 구조 재배열(structural rearrangement)이 고전적인 감수분열 교차 밖에서 자주 발생한다는 점을 보여 줍니다(13장에서 더 자세히 다룹니다).
+![유형별 새 mutation 수를 나타낸 네모, 수정 후 생긴 mutation을 표시한 격자, mutation rate를 나타낸 막대 두 개](../assets/figures/ch09_fig08_hidden_mutations.png)
+
+**그림 9-8. 롱리드로 본 새 mutation.** (a) 네모 하나는 mutation 하나이고 일부만 칠한 네모는 1보다 작은 값입니다. 수는 자녀 한 명당 평균입니다. Tandem repeat의 mutation은 대부분 숏리드로 보이지 않습니다. Y 염색체의 mutation은 아들에게만 생깁니다. (b) 네모 하나는 상염색체의 *de novo* SNV 하나입니다. 붉은 네모(16%)는 수정 후에 생겼고 나머지는 정자나 난자에 이미 있었습니다. (c) Acrocentric chromosome 단완의 mutation rate를 상염색체 진정염색질에 대한 상대값으로 나타냈습니다. 자료: (a)와 (b)는 Porubsky et al. (2025), (c)는 Lin et al. (2026).
+
+Germline mutation에서는 paternal age가 이끄는 **75–81%의 부계 기여**가 확인되었습니다. 반면 상염색체 *de novo* SNV의 **16%**(745개 중 119개)는 수정 후 발생한 **postzygotic mosaic** mutation으로 나타났으며(**그림9-8b**) 더 낮은 allele balance(해당 위치를 덮는 전체 read 중 variant allele을 지지하는 read의 비율, <0.25)를 보이고 부계와 모계 유래 편향도 없으며 **paternal age effect도 나타나지 않았습니다**(**그림9-9b–c**). 마찬가지로 주목할 점은 이 가계에서 검출된 27개의 진정염색질 *de novo* structural variant 중 어느 것도 감수분열 교차 위치와 겹치지 않았다는 사실입니다. 이는 새로운 진정염색질 구조 재배열(structural rearrangement)이 고전적인 감수분열 교차 밖에서 자주 발생한다는 점을 보여 줍니다(13장에서 더 자세히 다룹니다).
 
 ![CEPH 1463 가계의 de novo variant 개수, allele balance, 부모 연령 효과, 영역별 mutation rate](../assets/figures/Porubsky2025-Nature-Figure2.png)
 
-**그림 9-5. CEPH 1463 가계에서 확인된 유형별, genome 영역별 *de novo* variant.** (a) G2 부모와 G3 자녀에서 관찰된 germline *de novo* SNV, 수정 후 발생한 SNV, insertion(<50 bp), deletion(<50 bp), tandem repeat mutation의 수입니다. (b) 시퀀싱 플랫폼 간 allele balance 비교입니다. Germline SNV는 0.50 부근에 모이는 반면 수정 후 발생한 SNV는 더 낮은 allele balance(<0.25)를 보입니다. (c) Maternal age와 비교했을 때 germline *de novo* SNV에서는 강한 paternal age effect가 나타나지만 수정 후 발생한 SNV에서는 나타나지 않습니다. (d) Genome 영역별 추정 *de novo* SNV mutation rate를 나타낸 결과이며 분절 중복(segmental duplication), 동원체 및 Y 염색체 등의 반복 영역에서 *de novo* SNV mutation rate가 유의하게 높음을 보여 줍니다. Source: Porubsky, D. et al. (2025). Human *de novo* mutation rates from a four-generation pedigree reference. *Nature* ([DOI](https://doi.org/10.1038/s41586-025-08922-2)). License: CC BY 4.0.
+**그림 9-9. CEPH 1463 가계에서 확인된 유형별, genome 영역별 *de novo* variant.** (a) G2 부모와 G3 자녀에서 관찰된 germline *de novo* SNV, 수정 후 발생한 SNV, insertion(<50 bp), deletion(<50 bp), tandem repeat mutation의 수입니다. (b) 시퀀싱 플랫폼 간 allele balance 비교입니다. Germline SNV는 0.50 부근에 모이는 반면 수정 후 발생한 SNV는 더 낮은 allele balance(<0.25)를 보입니다. (c) Maternal age와 비교했을 때 germline *de novo* SNV에서는 강한 paternal age effect가 나타나지만 수정 후 발생한 SNV에서는 나타나지 않습니다. (d) Genome 영역별 추정 *de novo* SNV mutation rate를 나타낸 결과이며 분절 중복(segmental duplication), 동원체 및 Y 염색체 등의 반복 영역에서 *de novo* SNV mutation rate가 유의하게 높음을 보여 줍니다. Source: Porubsky, D. et al. (2025). Human *de novo* mutation rates from a four-generation pedigree reference. *Nature* ([DOI](https://doi.org/10.1038/s41586-025-08922-2)). License: CC BY 4.0.
 
 ### Lin et al. (2026): Acrocentric chromosome 단완의 높은 mutation rate
 
-같은 CEPH 1463 가계의 phased assembly를 인간 acrocentric chromosome(동원체가 한쪽 끝에 가까이 위치하여 짧은 p arm을 갖는 염색체) 다섯 개(13, 14, 15, 21, 22번 염색체)의 단완(short arm, p arm)까지 확장하자 영역 간 격차는 한층 더 뚜렷하게 드러났습니다([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)). 리보솜 DNA 배열과 공유 분절 중복으로 가득한 acrocentric chromosome의 단완은 상염색체 진정염색질보다 약 **10배 높은 mutation rate**로 *de novo* SNV를 축적했습니다. 동시에 이들 단완에서는 일반적인 allelic recombination(상동염색체의 서로 대응하는 locus 사이의 재조합)의 발생 빈도가 낮았습니다(depletion). 반면 연구진은 공유된 630 kb 분절 중복 영역을 통해 13번과 21번 염색체 사이에 서열을 교환하는 이소성(ectopic) non-allelic homologous recombination(NAHR) 사건을 직접 관찰했습니다. CEPH 1463 연구들을 종합하면 인간 germline mutation rate는 단일한 상수가 아닙니다. Tandem repeat, 동원체, Y 염색체, acrocentric chromosome의 단완 같은 반복 영역은 비반복 단백질 코딩 genome보다 훨씬 빠르게 진화합니다.
+같은 CEPH 1463 가계의 phased assembly를 인간 acrocentric chromosome(동원체가 한쪽 끝에 가까이 위치하여 짧은 p arm을 갖는 염색체) 다섯 개(13, 14, 15, 21, 22번 염색체)의 단완(short arm, p arm)까지 확장하자 영역 간 격차는 한층 더 뚜렷하게 드러났습니다([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)). 리보솜 DNA 배열과 공유 분절 중복으로 가득한 acrocentric chromosome의 단완은 상염색체 진정염색질보다 약 **10배 높은 mutation rate**로 *de novo* SNV를 축적했습니다(**그림9-8c**). 동시에 이들 단완에서는 일반적인 allelic recombination(상동염색체의 서로 대응하는 locus 사이의 재조합)의 발생 빈도가 낮았습니다(depletion). 반면 연구진은 공유된 630 kb 분절 중복 영역을 통해 13번과 21번 염색체 사이에 서열을 교환하는 이소성(ectopic) non-allelic homologous recombination(NAHR) 사건을 직접 관찰했습니다. CEPH 1463 연구들을 종합하면 인간 germline mutation rate는 단일한 상수가 아닙니다. Tandem repeat, 동원체, Y 염색체, acrocentric chromosome의 단완 같은 반복 영역은 비반복 단백질 코딩 genome보다 훨씬 빠르게 진화합니다.
 
 ---
 
@@ -294,7 +310,7 @@ Germline mutation에서는 paternal age가 이끄는 **75–81%의 부계 기여
 
 **부모에게는 없는 질환이 자녀에게 나타난 경우**:
 
-**1. 새로 발생한 mutation 탐색**(*de novo* mutation, **그림9-1**):
+**1. 새로 발생한 mutation 탐색**(*de novo* mutation, **그림9-1b**):
 - 가족 trio(질환이 있는 자녀와 양쪽 부모)를 시퀀싱합니다.
 - 자녀에게는 있지만 양쪽 부모에게는 없는 variant를 찾아냅니다.
 - 질환 관련 유전자에서 발생한 loss-of-function(LoF) 또는 단백질 기능에 해로운 missense variant(damaging missense variant)를 우선순위에 둡니다.
@@ -318,7 +334,11 @@ Germline mutation에서는 paternal age가 이끄는 **75–81%의 부계 기여
 
 1. **시퀀싱**: Proband, 어머니, 아버지에 대해 동일한 조건의 exome 또는 genome read를 생성합니다.
 2. **비교**: 자녀에서 검출된(calling된) 모든 variant를 양쪽 부모의 같은 좌표에서 관찰된 read와 대조합니다.
-3. **후보 선별**: 자녀에게 존재하고 양쪽 부모에게는 없으며 **표9-5**의 품질 관리(quality control, QC) 기준을 통과한 *de novo* variant 후보를 남깁니다(아래 애니메이션 참조).
+3. **후보 선별**: 자녀에게 존재하고 양쪽 부모에게는 없으며 **표9-5**의 품질 관리(quality control, QC) 기준을 통과한 *de novo* variant 후보를 남깁니다(**그림9-10**과 아래 애니메이션 참조).
+
+![네 위치에서 본 자녀, 어머니, 아버지의 read와 variant를 지닌 read의 수](../assets/figures/ch09_fig10_trio.png)
+
+**그림 9-10. Trio에서 본 네 위치.** 가는 막대 하나는 read이고 그 위의 회색 막대는 참조 서열입니다. Variant는 부모의 모든 세포에서 물려받은 (a)에서 보라색이고 나머지에서는 붉은색입니다. (a) 어머니도 이 variant를 지닙니다. (b) 자녀의 read 하나에만 나타나므로 시퀀싱 오류로 봅니다. (c) 아버지의 read 두 개에도 나타나므로 아버지의 일부 세포가 이 variant를 지닙니다. (d) 자녀의 read 절반에 나타나고 부모의 read에는 없습니다. 이 위치만 *de novo* variant로 받아들입니다. Read는 가상의 예입니다.
 
 ### 품질 관리 단계
 
@@ -335,8 +355,8 @@ Germline mutation에서는 paternal age가 이끄는 **75–81%의 부계 기여
 | 검증 | 생어 시퀀싱(Sanger sequencing) 또는 PCR로 확인 | 임상적으로 중요한 variant 대상 |
 
 **위양성(false-positive)의 원인**:
-- 시퀀싱 오류(특히 낮은 coverage에서)
-- Parental mosaicism(부모의 일부 세포에 mutation 존재)
+- 시퀀싱 오류(특히 낮은 coverage에서, **그림9-10b**)
+- Parental mosaicism(부모의 일부 세포에 mutation 존재, **그림9-10c**)
 - 복잡한 영역에서 reference genome에 대한 부정확한 read alignment
 
 <iframe src="../assets/animations/trio-de-novo.html" title="자녀와 양쪽 부모의 read로 de novo variant를 유전된 variant 및 오류와 구분하는 과정" loading="lazy" style="display:block;width:100%;height:600px;margin:1.5em 0 1em;border:0">
@@ -424,21 +444,25 @@ Germline mutation에서는 paternal age가 이끄는 **75–81%의 부계 기여
 
 **1. Point mutation의 축적**
 
-개인의 *de novo* variant를 만드는 바로 그 복제 오류가 수백만 년에 걸쳐 축적되면서 종 간 유전적 차이가 형성되고 종 분화에 기여합니다([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)). 인간과 침팬지는 약 3,500만 개(35 million)의 단일 염기 차이를 보이며 그 하나하나가 어느 조상에게서 *de novo* mutation으로 시작되었습니다.
+개인의 *de novo* variant를 만드는 바로 그 복제 오류가 수백만 년에 걸쳐 축적되면서 종 간 유전적 차이가 형성되고 종 분화에 기여합니다([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)). 인간과 침팬지는 약 3,500만 개(35 million)의 단일 염기 차이를 보이며 그 하나하나가 어느 조상에게서 *de novo* mutation으로 시작되었습니다(**그림9-11a**).
 
 **2. 새로운 기능을 만드는 유전자 중복**
 
-유전자는 부등 교차(unequal crossing over)나 역전이(retrotransposition)로 중복될 수 있습니다. 대개 중복된 유전자 카피는 기능을 잃지만 드물게 진화 과정에서 새로운 기능을 획득합니다. 고전적인 예가 글로빈 유전자군(미오글로빈, α-글로빈, β-글로빈, 태아 γ-글로빈)이며 이들은 모두 단일 조상 유전자의 오래된 중복에서 기원했습니다. 각 중복은 기능적 전문화를 가능하게 하여 태아 헤모글로빈은 태반 전달에 적합한 더 높은 산소 친화도를 지니고 성인 헤모글로빈은 조직으로의 산소 전달을 최적화합니다.
+유전자는 부등 교차(unequal crossing over)나 역전위(retrotransposition)로 중복될 수 있습니다. 대개 중복된 유전자 카피는 기능을 잃지만 드물게 진화 과정에서 새로운 기능을 획득합니다. 고전적인 예가 글로빈 유전자군(미오글로빈, α-글로빈, β-글로빈, 태아 γ-글로빈)이며 이들은 모두 단일 조상 유전자의 오래된 중복에서 기원했습니다(**그림9-11b**). 각 중복은 기능적 전문화를 가능하게 하여 태아 헤모글로빈은 태반 전달에 적합한 더 높은 산소 친화도를 지니고 성인 헤모글로빈은 조직으로의 산소 전달을 최적화합니다.
 
 **3. 비코딩 DNA에서의 *de novo* gene birth**
 
-이전에는 비코딩 DNA(non-coding DNA)였던 영역에서 완전히 새로운 유전자가 출현할 수도 있습니다. 최근의 비교 유전체학(comparative genomics) 연구들은 많은 종 특이적 유전자가 이런 방식으로 생겨났음을 보여 주지만 대부분(약 80%)은 빠르게 소실됩니다. 살아남은 유전자는 작게 시작해 자연선택 아래에서 점차 기능을 획득합니다([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)).
+이전에는 비코딩 DNA(non-coding DNA)였던 영역에서 완전히 새로운 유전자가 출현할 수도 있습니다. 최근의 비교 유전체학(comparative genomics) 연구들은 많은 종 특이적 유전자가 이런 방식으로 생겨났음을 보여 주지만 대부분(약 80%)은 빠르게 소실됩니다(**그림9-11c**). 살아남은 유전자는 작게 시작해 자연선택 아래에서 점차 기능을 획득합니다([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)).
+
+![염기 하나가 다른 인간과 침팬지의 DNA, 글로빈 유전자 나무, 열 개 중 두 개만 남은 새 유전자, FOXP2 단백질 세 개](../assets/figures/ch09_fig11_evolution.png)
+
+**그림 9-11. 새 mutation에서 종 간 차이까지.** (a) 작은 칸 하나는 염기 하나이고 색칠한 칸은 두 종의 염기가 다른 위치입니다. 약 32억 염기(3.2 billion)의 genome에서 단일 염기 차이가 약 3,500만 개(35 million)이므로 약 90염기마다 하나가 다릅니다. (b) 흰 동그라미는 유전자 중복입니다. 미오글로빈은 이제 근육에서 기능합니다. 헤모글로빈에는 α-글로빈이 들어 있고 여기에 출생 후에는 β-글로빈, 출생 전에는 γ-글로빈이 함께 들어갑니다. 가지의 길이에는 뜻이 없습니다. (c) 비코딩 DNA에서 생긴 유전자는 대부분 다시 사라지고(점선) 일부만 남습니다(붉은색). (d) 인간과 네안데르탈인의 단백질은 두 위치의 아미노산이 같고(붉은색) 침팬지의 단백질은 다릅니다.
 
 ### 사례 연구: *FOXP2*와 말하기 능력의 진화
 
 *FOXP2* 유전자는 point mutation이 어떻게 큰 표현형(phenotype) 변화를 이끌 수 있는지 잘 보여 줍니다. 중증 말하기 장애가 있는 영국 가계에서 발견된 *FOXP2*는 발화 운동 조절(speech motor control)에 핵심적인 전사 인자(transcription factor)를 코딩합니다([Atkinson et al. 2018, Cell](https://doi.org/10.1016/j.cell.2018.06.048)).
 
-인간 FOXP2 단백질은 침팬지 단백질과 아미노산 단 두 개(303번과 325번 위치)만 다릅니다. 원래는 현대 인류의 언어를 가능하게 한 최근의 selective sweep(유리한 allele의 빈도가 빠르게 증가하면서 주변 영역의 유전적 다양성에도 영향을 미치는 현상)으로 여겨졌지만 유전체 연구 결과 이 변화는 이미 네안데르탈인에도 존재해 훨씬 오래된 기원(300,000년 이상 전)을 지닌다는 사실이 밝혀졌습니다. 최근의 자연선택 근거는 없지만 이 오래된 변화는 인류 계통의 발성 운동 학습(vocal motor learning)에 기여했을 가능성이 높습니다([Atkinson et al. 2018, Cell](https://doi.org/10.1016/j.cell.2018.06.048)).
+인간 FOXP2 단백질은 침팬지 단백질과 아미노산 단 두 개(303번과 325번 위치)만 다릅니다(**그림9-11d**). 원래는 현대 인류의 언어를 가능하게 한 최근의 selective sweep(유리한 allele의 빈도가 빠르게 증가하면서 주변 영역의 유전적 다양성에도 영향을 미치는 현상)으로 여겨졌지만 유전체 연구 결과 이 변화는 이미 네안데르탈인에도 존재해 훨씬 오래된 기원(300,000년 이상 전)을 지닌다는 사실이 밝혀졌습니다. 최근의 자연선택 근거는 없지만 이 오래된 변화는 인류 계통의 발성 운동 학습(vocal motor learning)에 기여했을 가능성이 높습니다([Atkinson et al. 2018, Cell](https://doi.org/10.1016/j.cell.2018.06.048)).
 
 최근 연구에서는 말하기 장애가 있는 아동의 전장 유전체 시퀀싱(whole-genome sequencing)을 통해 추가적인 발화 관련 유전자(*CHD3*, *SETD1A*, *WDR5*)를 규명했으며 이를 통해 말하기 능력의 습득에는 발달 중인 뇌에서 함께 발현되는(co-expressed) 유전자로 이루어진 gene regulatory network(GRN)가 관여한다는 사실이 밝혀졌습니다.
 

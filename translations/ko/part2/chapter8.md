@@ -8,11 +8,11 @@
 
 멘델이 보라색 완두콩과 흰색 완두콩을 교배했을 때 그는 예측 가능한 양상을 관찰했지만 그 차이를 일으키는 원인은 알지 못했습니다. 오늘날 우리는 그의 질문에 분자 수준에서 답할 수 있습니다. 그 차이는 DNA 서열의 변화, 즉 **유전적 variant**(genetic variant)입니다.
 
-Genome을 시퀀싱하면 A, T, G, C로 이루어진 문자열 하나만 얻는 것이 아닙니다. Reference genome(기준이 되는 참조 유전체)과 비교해 *수백만 개의 차이*를 얻게 됩니다(**그림8-1**). 이러한 차이를 이해하는 것은 현대 유전학의 토대입니다. 이 장에서는 variant가 무엇인지, 어떻게 분류하는지, 그리고 어떤 영향을 미치는지 설명합니다.
+Genome을 시퀀싱하면 A, T, G, C로 이루어진 문자열 하나만 얻는 것이 아닙니다. Reference genome(기준이 되는 참조 유전체)과 비교해 *수백만 개의 차이*를 얻게 됩니다(**그림8-1a,b**). 이러한 차이를 이해하는 것은 현대 유전학의 토대입니다. 이 장에서는 variant가 무엇인지, 어떻게 분류하는지, 그리고 어떤 영향을 미치는지 설명합니다.
 
-![회색 reference genome과 비교한 단일 염기 DNA variant 및 variant, mutation, 다형성의 분류 체계](../assets/figures/ch08_fig01_genetic_variant_definition.png)
+![염기 하나가 다른 두 짧은 서열, variant 하나가 있는 염기 격자, 드문 variant와 흔한 variant를 지닌 두 집단](../assets/figures/ch08_fig01_variant.png)
 
-**그림 8-1. 유전적 variant는 reference genome과 비교했을 때 관찰되는 DNA 서열의 차이입니다.** (a) 유전적 variant는 개인의 genome과 reference genome(회색) 사이의 DNA 서열 차이이며 여기서는 단일 염기 변화(G > T, 남색 강조)로 표시했습니다. 모든 인간의 genome에는 약 400만–500만 개(4–5 million)의 variant가 들어 있습니다(600–800염기당 약 1개). (b) 중립적 용어인 variant와 mutation, 다형성 사이의 관계입니다. 전체 variant에는 드물거나 새로 발생한 mutation(흔히 질환과 연관, 예: *CFTR*)과 흔한 다형성(polymorphism, 빈도 >1%, 대개 질환을 유발하지 않는 benign, 예: *ABO*, 단일 염기 다형성(SNP) 포함)이 모두 포함됩니다.
+**그림 8-1. 유전적 variant.** (a) Variant는 reference genome과 다른 부분이며 여기서는 G가 T로 바뀌었습니다. (b) 네모 하나는 염기 하나입니다. Genome에는 variant가 400만–500만 개(4–5 million), 곧 600–800염기마다 약 하나 있습니다. 이 격자는 네모 700개와 variant 하나(붉은색)입니다. (c) 사람 모양 하나는 한 사람이고 붉은색은 variant를 지닌 사람입니다. Rare variant는 빈도가 1%보다 낮고 common variant, 곧 다형성은 1%보다 높습니다. 두 집단은 가상의 예입니다.
 
 ---
 
@@ -29,7 +29,7 @@ Genome을 시퀀싱하면 A, T, G, C로 이루어진 문자열 하나만 얻는 
 | **다형성(polymorphism)** | Common variant(빈도 >1%, 관례적 기준) | 대개 benign입니다 | 혈액형 같은 흔한 변이에 사용합니다 |
 | **SNP** | 단일 염기 다형성(single-nucleotide polymorphism) | 흔하고 대개 benign입니다 | "스닙(snip)"으로 발음하는 흔한 단일 염기 변화에 사용합니다 |
 
-**상호 관계**: **그림8-1b**에 나타난 것처럼 전체 variant는 드물거나 새로 발생한 mutation(흔히 질환 유발)과 흔한 다형성(빈도 >1%, 대개 benign)을 모두 포괄합니다.
+**상호 관계**: **그림8-1c**에 나타난 것처럼 전체 variant는 드물거나 새로 발생한 mutation(흔히 질환 유발)과 흔한 다형성(빈도 >1%, 대개 benign)을 모두 포괄합니다.
 
 **예시**:
 - "*CFTR* mutation" = 질환을 일으키는 드문 변화(낭포성 섬유증, cystic fibrosis)
@@ -44,9 +44,9 @@ Genome을 시퀀싱하면 A, T, G, C로 이루어진 문자열 하나만 얻는 
 
 Variant를 이해하려면 여러 관점이 필요합니다. 같은 variant라도 **single-nucleotide variant**(SNV, 단일 염기가 다른 variant), **insertion 또는 deletion**(indel, DNA 서열의 삽입 또는 결실), **structural variant**(SV, 대규모 DNA 구조 변화)처럼 크기에 따라 설명할 수 있고 유전체 내 위치(genomic location), **loss-of-function**(LoF, 유전자 산물의 기능이 감소하거나 상실되는 변화)이나 missense variant, synonymous variant 같은 기능적 영향, 그리고 집단 내 빈도(population frequency)에 따라 동시에 설명할 수 있습니다(**그림8-2**).
 
-![크기, 유전체 내 위치, 기능적 영향, 집단 빈도의 네 가지 관점으로 본 유전적 variant 분류 체계](../assets/figures/ch08_fig02_classification_framework.png)
+![세 크기 범주를 나타낸 길이 축, 다섯 위치에 variant가 있는 유전자, 단백질 사슬 세 개, 빈도 축](../assets/figures/ch08_fig02_four_views.png)
 
-**그림 8-2. Variant 분류 체계.** 같은 유전적 variant를 네 가지 관점에서 동시에 설명할 수 있습니다. (a) 크기 기준(SNV 1 bp 남색, indel 1–50 bp 호박색, structural variant >50 bp 청록색), (b) 유전체 내 위치 기준(단백질 코딩 엑손 2% 대 비코딩 및 조절 영역 98%), (c) 기능적 영향 기준(synonymous, missense 또는 loss-of-function), (d) 관례적 1% 기준선을 중심으로 한 집단 빈도 기준(rare variant <1% 대 common variant >1%)입니다. 패널 (b)–(d)에는 중립적인 단색 도식을 사용하여 색상이 오직 variant 크기만을 나타내도록 했습니다.
+**그림 8-2. Variant를 설명하는 네 가지 방법.** (a) Single-nucleotide variant(SNV)는 염기 하나가 바뀐 것이고 indel은 염기 1–50개가 더해지거나 빠진 것이며 structural variant는 그보다 큽니다. (b) Variant(붉은 핀)는 엑손(남색), 인트론, 프로모터, 인핸서, 유전자 사이에 있을 수 있습니다. (c) 동그라미 하나는 아미노산입니다. 붉은색은 바뀐 아미노산이고 정지 표지는 단백질이 일찍 끝난 자리입니다. (d) Rare와 common을 나누는 기준은 보통 1%입니다. (a)와 (d)의 축은 로그 척도입니다.
 
 ### 네 가지 분류 관점의 비교
 
@@ -67,7 +67,7 @@ Variant를 이해하려면 여러 관점이 필요합니다. 같은 variant라�
 
 ### Single-nucleotide variant(SNV)
 
-**정의**: 참조 서열과 염기 하나가 다릅니다.
+**정의**: 참조 서열과 염기 하나가 다릅니다(**그림8-3a**).
 
 ```
 참조 서열:  ...ATGCGATCG...
@@ -82,7 +82,7 @@ Variant를 이해하려면 여러 관점이 필요합니다. 같은 variant라�
 
 ### Insertion과 deletion(indel)
 
-**정의**: 작은 DNA 조각이 추가되거나 제거된 변화입니다(일반적으로 1–50 bp).
+**정의**: 작은 DNA 조각이 추가되거나 제거된 변화입니다(일반적으로 1–50 bp, **그림8-3b**).
 
 **Deletion 예시**:
 
@@ -108,7 +108,7 @@ Variant:   ...ATGCAAAGATCG... (AAA insertion)
 
 ### Structural variant(SV)
 
-**정의**: 대규모 변화입니다(>50 bp, 흔히 >1 kb).
+**정의**: 대규모 변화입니다(>50 bp, 흔히 >1 kb, **그림8-3c**).
 
 **유형**:
 - 대규모 deletion(유전자 전체를 제거할 수 있습니다)
@@ -119,11 +119,11 @@ Variant:   ...ATGCAAAGATCG... (AAA insertion)
 
 SNV, indel, SV의 세 크기 범주는 단일 염기에서 염색체 단편 전체에 이릅니다(**그림8-3**).
 
-![Single-nucleotide variant, indel, structural variant에 걸친 크기별 유전적 variant 비교](../assets/figures/ch08_fig03_variants_by_size.png)
+![염기 하나가 바뀐 서열, 염기 세 개가 빠지거나 들어간 서열, 구간이 재배열된 염색체, variant 수를 나타낸 네모](../assets/figures/ch08_fig03_sizes.png)
 
-**그림 8-3. 크기별 variant: SNV, indel, structural variant.** 회색 참조 서열과 세 주요 크기 범주를 비교한 그림입니다. (a) Single-nucleotide variant(SNV, 1 bp, 남색; genome당 약 400만–500만 개, 4–5 million), (b) insertion과 deletion(indel, 1–50 bp, 호박색; genome당 약 400,000–500,000개, 3 bp deletion과 3 bp insertion 예시 표시), (c) structural variant(>50 bp, 청록색, translocation 대상 염색체는 하늘색; deletion, 중복, inversion, translocation 포함)입니다.
+**그림 8-3. 크기별 variant.** (a) 염기 하나가 바뀐 경우입니다(붉은 테두리). (b) 염기 세 개가 빠진 경우와 들어간 경우입니다(노란 테두리). (c) 글자는 염색체의 구간입니다. 구간이 없어지거나 두 배가 되거나 뒤집히거나(화살표는 뒤집힌 방향) 두 염색체가 끝부분을 맞바꿉니다. (d) 격자는 SNV 450만 개(4.5 million), indel 450,000개, structural variant 약 7,400개를 나타냅니다.
 
-**영향**: 1인당 약 7,400개의 SV가 존재하며(gnomAD-SV에서 숏리드 시퀀싱으로 분석한 개인별 SV 개수의 중앙값, 13장 참조) 모든 SNV를 합친 것보다 더 많은 염기에 영향을 미칩니다.
+**영향**: 1인당 약 7,400개의 SV가 존재하며(**그림8-3d**, gnomAD-SV에서 숏리드 시퀀싱으로 분석한 개인별 SV 개수의 중앙값, 13장 참조) 모든 SNV를 합친 것보다 더 많은 염기에 영향을 미칩니다.
 
 Structural variant 검출 능력은 시퀀싱 read(시퀀싱으로 얻은 개별 염기서열) 길이와 유전체 coverage(분석 대상 영역이 read로 얼마나 덮이는지를 나타내는 정도)에 크게 좌우됩니다(**표8-3**).
 
@@ -170,7 +170,11 @@ DNA:    ATG CAT GCA TTG AAA
 
 ### 코딩 영역 variant 유형 비교
 
-DNA 변화가 코돈 서열이나 해독틀(reading frame)을 어떻게 바꾸는지에 따라 코딩 영역 variant는 **synonymous variant**(아미노산 서열이 바뀌지 않는 variant), **missense variant**(특정 아미노산을 다른 아미노산으로 바꾸는 variant), **nonsense variant**(조기 종결 코돈을 생성하는 variant), **frameshift variant**(코돈을 읽는 해독틀을 바꾸는 variant), **in-frame indel**(해독틀을 유지하는 삽입 또는 결실)의 다섯 가지 주요 유형으로 나뉘며 각기 뚜렷한 단백질 및 임상적 결과를 낳습니다(**표8-4**).
+DNA 변화가 코돈 서열이나 해독틀(reading frame)을 어떻게 바꾸는지에 따라 코딩 영역 variant는 **synonymous variant**(아미노산 서열이 바뀌지 않는 variant), **missense variant**(특정 아미노산을 다른 아미노산으로 바꾸는 variant), **nonsense variant**(조기 종결 코돈을 생성하는 variant), **frameshift variant**(코돈을 읽는 해독틀을 바꾸는 variant), **in-frame indel**(해독틀을 유지하는 삽입 또는 결실)의 다섯 가지 주요 유형으로 나뉘며 각기 뚜렷한 단백질 및 임상적 결과를 낳습니다(**그림8-4**, **표8-4**).
+
+![다섯 가지 변화 전후의 코돈과 그 결과 생기는 아미노산 사슬](../assets/figures/ch08_fig04_five_types.png)
+
+**그림 8-4. 코딩 영역 variant의 다섯 유형.** 각 줄에서 위는 참조 서열이고 아래는 variant입니다. 진한 색은 바뀌거나 자리를 옮긴 염기입니다. 동그라미 하나는 가상의 단백질에 있는 아미노산입니다. (a) 새 코돈이 같은 아미노산을 지정합니다. (b) 아미노산 하나가 바뀝니다(붉은색). (c) 종결 코돈 때문에 단백질이 일찍 끝나며 점선 부분은 만들어지지 않습니다. (d) 염기 하나가 빠집니다. 이어지는 아미노산이 잘못되고(노란색) 곧 종결 코돈이 나타납니다. (e) 염기 세 개가 빠져 붉은 화살촉 자리의 아미노산 하나가 없어집니다.
 
 **표 8-4. 단백질 코딩 영역 variant의 다섯 가지 주요 유형과 전형적인 임상 영향.**
 
@@ -198,9 +202,13 @@ DNA 변화가 코돈 서열이나 해독틀(reading frame)을 어떻게 바꾸�
 
 **2. Missense variant(가장 복잡한 유형)**:
 - 아미노산의 성질과 위치에 따라 영향이 달라집니다.
-- 보존적 아미노산 치환(conservative change, 비슷한 성질의 아미노산으로의 치환)은 대개 benign입니다.
-- 물리화학적 성질이 크게 다른 아미노산으로의 비보존적 치환(radical change, 전하성 ↔ 소수성 등)은 대개 유해합니다.
+- 보존적 아미노산 치환(conservative change, 비슷한 성질의 아미노산으로의 치환)은 대개 benign입니다(**그림8-5a**).
+- 물리화학적 성질이 크게 다른 아미노산으로의 비보존적 치환(radical change, 전하성 ↔ 소수성 등)은 대개 유해합니다(**그림8-5a,b**).
 - **과제**: 상당수가 **임상적 의의가 불확실한 variant**(variant of uncertain significance, VUS)로 남습니다.
+
+![글루탐산, 아스파르트산, 발린의 곁사슬과 둥근 적혈구, 낫 모양 적혈구](../assets/figures/ch08_fig05_missense.png)
+
+**그림 8-5. 보존적 missense 변화와 비보존적 missense 변화.** (a) 큰 동그라미는 단백질 사슬 속 아미노산이고 막대는 그 곁사슬입니다. 글루탐산과 아스파르트산은 모두 음전하를 띤 산성기로 끝나므로 둘 사이의 치환은 보존적 치환입니다. 발린은 전하가 없고 물을 밀어내므로 글루탐산이 발린으로 바뀌는 것은 비보존적 치환입니다. (b) β-글로빈(*HBB*)에 이 변화가 생기면 헤모글로빈 분자가 서로 붙어 긴 섬유를 이루고 적혈구가 낫 모양으로 휩니다.
 
 **3. Loss-of-function(LoF)을 유발하는 대표적인 variant(nonsense와 frameshift)**:
 - 두 유형 모두 정상보다 짧은 절단형 단백질(truncated protein)을 생성하거나 단백질이 생성되지 않게 할 수 있습니다.
@@ -213,11 +221,11 @@ DNA 변화가 코돈 서열이나 해독틀(reading frame)을 어떻게 바꾸�
 
 ### Frameshift와 in-frame indel 비교
 
-코딩 영역에서 indel의 길이가 3으로 나누어떨어지는지에 따라 변이 위치 이후의 해독틀이 유지되거나 바뀝니다. 해독틀이 바뀌면 조기 종결 코돈이 생성될 수 있습니다(**그림8-4**).
+코딩 영역에서 indel의 길이가 3으로 나누어떨어지는지에 따라 변이 위치 이후의 해독틀이 유지되거나 바뀝니다. 해독틀이 바뀌면 조기 종결 코돈이 생성될 수 있습니다(**그림8-6**).
 
-![1 bp frameshift deletion과 3 bp in-frame deletion의 해독틀 비교](../assets/figures/ch08_fig04_frameshift_vs_inframe.png)
+![염기 하나가 빠진 서열과 염기 세 개가 빠진 서열을 다시 코돈으로 읽은 모습](../assets/figures/ch08_fig06_reading_frame.png)
 
-**그림 8-4. Frameshift indel과 in-frame indel의 대조적인 단백질 결과.** 공통 정상 해독틀(`ATG|CAT|GCA|TTG|AAA`, 회색, Met-His-Ala-Leu-Lys 코딩)을 기준으로 비교했습니다. (a) 1 bp deletion(`CAT`의 `T`)은 변이 위치 이후의 해독틀을 밀어내어(산호색) 변형된 아미노산과 조기 `TGA` 종결 코돈을 만들고 정상보다 짧고 기능하지 않는 절단형 단백질을 생성합니다(예: 뒤셴 근이영양증). (b) 이 예시에서 3 bp deletion(`GCA`)은 변이 위치 이후의 해독틀을 유지한 채(청록색) 알라닌 잔기(alanine residue) 하나만 제거하고 나머지 단백질은 온전하게 남깁니다(예: 폐암의 *EGFR* deletion).
+**그림 8-6. Deletion 뒤의 해독틀.** 굵은 테두리는 코돈이고 선은 각 염기가 옮겨 간 자리를 보여 줍니다. (a) 염기 하나가 빠지면(붉은 가위표) 그 뒤의 염기가 모두 한 자리씩 옮겨 갑니다(붉은 선). 아미노산 두 개가 잘못되고(노란색) TGA는 종결 코돈입니다. 뒤셴 근이영양증에는 frameshift로 생긴 사례가 많습니다. (b) 염기 세 개가 빠지면 그 뒤의 염기가 코돈 하나만큼 옮겨 갑니다(초록 선). 알라닌 하나만 없어집니다. 폐암의 *EGFR* deletion이 이 유형입니다.
 
 ```
 정상:        ATG|CAT|GCA|TTG|AAA
@@ -246,16 +254,20 @@ In-frame     ATG|CAT|___|TTG|AAA  (3염기 deletion)
 
 ### Splice-site variant: 절단과 이어붙이기의 손상
 
-**배경**: 유전자는 제거되는 인트론(intron)과 남는 엑손(exon)으로 구성됩니다. 스플라이싱은 정확한 **canonical splice site**(전형적인 스플라이싱 경계 부위)에서 일어납니다.
+**배경**: 유전자는 제거되는 인트론(intron)과 남는 엑손(exon)으로 구성됩니다. 스플라이싱은 정확한 **canonical splice site**(전형적인 스플라이싱 경계 부위)에서 일어납니다(**그림8-7a**).
 - 5′ splice site(공여 부위, donor): GT
 - 3′ splice site(수용 부위, acceptor): AG
 
 **Canonical splice-site variant(`GT` → `AT` 또는 `AG` → `AA`)**:
 - 정상 스플라이싱을 심각하게 교란할 수 있습니다.
-- 인트론이 남거나(intron retention) 엑손이 건너뛰어지거나(exon skipping) cryptic splice site(평소에는 거의 사용되지 않지만 특정 조건에서 스플라이싱 부위로 인식될 수 있는 서열)가 사용됩니다.
+- 인트론이 남거나(intron retention) 엑손이 건너뛰어지거나(exon skipping) cryptic splice site(평소에는 거의 사용되지 않지만 특정 조건에서 스플라이싱 부위로 인식될 수 있는 서열)가 사용됩니다(**그림8-7b**).
 - 대개 loss of function을 일으킵니다.
 
 **예시**: *BRCA2* splice-site mutation → 기능하지 않는 단백질 → 유전성 유방암(hereditary breast cancer)
+
+![엑손 세 개가 이어지는 유전자, 공여 부위가 바뀐 같은 유전자와 서로 다른 mRNA 세 가지](../assets/figures/ch08_fig07_splice_site.png)
+
+**그림 8-7. 망가진 splice site.** (a) 인트론은 GT로 시작해 AG로 끝납니다. 점선은 어느 엑손의 끝이 서로 이어지는지 보여 줍니다. (b) 인트론 2의 공여 부위가 GT에서 AT로 바뀌었습니다(붉은 테두리). 엑손 2를 건너뛰거나 인트론 2 전체(노란색)가 mRNA에 남거나 인트론 안의 다른 GT를 써서 인트론 일부가 남을 수 있습니다. 유전자는 모식도이고 인트론은 줄여서 그렸습니다.
 
 <iframe src="../assets/animations/broken-splice-site.html" title="인트론 2의 공여 부위가 GT에서 AT로 바뀐 전후의 스플라이싱" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -272,7 +284,11 @@ In-frame     ATG|CAT|___|TTG|AAA  (3염기 deletion)
 
 ### 유전자 발현에 영향을 미치는 조절 영역 variant
 
-조절 variant(regulatory variant)는 표적 유전자(target gene) 가까이 또는 멀리 놓인 다양한 비코딩 요소를 통해 작용합니다(**표8-5**).
+조절 variant(regulatory variant)는 표적 유전자(target gene) 가까이 또는 멀리 놓인 다양한 비코딩 요소를 통해 작용합니다(**그림8-8**, **표8-5**).
+
+![인핸서, 프로모터, 비번역 영역이 있는 유전자와 각 위치의 variant에 따라 달라지는 mRNA와 단백질의 양](../assets/figures/ch08_fig08_regulatory.png)
+
+**그림 8-8. 단백질의 양을 바꾸는 variant.** (a) 붉은 핀은 variant입니다. 비번역 영역(UTR, 옅은 파란색)은 mRNA에 들어 있지만 번역되지 않습니다. 빗금 두 개는 100 kb 이상의 거리를 줄인 표시입니다. (b) *HBB* 프로모터의 일부 variant는 전사를 줄여 β-지중해빈혈을 일으킵니다. (c) 인핸서의 variant는 전사를 늘릴 수 있으며 암의 *MYC*가 그 예입니다. (d) 5′ UTR의 variant는 mRNA의 양이 그대로여도 번역을 줄일 수 있습니다. (e) 3′ UTR의 variant는 mRNA를 불안정하게 만들 수 있습니다(점선 조각). 양은 가상의 예이며 각 요소의 variant가 반대 방향으로 작용할 수도 있습니다.
 
 **표 8-5. 유전적 variant의 영향을 받는 비코딩 조절 요소.**
 
@@ -306,11 +322,11 @@ Genome을 시퀀싱해 수백만 개의 variant를 찾았다면 체계적인 필
 
 ### 임상 필터링 파이프라인
 
-순차적인 필터링 단계를 거쳐 전장 유전체에서 검출된 약 400만–500만 개(4–5 million)의 variant를 소수의 유력한 원인 후보로 좁혀 나갑니다(**그림8-5**).
+순차적인 필터링 단계를 거쳐 전장 유전체에서 검출된 약 400만–500만 개(4–5 million)의 variant를 소수의 유력한 원인 후보로 좁혀 나갑니다(**그림8-9**).
 
-![수백만 개의 전장 유전체 variant를 원인 후보 variant로 좁혀 나가는 5단계 임상 variant 필터링 깔때기](../assets/figures/ch08_fig05_filtering_funnel.png)
+![점점 짧아지는 막대 여섯 개와 막대 사이의 질문](../assets/figures/ch08_fig09_filters.png)
 
-**그림 8-5. 임상 variant 필터링 깔때기.** (a) 순차적인 전장 유전체 필터링 단계에 따른 후보 variant 수의 근사 범위를 Log₁₀ 척도로 나타낸 그래프이며 검출된 약 400만–500만 개(4–5 million)의 variant(회색 범위 막대)에서 유력한 원인 variant 1–3개(산호색)로 좁혀집니다. (b) 각 행에 맞춘 필터링 기준입니다. 집단 빈도(>1% 제거), 유전체 내 위치(코딩 영역과 splice site), 유전자 관련성(표현형 일치), 영향 예측(LoF 또는 병원성 missense), 가족 데이터를 활용한 유전 양상(inheritance pattern)을 차례로 적용합니다. 이 필터링 과정은 희귀 멘델성 질환의 원인 variant를 탐색하는 대표적인 예시이며 실제 기준은 질환의 특성과 유전 양상에 따라 달라질 수 있습니다.
+**그림 8-9. 수백만 개에서 몇 개로.** 막대는 남은 variant의 수이며 로그 척도입니다. 점선은 필터이고 각 필터는 오른쪽의 질문을 던집니다. 수는 대략적인 값이며 환자마다 다릅니다. 끝에 남은 variant(붉은색)가 유력한 원인입니다.
 
 ### 근거 통합 프레임워크
 

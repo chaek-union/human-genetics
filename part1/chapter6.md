@@ -26,25 +26,29 @@ Your genome contains about 20,000 protein-coding genes. But genes aren't continu
 - **Exons**: the parts that code for proteins (typically 50–200 bases each)
 - **Introns**: the non-coding parts between exons (often thousands of bases long)
 
-When cells make proteins, they transcribe the entire gene into RNA, then cut out the introns and splice the exons together. The final messenger RNA (mRNA) contains only exonic sequence, which is then translated into protein.
+When cells make proteins, they transcribe the entire gene into RNA, then cut out the introns and splice the exons together (**Figure 6-1a**). The final messenger RNA (mRNA) contains only exonic sequence, which is then translated into protein.
 
-The collection of all exons in the genome is called the **exome**. It makes up only 1–2% of your total DNA—about 30–50 million base pairs out of 3.2 billion. But here's why it's important:
+The collection of all exons in the genome is called the **exome**. It makes up only 1–2% of your total DNA—about 30–50 million base pairs out of 3.2 billion (**Figure 6-1b**). But here's why it's important:
 
-**About 85% of known disease-causing mutations occur in exons.**
+**About 85% of known disease-causing mutations occur in exons** (**Figure 6-1c**).
 
 Why? Because exons directly code for proteins. A single base change in an exon can swap one amino acid for another (missense), create a premature stop signal (nonsense), or shift the reading frame (frameshift). Any of these can break a protein's function, potentially causing disease. Changes in introns or intergenic regions *can* affect gene regulation or RNA splicing, but they're less likely to have dramatic effects.
 
 This high concentration of disease variants in exons created an opportunity: if most pathogenic variants are in just 1–2% of the genome, we could focus our sequencing there.
 
+![A gene whose exons are joined in the mRNA, a grid of squares for the genome, and bars for the share of exons in the genome and in known disease mutations](../assets/figures/ch06_fig01_exome.png)
+
+**Figure 6-1. A small part of the genome with most of the known disease mutations.** (a) The introns are cut out of the RNA, and the exons are joined. (b) The genome has 3,200 squares, and all exons together fill 30 (dark) to 50 (with the lighter blue ones). In the real genome, the exons lie scattered over all chromosomes. (c) Exons are 1–2% of the genome, but about 85% of the known disease-causing mutations lie in them.
+
 ---
 
 ## Head-to-Head Comparison: WES vs WGS
 
-Before diving into details, let's compare the scope, data footprint, cost, and variant sensitivity of both approaches (**Figure 6-1**; **Table 6-1**).
+Before diving into details, let's compare the scope, data footprint, cost, and variant sensitivity of both approaches (**Figure 6-2**, **Table 6-1**).
 
-![Side-by-side comparison of whole-exome sequencing and whole-genome sequencing coverage and depth](../assets/figures/ch06_fig01_wes_vs_wgs.png)
+![Depth of WES and WGS along the same region with four variants in different places, and squares for the data of one sample](../assets/figures/ch06_fig02_wes_and_wgs.png)
 
-**Figure 6-1. WES vs WGS: What do you see?** (a) Whole-exome sequencing (WES, navy reads) captures coding exons (~1–2% of the genome, 30–50 Mb, ~6 GB per sample) at high depth (100–150×), leaving non-coding and regulatory regions uncaptured. (b) Whole-genome sequencing (WGS, teal reads) covers 100% of the 3.2 Gb genome (~90–100 GB per sample) uniformly at 30–40× depth, capturing coding, non-coding, regulatory, and structural variants. Double slashes (`//`) indicate scale breaks (not to scale).
+**Figure 6-2. What WES and WGS see.** (a, b) Depth along the same region of the genome. Red marks four variants, and the filled circles show which of them a test finds. WES has high peaks at the exons and nothing between them. WGS has a lower but even depth. The curves are simulated. (c) The light squares show the range from 90 to 100 GB.
 
 **Table 6-1. Head-to-head comparison of whole-exome sequencing (WES) and whole-genome sequencing (WGS).**
 
@@ -75,13 +79,17 @@ WES doesn't actually sequence only exons—that would be technically challenging
 
 1. Extract DNA and break it into fragments (just like WGS)
 2. Add special "bait" molecules—short DNA sequences complementary to exons, labeled with biotin
-3. These baits bind to exonic fragments through complementary base pairing
+3. These baits bind to exonic fragments through complementary base pairing (**Figure 6-3a**)
 4. Add streptavidin-coated magnetic beads that bind tightly to biotin
 5. Use a magnet to pull down the beads with captured exons attached
-6. Wash away non-exonic DNA (introns, intergenic regions get discarded)
+6. Wash away non-exonic DNA (introns, intergenic regions get discarded) (**Figure 6-3b**)
 7. Release and sequence only the captured exonic fragments
 
-Think of it like using a magnet to pick out just the metal pieces from a mixed pile of materials (**Figure 6-2**).
+![A bait paired with an exon and held by a magnetic bead, a vessel with a magnet, and the depth over five exons](../assets/figures/ch06_fig03_target_capture.png)
+
+**Figure 6-3. How baits pick out the exons.** (a) The bait (purple) pairs with the exon. Its biotin sits in streptavidin (light gray) on a magnetic bead. (b) The magnet (N and S) holds the beads with the exons. Fragments without an exon float freely and are washed away. (c) Depth over the exons of an invented gene. Few reads come from exon 4, because its extreme content of G and C makes it hard to capture.
+
+Think of it like using a magnet to pick out just the metal pieces from a mixed pile of materials (**Figure 6-4**).
 
 The animation below follows DNA pieces from one stretch of the *DHODH* gene through these steps. Probes pair only with pieces that contain enough exon, and the magnet holds those pieces while the rest is washed away. When the captured pieces are placed back on the gene, they cover the exons and a little of the neighboring introns.
 
@@ -93,13 +101,9 @@ The animation below follows DNA pieces from one stretch of the *DHODH* gene thro
 
 ![Whole-exome sequencing workflow using biotinylated target-capture probes and magnetic beads](../assets/figures/microbenotes-wes.jpg)
 
-**Figure 6-2. WES process with target capture.** After DNA extraction and fragmentation, biotinylated probes (baits) bind specifically to exonic sequences. Streptavidin-coated magnetic beads capture these probe-bound fragments, physically separating exons from introns and intergenic regions so sequencing effort concentrates on protein-coding regions. Source: Microbe Notes, [Whole Exome Sequencing](https://microbenotes.com/whole-exome-sequencing/). License: Used with attribution.
+**Figure 6-4. WES process with target capture.** After DNA extraction and fragmentation, biotinylated probes (baits) bind specifically to exonic sequences. Streptavidin-coated magnetic beads capture these probe-bound fragments, physically separating exons from introns and intergenic regions so sequencing effort concentrates on protein-coding regions. Source: Microbe Notes, [Whole Exome Sequencing](https://microbenotes.com/whole-exome-sequencing/). License: Used with attribution.
 
-![Intact exon hybridization versus zero-read dropout caused by a multi-exon deletion in WES](../assets/figures/ch06_fig03_target_capture.png)
-
-**Figure 6-3. Why target capture works and why it fails.** (a) When exons are intact, biotinylated capture probes hybridize cleanly and produce high-depth WES read coverage across all targeted exons. (b) When a structural deletion removes Exons 2–3, probes cannot bind and yield zero reads—an absence indistinguishable from poor capture in WES alone. This limitation explains why WES misses 5–10% of pathogenic variants that WGS can detect.
-
-**Commercial capture kits** from companies like Agilent SureSelect, Illumina TruSeq, and Twist Bioscience each target slightly different exon sets with varying capture efficiencies. Not all exons capture equally well—regions with extreme GC content, repetitive sequences, or complex secondary structures often have coverage gaps, and exon deletions abolish probe binding altogether (**Figure 6-3**).
+**Commercial capture kits** from companies like Agilent SureSelect, Illumina TruSeq, and Twist Bioscience each target slightly different exon sets with varying capture efficiencies. Not all exons capture equally well—regions with extreme GC content, repetitive sequences, or complex secondary structures often have coverage gaps (**Figure 6-3c**), and exon deletions abolish probe binding altogether.
 
 ### The Historic Success: Miller Syndrome (2010)
 
@@ -108,9 +112,13 @@ WES made its breakthrough in 2010 with a paper that became a model for the appro
 The strategy was simple but revolutionary:
 1. Sequence all exons in the four patients
 2. Focus on rare variants (not common polymorphisms)
-3. Look for a gene that carries two such variants in every patient, as expected for a recessive disease
+3. Look for a gene that carries two such variants in every patient, as expected for a recessive disease (**Figure 6-5a**)
 
-Only one gene, *DHODH*, fit in all four patients. The healthy parents who were tested each carried one variant, which is why they did not have the disease. *DHODH* had never been linked to any human disease before. This discovery took months instead of years and cost thousands instead of millions.
+Only one gene, *DHODH*, fit in all four patients (**Figure 6-5b**). The healthy parents who were tested each carried one variant, which is why they did not have the disease. *DHODH* had never been linked to any human disease before. This discovery took months instead of years and cost thousands instead of millions.
+
+![A family with two healthy carriers and two affected children, and rows of candidate genes for four patients with one gene in common](../assets/figures/ch06_fig05_miller_syndrome.png)
+
+**Figure 6-5. The search for the gene of Miller syndrome.** (a) Each bar is one copy of the gene, blue from the mother and yellow from the father. The red and the purple band are two different variants of this gene. Each parent has one changed and one intact copy and is healthy. The two siblings received both changed copies. (b) Each small bar is a gene with two or more rare variants that change the protein. The two siblings share nine of these genes (blue and red in their rows), and only *DHODH* (red) is left in all four patients. Light bars are genes that are not shared. The numbers are those of the original study.
 
 The animation below repeats the search with the published numbers. Each patient has thousands of genes with protein-changing variants, but only a few dozen genes carry two or more rare ones. The same gene must explain the disease in every patient, so each added patient removes candidates until only *DHODH* is left.
 
@@ -151,7 +159,7 @@ WGS is conceptually simpler than WES—you just sequence everything:
 3. Sequence all fragments
 4. Align to the reference genome
 
-No target capture step. No enrichment. Just sequence the whole thing (**Figure 6-4**).
+No target capture step. No enrichment. Just sequence the whole thing (**Figure 6-6**).
 
 The animation below reads the same stretch of *DHODH* with both methods. WGS reads cover the gene evenly, while WES reads pile up on the captured exons. A variant in an exon appears in both. A variant in the middle of an intron appears only in WGS, because WES has no reads there.
 
@@ -163,11 +171,15 @@ The animation below reads the same stretch of *DHODH* with both methods. WGS rea
 
 ![Whole-genome sequencing workflow covering coding and non-coding DNA without target enrichment](../assets/figures/microbenotes-wgs.jpg)
 
-**Figure 6-4. Whole-genome sequencing (WGS) workflow.** WGS captures all genomic regions—coding exons, introns, regulatory elements, and intergenic sequences—without the selective enrichment step used in WES, enabling detection of all variant types. Source: Microbe Notes, [Whole Genome Sequencing](https://microbenotes.com/whole-genome-sequencing/). License: Used with attribution.
+**Figure 6-6. Whole-genome sequencing (WGS) workflow.** WGS captures all genomic regions—coding exons, introns, regulatory elements, and intergenic sequences—without the selective enrichment step used in WES, enabling detection of all variant types. Source: Microbe Notes, [Whole Genome Sequencing](https://microbenotes.com/whole-genome-sequencing/). License: Used with attribution.
 
 ### The Power of Seeing Everything: Real Examples
 
-**Structural variants**: A patient with developmental delay and seizures tested negative on WES. WGS revealed a large deletion removing three exons of a neurodevelopmental gene. WES missed this because target capture requires intact DNA—when exons are deleted, there's nothing for the baits to capture. WGS detected the deletion through absence of reads in that region. This happens in about 5–10% of cases where WES fails.
+**Structural variants**: A patient with developmental delay and seizures tested negative on WES. WGS revealed a large deletion removing three exons of a neurodevelopmental gene. WES missed this because target capture requires intact DNA—when exons are deleted, there's nothing for the baits to capture (**Figure 6-7a**). WGS detected the deletion through the loss of reads in that region and through reads that cross its breakpoints (**Figure 6-7b**). This happens in about 5–10% of cases where WES fails.
+
+![A gene with three deleted exons and the same gene with three exons that are hard to capture, each with the reads of WES and of WGS](../assets/figures/ch06_fig07_empty_exons.png)
+
+**Figure 6-7. Two reasons for an empty exon.** The left side has a deletion of exons 2 to 4 on both chromosome copies (red dashed frame). On the right side, the DNA is complete, but the baits capture exons 2 to 4 poorly. (a) WES gives no reads from exons 2 to 4 after the deletion and few or none when the capture fails, so the two cases look alike. (b) WGS separates them. With the deletion, the reads stop at its edges, and some reads (red) join the DNA from both sides. Reads of WES are yellow, and reads of WGS are blue. The gene and the reads are invented.
 
 The animation below shows why an empty exon is hard to interpret in WES. An exon can be empty because its DNA is missing or because the probes captured it poorly, and the two look the same. WGS covers everything around the deletion, so the missing stretch stands out, and reads that span the joined ends mark its edges.
 
@@ -177,13 +189,17 @@ The animation below shows why an empty exon is hard to interpret in WES. An exon
 
 </iframe>
 
-**Regulatory variants**: Some forms of beta-thalassemia (reduced hemoglobin production) are caused by mutations in the regulatory regions of the *HBB* gene, not in the coding sequence. These would be missed by WES but are detectable with WGS.
+**Regulatory variants**: Some forms of beta-thalassemia (reduced hemoglobin production) are caused by mutations in the regulatory regions of the *HBB* gene, not in the coding sequence (**Figure 6-8a**). These would be missed by WES but are detectable with WGS.
 
-**Deep intronic variants**: While WES captures exon-intron boundaries, deep intronic variants can create new splice sites or destroy existing ones. These "cryptic splice variants" can cause disease but lie beyond WES's reach.
+**Deep intronic variants**: While WES captures exon-intron boundaries, deep intronic variants can create new splice sites or destroy existing ones (**Figure 6-8b**). These "cryptic splice variants" can cause disease but lie beyond WES's reach.
 
 ### Non-Coding Variants: The Frontier
 
-WGS opens up the study of non-coding variants, which make up 98% of the genome. While most non-coding sequence is functionally neutral, some regions are critically important. Enhancers and promoters control when and where genes are expressed—a mutation in an enhancer can affect a gene hundreds of thousands of bases away, causing disease without touching the gene itself.
+WGS opens up the study of non-coding variants, which make up 98% of the genome. While most non-coding sequence is functionally neutral, some regions are critically important. Enhancers and promoters control when and where genes are expressed—a mutation in an enhancer can affect a gene hundreds of thousands of bases away (**Figure 6-8c**), causing disease without touching the gene itself.
+
+![A gene with a variant in its promoter, in an intron and in a distant enhancer, each next to the usual gene](../assets/figures/ch06_fig08_outside_the_exons.png)
+
+**Figure 6-8. Variants outside the exons.** Red pins mark the variants, and navy boxes are exons. (a) A variant in the promoter (purple) can lower the amount of mRNA. (b) A variant deep in an intron can create a new splice site. A piece of the intron (gold) then stays in the mRNA. (c) An enhancer (green) touches the promoter through a loop of the DNA, held by proteins (beige). With a variant in the enhancer, the contact is lost, and the gene is silent. The examples are schematic.
 
 **The challenge**: We're still learning which non-coding variants matter. The human genome contains millions of non-coding variants, and distinguishing functional from neutral ones remains difficult.
 
@@ -191,15 +207,15 @@ WGS opens up the study of non-coding variants, which make up 98% of the genome. 
 
 ## The Technical Process: From Sample to Variants
 
-Whether you're sequencing a whole genome or just the exome, the basic workflow is similar with one key difference for WES: target capture to isolate exons. This section walks through the laboratory and computational steps that transform a blood sample into a list of genetic variants (**Figure 6-5**).
-
-![Six-step computational pipeline transforming raw sequencing reads into annotated genetic variants](../assets/figures/ch06_fig05_variant_calling_pipeline.png)
-
-**Figure 6-5. From reads to variants: the computational pipeline.** Six sequential computational steps transform millions to billions of raw sequencing reads into annotated clinical variants: (1) quality control (FastQC, adapter trimming, Q20–Q40), (2) alignment to the reference genome (BWA / Minimap2 → BAM), (3) PCR duplicate marking (Picard), (4) variant calling (GATK, FreeBayes, DeepVariant → VCF), (5) quality filtering (depth ≥10–20×, Q ≥20–30, allele balance), and (6) functional and clinical annotation (VEP, ANNOVAR, SnpEff, ClinVar, gnomAD, CADD).
+Whether you're sequencing a whole genome or just the exome, the basic workflow is similar with one key difference for WES: target capture to isolate exons. This section walks through the laboratory and computational steps that transform a blood sample into a list of genetic variants.
 
 ### Step 1: Library Preparation
 
-**Library preparation** is the process of converting your DNA sample into a form that sequencing machines can read. The workflow differs significantly between short-read platforms (Illumina) and long-read platforms (PacBio, Nanopore), each optimized for their specific sequencing chemistry.
+**Library preparation** is the process of converting your DNA sample into a form that sequencing machines can read. The workflow differs significantly between short-read platforms (Illumina) and long-read platforms (PacBio, Nanopore), each optimized for their specific sequencing chemistry (**Figure 6-9**).
+
+![Fragment lengths of three platforms to scale, the library molecule of each platform, and bars for the preparation time](../assets/figures/ch06_fig09_libraries.png)
+
+**Figure 6-9. Three ways to prepare a library.** (a) The bars show the upper end of the usual fragment length for Illumina and PacBio and 100,000 bp for Oxford Nanopore, where much longer molecules are possible. (b) The adapters are navy and green, and the DNA of the sample has the color of the platform. The molecules are not to scale. (c) Preparation takes 4–8 hours, 3–6 hours, and 10 minutes to 2 hours. The values are those of **Table 6-2**.
 
 #### Illumina Library Preparation (Short-Read Sequencing)
 
@@ -388,7 +404,11 @@ Nanopore sequencing threads DNA through protein pores in a membrane. As bases pa
 
 ### Step 3: Variant Calling—From Reads to Biological Meaning
 
-After sequencing, you have millions or billions of reads. Now comes the computational challenge: figuring out what your genome looks like and how it differs from the reference.
+After sequencing, you have millions or billions of reads. Now comes the computational challenge: figuring out what your genome looks like and how it differs from the reference (**Figure 6-10**).
+
+![Six small pictures that follow reads from the quality check over alignment and duplicate marking to variant calls, filtering and annotation](../assets/figures/ch06_fig10_from_reads_to_variants.png)
+
+**Figure 6-10. From reads to variants.** Reads are blue, and differences from the reference are red. (a) Bases with a low score at the end of a read are cut off, after a check with FastQC. (b) Each read is placed on the reference (BWA, Minimap2). (c) Reads with the same start and end are copies of one molecule. One of them is kept, and the others (dashed) are marked (Picard). (d) A difference in many reads is a variant. A difference in a single read is usually an error (GATK, FreeBayes, DeepVariant). (e) Calls with low depth or with only one supporting read are removed. (f) Annotation adds what is known about a variant (VEP, ANNOVAR, SnpEff).
 
 #### Quality Control of Raw Reads
 
@@ -397,7 +417,7 @@ Each base call comes with a quality score (Q score):
 - Q30 = 99.9% accuracy (1 error per 1,000 bases)
 - Q40 = 99.99% accuracy (1 error per 10,000 bases)
 
-**FastQC** checks per-base quality, sequence duplication levels, adapter contamination, and GC content distribution. Low-quality bases (typically at read ends) and adapter sequences are trimmed.
+**FastQC** checks per-base quality, sequence duplication levels, adapter contamination, and GC content distribution. Low-quality bases (typically at read ends) and adapter sequences are trimmed (**Figure 6-10a**).
 
 #### Alignment to the Reference Genome
 
@@ -407,13 +427,13 @@ Your reads need to be mapped back to their original genomic positions.
 - **BWA (Burrows-Wheeler Aligner)**: Standard for Illumina short reads
 - **Minimap2**: Designed for long reads (PacBio, Nanopore)
 
-The aligner compares each read to the reference genome (e.g., GRCh38 or T2T-CHM13), finds the best-matching location, and produces a **BAM file** (Binary Alignment Map).
+The aligner compares each read to the reference genome (e.g., GRCh38 or T2T-CHM13), finds the best-matching location (**Figure 6-10b**), and produces a **BAM file** (Binary Alignment Map).
 
 **Challenges**: Repetitive regions create ambiguity for short reads. Structural variants can cause incorrect alignment or prevent alignment entirely.
 
 #### Removing PCR Duplicates
 
-PCR created many identical copies of some original DNA molecules, known as **PCR duplicates**. Tools like **Picard MarkDuplicates** identify and mark duplicates based on identical mapping positions and sequences. Duplicates inflate coverage artificially and can bias variant calling.
+PCR created many identical copies of some original DNA molecules, known as **PCR duplicates**. Tools like **Picard MarkDuplicates** identify and mark duplicates based on identical mapping positions and orientation (**Figure 6-10c**). Duplicates inflate coverage artificially and can bias variant calling.
 
 #### Variant Detection
 
@@ -424,28 +444,32 @@ Sophisticated software tools use statistical models to distinguish real variants
 - **FreeBayes**: Bayesian variant caller
 - **DeepVariant**: Uses deep learning/AI from Google
 
-**How it works**: For each genome position, the variant caller stacks up all covering reads, counts bases, calculates the likelihood of a real variant versus sequencing error, considers quality scores, checks depth (20–30+ reads provide confidence), and applies statistical filters.
+**How it works**: For each genome position, the variant caller stacks up all covering reads (**Figure 6-10d**), counts bases, calculates the likelihood of a real variant versus sequencing error, considers quality scores, checks depth (20–30+ reads provide confidence), and applies statistical filters.
 
 **Example**:
 - Position chr1:12345 in reference: G
 - Your sample: 28 reads show A (all Q30+), 2 reads show G (Q15, Q20)
-- Conclusion: Likely a real **homozygous SNP** (A/A instead of G/G)
+- Conclusion: Likely a real **homozygous SNP** (A/A instead of G/G) (**Figure 6-11a**)
 
 **Output**: A **VCF file (Variant Call Format)** listing all detected variants with position, reference/alternate bases, quality score, genotype, and read depth.
 
+![Three stacks of thirty reads over a position with the reference base G, with 28, 15 and 9 reads that show A](../assets/figures/ch06_fig11_reads_at_one_position.png)
+
+**Figure 6-11. Thirty reads over one position.** The reference base is G (yellow), and green marks reads with A. Each arrow is one read and points in its direction. (a) Almost all reads have A, so both chromosome copies carry the variant. The two pale squares are bases G with low quality. (b) Half of the reads have A, as expected when one copy carries the variant. (c) A occurs only in forward reads. A real variant would appear in both directions. The reads are invented.
+
 #### Filtering Variants
 
-Initial variant calls contain false positives. Filtering removes artifacts based on:
+Initial variant calls contain false positives. Filtering removes artifacts (**Figure 6-10e**) based on:
 - Minimum depth (≥10–20 reads)
 - Quality threshold (≥20 or ≥30)
-- Strand bias (if all supporting reads come from one strand, likely an artifact)
-- Allele balance (for heterozygous variants, expect ~50% of reads showing each allele)
+- Strand bias (if all supporting reads come from one strand, likely an artifact; **Figure 6-11c**)
+- Allele balance (for heterozygous variants, expect ~50% of reads showing each allele; **Figure 6-11b**)
 
 **Result**: A high-confidence variant set—thousands to millions of variants depending on WGS versus WES.
 
 #### Variant Annotation
 
-**Annotation tools** (VEP, ANNOVAR, SnpEff) add biological context:
+**Annotation tools** (VEP, ANNOVAR, SnpEff) add biological context (**Figure 6-10f**):
 
 **Genomic location**: Is this in a gene? Which one? In an exon, intron, or intergenic region?
 
@@ -480,11 +504,11 @@ Initial variant calls contain false positives. Filtering removes artifacts based
 
 ## The Clinical Decision Tree: Which Test to Order?
 
-Choosing between WES and WGS depends on the clinical presentation, suspected variant class, and prior testing history (**Figure 6-6**).
+Choosing between WES and WGS depends on the clinical presentation, suspected variant class, and prior testing history (**Figure 6-12a**).
 
-![Clinical decision tree guiding test selection between whole-exome and whole-genome sequencing](../assets/figures/ch06_fig06_clinical_decision_tree.png)
+![Four genetic suspicions that lead to WES or to WGS, and 100 patients who are tested with WES and then with WGS](../assets/figures/ch06_fig12_which_test_first.png)
 
-**Figure 6-6. Clinical decision tree: WES or WGS?** Clinical testing pathways comparing WES (navy dot) and WGS (teal dot). Start with WES (25–50% diagnostic yield) for suspected Mendelian coding disorders; transition to WGS (+10–30% additional yield among WES-negative cases) when WES is negative, or start directly with WGS (30–55% rare-disease yield overall) when the phenotype is complex or atypical or when structural variants are suspected.
+**Figure 6-12. Which test first?** Navy boxes and arrows are exons and genes, red marks the variant, and the dashed frame is a deletion. (a) WES is the first choice when the cause probably lies in an exon. WGS is the first choice when a large deletion or duplication or a variant in a regulatory element (green) is suspected. (b) An example within the ranges of the text. WES finds the cause in 25–50% of patients, here 40 of 100. WGS then finds it in 10–30% of the rest, here 12 of 60.
 
 ### When to Start with WES
 
@@ -495,7 +519,7 @@ Choosing between WES and WGS depends on the clinical presentation, suspected var
 
 ### When to Move to WGS
 
-1. **WES was negative** but you still suspect a genetic cause (WGS finds answers in ~10–30% of WES-negative cases)
+1. **WES was negative** but you still suspect a genetic cause (WGS finds answers in ~10–30% of WES-negative cases; **Figure 6-12b**)
 2. **You suspect a structural variant** (developmental delay with dysmorphic features, multiple congenital anomalies)
 3. **The phenotype is complex or atypical** and might involve regulatory variants
 4. **You need comprehensive screening** to rule out all possible genetic causes
@@ -518,7 +542,7 @@ This deletion was missed by WES (no exons to capture) and too small for microarr
 
 ### The Cost Trajectory
 
-The cost gap between WES and WGS narrowed sharply between 2010 and 2024 (**Table 6-3**).
+The cost gap between WES and WGS narrowed sharply between 2010 and 2024 (**Figure 6-13a**, **Table 6-3**).
 
 **Table 6-3. Historical cost convergence between whole-exome sequencing (WES) and whole-genome sequencing (WGS) from 2010 to 2024.**
 
@@ -531,11 +555,15 @@ The cost gap between WES and WGS narrowed sharply between 2010 and 2024 (**Table
 
 As costs converge, the argument for WES weakens. Soon, WGS may cost the same as WES.
 
+![Falling prices of WES and WGS from 2010 to 2024, and squares for the storage of 1,000 samples and for the variants of one person](../assets/figures/ch06_fig13_cost_and_data.png)
+
+**Figure 6-13. Price, data and variants.** (a) Prices on a logarithmic scale. The dashed lines show how many times more WGS cost than WES. For 2024, the short vertical lines show the price ranges, and the points are their middle. (b) Storage for 1,000 samples. (c) Variants of one person. The light squares show the range from 4 to 5 million. The values in (a) are those of **Table 6-3**.
+
 ### Storage and Computing
 
 **Storage needs**:
 - WES: 6 GB per sample (1,000 samples = 6 TB)
-- WGS: 90 GB per sample (1,000 samples = 90 TB)
+- WGS: 90 GB per sample (1,000 samples = 90 TB) (**Figure 6-13b**)
 
 For large biobanks, this 15× difference matters. The UK Biobank sequenced 500,000 genomes at 90 GB each—that's 45 petabytes requiring serious infrastructure.
 
@@ -544,7 +572,7 @@ For large biobanks, this 15× difference matters. The UK Biobank sequenced 500,0
 Sequencing is fast. Interpretation is slow.
 
 - **WES**: ~20,000 variants per person, mostly coding with known functional effects, analyzed in days
-- **WGS**: 4–5 million variants per person including millions of non-coding variants with uncertain interpretation, takes weeks
+- **WGS**: 4–5 million variants per person (**Figure 6-13c**) including millions of non-coding variants with uncertain interpretation, takes weeks
 
 As one geneticist observed: "We went from being starved for data to drowning in it."
 
@@ -559,7 +587,11 @@ There's an interesting argument emerging: **WES might be a transitional technolo
 You can do WGS but initially analyze only the exonic regions—getting WES-equivalent results while keeping the full dataset for later. This gives you:
 1. Immediate WES-level analysis (just look at exons)
 2. Option to expand analysis to non-coding regions if exons are negative
-3. Future-proofing: As we learn more about non-coding variants, reanalyze the same data
+3. Future-proofing: As we learn more about non-coding variants, reanalyze the same data (**Figure 6-14a**)
+
+![A region whose exons are interpreted now and whose other parts are interpreted later, and two variants covered by short and by long reads](../assets/figures/ch06_fig14_reading_again_and_long_reads.png)
+
+**Figure 6-14. Reading the same data again, and reading longer.** Navy boxes are exons, the purple box is a promoter, and red marks variants. (a) The same WGS reads are used twice. The yellow area is the part that is interpreted. In this invented case, the cause lies in an enhancer (green) and is found only when the regulatory elements are included. (b) Phasing means finding out which variants lie on the same chromosome copy. Blue and yellow are the copies from the two parents. A short read covers only one of the two variants, so both cases look the same. A long read covers both positions and shows the difference.
 
 ### What's Driving the Shift?
 
@@ -585,7 +617,7 @@ Most WGS and WES today uses short-read sequencing (Illumina), which struggles wi
 **Long-read sequencing** (PacBio HiFi, Oxford Nanopore) is changing this with reads of 15,000–20,000 bp or >100,000 bp that can:
 - Span entire genes in single reads
 - Reveal structural variants directly
-- Phase variants naturally
+- Phase variants naturally (**Figure 6-14b**)
 - Sequence through repetitive regions
 
 The T2T-CHM13 genome (the first complete human genome) was built using long reads. As long-read WGS becomes more affordable, it will likely replace short-read approaches.

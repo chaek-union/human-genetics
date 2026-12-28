@@ -8,11 +8,11 @@ Every human genome differs from the reference sequence at roughly four to five m
 
 When Mendel crossed purple and white pea plants, he observed predictable patterns but didn't know what caused the difference. Today, we can answer his question at the molecular level: the difference is a change in DNA sequence—a **genetic variant**.
 
-When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You get *millions of differences* from the reference genome (**Figure 8-1**). Understanding these differences is the foundation of modern genetics. This chapter explains what variants are, how we classify them, and what effects they have.
+When you sequence a genome, you don't get one string of As, Ts, Gs, and Cs. You get *millions of differences* from the reference genome (**Figure 8-1a,b**). Understanding these differences is the foundation of modern genetics. This chapter explains what variants are, how we classify them, and what effects they have.
 
-![Single-base DNA variant compared against a gray reference genome and taxonomy of variants, mutations, and polymorphisms](../assets/figures/ch08_fig01_genetic_variant_definition.png)
+![Two short sequences that differ in one base, a grid of bases with one variant, and two groups of people with a rare and a common variant](../assets/figures/ch08_fig01_variant.png)
 
-**Figure 8-1. A genetic variant is a DNA sequence difference from the reference genome.** (a) A genetic variant is a difference in DNA sequence between an individual's genome and the reference genome (gray), shown here as a single-base change (G > T, highlighted in navy). Every human genome contains approximately 4–5 million variants (~1 every 600–800 bases). (b) Relationship among neutral terminology: all variants include rare or new mutations (often disease-causing, e.g., *CFTR*) and common polymorphisms (>1% frequency, usually benign, e.g., *ABO*, including single-nucleotide polymorphisms, SNPs).
+**Figure 8-1. Genetic variants.** (a) A variant is a difference from the reference genome, here a G that has become a T. (b) Each square is one base. A genome has 4 to 5 million variants, or about one in every 600 to 800 bases. The grid has 700 squares with one variant (red). (c) Each person icon is one person, and red marks people with the variant. A rare variant has a frequency below 1%, and a common variant, also called a polymorphism, a frequency above 1%. The groups are invented.
 
 ---
 
@@ -29,7 +29,7 @@ The terms **mutation**, **variant**, and **polymorphism** are often used inconsi
 | **Polymorphism** | Common variant (>1% frequency) | Usually benign | Common variation like blood types |
 | **SNP** | Single-nucleotide polymorphism | Common, benign | Pronounced "snip"—common single-base changes |
 
-**The relationship**: All variants encompass both rare or new mutations (often disease-causing) and common polymorphisms (>1% frequency, usually benign), as illustrated in **Figure 8-1b**.
+**The relationship**: All variants encompass both rare or new mutations (often disease-causing) and common polymorphisms (>1% frequency, usually benign), as illustrated in **Figure 8-1c**.
 
 **Examples**:
 - "*CFTR* mutation" = rare disease-causing change (cystic fibrosis)
@@ -44,9 +44,9 @@ In this chapter, we use "variant" as the default neutral term.
 
 Understanding variants requires multiple perspectives. The same variant can be described simultaneously by its size—such as a **single-nucleotide variant (SNV)**, an **insertion or deletion (indel)**, or a **structural variant (SV)**—as well as its genomic location, functional effect—including **loss-of-function (LoF)**, missense, or synonymous changes—and population frequency (**Figure 8-2**).
 
-![Four-lens classification framework for genetic variants by size, genomic location, functional effect, and population frequency](../assets/figures/ch08_fig02_classification_framework.png)
+![A length axis with three size classes, a gene with variants at five places, three protein chains, and a frequency axis](../assets/figures/ch08_fig02_four_views.png)
 
-**Figure 8-2. The variant classification framework.** The same genetic variant can be described simultaneously across four lenses: (a) by size (SNV 1 bp in navy, indel 1–50 bp in amber, structural variant >50 bp in teal), (b) by genomic location (2% coding exons versus 98% non-coding and regulatory regions), (c) by functional effect (synonymous, missense, or loss-of-function), and (d) by population frequency across the 1% threshold (rare <1% versus common >1%). Panels (b)–(d) use neutral monochrome diagrams so color identifies variant size exclusively.
+**Figure 8-2. Four ways to describe a variant.** (a) A single-nucleotide variant (SNV) changes one base, an indel adds or removes 1 to 50 bases, and a structural variant is larger. (b) A variant (red pin) can lie in an exon (navy), an intron, a promoter, an enhancer, or between genes. (c) Each circle is an amino acid. A changed amino acid is red, and the stop sign marks an early end of the protein. (d) The usual limit between rare and common is 1%. The axes in (a) and (d) are logarithmic.
 
 ### Comparing the Four Classification Lenses
 
@@ -67,7 +67,7 @@ Detecting and interpreting these variant classes depends on assay choice—parti
 
 ### Single-Nucleotide Variants (SNVs)
 
-**Definition**: One base differs from the reference.
+**Definition**: One base differs from the reference (**Figure 8-3a**).
 
 ```
 Reference: ...ATGCGATCG...
@@ -82,7 +82,7 @@ Your DNA:  ...ATGCTATCG...
 
 ### Insertions and Deletions (Indels)
 
-**Definition**: Small pieces of DNA added or removed (typically 1–50 bp)
+**Definition**: Small pieces of DNA added or removed (typically 1–50 bp) (**Figure 8-3b**)
 
 **Deletion example**:
 
@@ -108,7 +108,7 @@ Variant:   ...ATGCAAAGATCG... (AAA inserted)
 
 ### Structural Variants (SVs)
 
-**Definition**: Large-scale changes (>50 bp, often >1 kb)
+**Definition**: Large-scale changes (>50 bp, often >1 kb) (**Figure 8-3c**)
 
 **Types**:
 - Large deletions (can remove entire genes)
@@ -119,11 +119,11 @@ Variant:   ...ATGCAAAGATCG... (AAA inserted)
 
 These three size classes—SNVs, indels, and SVs—span from a single base to entire chromosomal segments (**Figure 8-3**).
 
-![Comparison of genetic variants by size across single-nucleotide variants, indels, and structural variants](../assets/figures/ch08_fig03_variants_by_size.png)
+![Short sequences with one changed base, three deleted and three inserted bases, chromosomes with rearranged segments, and squares for the number of variants](../assets/figures/ch08_fig03_sizes.png)
 
-**Figure 8-3. Variants by size: SNVs, indels, and structural variants.** Comparison of the three major size classes against a gray reference sequence: (a) single-nucleotide variants (SNVs, 1 bp, navy; ~4–5 million per genome), (b) insertions and deletions (indels, 1–50 bp, amber; ~400,000–500,000 per genome, shown with a 3 bp deletion and 3 bp insertion), and (c) structural variants (>50 bp, teal, with a cyan partner chromosome for translocation; spanning deletions, duplications, inversions, and translocations).
+**Figure 8-3. Variants by size.** (a) One changed base (red frame). (b) Three deleted and three inserted bases (yellow frames). (c) The letters are segments of a chromosome. A segment is lost, doubled, or turned around (arrows show the reversed direction), or two chromosomes exchange their ends. (d) The grids show 4.5 million SNVs, 450,000 indels, and about 7,400 structural variants.
 
-**Impact**: ~7,400 SVs per person (median from short-read genomes in gnomAD-SV, see Chapter 13), affecting more total bases than all SNVs combined.
+**Impact**: ~7,400 SVs per person (**Figure 8-3d**; median from short-read genomes in gnomAD-SV, see Chapter 13), affecting more total bases than all SNVs combined.
 
 Detecting structural variants depends strongly on sequencing read length and genomic coverage (**Table 8-3**).
 
@@ -170,7 +170,11 @@ Protein: Met-His-Ala-Leu-Lys
 
 ### Comparing Coding Variant Classes
 
-Depending on how a DNA change alters the codon sequence or reading frame, coding variants fall into five principal classes—**synonymous variants**, **missense variants**, **nonsense variants**, **frameshift variants**, and **in-frame indels**—with distinct protein and clinical consequences (**Table 8-4**).
+Depending on how a DNA change alters the codon sequence or reading frame, coding variants fall into five principal classes—**synonymous variants**, **missense variants**, **nonsense variants**, **frameshift variants**, and **in-frame indels**—with distinct protein and clinical consequences (**Figure 8-4**, **Table 8-4**).
+
+![Codons before and after five kinds of change, each with the chain of amino acids that results](../assets/figures/ch08_fig04_five_types.png)
+
+**Figure 8-4. Five types of coding variants.** In each row, the reference is above and the variant below. Strong colors mark the bases that change or move. Each circle is an amino acid of an invented protein. (a) The new codon stands for the same amino acid. (b) One amino acid is replaced (red). (c) A stop codon ends the protein early, and the dashed part is missing. (d) One base is lost. The next amino acids are wrong (yellow), and a stop codon follows soon. (e) Three bases are lost, and one amino acid is missing at the red arrowhead.
 
 **Table 8-4. Five major classes of protein-coding variants and their typical clinical impact.**
 
@@ -198,9 +202,13 @@ The animation follows one codon of *HBB*, the gene for β-globin. Four ribosomes
 
 **2. Missense (Most Complex)**:
 - Effect depends on amino acid properties and location
-- Conservative changes (similar amino acids) are often benign
-- Radical changes (charged ↔ hydrophobic) are often harmful
+- Conservative changes (similar amino acids) are often benign (**Figure 8-5a**)
+- Radical changes (charged ↔ hydrophobic) are often harmful (**Figure 8-5a,b**)
 - **Challenge**: Many remain classified as a **variant of uncertain significance (VUS)**
+
+![Side chains of glutamate, aspartate and valine, and round and sickle-shaped red blood cells](../assets/figures/ch08_fig05_missense.png)
+
+**Figure 8-5. A conservative and a radical missense change.** (a) The large circle is the amino acid in the protein chain, and the sticks are its side chain. Glutamate and aspartate both end in an acid group with a negative charge, so an exchange between them is a conservative change. Valine has no charge and repels water, so glutamate to valine is a radical change. (b) This change in β-globin (*HBB*) makes hemoglobin molecules stick together in long fibers, which bend red blood cells into a sickle shape.
 
 **3. Loss-of-Function (LoF) = Nonsense + Frameshift**:
 - Both produce truncated or absent proteins
@@ -213,11 +221,11 @@ The animation follows one codon of *HBB*, the gene for β-globin. Four ribosomes
 
 ### Frameshift vs In-Frame Indels
 
-Whether an indel length is divisible by three determines whether the downstream reading frame stays intact or scrambles into a premature stop codon (**Figure 8-4**).
+Whether an indel length is divisible by three determines whether the downstream reading frame stays intact or scrambles into a premature stop codon (**Figure 8-6**).
 
-![Reading-frame comparison between a 1 bp frameshift deletion and a 3 bp in-frame deletion](../assets/figures/ch08_fig04_frameshift_vs_inframe.png)
+![A sequence with one deleted base and the same sequence with three deleted bases, each read in codons again](../assets/figures/ch08_fig06_reading_frame.png)
 
-**Figure 8-4. Frameshift vs in-frame indels have contrasting protein consequences.** Comparison from the shared normal reading frame (`ATG|CAT|GCA|TTG|AAA`, gray, encoding Met-His-Ala-Leu-Lys): (a) a 1 bp deletion (`T` of `CAT`) shifts the downstream reading frame (coral), generating altered amino acids and a premature `TGA` stop codon that yields a truncated, non-functional protein (e.g., Duchenne muscular dystrophy); (b) a 3 bp deletion (`GCA`) preserves the downstream reading frame (teal), removing a single alanine residue while keeping the rest of the protein intact (e.g., *EGFR* deletions in lung cancer).
+**Figure 8-6. The reading frame after a deletion.** Heavy frames mark the codons, and lines show where each base goes. (a) After the loss of one base (red cross), all later bases move by one place (red lines). Two amino acids are wrong (yellow), and TGA is a stop codon. Many cases of Duchenne muscular dystrophy arise from frameshifts. (b) After the loss of three bases, the later bases move by one whole codon (green lines). Only alanine is missing. The *EGFR* deletions in lung cancer are of this type.
 
 ```
 Normal:      ATG|CAT|GCA|TTG|AAA
@@ -246,16 +254,20 @@ The animation removes bases one at a time from the normal reading frame. The whi
 
 ### Splice-Site Variants: Breaking the Cut-and-Paste
 
-**Background**: Genes have introns (removed) and exons (kept). Splicing happens at precise **canonical splice sites**:
+**Background**: Genes have introns (removed) and exons (kept). Splicing happens at precise **canonical splice sites** (**Figure 8-7a**):
 - 5′ splice site (donor): GT
 - 3′ splice site (acceptor): AG
 
 **Canonical splice-site variants (`GT` → `AT` or `AG` → `AA`)**:
 - Splicing usually fails catastrophically
-- Intron retained, exon skipped, or cryptic sites used
+- Intron retained, exon skipped, or cryptic sites used (**Figure 8-7b**)
 - Usually causes loss of function
 
 **Example**: *BRCA2* splice-site mutations → nonfunctional protein → hereditary breast cancer
+
+![A gene with three exons that are joined, and the same gene with a changed donor site and three different mRNAs](../assets/figures/ch08_fig07_splice_site.png)
+
+**Figure 8-7. A broken splice site.** (a) Each intron starts with GT and ends with AG. The dashed lines show which exon ends are joined. (b) In the donor site of intron 2, GT has become AT (red frame). Exon 2 can be skipped, all of intron 2 (yellow) can stay in the mRNA, or the cell uses another GT inside the intron, so that a piece of the intron stays. The gene is schematic, and the introns are shortened.
 
 <iframe src="../assets/animations/broken-splice-site.html" title="Splicing before and after the donor site of intron 2 changes from GT to AT" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -272,7 +284,11 @@ The animation splices a schematic gene with three exons. In normal splicing, the
 
 ### Regulatory Variants: Affecting Gene Expression
 
-Regulatory variants act through distinct non-coding elements positioned near or far from their target genes (**Table 8-5**).
+Regulatory variants act through distinct non-coding elements positioned near or far from their target genes (**Figure 8-8**, **Table 8-5**).
+
+![A gene with an enhancer, a promoter and untranslated regions, and the amounts of mRNA and protein with and without a variant in each](../assets/figures/ch08_fig08_regulatory.png)
+
+**Figure 8-8. Variants that change the amount of protein.** (a) Red pins mark variants. The untranslated regions (UTRs, light blue) are part of the mRNA but are not translated. The two slashes stand for 100 kb or more. (b) Some variants in the promoter of *HBB* lower transcription and cause β-thalassemia. (c) A variant in an enhancer can raise transcription, as for *MYC* in cancer. (d) A variant in the 5′ UTR can lower translation, although the amount of mRNA stays the same. (e) A variant in the 3′ UTR can make the mRNA less stable (dashed pieces). The amounts are invented, and variants in each element can also act in the opposite direction.
 
 **Table 8-5. Non-coding regulatory elements affected by genetic variants.**
 
@@ -306,11 +322,11 @@ When you sequence a genome and find millions of variants, you need a systematic 
 
 ### The Clinical Filtering Pipeline
 
-Sequential filters narrow ~4–5 million detected whole-genome variants down to a handful of likely causal candidates (**Figure 8-5**).
+Sequential filters narrow ~4–5 million detected whole-genome variants down to a handful of likely causal candidates (**Figure 8-9**).
 
-![Five-step clinical variant filtering funnel narrowing millions of whole-genome variants to candidate causal variants](../assets/figures/ch08_fig05_filtering_funnel.png)
+![A funnel of six bars that become shorter, with a question between each pair of bars](../assets/figures/ch08_fig09_filters.png)
 
-**Figure 8-5. The clinical variant filtering funnel.** (a) Log₁₀-scale approximate candidate variant count ranges across sequential whole-genome filtering steps, narrowing from ~4–5 million detected variants (gray range bars) to 1–3 likely causal variants (coral). (b) Row-aligned filtering criteria: population frequency (>1% removed), genomic location (coding plus splice sites), gene relevance (phenotype match), effect prediction (LoF or pathogenic missense), and inheritance with family data.
+**Figure 8-9. From millions of variants to a few.** Each bar shows the variants that are left, on a logarithmic scale. The dashed lines are the filters, and each filter asks the question on the right. The numbers are approximate and differ between patients. The variants at the end (red) are the likely causes.
 
 ### Evidence Integration Framework
 
@@ -333,7 +349,7 @@ Sequential filters narrow ~4–5 million detected whole-genome variants down to 
 - ✗ Common in population (>1%)
 - ✗ Synonymous in non-splice region
 - ✗ Multiple computational predictions: benign
-- ✗ Seen in healthy individuals with same phenotype
+- ✗ Seen in healthy individuals without the phenotype
 
 ---
 

@@ -18,9 +18,9 @@ Where did they come from?
 
 Understanding this distinction is crucial for genetics, medicine, and evolution (**Figure 9-1**). This chapter explores both.
 
-![Family pedigree contrasting inherited genetic variants with newly arisen de novo variants](../assets/figures/ch09_fig01_inherited_vs_denovo.png)
+![Two family trees with chromosomes. In one, a variant comes from the grandmother. In the other, a new variant comes with the sperm](../assets/figures/ch09_fig01_two_sources.png)
 
-**Figure 9-1. Inherited and *de novo* variants are the two sources of human genetic variation.** Pedigree symbols represent mother (circle), father (square), and unaffected child (white diamond). (a) Inherited variants (>99.99% of variants, ~4–5 million per genome; navy) are present in parents and transmitted across generations via Mendelian segregation. (b) *De novo* variants (<0.01%, ~50–200 per genome; coral) arise for the first time in the child during gametogenesis or early embryonic development, are absent in both parents, and are identified by trio sequencing. Coral here highlights newly arisen mutations rather than sequencing errors or pathogenicity.
+**Figure 9-1. The two sources of your variants.** Circles are women, squares are men, and the diamond is the child. Blue chromosomes come from the mother's side, and yellow ones from the father. Pale chromosomes in the grandparents do not matter here. (a) An inherited variant (purple) is already present in the grandmother and passes to the mother and then to the child. (b) A *de novo* variant (red) is absent from both parents. Here it arose in a sperm cell. The numbers are for the whole genome of one person.
 
 ---
 
@@ -41,11 +41,15 @@ Your possible genotypes:
 → G/G (50% chance)
 ```
 
-This is **Mendelian segregation** directly observable in DNA sequences.
+This is **Mendelian segregation** directly observable in DNA sequences (**Figure 9-2**).
+
+![A mother with the genotype A/G and a father with G/G, their eggs and sperm, and four possible children](../assets/figures/ch09_fig02_segregation.png)
+
+**Figure 9-2. Mendelian segregation at one position.** The position in *CFTR* is the example from the text. (a) The two copies of the mother are dark and light blue, and those of the father dark and light yellow. Each egg and each sperm receives one copy. (b) The four combinations are equally likely, 25% each. Two of them give A/G, and two give G/G.
 
 ### Identity by Descent (IBD): Relatedness in DNA
 
-When you inherit a DNA segment, you get an exact copy—**identity by descent (IBD)**. The expected fraction of the genome shared IBD declines predictably with generational distance, revealing biological relationships across a family (**Table 9-1**).
+When you inherit a DNA segment, you get an exact copy—**identity by descent (IBD)**. The expected fraction of the genome shared IBD declines predictably with generational distance, revealing biological relationships across a family (**Figure 9-3a**, **Table 9-1**).
 
 **Table 9-1. Expected identity-by-descent sharing across family relationships.**
 
@@ -63,11 +67,11 @@ At each position, you and a sibling each randomly received one parental chromoso
 - 50%: Same from one parent (half-identical)
 - 25%: Different from both (non-identical)
 
-Average: 50% IBD, but actual sharing varies (45–55% typical range), as illustrated alongside Mendelian segregation in **Figure 9-2**.
+Average: 50% IBD, but actual sharing varies (45–55% typical range) (**Figure 9-3b**).
 
-![Mendelian segregation of maternal and paternal chromosomes and identity by descent sharing between siblings](../assets/figures/ch09_fig02_mendelian_segregation_ibd.png)
+![A family tree shaded by the shared part of the genome, and chromosome pairs of two siblings in four cases](../assets/figures/ch09_fig03_relatives.png)
 
-**Figure 9-2. Mendelian segregation and identity by descent (IBD).** (a) During meiosis, each parent randomly transmits one of their two chromosomes (`M1`/`M2` maternal, `P1`/`P2` paternal; 50% each), yielding four equally likely combinations (25% each). At the *CFTR* locus (`M1 = A`, `M2 = G`, `P1 = P2 = G`), a child inherits `A/G` (50%) or `G/G` (50%). (b) Comparing two siblings across autosomal loci illustrates the three IBD states: sharing both parental copies (`IBD = 2`, 25%), sharing one maternal or paternal copy (`IBD = 1`, 50% total), or sharing neither copy (`IBD = 0`, 25%). Across the genome, siblings share an average of 50% IBD (typical range 45–55%).
+**Figure 9-3. DNA shared between relatives.** (a) A darker blue marks a larger part of the genome that a person shares with you by descent. White marks people whose share is not given here. (b) At any position, two siblings have both copies in common, one copy, or none. Blue copies come from the mother and yellow ones from the father, and a line joins copies that come from the same parental chromosome. Over the whole genome, the average is 50%, and it varies between about 45% and 55%.
 
 ### Recombination: Shuffling Between Generations
 
@@ -81,14 +85,14 @@ Position 50–200 Mb:  From maternal grandfather
 Position 200–250 Mb: From maternal grandmother
 ```
 
-**Impact** (**Figure 9-3**):
+**Impact** (**Figure 9-4a,b**):
 - Creates novel allele combinations
-- Explains sibling diversity
+- Explains sibling diversity (**Figure 9-4c**)
 - ~1–2 crossovers per chromosome per generation
 
-![Meiotic recombination creating a three-segment mosaic chromosome 1 from maternal grandparents](../assets/figures/ch09_fig03_recombination_mosaic.png)
+![Two copies of chromosome 1 with two exchanges, the copy that enters the egg, and the chromosomes of two children side by side](../assets/figures/ch09_fig04_recombination.png)
 
-**Figure 9-3. Recombination creates mosaic chromosomes.** Illustrative example of chromosome 1 (0–250 Mb) undergoing two meiotic crossovers at 50 Mb and 200 Mb between the mother's maternal grandmother (navy) and maternal grandfather (amber) homologs. The transmitted chromosome 1 is a three-segment mosaic (0–50 Mb grandmother, 50–200 Mb grandfather, 200–250 Mb grandmother). Human chromosomes average approximately 1–2 crossovers per chromosome per generation, creating novel allele combinations and sibling diversity.
+**Figure 9-4. Recombination makes mosaic chromosomes.** The example is chromosome 1 of the mother. (a) Her two copies, one from her mother (blue) and one from her father (green), exchange segments at 50 Mb and 200 Mb. (b) The copy that enters the egg has three segments. (c) A second child receives a copy with a crossover at another position. In the shaded parts, both children have DNA from the same grandparent, so these parts are identical by descent. The positions are invented.
 
 <iframe src="../assets/animations/grandparent-mosaic.html" title="How recombination mixes two grandparents into one chromosome, and how two siblings compare" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -100,7 +104,11 @@ The animation follows the example above. In a cell that forms an egg, the mother
 
 ### Common vs Rare Inherited Variants
 
-Inherited variants span a spectrum from ancient polymorphisms shared across continents to private family alleles that arose within recent centuries, carrying very different evolutionary histories and clinical roles (**Table 9-2**).
+Inherited variants span a spectrum from ancient polymorphisms shared across continents to private family alleles that arose within recent centuries, carrying very different evolutionary histories and clinical roles (**Figure 9-5**, **Table 9-2**).
+
+![A tree of ancestors that ends in a row of people, with one old and one young variant on its branches](../assets/figures/ch09_fig05_old_and_young.png)
+
+**Figure 9-5. Old variants are common and young variants are rare.** The tree shows how the copies of one DNA segment in people of today go back to common ancestors. Each star marks the moment when a variant arose, and all descendants of that branch carry it. The old variant (navy) had time to spread to many people. The young variant (red) is found only in a few relatives. The tree is invented.
 
 **Table 9-2. Comparison of common and rare inherited genetic variants.**
 
@@ -121,9 +129,13 @@ A *de novo* **variant** is a mutation that occurred for the first time in a chil
 
 **Where they arise**:
 - **Mostly in gametogenesis**: During sperm or egg formation
-- **Sometimes postzygotic**: In early embryonic cell divisions, producing **postzygotic mosaicism** in which only a fraction of the child's cells carry the mutation
+- **Sometimes postzygotic**: In early embryonic cell divisions, producing **postzygotic mosaicism** in which only a fraction of the child's cells carry the mutation (**Figure 9-6**)
 
 **How many**: ~50–200 per person, depending on sequencing technology and what is counted
+
+![Embryos with one, two, four and eight cells, with a mutation in all cells or in a quarter of them, and the reads of the child](../assets/figures/ch09_fig06_mosaic.png)
+
+**Figure 9-6. A mutation before and after fertilization.** Each cell has one chromosome from the mother (blue) and one from the father (yellow). Red marks the mutation, and pale red cells carry it. Pale blue cells do not. (a) A mutation that came with the sperm is copied into all cells, and about half of the reads show it. (b) A mutation that arises in one of four cells reaches a quarter of the cells, if all four cells contribute equally to the body. About one read in eight shows it. The reads are invented.
 
 <iframe src="../assets/animations/mosaic-embryo.html" title="Which cells carry a mutation that came with the sperm, and one that arose after fertilization" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -172,11 +184,11 @@ The asymmetry between maternal and paternal mutation loads reflects sharply diff
 - Father age 40: ~610 divisions
 - Father age 50: ~840 divisions
 
-Each division creates an opportunity for replication errors, producing a stark contrast between paternal and maternal mutation accumulation (**Figure 9-4**).
+Each division creates an opportunity for replication errors, producing a stark contrast between paternal and maternal mutation accumulation (**Figure 9-7a,b**).
 
-![Germline cell divisions across parental age and accumulation of paternal and maternal de novo mutations](../assets/figures/ch09_fig04_paternal_age_effect.png)
+![Rows of circles for cell divisions, two lines for the mutations added with age, and a grid that shows the parental origin of mutations](../assets/figures/ch09_fig07_parental_age.png)
 
-**Figure 9-4. The paternal age effect drives *de novo* mutation accumulation.** (a) Continuous spermatogenesis after puberty accumulates germline cell divisions across age (amber), whereas oogenesis completes a fixed ~23 divisions before birth with oocytes arrested until ovulation (navy). (b) Additional *de novo* mutations accumulated after parental age 20 based on Jónsson et al. (2017; 1,548 trios, ~80% paternal origin): paternal age drives a strong increase (+1.51 mutations/year, 95% CI 1.45–1.57), whereas maternal age exerts a weaker but significant effect (+0.37 mutations/year, 95% CI 0.32–0.43). Shaded bands show slope 95% confidence intervals propagated from the age-20 baseline.
+**Figure 9-7. The paternal age effect.** Yellow stands for the father, and blue for the mother. (a) Sperm stem cells keep dividing throughout life, and egg cells finish their divisions before birth. (b) After age 20, the father's age adds 1.51 mutations per year (95% CI 1.45–1.57), and the mother's age adds 0.37 per year (95% CI 0.32–0.43). The shaded bands show these intervals. (c) About 80% of new mutations come from the father. The values in (b) and (c) are from Jónsson et al. (2017), a study of 1,548 trios.
 
 <iframe src="../assets/animations/parental-age.html" title="How new mutations build up in sperm and eggs between parental ages 20 and 40" loading="lazy" style="display:block;width:100%;height:580px;margin:1.5em 0 1em;border:0">
 
@@ -243,9 +255,9 @@ A more comprehensive study from the same Icelandic research group analyzed **1,5
    - Similar enrichment found on chromosomes 2p, 7p, 9p, 16p, and 16q
    - This regional pattern is not limited to specific genes but affects entire chromosomal regions
 
-5. **Parent-of-origin ratio**: ~80% paternal (4:1 ratio, consistent with Kong et al. 2012)
+5. **Parent-of-origin ratio**: ~80% paternal (**Figure 9-7c**; 4:1 ratio, consistent with Kong et al. 2012)
 
-**Figure 9-4b** summarizes these paternal and maternal age slopes; visual comparisons of paternal versus maternal age effects across all mutations and by mutation class appear in the original study ([Jónsson et al. 2017, Nature](https://doi.org/10.1038/nature24018), Figures 1e and 2c).
+**Figure 9-7b** summarizes these paternal and maternal age slopes; visual comparisons of paternal versus maternal age effects across all mutations and by mutation class appear in the original study ([Jónsson et al. 2017, Nature](https://doi.org/10.1038/nature24018), Figures 1e and 2c).
 
 **Key implications**:
 
@@ -255,21 +267,25 @@ The discovery of maternal age effects and regional mutation hotspots fundamental
 
 Short-read trio studies could measure *de novo* variation accurately only across unique, non-repetitive DNA. A landmark four-generation near-T2T phased pedigree—the 28-member **CEPH 1463** family sequenced across five complementary platforms (PacBio HiFi, ultra-long Oxford Nanopore, Strand-seq, Illumina, and Element AVITI)—provided the first comprehensive census of *de novo* mutations across both euchromatin and previously inaccessible repeats ([Porubsky et al. 2025, Nature](https://doi.org/10.1038/s41586-025-08922-2)).
 
-Across each transmission, children carried **98–206 total *de novo* mutations** when repetitive loci were included (**Figure 9-5**):
+Across each transmission, children carried **98–206 total *de novo* mutations** when repetitive loci were included (averages in **Figure 9-8a**; **Figure 9-9**):
 
 - **74.5 *de novo* SNVs** and **7.4 non-repeat indels** per generation in non-repetitive sequence
 - **65.3 tandem-repeat indels and structural variants** per generation—nearly matching the entire SNV burden and largely invisible to short-read sequencing—including 32 loci that mutated recurrently within this single family
 - **4.4 centromeric *de novo* mutations** per generation within satellite repeats, plus **12.4 Y-chromosome events per male transmission**
 
-Germline mutations confirmed a **75–81% paternal contribution**, driven by paternal age. By contrast, **16% of autosomal *de novo* SNVs (119 of 745)** arose as **postzygotic mosaic** mutations after fertilization, displaying lower allele balance (<0.25), no parent-of-origin bias, and **no paternal age effect** (**Figure 9-5b–c**). Equally striking, none of the 27 euchromatic *de novo* structural variants detected in the pedigree coincided with meiotic crossovers, indicating that new euchromatic structural rearrangements frequently arise outside classical meiotic crossing over (a point explored further in Chapter 13).
+![Squares for the new mutations of each class, a grid with mutations that arose after fertilization, and two bars for mutation rates](../assets/figures/ch09_fig08_hidden_mutations.png)
+
+**Figure 9-8. New mutations seen with long reads.** (a) Each square is one mutation, and a partly filled square is a fraction of one. The numbers are averages per child. Most of the mutations in tandem repeats are invisible to short reads. The mutations of the Y chromosome occur only in sons. (b) Each square is one *de novo* SNV on the autosomes. Red ones (16%) arose after fertilization, and the others were already present in the sperm or egg. (c) The rate on the short arms of the acrocentric chromosomes is shown relative to autosomal euchromatin. Data: Porubsky et al. (2025) for (a) and (b), Lin et al. (2026) for (c).
+
+Germline mutations confirmed a **75–81% paternal contribution**, driven by paternal age. By contrast, **16% of autosomal *de novo* SNVs (119 of 745)** arose as **postzygotic mosaic** mutations after fertilization (**Figure 9-8b**), displaying lower allele balance (<0.25), no parent-of-origin bias, and **no paternal age effect** (**Figure 9-9b–c**). Equally striking, none of the 27 euchromatic *de novo* structural variants detected in the pedigree coincided with meiotic crossovers, indicating that new euchromatic structural rearrangements frequently arise outside classical meiotic crossing over (a point explored further in Chapter 13).
 
 ![De novo variant counts, allele balance, parental age effects, and regional mutation rates in the CEPH 1463 pedigree](../assets/figures/Porubsky2025-Nature-Figure2.png)
 
-**Figure 9-5. *De novo* variants across classes and genomic regions in the CEPH 1463 pedigree.** (a) Number of germline *de novo* SNVs, postzygotic SNVs, insertions (<50 bp), deletions (<50 bp), and tandem-repeat mutations in G2 parents and G3 children. (b) Allele-balance comparison across sequencing platforms showing germline SNVs clustering near 0.50 while postzygotic SNVs show lower allele balance (<0.25). (c) Strong paternal age effect for germline *de novo* SNVs but not postzygotic SNVs, compared with maternal age. (d) Estimated *de novo* SNV mutation rates by genomic region, showing significant excess in repetitive regions including segmental duplications, centromeres, and chromosome Y. Source: Porubsky, D. et al. (2025). Human *de novo* mutation rates from a four-generation pedigree reference. *Nature* ([DOI](https://doi.org/10.1038/s41586-025-08922-2)). License: CC BY 4.0.
+**Figure 9-9. *De novo* variants across classes and genomic regions in the CEPH 1463 pedigree.** (a) Number of germline *de novo* SNVs, postzygotic SNVs, insertions (<50 bp), deletions (<50 bp), and tandem-repeat mutations in G2 parents and G3 children. (b) Allele-balance comparison across sequencing platforms showing germline SNVs clustering near 0.50 while postzygotic SNVs show lower allele balance (<0.25). (c) Strong paternal age effect for germline *de novo* SNVs but not postzygotic SNVs, compared with maternal age. (d) Estimated *de novo* SNV mutation rates by genomic region, showing significant excess in repetitive regions including segmental duplications, centromeres, and chromosome Y. Source: Porubsky, D. et al. (2025). Human *de novo* mutation rates from a four-generation pedigree reference. *Nature* ([DOI](https://doi.org/10.1038/s41586-025-08922-2)). License: CC BY 4.0.
 
 ### Lin et al. (2026): Elevated Mutation Rates on Acrocentric Short Arms
 
-Extending phased assemblies across the same CEPH 1463 pedigree into the short arms of the five human acrocentric chromosomes (chromosomes 13, 14, 15, 21, and 22) revealed an even sharper regional disparity ([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)). Acrocentric short arms—packed with ribosomal DNA arrays and shared segmental duplications—accumulated *de novo* SNVs at roughly a **10-fold higher mutation rate** than autosomal euchromatin. At the same time, canonical allelic recombination was depleted on these short arms, whereas the authors directly observed an ectopic non-allelic homologous recombination event exchanging sequence between chromosomes 13 and 21 across a shared 630 kb segmental duplication. Together, the CEPH 1463 studies establish that the human germline mutation rate is not a single constant: repetitive regions—tandem repeats, centromeres, chromosome Y, and acrocentric short arms—evolve far more rapidly than the unique coding genome.
+Extending phased assemblies across the same CEPH 1463 pedigree into the short arms of the five human acrocentric chromosomes (chromosomes 13, 14, 15, 21, and 22) revealed an even sharper regional disparity ([Lin et al. 2026, Cell](https://doi.org/10.1016/j.cell.2026.05.035)). Acrocentric short arms—packed with ribosomal DNA arrays and shared segmental duplications—accumulated *de novo* SNVs at roughly a **10-fold higher mutation rate** than autosomal euchromatin (**Figure 9-8c**). At the same time, canonical allelic recombination was depleted on these short arms, whereas the authors directly observed an ectopic non-allelic homologous recombination event exchanging sequence between chromosomes 13 and 21 across a shared 630 kb segmental duplication. Together, the CEPH 1463 studies establish that the human germline mutation rate is not a single constant: repetitive regions—tandem repeats, centromeres, chromosome Y, and acrocentric short arms—evolve far more rapidly than the unique coding genome.
 
 ---
 
@@ -294,7 +310,7 @@ From the Icelandic trio cohorts, a father's age at conception predicts a steady 
 
 **When a child has a disorder not present in parents**:
 
-**1. Look for *de novo* mutations** (**Figure 9-1**):
+**1. Look for *de novo* mutations** (**Figure 9-1b**):
 - Sequence the family trio (affected child and both parents)
 - Identify variants present in the child but absent from both parents
 - Prioritize loss-of-function (LoF) or damaging missense variants in disease-relevant genes
@@ -318,7 +334,11 @@ The standard clinical method for separating newly arisen mutations from inherite
 
 1. **Sequence**: Generate matched exome or genome reads for the proband, mother, and father.
 2. **Compare**: Contrast every variant called in the child against the reads observed at the same coordinate in both parents.
-3. **Select *de novo* candidates**: Retain variants present in the child, absent in both parents, and passing the quality-control thresholds in **Table 9-5** (illustrated in the accompanying animation).
+3. **Select *de novo* candidates**: Retain variants present in the child, absent in both parents, and passing the quality-control thresholds in **Table 9-5** (**Figure 9-10** and the accompanying animation).
+
+![Reads of a child, the mother and the father at four positions, with the number of reads that carry the variant](../assets/figures/ch09_fig10_trio.png)
+
+**Figure 9-10. Four positions in a trio.** Each thin bar is a read, and the gray bar above the reads is the reference sequence. The variant is purple in (a), where it was inherited from a carrier, and red elsewhere. (a) The mother carries the variant too. (b) Only one read of the child shows it, which points to a sequencing error. (c) Two reads of the father show it, so a small part of his cells carries the variant. (d) Half of the child's reads and none of the parents' reads show it. Only this one is accepted as a *de novo* variant. The reads are invented.
 
 ### Quality Control Steps
 
@@ -335,8 +355,8 @@ Sequencing errors, alignment artifacts, and low-level parental mosaicism can all
 | Validation | Confirm by Sanger or PCR | For clinical variants |
 
 **False-positive sources**:
-- Sequencing errors (especially at low coverage)
-- Parental mosaicism (mutation in some parental cells)
+- Sequencing errors (**Figure 9-10b**), especially at low coverage
+- Parental mosaicism (mutation in some parental cells, **Figure 9-10c**)
 - Poor reference alignment in complex regions
 
 <iframe src="../assets/animations/trio-de-novo.html" title="How reads from a child and both parents separate a de novo variant from inherited variants and errors" loading="lazy" style="display:block;width:100%;height:600px;margin:1.5em 0 1em;border:0">
@@ -424,21 +444,25 @@ The same mutational processes operate continuously across individual, population
 
 **1. Accumulation of point mutations**
 
-The same replication errors causing your *de novo* variants, accumulated over millions of years, create species boundaries ([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)). Humans and chimpanzees differ by ~35 million single-nucleotide changes, each starting as a *de novo* mutation in some ancestor.
+The same replication errors causing your *de novo* variants, accumulated over millions of years, create species boundaries ([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)). Humans and chimpanzees differ by ~35 million single-nucleotide changes, each starting as a *de novo* mutation in some ancestor (**Figure 9-11a**).
 
 **2. Gene duplication creating new functions**
 
-Genes can be duplicated by unequal crossing over or retrotransposition. Usually the duplicate copy degrades, but occasionally it evolves a new function. Classic example: the globin gene family (myoglobin, α-globin, β-globin, fetal γ-globin) all arose from ancient duplications of a single ancestral gene. Each duplication allowed functional specialization—fetal hemoglobin has higher oxygen affinity for placental transfer, while adult hemoglobin optimizes oxygen delivery to tissues.
+Genes can be duplicated by unequal crossing over or retrotransposition. Usually the duplicate copy degrades, but occasionally it evolves a new function. Classic example: the globin gene family (myoglobin, α-globin, β-globin, fetal γ-globin) all arose from ancient duplications of a single ancestral gene (**Figure 9-11b**). Each duplication allowed functional specialization—fetal hemoglobin has higher oxygen affinity for placental transfer, while adult hemoglobin optimizes oxygen delivery to tissues.
 
 **3. *De novo* gene birth from non-coding DNA**
 
-Entirely new genes can emerge from previously non-coding sequences. Recent comparative genomics studies show many species-specific genes arose this way, though most (~80%) are rapidly lost. Survivors start small and gradually acquire function under selection ([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)).
+Entirely new genes can emerge from previously non-coding sequences. Recent comparative genomics studies show many species-specific genes arose this way, though most (~80%) are rapidly lost (**Figure 9-11c**). Survivors start small and gradually acquire function under selection ([Montañés et al. 2023, Molecular Biology and Evolution](https://doi.org/10.1093/molbev/msad098)).
+
+![Stretches of human and chimpanzee DNA with one difference, a tree of globin genes, ten young genes of which two remain, and three FOXP2 proteins](../assets/figures/ch09_fig11_evolution.png)
+
+**Figure 9-11. From new mutations to differences between species.** (a) Each small box is one base, and the colored boxes mark the position where the two species differ. About 35 million single-base differences in a genome of about 3.2 billion bases make about one difference in 90 bases. (b) Each open circle is a gene duplication. Myoglobin now works in muscle. Hemoglobin contains α-globin together with β-globin after birth or γ-globin before birth. The branch lengths have no meaning. (c) Most genes that arise from non-coding DNA disappear again (dashed), and a few remain (red). (d) The human and the Neanderthal protein have the same amino acids at both positions (red), and the chimpanzee protein has others.
 
 ### Case Study: *FOXP2* and Speech Evolution
 
 The *FOXP2* gene illustrates how point mutations can drive major phenotypic changes. Discovered in a British family with severe speech disorder, *FOXP2* encodes a transcription factor critical for speech motor control ([Atkinson et al. 2018, Cell](https://doi.org/10.1016/j.cell.2018.06.048)).
 
-The human FOXP2 protein differs from the chimpanzee protein by only two amino acids (at positions 303 and 325). Originally thought to be a recent selective sweep enabling modern human language, genomic studies revealed these changes were already present in Neanderthals, indicating an older origin (>300,000 years ago). While no evidence exists for recent selection, these ancient changes likely contributed to vocal motor learning in the human lineage ([Atkinson et al. 2018, Cell](https://doi.org/10.1016/j.cell.2018.06.048)).
+The human FOXP2 protein differs from the chimpanzee protein by only two amino acids (at positions 303 and 325, **Figure 9-11d**). Originally thought to be a recent selective sweep enabling modern human language, genomic studies revealed these changes were already present in Neanderthals, indicating an older origin (>300,000 years ago). While no evidence exists for recent selection, these ancient changes likely contributed to vocal motor learning in the human lineage ([Atkinson et al. 2018, Cell](https://doi.org/10.1016/j.cell.2018.06.048)).
 
 Recent work identified additional speech-related genes (*CHD3*, *SETD1A*, *WDR5*) through whole-genome sequencing of children with speech disorders, revealing that speech acquisition involves a regulatory network of genes co-expressed in the developing brain.
 
