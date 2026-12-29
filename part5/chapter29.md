@@ -111,7 +111,7 @@ Cells control gene expression by adding chemical tags called **histone modificat
 |--------------|----------|----------|-----------------|-------------------|
 | **H3K4me3** | Promoters | Active transcription start site | Open, active | Gene is being transcribed |
 | **H3K27ac** | Promoters & Enhancers | Active regulatory regions | Open, active | Enhancer/promoter is ON |
-| **H3K4me1** | Enhancers | Poised or active enhancers | Variable | Marks all enhancers (add H3K27ac = active) |
+| **H3K4me1** | Enhancers | Primed or active enhancers | Variable | Marks all enhancers (add H3K27ac = active) |
 | **H3K36me3** | Gene bodies | Elongating transcription | Open | RNA Pol II is actively transcribing |
 | **H3K27me3** | Regulatory regions | Polycomb repression | Closed, repressed | Developmental genes silenced |
 | **H3K9me3** | Heterochromatin | Constitutive silencing | Closed, compacted | Permanent repression (centromeres, repeats) |
@@ -124,7 +124,7 @@ Some key histone marks explained:
 
 **H3K27ac** (histone H3, lysine 27, acetylated): Marks active enhancers and promoters. Acetylation neutralizes the positive charge on histones, loosening their grip on DNA and making it more accessible. H3K27ac is the signature of active regulatory regions.
 
-**H3K4me1** (histone H3, lysine 4, monomethylated): Marks enhancers. By itself, it indicates a "poised" enhancer—one that's ready to be activated but not yet fully active. Add H3K27ac, and it becomes an active enhancer.
+**H3K4me1** (histone H3, lysine 4, monomethylated): Marks enhancers. By itself, it indicates a **primed enhancer**—one that's ready to be activated but not yet active. Add H3K27ac, and it becomes an active enhancer. Add the repressive mark H3K27me3 instead, and it is a **poised enhancer**, a state often seen in embryonic stem cells. Not every paper separates the two: some call an enhancer with H3K4me1 alone poised ([Creyghton et al. 2010, PNAS](https://doi.org/10.1073/pnas.1016071107)).
 
 **H3K36me3** (histone H3, lysine 36, trimethylated): Found in gene bodies during active transcription. It's a mark of elongating RNA polymerase and helps recruit RNA splicing machinery.
 
@@ -134,7 +134,7 @@ Some key histone marks explained:
 
 ![Six stretches of DNA wound around gray nucleosomes with colored marks, from widely spaced with RNA polymerase to tightly packed](../assets/figures/ch29_fig04_states.png)
 
-**Figure 29-4. Chromatin in six states.** DNA (blue) winds around nucleosomes (gray). Colored dots on their tails are histone marks. (a) At an active promoter, RNA polymerase (light blue) sits in a gap between nucleosomes, and the bent arrow marks where transcription starts. (b) An active enhancer carries transcription factors and co-activators (large ovals). (c) A poised enhancer has one factor (oval) and H3K4me1 but no H3K27ac. (d) H3K36me3 lies in the body of a gene while polymerase makes RNA (light purple thread). (e) Polycomb marks silent genes with H3K27me3, and the nucleosomes lie closer together. (f) In heterochromatin, nucleosomes with H3K9me3 are packed most tightly.
+**Figure 29-4. Chromatin in six states.** DNA (blue) winds around nucleosomes (gray). Colored dots on their tails are histone marks. (a) At an active promoter, RNA polymerase (light blue) sits in a gap between nucleosomes, and the bent arrow marks where transcription starts. (b) An active enhancer carries transcription factors and co-activators (large ovals). (c) A primed enhancer has one factor (oval) and H3K4me1 but no H3K27ac. (d) H3K36me3 lies in the body of a gene while polymerase makes RNA (light purple thread). (e) Polycomb marks silent genes with H3K27me3, and the nucleosomes lie closer together. (f) In heterochromatin, nucleosomes with H3K9me3 are packed most tightly.
 
 These marks create a **histone code**—a combinatorial system where different patterns of modifications define eight major chromatin states (**Table 29-3**).
 
@@ -144,7 +144,7 @@ These marks create a **histone code**—a combinatorial system where different p
 |-----------------|-----------------------------------|--------------------|
 | **Active promoter** | H3K4me3 (high) + H3K27ac + open chromatin | Gene is actively transcribed |
 | **Active enhancer** | H3K4me1 + H3K27ac + open chromatin | Enhancer drives distal gene expression |
-| **Poised enhancer** | H3K4me1 + no H3K27ac + accessible chromatin | Enhancer is primed but not yet active |
+| **Primed enhancer** | H3K4me1 + no H3K27ac + accessible chromatin | Enhancer is ready but not yet active |
 | **Poised promoter (bivalent)** | H3K4me3 + H3K27me3 | Developmental gene is ready for rapid activation |
 | **Polycomb-repressed** | H3K27me3 (high) + closed chromatin | Gene is silenced but can be reactivated |
 | **Constitutive heterochromatin** | H3K9me3 + HP1 binding + tightly closed chromatin | Permanently silenced (repeats, centromeres) |
@@ -241,11 +241,11 @@ By combining these datasets, you can reconstruct the regulatory logic of a cell 
 - A region with open chromatin (ATAC-seq peak), H3K4me3 at the transcription start site, H3K27ac, RNA polymerase II, and high RNA-seq signal is an **active promoter** driving transcription
 - A region with open chromatin (ATAC-seq peak), H3K4me1, and H3K27ac (often with RNA polymerase II producing enhancer RNAs) is an **active enhancer** controlling a nearby gene
 - A region with closed chromatin, high H3K27me3, no H3K4me3, and silent expression is **Polycomb-repressed**
-- A region with accessible chromatin and H3K4me1 but no H3K27ac is a **poised enhancer**—ready to be activated but not yet active
+- A region with accessible chromatin and H3K4me1 but no H3K27ac is a **primed enhancer**—ready to be activated but not yet active
 
 ![Six rows of signal at four sites, with peaks in different rows at each site, above horizontal bars of cell numbers](../assets/figures/ch29_fig08_tracks.png)
 
-**Figure 29-8. Reading several measurements together.** (a) Each column is one site in the genome, and each row is one measurement. An active promoter has open chromatin, H3K4me3, H3K27ac and RNA. An active enhancer has H3K4me1 and H3K27ac. A poised enhancer has H3K4me1 but no H3K27ac. A silent gene is covered with H3K27me3 and has closed chromatin. The signals are simulated. (b) Usual number of input cells for each method. For RNA-seq, the dot stands for about a million cells. Each step on the axis is ten times more cells.
+**Figure 29-8. Reading several measurements together.** (a) Each column is one site in the genome, and each row is one measurement. An active promoter has open chromatin, H3K4me3, H3K27ac and RNA. An active enhancer has H3K4me1 and H3K27ac. A primed enhancer has H3K4me1 but no H3K27ac. A silent gene is covered with H3K27me3 and has closed chromatin. The signals are simulated. (b) Usual number of input cells for each method. For RNA-seq, the dot stands for about a million cells. Each step on the axis is ten times more cells.
 
 When you integrate these data with RNA-seq, you can link chromatin state to gene expression: genes near active enhancers are transcribed; genes in repressed chromatin are silent.
 
@@ -262,7 +262,7 @@ Wet-lab assays such as RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, and Hi-C directly m
 **Figure 29-9. Predicting measurements from sequence.** (a) The model reads up to a million bases of DNA and predicts what many experiments would measure along it. (b) To score a variant, the model predicts the signal for both sequences. Here one changed base (red frame) makes the chromatin less open. (c) The same can be done for every possible change. Each column is a position, and each row is the new base. Blue lowers the predicted signal, red raises it, and gray is the base already there. The changes that matter most lie in one binding site. The network is a sketch, and all signals and scores are simulated.
 
 - **AlphaGenome** ([Avsec et al. 2026, Nature](https://doi.org/10.1038/s41586-025-10014-0)) processes 1 Mb of DNA sequence context at 1-bp resolution to predict 5,930 human genomic tracks spanning 11 functional modalities—including RNA expression, chromatin accessibility, histone marks, transcription factor binding, 3D chromatin contacts, and splice junctions. Scoring a single variant in under 1 second, it matches or exceeds specialized single-modality tools on 25 of 26 variant-effect benchmarks.
-- **AlphaGenome 2** (Gayoso et al. 2026) extends this architecture with a condition-modulated U-Net that adds 3,977 single-cell pseudobulk tracks and 185 DNA methylation tracks, supports expression conditioning without task-specific fine-tuning, and builds a 640-condition genome-wide enhancer-to-gene (E2G) atlas covering 39,323 protein-coding and long non-coding RNA genes.
+- **AlphaGenome 2** ([Gayoso et al. 2026, bioRxiv](https://doi.org/10.64898/2026.11.11.765857)) extends this architecture with a condition-modulated U-Net that adds 3,977 single-cell pseudobulk tracks and 185 DNA methylation tracks, supports expression conditioning without task-specific fine-tuning, and builds a 640-condition genome-wide enhancer-to-gene (E2G) atlas covering 39,323 protein-coding and long non-coding RNA genes.
 - **Evo 2** ([Brixi et al. 2026, Nature](https://doi.org/10.1038/s41586-026-10176-5)) takes a complementary evolutionary route. Built on a StripedHyena 2 architecture (7B and 40B parameters) trained on 9 trillion base pairs across all domains of life with a 1 Mb single-nucleotide context, Evo 2 learns regulatory and coding constraints directly from evolutionary sequence without supervised epigenomic labels, supporting zero-shot variant scoring and yielding interpretable biological sequence features via sparse autoencoders.
 
 These computational models complement rather than replace experimental genomics. Wet-lab ChIP-seq, ATAC-seq, CUT&RUN, and RNA-seq experiments supply the empirical ground truth on which supervised models train and remain essential for validating novel regulatory mechanisms and rare disease states; conversely, sequence models allow researchers to scan millions of non-coding variants *in silico* and prioritize the most plausible regulatory hypotheses before entering the lab (**Figure 29-9c**).

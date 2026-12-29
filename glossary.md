@@ -148,7 +148,7 @@ This alphabetical glossary consolidates the key genetic, genomic, statistical, a
 
 - **H3K27ac**: Acetylation of lysine 27 on histone H3, an epigenomic mark that loosens DNA-histone interactions and identifies active enhancers and active promoters (Chapter 28).
 - **H3K27me3**: Trimethylation of lysine 27 on histone H3, a repressive histone mark deposited by Polycomb complexes to silence developmental genes in cell types where they should remain off (Chapter 29).
-- **H3K4me1**: Monomethylation of lysine 4 on histone H3, an epigenomic signature marking both poised and active distal enhancers (Chapter 28).
+- **H3K4me1**: Monomethylation of lysine 4 on histone H3, an epigenomic signature marking both primed and active distal enhancers (Chapter 28).
 - **H3K4me3**: Trimethylation of lysine 4 on histone H3, a hallmark histone modification concentrated sharply at active gene promoters (Chapter 29).
 - **Haploinsufficiency**: A dosage-sensitive condition in which a single intact gene copy cannot produce enough functional protein to sustain normal cellular or organismal physiology when the second allele is inactivated (Chapters 11, 27).
 - **Haplosufficiency**: The capacity of a single functional gene copy to maintain normal biological function despite loss of function in the second allele (Chapter 11).

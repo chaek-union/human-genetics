@@ -1,6 +1,6 @@
 # Chapter 26. Reverse Genetics: From Gene to Function
 
-You've done a burden test and found that *SCN2A* is enriched for loss-of-function mutations in individuals with epilepsy. You're pretty confident this gene matters. But *how* does it matter? What does *SCN2A* actually do in neurons? What happens when you lose it? Can you fix the problem by restoring its function?
+You've done a burden test and found that *SCN2A* is enriched for loss-of-function mutations in individuals with autism or intellectual disability. You're pretty confident this gene matters. But *how* does it matter? What does *SCN2A* actually do in neurons? What happens when you lose it? Can you fix the problem by restoring its function?
 
 These are the questions that **reverse genetics** answers. Instead of starting from a phenotype and hunting for genes, you start from a known gene—or even a specific variant—and deliberately manipulate it to see what happens.
 
@@ -209,7 +209,7 @@ This approach is especially powerful because it corrects the mutation in its nat
 
 For haploinsufficiency disorders—where losing one gene copy causes disease because the remaining copy can't produce enough protein—you can use CRISPRa to upregulate the intact allele.
 
-For instance, *SCN2A* haploinsufficiency is linked to several neurodevelopmental disorders and epilepsies, including developmental and epileptic encephalopathy. If you use CRISPRa to boost expression of the remaining *SCN2A* allele in patient-derived neurons, and the cells regain normal sodium current, you've demonstrated that simply increasing dosage is sufficient to rescue function.
+For instance, *SCN2A* haploinsufficiency is linked to autism and intellectual disability, and some affected children also have seizures. If you use CRISPRa to boost expression of the remaining *SCN2A* allele in patient-derived neurons, and the cells regain normal sodium current, you've demonstrated that simply increasing dosage is sufficient to rescue function.
 
 This has therapeutic implications: instead of replacing a gene with gene therapy, maybe you can just turn up the remaining copy.
 

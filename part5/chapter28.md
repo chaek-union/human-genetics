@@ -85,7 +85,7 @@ Enhancers share a distinct set of spatial, chromatin, and evolutionary propertie
 | **Combinatorial logic** | Require multiple TFs binding simultaneously | Muscle enhancers: MYOD + MEF2 + SRF |
 | **Cell-type-specific** | Active only in cells expressing right TF combination | Neuron enhancers: NEUROD1 + SOX11 |
 | **H3K27ac marked** | Active enhancers have this histone acetylation | Universal signature across cell types |
-| **H3K4me1 marked** | All enhancers (active and poised) have this mark | Distinguishes enhancers from promoters |
+| **H3K4me1 marked** | All enhancers (active and primed) have this mark | Distinguishes enhancers from promoters |
 | **Produce eRNAs** | Active enhancers transcribe short enhancer RNAs | Bidirectional, unstable transcripts |
 | **Rapidly evolving** | Sequence changes faster than coding regions | 50–60% human-mouse similarity |
 | **Functionally conserved** | Important developmental enhancers deeply conserved | *HOX* enhancers similar across vertebrates |
@@ -131,7 +131,7 @@ The main architectural proteins involved are:
 - **CTCF**: A DNA-binding protein (~40,000–60,000 asymmetric motif sites per genome) that acts as an insulator and loop anchor; its N-terminus directionally blocks cohesin
 - **Cohesin**: A ring-shaped protein complex that extrudes DNA loops bidirectionally ("loop extrusion") until stopped by CTCF
 
-Together, CTCF and cohesin create loop structures within **topologically associating domains (TADs)**—insulated genomic neighborhoods (typically 100 kb to a few megabases, bordered by convergent CTCF sites in >90% of cases) where enhancers readily contact promoters inside the same TAD while cross-boundary interactions remain rare (**Figure 28-5a**). Because CTCF blocking is directional, motif orientation determines loop stability (**Figure 28-5b**):
+Together, CTCF and cohesin create loop structures within **topologically associating domains (TADs)**—insulated genomic neighborhoods (typically 100 kb to a few megabases, often with CTCF sites at their boundaries) where enhancers readily contact promoters inside the same TAD while cross-boundary interactions remain rare (**Figure 28-5a**). In a human cell line, when each end of a loop had a single CTCF motif, the two motifs faced each other in 92% of cases ([Rao et al. 2014, Cell](https://doi.org/10.1016/j.cell.2014.11.021)). Because CTCF blocking is directional, motif orientation determines loop stability (**Figure 28-5b**):
 - **Convergent (`> <`)**: Stable loop forms as cohesin stops at both ends
 - **Divergent (`< >`)**: No loop forms as cohesin passes through both sites
 - **Tandem (`> >` or `< <`)**: Weak loop as cohesin stops at only one end
