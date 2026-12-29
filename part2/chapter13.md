@@ -4,7 +4,7 @@ So far, we have been talking mainly about small changes in DNA—single-nucleoti
 
 Think of the genome as a book. SNVs are like single-letter typos: "cat" becomes "bat." But SVs? They are entire paragraphs being cut out, duplicated, flipped upside down, or moved to a different chapter. These large-scale changes can have dramatic effects on gene function, human genetic diversity, and disease risk.
 
-This chapter introduces SVs using insights from a landmark short-read reference study that analyzed 14,891 human genomes to build gnomAD-SV ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)), complemented by newer long-read pedigree, tandem-repeat, and comparative great-ape pangenome studies. We examine what SVs are, how they are classified, where they occur in the genome, how they form, and what impact they have on health and evolution.
+This chapter introduces SVs using insights from a landmark short-read reference study that analyzed 14,891 human genomes to build gnomAD-SV, of which 14,237 passed quality control ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)), complemented by newer long-read pedigree, tandem-repeat, and comparative great-ape pangenome studies. We examine what SVs are, how they are classified, where they occur in the genome, how they form, and what impact they have on health and evolution.
 
 ---
 
@@ -63,7 +63,7 @@ These variants rearrange DNA without changing the total amount:
 
 ## Distribution of SVs
 
-The gnomAD-SV dataset analyzed 14,237 genomes from diverse populations to understand how SVs are distributed across humanity (**Figure 13-3b–h**). The cohort was remarkably diverse: 54% of individuals were non-European, mainly of African or African American (35%), East Asian (9%), and Latino (9%) ancestry (**Figure 13-4a**). This diversity matters because SV patterns differ across populations, reflecting their unique evolutionary histories ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)).
+After quality control, the gnomAD-SV dataset kept 14,237 of the 14,891 genomes, from diverse populations, to understand how SVs are distributed across humanity (**Figure 13-3b–h**). The cohort was remarkably diverse: 54% of individuals were non-European, mainly of African or African American (35%), East Asian (9%), and Latino (9%) ancestry (**Figure 13-4a**). This diversity matters because SV patterns differ across populations, reflecting their unique evolutionary histories ([Collins et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2287-8)).
 
 ### How Many SVs Does Each Person Have?
 

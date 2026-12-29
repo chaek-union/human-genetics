@@ -10,7 +10,7 @@ In this section, we'll look at two recent studies that beautifully illustrate th
 
 2. Ahlqvist et al. ([2024, JAMA](https://doi.org/10.1001/jama.2024.3172)) asked: Does taking Tylenol during pregnancy increase autism risk? They partitioned variance into familial (shared) and environmental (unique) components using siblings.
 
-Both studies reveal something surprising: associations that seem real at first glance often disappear when you properly account for where the variance comes from. Let's dive in.
+Both studies reveal something surprising: associations that seem real at first glance can disappear when you properly account for where the variance comes from. Let's dive in.
 
 ---
 
@@ -195,11 +195,11 @@ Let's pull out the lessons that apply beyond these specific studies.
 
 **Variance partitioning isn't limited to genetics.** Fisher's framework started with genes, but the logic applies to any biological or environmental variable. Yap's study shows you can partition variance between microbiome, diet, and behavior. The same approach could work for hormones, metabolites, or brain activity patterns. The key is to separate correlated factors and figure out which ones actually drive the trait.
 
-**Apparent associations often disappear when you control for confounding factors.** Both studies found initial associations that looked real—microbiome differences in autistic kids, higher autism risk with Tylenol use. But once they partitioned variance properly, the associations vanished (**Figure 17-2**, **Figure 17-3**). This is a reminder to be skeptical of observational correlations, especially in complex traits.
+**Apparent associations can disappear when you control for confounding factors.** Both studies found initial associations that looked real—microbiome differences in autistic kids, higher autism risk with Tylenol use. But once they partitioned variance properly, the associations vanished (**Figure 17-2**, **Figure 17-3**). This is a reminder to be skeptical of observational correlations, especially in complex traits.
 
 **Distinguishing shared family factors from the unique environment is essential for causal inference.** If you don't account for shared family factors, both genetic and environmental, you'll mistake them for effects of the exposure you are studying. The sibling-control design is one powerful way to separate these components. Twin studies and polygenic scores are others.
 
-**Understanding how variance is distributed across biological and social layers prevents misinterpretation.** Autism research is full of claims about potential causes—vaccines, diet, pollution, microbiome, you name it. Many of these claims come from studies that found correlations but didn't partition variance properly. When you do partition variance, most of these associations either shrink dramatically or disappear.
+**Understanding how variance is distributed across biological and social layers prevents misinterpretation.** Autism research is full of claims about potential causes—vaccines, diet, pollution, microbiome, you name it. Many of these claims come from studies that found correlations but didn't partition variance properly. When you do partition variance, such an association can shrink or disappear, as it did in both studies in this chapter.
 
 **Fisher's framework remains a universal tool.** Whether you're studying genome, microbiome, or family-level effects, the logic is the same: VP = VA + VD + VI + VEnvironment. Partition the variance into components, model each one separately, and see which ones actually matter. More than 100 years after Fisher introduced this approach, it's still the gold standard for analyzing complex traits.
 

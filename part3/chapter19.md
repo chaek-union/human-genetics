@@ -126,7 +126,7 @@ Large GWAS meta-analyses have identified many additional loci with smaller effec
 
 Despite the genetic complexity, many of the implicated genes converge on a specific biological process: **microglial efferocytosis**. This is the process by which microglia—the brain's resident immune cells—recognize and clear away dead cells and debris.
 
-Think of microglia as the brain's garbage collectors. They patrol the brain, looking for damaged neurons, protein aggregates (like amyloid), and other cellular trash. When they find it, they engulf it, digest it, and recycle the components. This process is called efferocytosis (literally "eating of dead cells").
+Think of microglia as the brain's garbage collectors. They patrol the brain, looking for damaged neurons, protein aggregates (like amyloid), and other cellular trash. When they find it, they engulf it, digest it, and recycle the components. This process is called efferocytosis, the uptake and removal of dead cells by phagocytes.
 
 Here's the problem: many AD risk genes—both rare and common—affect this process. *TREM2*, *ABCA1*, *APOE*, *LPL*, and others are all involved in different stages of efferocytosis:
 1. Detecting "eat-me" signals on damaged cells (like phosphatidylserine)
@@ -277,7 +277,7 @@ Let's summarize the key features that make genetic architecture complex:
 
 **Locus heterogeneity**: Different genes can cause the same phenotype. In DCM, mutations in *TTN*, *LMNA*, *DSP*, or *FLNC* all lead to heart failure. The genes are different, but the outcome is similar (**Figure 19-12a**).
 
-**Allelic heterogeneity**: Different mutations in the *same* gene can have different effects. A missense mutation in *TTN* might cause mild DCM, while a truncating mutation causes severe early-onset disease. Even within one gene, there's variability (**Figure 19-12b**).
+**Allelic heterogeneity**: Different mutations in the *same* gene can have different effects. Truncating mutations in *TTN* are found in about 20% of DCM cases, but the effect of most *TTN* missense mutations is uncertain, and only a few have been linked to disease ([Feo et al. 2026, Genome Medicine](https://doi.org/10.1186/s13073-026-01605-1)). Even within one gene, there's variability (**Figure 19-12b**).
 
 **Temporal context**: When does the gene act? Some genes matter during fetal development (like many autism genes). Others act in adulthood (like Alzheimer's risk genes). The timing shapes the phenotype (**Figure 19-12c**).
 
@@ -291,9 +291,9 @@ Let's summarize the key features that make genetic architecture complex:
 
 So **genetic architecture** isn't a simple blueprint. It's a dynamic landscape where multiple factors interact. Different people reach the same disease endpoint through different paths, and the same genetic variant can have different effects depending on the context (**Figure 19-12**).
 
-![Four genes with marked mutations leading to one wide heart, two forms of one gene leading to a slightly and a strongly dilated heart, and bars along a lifespan under two brains and a heart](../assets/figures/ch19_fig12_timing.png)
+![Four genes with marked mutations leading to one wide heart, two forms of one gene, one leading to a normal heart with a question mark and one to a dilated heart, and bars along a lifespan under two brains and a heart](../assets/figures/ch19_fig12_timing.png)
 
-**Figure 19-12. Different genes, different mutations and different times.** (a) Mutations (red stars) in different genes lead to a similar dilated heart. The exons are schematic. (b) Two mutations in *TTN* can differ in effect: a missense mutation (purple star) may cause mild disease, and a truncating mutation (red star), which cuts the protein short, severe disease. (c) Many autism genes act in the middle of fetal development (purple bar). DCM is shown in adults (red bar), and the common form of Alzheimer's disease appears in the 60s or later (navy bar). The numbers are ages in years, and the ends of the bars are approximate.
+**Figure 19-12. Different genes, different mutations and different times.** (a) Mutations (red stars) in different genes lead to a similar dilated heart. The exons are schematic. (b) Two mutations in *TTN* can differ in effect. A truncating mutation (red star), which cuts the protein short, can cause DCM. The effect of most missense mutations (purple star) is uncertain (question mark). (c) Many autism genes act in the middle of fetal development (purple bar). DCM is shown in adults (red bar), and the common form of Alzheimer's disease appears in the 60s or later (navy bar). The numbers are ages in years, and the ends of the bars are approximate.
 
 ### Mapping Convergent Gene Programs with Perturbations
 

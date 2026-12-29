@@ -11,7 +11,7 @@
   <div class="cw-header">
     <div class="cw-header-text">
       <h3 class="cw-title" data-ko="표현형 분산 분할과 유전력 (VP = VA + VD + VI + VEnv)" data-en="Partitioning Phenotypic Variance (VP = VA + VD + VI + VEnv)">Partitioning Phenotypic Variance (VP = VA + VD + VI + VEnv)</h3>
-      <p class="cw-subtitle" data-ko="가산적, 우성, 상위성, 환경 분산을 조절해 좁은 의미 유전력(h²)과 넓은 의미 유전력(H²) 변화를 확인합니다." data-en="Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.">Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.</p>
+      <p class="cw-subtitle" data-ko="가산적, 우성, 상위성, 환경 분산을 조절해 협의의 유전력(h²)과 광의의 유전력(H²) 변화를 확인합니다." data-en="Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.">Adjust additive, dominance, epistatic, and environmental variance components to see narrow-sense (h²) and broad-sense (H²) heritability respond.</p>
     </div>
     <div class="cw-header-right">
       <span class="cw-badge" data-ko="Fisher 분산 분해" data-en="Fisher decomposition">Fisher decomposition</span>
@@ -157,8 +157,8 @@
     pen.fillText(L('전체 표현형 분산 (VP = 100%)', 'Total phenotypic variance (VP = 100%)'), barX + barW / 2, barTop + barH + 18)
 
     metricsEl.innerHTML = `
-      <div class="cw-metric"><span class="cw-metric-label">${L('좁은 의미 유전력 (h²)', 'Narrow-sense h²')}</span><span class="cw-metric-value is-teal">${h2.toFixed(2)}</span><span class="cw-metric-sub">VA / VP (${(h2 * 100).toFixed(1)}%)</span></div>
-      <div class="cw-metric"><span class="cw-metric-label">${L('넓은 의미 유전력 (H²)', 'Broad-sense H²')}</span><span class="cw-metric-value is-blue">${H2.toFixed(2)}</span><span class="cw-metric-sub">(VA + VD + VI) / VP</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('협의의 유전력 (h²)', 'Narrow-sense h²')}</span><span class="cw-metric-value is-teal">${h2.toFixed(2)}</span><span class="cw-metric-sub">VA / VP (${(h2 * 100).toFixed(1)}%)</span></div>
+      <div class="cw-metric"><span class="cw-metric-label">${L('광의의 유전력 (H²)', 'Broad-sense H²')}</span><span class="cw-metric-value is-blue">${H2.toFixed(2)}</span><span class="cw-metric-sub">(VA + VD + VI) / VP</span></div>
       <div class="cw-metric"><span class="cw-metric-label">${L('환경 비중', 'Environment share')}</span><span class="cw-metric-value is-amber">${(fracs[3] * 100).toFixed(1)}%</span><span class="cw-metric-sub">VEnv / VP</span></div>
     `
 
@@ -179,7 +179,7 @@
       )
     } else {
       noteEl.textContent = L(
-        `가산적 유전(${(fracs[0] * 100).toFixed(0)}%)과 환경(${(fracs[3] * 100).toFixed(0)}%)이 함께 작용하는 혼합 상태입니다. 좁은 의미 유전력 h² = ${h2.toFixed(2)}는 집단 내 개인 간 분산 중 ${(h2 * 100).toFixed(0)}%가 가산적 유전 차이에서 비롯함을 뜻합니다.`,
+        `가산적 유전(${(fracs[0] * 100).toFixed(0)}%)과 환경(${(fracs[3] * 100).toFixed(0)}%)이 함께 작용하는 혼합 상태입니다. 협의의 유전력 h² = ${h2.toFixed(2)}는 집단 내 개인 간 분산 중 ${(h2 * 100).toFixed(0)}%가 가산적 유전 차이에서 비롯함을 뜻합니다.`,
         `A mixed regime with VA = ${(fracs[0] * 100).toFixed(0)}% and VEnv = ${(fracs[3] * 100).toFixed(0)}%. Narrow-sense h² = ${h2.toFixed(2)} means ${(h2 * 100).toFixed(0)}% of population variation reflects additive genetic differences.`
       )
     }

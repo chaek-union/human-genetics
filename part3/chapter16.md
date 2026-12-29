@@ -103,7 +103,7 @@ Now here's the key insight: even though heritability is high in both fields, the
 
 This is why heritability doesn't mean a trait is "fixed" or that environment doesn't matter. High heritability just means that **within the specific environment you're studying**, most of the remaining variation between individuals comes from genetic differences. Change the environment, and heritability can change too.
 
-For human height, h² ≈ 0.68 in modern populations with good nutrition. But if we compared populations with vastly different access to food, environmental variance would increase, and heritability would drop—even though the genes haven't changed at all.
+For human height, a study based on whole-genome sequencing estimated h² ≈ 0.68 in modern populations with good nutrition. But if we compared populations with vastly different access to food, environmental variance would increase, and heritability would drop—even though the genes haven't changed at all.
 
 <iframe src="../assets/interactive/ch16-two-fields.html" title="Interactive two-fields analogy contrasting within-group heritability with between-group environmental differences" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
 
@@ -237,7 +237,7 @@ The animation grows the same simulated people twice. Their genes, and therefore 
 
 Let's look at a few examples:
 
-**Height** has an h² of about 0.68 in well-nourished populations. Why not higher? Because even in genetically similar people, environmental factors like childhood nutrition, illness, and growth conditions create variation. But in populations with severe malnutrition, environmental variance would be much larger, and heritability would drop.
+**Height** has an h² of about 0.68 in a whole-genome sequencing study of well-nourished populations. Why not higher? Because even in genetically similar people, environmental factors like childhood nutrition, illness, and growth conditions create variation. But in populations with severe malnutrition, environmental variance would be much larger, and heritability would drop.
 
 **BMI (body mass index)** has an h² of about 0.30—much lower than height. Why? Because BMI is strongly influenced by diet, exercise, and lifestyle. Genetic differences still matter, but environmental differences dominate. If you took the same population and put everyone on identical diets and exercise routines (which you can't do in real life, but imagine), environmental variance would shrink and heritability would appear to increase.
 

@@ -50,13 +50,13 @@ VP = VA + VD + VI + VEnvironment
 
 Fisher는 **가산적 유전 분산**(VA)이 핵심 성분임을 강조했습니다. 가산적 효과(additive effect)가 형질이 선택(selection)에 대한 진화적 반응으로 얼마나 변할 수 있는지, 그리고 부모의 형질로 자손의 형질을 얼마나 잘 예측할 수 있는지를 결정하기 때문입니다. 오늘날 우리가 측정하는 유전력의 대부분은 바로 이 가산적 유전 분산을 반영합니다.
 
-<iframe src="../assets/interactive/ch16-variance-partitioning.html" title="좁은 의미 유전력(h²)과 넓은 의미 유전력(H²)을 계산하는 표현형 분산 분할 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
+<iframe src="../assets/interactive/ch16-variance-partitioning.html" title="협의의 유전력(h²)과 광의의 유전력(H²)을 계산하는 표현형 분산 분할 인터랙티브 모형" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
 
 ![전체 표현형 분산 VP를 VA, VD, VI, VEnv로 분해해 좁은 의미 h²와 넓은 의미 H²를 함께 표시한 화면](../assets/interactive/ch16-variance-partitioning.png)
 
 </iframe>
 
-전체 표현형 분산을 VA, VD, VI, VEnv로 분해해 보면 유전 분산 자체가 변하지 않더라도 환경 분산이 커지거나 줄어들 때마다 좁은 의미 유전력(h² = VA / VP)과 넓은 의미 유전력(H² = [VA + VD + VI] / VP)이 함께 달라지는 원리가 드러납니다(**그림16-2b**).
+전체 표현형 분산을 VA, VD, VI, VEnv로 분해해 보면 유전 분산 자체가 변하지 않더라도 환경 분산이 커지거나 줄어들 때마다 협의의 유전력(h² = VA / VP)과 광의의 유전력(H² = [VA + VD + VI] / VP)이 함께 달라지는 원리가 드러납니다(**그림16-2b**).
 
 ![Genotype별 형질 값 그래프 세 개, 가득 찬 그릇과 거의 빈 그릇 위에 선 키가 다른 두 사람, 네 부분으로 나뉜 막대](../assets/figures/ch16_fig02_variance.png)
 
