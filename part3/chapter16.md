@@ -14,11 +14,15 @@ To understand heritability, we need to go back over a century to 1918, when a st
 
 In the early 1900s, biology had a problem. Two groups of scientists were arguing about how traits are inherited, and they couldn't agree.
 
-On one side were the **Mendelians**. They studied traits that come in discrete categories—like the pea plants Mendel worked with. Round or wrinkled seeds. Tall or short stems. These traits seemed to follow simple rules: you inherit one allele from each parent, and the trait appears in a predictable way.
+On one side were the **Mendelians**. They studied traits that come in discrete categories—like the pea plants Mendel worked with. Round or wrinkled seeds. Tall or short stems. These traits seemed to follow simple rules: you inherit one allele from each parent, and the trait appears in a predictable way (**Figure 16-1a**).
 
-On the other side were the **biometricians**. They measured traits like human height or weight, which don't come in neat categories. Instead, these traits show continuous variation—a smooth spectrum from short to tall, light to heavy. The biometricians argued that Mendelian laws couldn't explain continuous traits. They thought something else must be going on.
+On the other side were the **biometricians**. They measured traits like human height or weight, which don't come in neat categories. Instead, these traits show continuous variation—a smooth spectrum from short to tall, light to heavy (**Figure 16-1b**). The biometricians argued that Mendelian laws couldn't explain continuous traits. They thought something else must be going on.
 
-In 1918, R.A. Fisher figured out that both groups were right. His insight was simple but profound: continuous variation can arise from the combined small effects of many Mendelian genes.
+In 1918, R.A. Fisher figured out that both groups were right. His insight was simple but profound: continuous variation can arise from the combined small effects of many Mendelian genes (**Figure 16-1c**).
+
+![Round and wrinkled seeds with a tall and a short pea plant, a row of people from short to tall, and three rows of colored pieces of different total length](../assets/figures/ch16_fig01_fisher.png)
+
+**Figure 16-1. Discrete traits, continuous traits and Fisher's answer.** (a) The Mendelians studied traits with separate categories, such as Mendel's peas. (b) The biometricians studied traits such as height, in which one person differs only slightly from the next. (c) Fisher's answer. Each piece is the small contribution of one gene. All three people have the same 20 genes in the same order, but their alleles make the pieces longer or shorter. The total length is the trait value. The heights and the pieces are illustrative.
 
 Think of it like baking a cake. Each ingredient—flour, sugar, eggs, butter—contributes a little bit to the final taste. No single ingredient determines whether the cake is good or bad. But together, in the right proportions, they create something complex. That's how genes work for traits like height. Hundreds or thousands of genes, each following Mendel's rules, combine to produce the continuous variation we observe.
 
@@ -38,7 +42,7 @@ Let's unpack each component:
 
 **VA (Additive variance)** is the variation due to additive alleles—the kind we've been talking about throughout this chapter. Each allele contributes a small, independent effect. If you have more height-increasing alleles, you're taller. If you have fewer, you're shorter. Additive variance is the major source of heritable variation in most human traits.
 
-**VD (Dominance variance)** captures the extra variation that comes from dominance—when having one copy of an allele (AB) produces an effect that's not simply halfway between AA and BB. We saw in the last section that dominance effects are rare and weak in most traits. They contribute a bit of variance, but it's usually small.
+**VD (Dominance variance)** captures the extra variation that comes from dominance—when having one copy of an allele (AB) produces an effect that's not simply halfway between AA and BB. We saw in the last section that dominance effects are rare and weak in most traits. They contribute a bit of variance, but it's usually small (**Figure 16-2a**).
 
 **VI (Epistatic, or interaction, variance)** refers to gene–gene interactions (**epistasis**)—when the effect of one gene depends on which alleles you have at another gene. Epistasis definitely exists, but at the population level, it explains very little of the variance in most traits. Fisher recognized this early on.
 
@@ -52,7 +56,11 @@ Fisher emphasized that **additive genetic variance (VA)** is the key component. 
 
 </iframe>
 
-Decomposing total phenotypic variance into VA, VD, VI, and VEnv illustrates why narrow-sense heritability (h² = VA / VP) and broad-sense heritability (H² = [VA + VD + VI] / VP) shift whenever environmental variance expands or contracts, even if the underlying genetic variance stays unchanged.
+Decomposing total phenotypic variance into VA, VD, VI, and VEnv illustrates why narrow-sense heritability (h² = VA / VP) and broad-sense heritability (H² = [VA + VD + VI] / VP) shift whenever environmental variance expands or contracts, even if the underlying genetic variance stays unchanged (**Figure 16-2b**).
+
+![Three small plots of trait value by genotype, two people of different height above a full and an almost empty bowl, and one bar divided into four parts](../assets/figures/ch16_fig02_variance.png)
+
+**Figure 16-2. Components of the phenotypic variance.** (a) Additive: each B allele adds the same amount. Dominance: AB does not lie halfway between AA and BB (dashed line). Epistasis: the effect of the gene depends on the genotype at another gene (CC or cc, one line each). Environment: people with the same genotype differ, for example because of food (bowls). (b) Narrow-sense heritability counts only VA. Broad-sense heritability also counts VD and VI. The size of each part is illustrative.
 
 And here's the cool part: modern studies confirm Fisher's model. Remember the 2022 GWAS on height? The study found **12,111 SNPs** spread across **7,209 genomic segments**, almost all with additive effects ([Yengo et al. 2022, Nature](https://pmc.ncbi.nlm.nih.gov/articles/PMC9605867/)). That's Fisher's model in action, nearly 100 years later.
 
@@ -83,11 +91,15 @@ But here's the critical part, and it's where most people get confused: **heritab
 
 Let me illustrate with an example. Imagine you plant 100 seeds from the same plant variety in two different fields. Field A has rich, well-watered soil. Field B has poor, dry soil. 
 
-In Field A, the plants grow to different heights—some are 150 cm, others are 180 cm. Because all the plants get the same excellent conditions, most of that variation is due to genetic differences between seeds. You'd calculate a high heritability—say, h² = 0.80.
+In Field A, the plants grow to different heights—some are 150 cm, others are 180 cm. Because all the plants get the same excellent conditions, most of that variation is due to genetic differences between seeds. You'd calculate a high heritability—say, h² = 0.80 (**Figure 16-3a**).
 
-In Field B, the plants also vary in height, but they're all shorter on average—maybe 100 to 130 cm. Again, because they all experience the same poor conditions, most of the variation within Field B is genetic. You'd calculate a similar h² = 0.80.
+In Field B, the plants also vary in height, but they're all shorter on average—maybe 100 to 130 cm. Again, because they all experience the same poor conditions, most of the variation within Field B is genetic. You'd calculate a similar h² = 0.80 (**Figure 16-3b**).
 
-Now here's the key insight: even though heritability is high in both fields, the **difference between the two fields is entirely environmental** (**Figure 16-1a**). The plants in Field A aren't genetically superior—they just had better soil. Heritability tells you nothing about why Field A plants are taller on average. It only tells you why plants within each field differ from each other.
+Now here's the key insight: even though heritability is high in both fields, the **difference between the two fields is entirely environmental** (**Figure 16-3**). The plants in Field A aren't genetically superior—they just had better soil. Heritability tells you nothing about why Field A plants are taller on average. It only tells you why plants within each field differ from each other.
+
+![Eleven tall plants in dark soil and eleven shorter plants in pale soil, with the same seeds below them in the same order](../assets/figures/ch16_fig03_two_fields.png)
+
+**Figure 16-3. The same seeds in two fields.** Eleven of the seeds from the example in the text. Seeds with a darker color have genes for greater height, and both fields have the same seeds in the same order. The dashed lines are the field averages. (a) In rich soil, the plants reach about 150 to 180 cm. (b) In poor soil, they reach about 100 to 130 cm. Within each field, most of the variation comes from the seeds. The gap between the two dashed lines comes only from the soil.
 
 This is why heritability doesn't mean a trait is "fixed" or that environment doesn't matter. High heritability just means that **within the specific environment you're studying**, most of the remaining variation between individuals comes from genetic differences. Change the environment, and heritability can change too.
 
@@ -133,7 +145,7 @@ So how do scientists actually calculate heritability? There are several methods,
 
 The key concept here is **covariance between relatives**. Covariance is a statistical measure of how two things vary together. If you and your sibling are both tall, or both short, your heights covary. If one is tall and the other is short, there's less covariance.
 
-Genetic relatives share DNA, so their traits tend to covary. The more DNA they share, the stronger the covariance. Here's what that looks like in practice:
+Genetic relatives share DNA, so their traits tend to covary (**Figure 16-4a**). The more DNA they share, the stronger the covariance. Here's what that looks like in practice:
 
 **Identical twins** share about 100% of their DNA (they're genetic clones). If you measure height in identical twins, you'll find they're very similar—not exactly the same, because environment still plays a role, but very close.
 
@@ -141,7 +153,11 @@ Genetic relatives share DNA, so their traits tend to covary. The more DNA they s
 
 **First cousins** share about 12.5% of their DNA. They're more similar than strangers, but much less similar than siblings.
 
-The pattern is clear: **closer relatives, stronger covariance**. This relationship forms the mathematical basis for estimating heritability. If you know how much DNA two relatives share and how similar their traits are, you can work backward to estimate how much of the trait variation is due to genetics.
+The pattern is clear: **closer relatives, stronger covariance** (**Figure 16-4b**). This relationship forms the mathematical basis for estimating heritability. If you know how much DNA two relatives share and how similar their traits are, you can work backward to estimate how much of the trait variation is due to genetics.
+
+![Pairs of relatives with shared chromosome segments, a line that rises from cousins to identical twins, and two scatter plots of twin heights](../assets/figures/ch16_fig04_relatives.png)
+
+**Figure 16-4. Shared DNA and similar height.** (a) Dark segments are DNA that both relatives inherited from the same ancestors. Four pairs of chromosomes are drawn for each person, and the segments of the siblings and cousins are simulated. (b) The correlation expected for a trait with a heritability of 0.80 when relatives share no environment: the share of DNA multiplied by 0.80. (c, d) Seventy simulated pairs of twins for each plot, with correlations of 0.80 and 0.40. Each dot is one pair.
 
 <iframe src="../assets/animations/relatives-share-dna.html" title="Relatives who share more DNA are more alike in height" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -161,7 +177,7 @@ Twin studies are one of the classic methods for estimating heritability. The ide
 
 Here's the logic: if MZ twins are more similar in a trait than DZ twins, the difference reflects genetic influence. If MZ and DZ twins are equally similar, environment must be the main factor.
 
-For height, MZ twins are much more similar than DZ twins. This gives an h² estimate of about 0.80 for height from twin studies—pretty high, meaning genetics plays a strong role.
+For height, MZ twins are much more similar than DZ twins (**Figure 16-4c,d**). This gives an h² estimate of about 0.80 for height from twin studies—pretty high, meaning genetics plays a strong role.
 
 But there's a caveat. Twins, especially MZ twins, often share very similar environments. They grow up in the same household, eat the same food, and may even be dressed alike. This shared environment can make them appear more similar, slightly inflating heritability estimates. Modern studies try to account for this by comparing twins raised together versus twins raised apart, but such cases are rare.
 
@@ -177,7 +193,7 @@ Because monozygotic twins share 100% of their segregating DNA while dizygotic tw
 
 Modern genetics offers a more direct approach: estimate heritability from genetic data itself. Instead of inferring shared DNA from pedigrees, we can now sequence people's genomes and measure how genetically similar they are at millions of SNPs.
 
-Here's how it works. Take a large sample of unrelated individuals—say, 50,000 people. Measure a trait like height. Then compare genetic similarity (based on SNPs) to trait similarity. If people who are slightly more genetically similar also tend to have more similar heights, that tells you genetics influences the trait.
+Here's how it works. Take a large sample of unrelated individuals—say, 50,000 people. Measure a trait like height. Then compare genetic similarity (based on SNPs) to trait similarity. If people who are slightly more genetically similar also tend to have more similar heights, that tells you genetics influences the trait (**Figure 16-5a,b**).
 
 <iframe src="../assets/animations/snp-similarity-slope.html" title="How tiny SNP similarities between unrelated people reveal heritability" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
 
@@ -191,11 +207,11 @@ The method that compares pairs of people in this way is called **genome-based re
 
 For height, heritability based on common SNPs comes out to about **h² ≈ 0.48** ([Wainschtein et al. 2022, Nature Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC9119698/)). That's much lower than the twin-study estimate of 0.80, and there are a few reasons why. SNP-based heritability typically uses common SNPs (MAF > 1%), so it misses many rarer variants. Also, it doesn't capture structural variants or other genetic differences that SNP chips don't detect well.
 
-Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate (**Figure 16-1b**).
+Interestingly, when rarer variants are included, the estimate goes up. The same 2022 study used whole-genome sequencing and estimated **h² ≈ 0.68** for height. Within that total, variants with MAF below 10% and low linkage disequilibrium contributed about 0.31. That brings us closer to the twin-study estimate (**Figure 16-5c**).
 
-![Environmental dependence of heritability and methods for estimating it](../assets/figures/ch16_fig01_two_fields_and_estimation.png)
+![Rows of colored squares for seven people, a cloud of points with eight averages along a rising line, and three bars for 0.48, 0.68 and 0.80](../assets/figures/ch16_fig05_snp.png)
 
-**Figure 16-1. Environmental dependence of heritability and kinship versus SNP-based estimation.** (a) Schematic two-fields thought experiment: planting identical seed varieties (100 seeds per field) in poor soil (Field B, 100–130 cm, navy) versus rich soil (Field A, 150–180 cm, teal) can yield high within-field heritability (h² = 0.80) in both fields even though the height difference between the two fields is entirely environmental. (b) Top: kinship-based estimation compares phenotypic covariance across relatives sharing different proportions of DNA (MZ twins ~100%, DZ twins and full siblings ~50%, first cousins ~12.5%; height twin h² ≈ 0.80, which also requires accounting for shared household environment). Bottom: unrelated-sample methods (GREML comparing pairwise SNP similarity across tens of thousands of people, or LDSC using GWAS summary statistics) estimate common-SNP height heritability at h² ≈ 0.48, rising to h² ≈ 0.68 when rarer variants from whole-genome sequencing are included (Wainschtein et al. 2022).
+**Figure 16-5. Heritability from the SNPs of unrelated people.** (a) Each square is one SNP, and its color shows how many copies of one allele the person carries. By chance, the two people in red are more alike than the others. (b) All 101,025 pairs among 450 simulated people. Small dots are single pairs (1,500 were drawn at random, and those within the plot are shown). Large dots are averages of eight equal groups of pairs. The heritability in this simulation was set to 0.50. (c) Three estimates of the heritability of height (blue; pale yellow is the rest of the variance). Navy marks are common SNPs, and red marks are rarer variants. The positions of the marks are illustrative. Data for the first two rows: Wainschtein et al. (2022).
 
 ---
 
@@ -217,7 +233,7 @@ Heritability depends on both the numerator (genetic variance) and the denominato
 
 </iframe>
 
-The animation grows the same simulated people twice. Their genes, and therefore VA, are identical both times. Only the spread of food changes, and heritability falls from 0.68 to 0.35. The genetic variants have not become weaker. They now account for a smaller share of a larger total.
+The animation grows the same simulated people twice. Their genes, and therefore VA, are identical both times. Only the spread of food changes, and heritability falls from 0.68 to 0.35 (**Figure 16-6a,b**). The genetic variants have not become weaker. They now account for a smaller share of a larger total.
 
 Let's look at a few examples:
 
@@ -225,9 +241,13 @@ Let's look at a few examples:
 
 **BMI (body mass index)** has an h² of about 0.30—much lower than height. Why? Because BMI is strongly influenced by diet, exercise, and lifestyle. Genetic differences still matter, but environmental differences dominate. If you took the same population and put everyone on identical diets and exercise routines (which you can't do in real life, but imagine), environmental variance would shrink and heritability would appear to increase.
 
-**Blood pressure** has an h² of about 0.25, also relatively low. Diet, stress, physical activity, and medication all have large effects. Genetic differences contribute, but environment is a major player.
+**Blood pressure** has an h² of about 0.25, also relatively low. Diet, stress, physical activity, and medication all have large effects (**Figure 16-6c**). Genetic differences contribute, but environment is a major player.
 
-This points to a central principle: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (**Figure 16-2**).
+This points to a central principle: **high heritability does not mean environment is unimportant**. It simply means genetic differences explain most of the remaining variation within that specific population and environment. Change the environment, and the picture can shift dramatically (**Figure 16-6**).
+
+![Eleven people above bowls of similar size, the same people above bowls of very different size, bars for the variance from genes and environment, and bars for three traits](../assets/figures/ch16_fig06_environment.png)
+
+**Figure 16-6. Heritability changes with the environment.** (a, b) The same eleven people from a simulation, grown twice. Blue lines show the height expected from their genes, and the bowls show their food. The height of each stacked bar is the total variance. The part from the genes stays the same, and the part from the environment grows. (c) Blue is the heritability of the trait, and yellow is the rest of the variance.
 
 <iframe src="../assets/interactive/ch16-trait-heritability.html" title="Interactive comparison of heritability across human traits and twin versus SNP estimation methods" loading="lazy" style="display:block;width:100%;height:598px;margin:1.5em 0 1em;border:0">
 
@@ -236,10 +256,6 @@ This points to a central principle: **high heritability does not mean environmen
 </iframe>
 
 Comparing traits side by side shows both how large environmental variance lowers heritability for traits such as BMI (0.30) and blood pressure (0.25) relative to height (0.68), and how twin-study estimates systematically exceed common-SNP estimates because common arrays miss rarer and structural variants.
-
-![Fisher's polygenic model, phenotypic variance partitioning, and trait heritability estimates](../assets/figures/ch16_fig02_variance_heritability.png)
-
-**Figure 16-2. Fisher's polygenic model, variance partitioning, and heritability across human traits.** (a) Top: Fisher (1918) unified Mendelian inheritance with continuous variation by showing that combining many discrete additive loci (illustrated with a single locus adding +0.5 cm per B allele across thousands of variants such as the 12,111 height SNPs) produces a smooth bell-shaped phenotype distribution. Bottom: schematic partitioning of total phenotypic variance (VP = VA + VD + VI + VEnvironment, where VI denotes epistatic interaction variance) into narrow-sense heritability (h² = VA / VP) and broad-sense heritability (H² = [VA + VD + VI] / VP). (b) Chapter heritability estimates across traits: height from twin studies (0.80), whole-genome sequencing including rarer variants (0.68, with low-LD variants at MAF < 10% contributing ~0.31), and common SNPs (0.48), compared with BMI (~0.30) and blood pressure (~0.25).
 
 ---
 
@@ -253,11 +269,7 @@ More than a century after Fisher's 1918 paper, his framework is still the backbo
 
 **Epistasis exists but contributes little to population-level variation.** A 2019 review emphasizes this point: gene-gene interactions happen, but they don't explain much of the trait variance we observe across populations ([Visscher et al. 2019, Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6456325/)). Additive effects dominate.
 
-Fisher's model has proven remarkably robust. It underlies everything from **twin studies** to **GWAS** to **polygenic scores**—those scores that combine information from thousands of SNPs to predict traits or disease risks (**Figure 16-3**).
-
-![Kinship pairs and unrelated-cohort genomic designs for estimating human height heritability](../assets/figures/ch16_fig03_kinship_cohort_heritability_biology.png)
-
-**Figure 16-3. Biological and genomic designs linking genetic sharing to height heritability estimates.** (a) Kinship-based estimation compares trait covariance across pairs of relatives who share different expected fractions of their genomes: monozygotic (MZ) twins arise from a single fertilized egg and share ~100% of their DNA (although shared household environments can slightly inflate twin estimates), dizygotic (DZ) twins and full siblings arise from separate gametes and share ~50% of recombined maternal (navy) and paternal (amber) chromosomes on average, and first cousins share ~12.5% of their DNA. Stronger phenotypic resemblance in closer relatives yields a twin-study height heritability estimate of h² ≈ 0.80. (b) Unrelated-sample genomic designs draw DNA from large cohorts (for example, 50,000 unrelated individuals) and compare genetic similarity with trait similarity across the genome (via pairwise GREML or summary-statistic LDSC). Common SNP microarrays (MAF > 1%, black ticks) miss rarer and structural variants and capture h² ≈ 0.48 for height, whereas whole-genome sequencing (WGS) adds rarer low-linkage-disequilibrium variants (MAF < 10%, teal ticks, which contribute ~0.31 within the total variance partition, overlapping common variants in the 1–10% MAF range) and raises height heritability to h² ≈ 0.68, narrowing the gap to twin estimates (Wainschtein et al. 2022).
+Fisher's model has proven remarkably robust. It underlies everything from **twin studies** to **GWAS** to **polygenic scores**—those scores that combine information from thousands of SNPs to predict traits or disease risks.
 
 As noted in a 2019 review, Fisher's 1918 framework still guides how we study genetic architecture today ([Visscher et al. 2019, Genetics](https://pmc.ncbi.nlm.nih.gov/articles/PMC6456325/)). It explains **trait variation**, not individual destiny. And that's an important distinction. Knowing that height has high heritability doesn't tell you how tall *you* will be—it tells you why people in a population differ from each other.
 
