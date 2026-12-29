@@ -156,13 +156,13 @@ ASD와 EE에서 *de novo* mutation이 우세하다는 점은 이 질환들이 �
 
 ## 신경발달장애: *RNU4-2*, *RNU5B-1*, *RNU5A-1*의 non-coding variant
 
-지금까지 살펴본 사례는 모두 단백질 코딩 유전자에 관한 것이었습니다. 그렇다면 단백질을 코딩하지 않는 영역의 mutation은 어떨까요? *RNU4-2*, *RNU5B-1*, *RNU5A-1* 같은 **소핵 RNA**(small nuclear RNA, snRNA) 유전자의 mutation으로 발생하는 신경발달장애가 인상적인 사례를 보여 줍니다. 이 유전자들은 단백질을 코딩하지 않고 전구 mRNA(pre-mRNA)를 자르고 이어 성숙 mRNA를 만드는 세포 내 분자 기구인 스플라이소솜(spliceosome)을 구성하는 RNA 분자를 코딩합니다. 이 유전자들은 비코딩 영역이므로 WES가 아니라 전장 유전체 시퀀싱(whole-genome sequencing, WGS)을 활용해 희귀 질환 환자 23,649명에서 해당 mutation들을 찾아냈습니다([Nava et al. 2025, Nature Genetics](https://doi.org/10.1038/s41588-025-02184-4)).
+지금까지 살펴본 사례는 모두 단백질 코딩 유전자에 관한 것이었습니다. 그렇다면 단백질을 코딩하지 않는 영역의 mutation은 어떨까요? *RNU4-2*, *RNU5B-1*, *RNU5A-1* 같은 **소핵 RNA**(small nuclear RNA, snRNA) 유전자의 mutation으로 발생하는 신경발달장애가 인상적인 사례를 보여 줍니다. 이 유전자들은 단백질을 코딩하지 않고 전구 mRNA(pre-mRNA)를 자르고 이어 성숙 mRNA를 만드는 세포 내 분자 기구인 스플라이소솜(spliceosome)을 구성하는 RNA 분자를 코딩합니다. 이 유전자들은 비코딩 영역이므로 WES가 아니라 전장 유전체 시퀀싱(whole-genome sequencing, WGS)을 활용해 프랑스의 희귀 질환 환자 23,649명에서 해당 mutation을 찾고 국제 협력으로 환자를 더 모았습니다([Nava et al. 2025, Nature Genetics](https://doi.org/10.1038/s41588-025-02184-4)).
 
 ### 전장 유전체 시퀀싱을 통한 snRNA variant 발굴
 
 WES는 주로 단백질 코딩 영역을 대상으로 하므로 이들 snRNA 유전자를 포괄적으로 조사하기 위해 전장 유전체 시퀀싱이 사용되었습니다. **Allele 빈도 필터링**에서는 일반 집단에서 극히 드문 variant, 구체적으로 gnomAD 데이터베이스(v4.1.0)에서 해당 variant의 allele count(AC)가 10 미만인 rare variant에 초점을 맞췄습니다. 이들 유전자는 단백질을 코딩하지 않으므로 **병원성**(pathogenicity)을 평가할 때 SIFT와 같이 아미노산 치환의 기능적 영향을 예측하는 기존 도구를 사용할 수 없습니다. 대신 진화적 보존 점수(conservation score, 이 뉴클레오타이드가 여러 종에 걸쳐 변하지 않고 유지되는가?)와 구조 분석(이 mutation이 RNA의 접힘 구조를 망가뜨리는가?)을 활용했습니다. snRNA는 제 기능을 하려면 특유의 3D 형태로 접혀야 하므로 이 구조를 깨뜨리는 mutation은 해로울 가능성이 높습니다.
 
-연구진은 *RNU4-2*의 병원성 variant를 지닌 환자 145명(ReNU 증후군 유발)과 *RNU5B-1* 또는 *RNU5A-1* variant를 지닌 환자 21명을 확인했습니다. 거의 모두가 환자에게서 새로 발생한 *de novo* mutation이었습니다. Variant 유형은 주로 단일 염기 치환이나 작은 insertion이었습니다. *RNU4-2*의 병원성 variant를 U4 snRNA 이차 구조(secondary structure)에 배치해 보면 스플라이소솜 작동에 필수적이며 진화적으로 거의 완전히 보존되어 있고 gnomAD에서도 variant가 거의 관찰되지 않는 stem III와 T-loop/quasi-pseudoknot 같은 핵심 영역에 몰려 있습니다(**그림10-9**). 그중 insertion 하나인 n.64_65insT는 *RNU4-2* variant 보유자 150명 중 106명(71%, **그림10-10d**)에서 발견되어 mutation hotspot임을 시사했습니다.
+연구진은 *RNU4-2* variant를 지닌 사람 150명을 확인했습니다. 그중 146명(proband 145명과 일란성 쌍둥이 1명)의 variant는 병원성 또는 병원성 가능성이 높은 것으로 분류되었습니다. ReNU 증후군을 일으키거나 일으킬 가능성이 높다는 뜻입니다. 나머지 4명의 variant는 의미가 불확실한 것으로 분류되었습니다. *RNU5B-1* 또는 *RNU5A-1* variant를 지닌 사람은 21명이었습니다. 거의 모두가 환자에게서 새로 발생한 *de novo* mutation이었습니다. Variant 유형은 주로 단일 염기 치환이나 작은 insertion이었습니다. *RNU4-2*의 병원성 variant를 U4 snRNA 이차 구조(secondary structure)에 배치해 보면 스플라이소솜 작동에 필수적이며 진화적으로 거의 완전히 보존되어 있고 gnomAD에서도 variant가 거의 관찰되지 않는 stem III와 T-loop/quasi-pseudoknot 같은 핵심 영역에 몰려 있습니다(**그림10-9**). 그중 insertion 하나인 n.64_65insT는 이 150명 중 106명(71%, **그림10-10d**)에서 발견되어 mutation hotspot임을 시사했습니다.
 
 ![U4 및 U5 snRNA 유전자의 진화적 보존과 gnomAD 집단 변이 분포](../assets/figures/Nava2025-NatGenet-ExtDataFig1.png)
 
