@@ -12,13 +12,17 @@ Understanding VCF is essential for modern genomics. It's how we turn biological 
 
 ## From Sequencing to Variant Calling
 
-The path from DNA sample to variant list goes through several steps. You extract DNA and sequence it using a technology like Illumina, obtaining millions or billions of short reads—raw sequence fragments. 
+The path from DNA sample to variant list goes through several steps. You extract DNA and sequence it using a technology like Illumina, obtaining millions or billions of short reads—raw sequence fragments (**Figure 24-1a**). 
 
 Next, you align those reads to a **reference genome**. For humans, that's usually GRCh38, the current standard reference assembly. Alignment means figuring out where each read came from in the genome using software like BWA or Bowtie2. The output is a BAM file (or its more compressed version, CRAM)—essentially a sorted list of all your reads and where they map.
 
 Now comes **variant calling**. You compare the aligned reads to the reference genome and identify positions where your sample differs. If the reference has an "A" at position 12345 on chromosome 1, but your sample's reads consistently show a "T" instead, you've found a variant—an A→T substitution.
 
-Variant calling software (like GATK, DeepVariant, or FreeBayes) scans through every position in your BAM file, looks at the reads covering that position, and decides: is this a variant or not? It considers read quality, mapping quality, strand bias, and other factors. The output is a VCF file—a text file listing every detected variant.
+Variant calling software (like GATK, DeepVariant, or FreeBayes) scans through every position in your BAM file, looks at the reads covering that position, and decides: is this a variant or not? It considers read quality, mapping quality, strand bias, and other factors. When about half of the reads carry a different base, the person has one copy of each allele (**Figure 24-1b**). The output is a VCF file—a text file listing every detected variant.
+
+![A blood tube, a DNA helix, a sequencer and many short reads, and below them 32 reads stacked over one position with 16 green and 16 red bases](../assets/figures/ch24_fig01_reads.png)
+
+**Figure 24-1. From a blood sample to a genotype.** (a) DNA from blood is broken into fragments, and the sequencer reads the fragments in random order. (b) The 32 reads that cover one position in Alice, lined up under the reference. Half of them carry the reference base A (green), and half carry T (red), so the genotype is 0/1. Gray marks are bases that differ in only one read and are most likely sequencing errors. Real reads extend much farther to both sides. The reads are simulated.
 
 ---
 
@@ -93,13 +97,17 @@ Standard unphased genotype codes distinguish reference homozygotes, heterozygote
 
 You may also see genotypes written with a pipe, such as `0|1`, `0|0`, or `1|1`. The separator tells you about phasing:
 - **/** (slash) = **unphased genotypes**. We know which alleles are present but not which came from mom versus dad
-- **|** (pipe) = **phased genotypes**. We know which allele came from which parent (or at least which alleles are on the same chromosome)
+- **|** (pipe) = **phased genotypes**. We know which allele came from which parent (or at least which alleles are on the same chromosome; **Figure 24-2b**)
 
-If there are multiple alternate alleles (e.g., REF=A, ALT=T,G), you might see 0/2 (reference + second alternate), 1/2 (first alternate + second alternate), or 2/2 (both second alternate).
+If there are multiple alternate alleles (e.g., REF=A, ALT=T,G), you might see 0/2 (reference + second alternate), 1/2 (first alternate + second alternate; **Figure 24-2a**), or 2/2 (both second alternate).
 
 **DP (Depth)** is read depth—how many sequencing reads covered this position for this sample. Higher is generally better. DP=5 might not be trustworthy; DP=30 or higher provides more confidence.
 
-**AD (Allelic Depth)** breaks down the read depth by allele. If DP=30 and AD=15,15, that means 15 reads support the reference and 15 support the alternate—a balanced heterozygote consistent with 0/1. If AD=30,0, all reads support the reference (consistent with 0/0). If AD=0,30, all support the alternate (consistent with 1/1).
+**AD (Allelic Depth)** breaks down the read depth by allele. If DP=30 and AD=15,15, that means 15 reads support the reference and 15 support the alternate—a balanced heterozygote consistent with 0/1. If AD=30,0, all reads support the reference (consistent with 0/0). If AD=0,30, all support the alternate (consistent with 1/1; **Figure 24-2c**).
+
+![Five pairs of chromosomes with the bases A, T and G or question marks, one pair of genotypes that fits two arrangements on the chromosomes, and three stacks of 30 reads](../assets/figures/ch24_fig02_genotypes.png)
+
+**Figure 24-2. Genotype codes, phase and allelic depth.** (a) Each number stands for the allele on one of the two chromosome copies: 0 is the reference A, 1 is the first alternate T and 2 is the second alternate G. When too few reads cover the site, the genotype is missing (./.). (b) A person is 0/1 at two sites. Unphased codes do not show which alleles lie on the same copy. Phased codes do, because the number before the pipe always belongs to the same copy, here the blue one. At the first site, A is the reference and T the alternate. At the second site, C is the reference and G the alternate. (c) Reads (bars) over one site, colored by the base that they carry: A green and T red. AD gives the number of reads with the reference allele and with the alternate allele. The reads are simulated.
 
 Example:
 ```
@@ -132,7 +140,11 @@ Population statistics in INFO:
 
 The key insight: **variant** and **genotype** are different concepts. A **variant** is a site where an alternate allele exists in the population—"there's a T at this position in some people." A **genotype** is an individual's allele combination—"Alice has one A and one T."
 
-One variant, many genotypes. The variant is population-level. The genotypes are individual-level (**Figure 24-1a**).
+One variant, many genotypes. The variant is population-level. The genotypes are individual-level (**Figure 24-3**).
+
+![Chromosome 1 with an enlarged reference sequence, three people with A and T on their chromosome pairs, and arrows that lead down to one line of text](../assets/figures/ch24_fig03_row.png)
+
+**Figure 24-3. One row of a multi-sample VCF.** The row from the text. The position and the reference base come from the reference genome. The alternate allele is any other base found in the people, here T. The first columns (blue) describe the variant. INFO (yellow) counts all six chromosome copies: three carry T. The genotypes (green) belong to one person each. The columns QUAL, FILTER and FORMAT are not drawn. The mark on chromosome 1 is at its true position, and the neighboring bases are invented.
 
 The animation below builds this row from aligned reads. The variant caller counts the bases at one position in Alice's reads and calls 0/1. Bob's and Carol's reads at the same position give 1/1 and 0/0, and each person adds a column to the same row. AC, AN, and AF are then counted from the three genotypes. The reads are simulated.
 
@@ -191,15 +203,15 @@ Comparing dense and sparse VCF layouts highlights why omitting redundant homozyg
 | **Redundancy** | High (most entries are 0/0 for rare variants) | Low (only variant carriers recorded) |
 | **Computational feasibility** | Impractical at biobank scale | Enables large-scale genomics |
 
-Sparse formats drastically reduce file size. A variant present in 10 people out of 500,000 only needs 10 genotype entries instead of 500,000. Population statistics (AC, AN, AF) are still stored in the INFO field, so the summary for each site is kept.
+Sparse formats drastically reduce file size. A variant present in 10 people out of 500,000 only needs 10 genotype entries instead of 500,000 (**Figure 24-4a**). Population statistics (AC, AN, AF) are still stored in the INFO field, so the summary for each site is kept.
 
-But there is a catch. If a file simply leaves out both 0/0 and ./., you can't tell a person who matches the reference from a person with no data, and the read depth of the 0/0 samples is gone too. Practical sparse formats solve this with **reference blocks**. Each block records a stretch where a person was covered and matched the reference, along with the depth and quality ([Poterba et al. 2024, Bioinformatics](https://doi.org/10.1093/bioinformatics/btae746)).
+But there is a catch. If a file simply leaves out both 0/0 and ./., you can't tell a person who matches the reference from a person with no data, and the read depth of the 0/0 samples is gone too. Practical sparse formats solve this with **reference blocks**. Each block records a stretch where a person was covered and matched the reference, along with the depth and quality (**Figure 24-4b**; [Poterba et al. 2024, Bioinformatics](https://doi.org/10.1093/bioinformatics/btae746)).
 
-Reference blocks come from the **genomic VCF (gVCF)**. GATK's HaplotypeCaller can write one gVCF per person, which stores variant sites and blocks of non-variant sites. The gVCFs are then combined and passed to [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java), which outputs a jointly genotyped VCF. That final file is an ordinary dense VCF. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) can also write and merge gVCF blocks. For large cohorts, sparse storage comes from formats such as Sparse Project VCF (spVCF) and Hail's VDS. gnomAD v3, for example, was stored in a [sparse Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). These formats make large-scale genomics computationally feasible (**Figure 24-1b**).
+Reference blocks come from the **genomic VCF (gVCF)**. GATK's HaplotypeCaller can write one gVCF per person, which stores variant sites and blocks of non-variant sites. The gVCFs are then combined and passed to [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java), which outputs a jointly genotyped VCF. That final file is an ordinary dense VCF. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) can also write and merge gVCF blocks. For large cohorts, sparse storage comes from formats such as Sparse Project VCF (spVCF) and Hail's VDS. gnomAD v3, for example, was stored in a [sparse Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). These formats make large-scale genomics computationally feasible.
 
-![Multi-sample VCF structure, joint genotyping, and dense versus sparse biobank storage](../assets/figures/ch24_fig01_vcf_anatomy_scaling.png)
+![A large square next to a tiny point that is enlarged to ten small squares, and three horizontal lines with gray blocks, red marks and one gap](../assets/figures/ch24_fig04_sparse.png)
 
-**Figure 24-1. Anatomy of a multi-sample VCF row, joint genotyping, and dense versus sparse biobank storage.** (a) Breakdown of the chapter multi-sample VCF row (`chr1:1234567 A>T` across Alice, Bob, and Carol) into variant-site columns (1–7, gray), population INFO statistics (column 8, light navy: AC = 3, AN = 6, AF = 0.50), and per-sample FORMAT/GT genotypes (columns 9+, light amber), with key genotype codes (`0/0`, `0/1`, `1/1`, `./.`); additional VCF fields such as phased genotypes (`|`), read depth (DP), and allelic depth (AD) are detailed in the chapter text. (b) Left: joint genotyping inspects aligned reads (or per-sample gVCF reference blocks) at uncalled sites to distinguish confirmed homozygous-reference calls (`0/0`, counted in AN) from missing data (`./.`, excluded from AN). Right: genotype entries stored for one rare variant carried by 10 individuals in a 500,000-person biobank (log₁₀ scale)—dense VCF writes all 500,000 entries including 499,990 homozygous-reference cells (coral), whereas sparse formats (SAV, SVCR, spVCF; along with reference-block formats such as Hail VDS) avoid repeating 499,990 `0/0` cells by storing the 10 non-reference genotypes (teal; ~10–100 typical for rare variants) while keeping exact AC/AN/AF summaries in INFO.
+**Figure 24-4. Sparse storage of genotypes.** (a) Areas are to scale: the square stands for 500,000 genotypes, and the red point at the tip of the wedge for the 10 that differ from the reference. (b) A stretch of the genome in three people. Gray blocks were covered by reads and match the reference, and each stores its read depth. Red marks are sites at which the person carries a variant. Yellow columns are three variant sites. Where a yellow column crosses a gray block without a red mark, the genotype is 0/0. Bob has no reads at the second site (dashed line), so his genotype is missing (./.). The depths are invented.
 
 ---
 
@@ -240,15 +252,15 @@ This solution is relatively easy to accomplish and could gain adoption quickly, 
 
 **Second: New binary file format** engineered to support large dataset sizes and different operations—for example, querying all data from one sample, or querying one region across all samples. SAV is an extension to BCF (the binary form of VCF). This approach could be challenging for community adoption, as it requires multiple community libraries to implement support.
 
-**Third: API-based solution** with a protocol for how to retrieve data and the format in which data are returned, which could be any VCF format. This is a hybrid approach that exploits VCF specification improvements in parallel with development of protocols that interact with VCF, and is considered the most promising path forward (**Figure 24-2**).
-
-![Human cohort sequencing to variant calling, biobank-scale sparse VCF representations, and GA4GH virtual cohort interoperability](../assets/figures/ch24_fig02_cohort_to_biobank_vcf_scaling.png)
-
-**Figure 24-2. From human cohort sequencing to biobank-scale VCF scaling strategies and GA4GH virtual cohorts.** (a) Four-stage biological-to-digital variant calling pipeline: blood DNA from a human cohort (Alice, Bob, Carol example) is sequenced with Illumina 100–150 bp short reads and aligned to the GRCh38 reference genome using BWA or Bowtie2 to generate BAM/CRAM pileups (heterozygous 0/1 [DP = 32, AD = 16,16, navy], alternate homozygous 1/1 [amber], reference homozygous 0/0 [light navy], and missing coverage ./. [grey]), which variant callers (GATK, DeepVariant, FreeBayes) convert into VCF files. Per-sample genomic VCFs (gVCF; e.g., GATK HaplotypeCaller or BCFtools) record variant sites alongside reference-coverage blocks (light teal) as inputs for joint genotyping. (b) Two-dimensional scaling contrast from N = 3 to N = 500,000+ samples (e.g., UK Biobank, gnomAD): dense multi-sample VCFs (msVCF, coral) grow superlinearly as sample columns and newly observed rare-variant rows expand simultaneously—filling 499,990 of 500,000 cells with redundant 0/0 calls (light navy) for a 10-carrier rare variant (gnomAD petabyte-scale export bottleneck)—whereas sparse approaches (teal) scale linearly while retaining exact INFO summaries (AC, AN, AF) using reference-block compression in SVCR, spVCF, and Hail VDS alongside carrier-only binary sparse allele vectors (SAV, extending BCF). (c) GA4GH's three scaling approaches (VCF specification modifications, compact binary formats such as BCF/SAV, and API-based retrieval protocols) maintaining interoperability with GA4GH standards (htsget, Beacon, and CRAM/SAM/BAM) to unite national genomics initiatives (Europe's 1+ Million Genomes, All of Us, and Australian Genomics) into multi-study virtual cohorts for rare-disease research.
+**Third: API-based solution** with a protocol for how to retrieve data and the format in which data are returned, which could be any VCF format. This is a hybrid approach that exploits VCF specification improvements in parallel with development of protocols that interact with VCF, and is considered the most promising path forward.
 
 ### Why VCF Scaling Matters
 
-Successful adoption of VCF scaling solutions is vital for the scientific community. These solutions will enable the reuse of large population-based genomics and health datasets. The method of virtual cohorts—combining data from multiple studies to increase statistical power—will particularly benefit from VCF scaling solutions. This is especially important for studying rare diseases, where research often relies on smaller populations from multiple studies conducted over time.
+Successful adoption of VCF scaling solutions is vital for the scientific community. These solutions will enable the reuse of large population-based genomics and health datasets. The method of virtual cohorts—combining data from multiple studies to increase statistical power—will particularly benefit from VCF scaling solutions (**Figure 24-5**). This is especially important for studying rare diseases, where research often relies on smaller populations from multiple studies conducted over time.
+
+![A person with a question about A and T, arrows to three databases with rows of small people of whom a few are red, and a circle with nine red people](../assets/figures/ch24_fig05_cohort.png)
+
+**Figure 24-5. A virtual cohort across studies.** A researcher asks three databases the same question: who carries this variant? With a shared protocol, each database returns only the matching data, and the full files stay where they are. Each study has only a few carriers (red) among many people without the variant (gray). Together there are nine, which gives more statistical power. The numbers are invented.
 
 The GA4GH Future of VCF Working Group offers an ideal collaborative setup to tackle the scaling challenges facing researchers and data service providers, providing a unique forum for exchanging ideas and experience that might otherwise remain siloed.
 

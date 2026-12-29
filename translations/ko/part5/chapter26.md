@@ -32,9 +32,9 @@ Burden 검정(burden test)을 수행해 뇌전증(epilepsy) 환자군에서 *SCN
 
 **녹아웃**(knockout)은 유전자를 결실시키거나 단백질 코딩 서열(coding sequence, CDS)을 교란하거나 조기 종결 코돈(premature stop codon)을 도입하는 등의 방법으로 유전자 기능을 완전히 제거하는 방식입니다. 어떤 유전자를 녹아웃했을 때 치사성(lethality)이 나타나면 그 유전자가 생존에 필수적임을 알 수 있습니다. 뉴런이 활동전위(action potential)를 발화하지 못하는 것처럼 특정 결함이 나타나면 그 유전자가 정상 상태에서 맡고 있는 역할을 파악할 수 있습니다.
 
-**녹다운**(knockdown)은 유전자 기능을 완전히 제거하는 대신 주로 RNA 간섭(RNA interference, RNAi)을 이용해 발현량을 줄이는 방식입니다. 작은 RNA 분자가 표적 유전자의 mRNA에 결합해 분해를 유도함으로써 단백질 생성량을 줄입니다. 녹다운은 완전 녹아웃이 치명적이거나 부분적인 loss of function을 검증하고 싶을 때 유용합니다.
+**녹다운**(knockdown)은 유전자 기능을 완전히 제거하는 대신 주로 RNA 간섭(RNA interference, RNAi)을 이용해 발현량을 줄이는 방식입니다. 작은 RNA 분자가 표적 유전자의 mRNA에 결합해 분해를 유도함으로써 단백질 생성량을 줄입니다(**그림26-1a**). 녹다운은 완전 녹아웃이 치명적이거나 부분적인 loss of function을 검증하고 싶을 때 유용합니다.
 
-예를 들어 마우스 뉴런에서 *Scn2a*를 녹아웃하면 나트륨 전류(sodium current)가 크게 감소하고 활동전위 생성이 저해되며 이를 통해 *Scn2a*가 뉴런의 흥분성(excitability)에 필수적인 나트륨 채널을 코딩한다는 사실이 드러납니다.
+예를 들어 마우스 뉴런에서 *Scn2a*를 녹아웃하면 나트륨 전류(sodium current)가 크게 감소하고 활동전위 생성이 저해되며 이를 통해 *Scn2a*가 뉴런의 흥분성(excitability)에 필수적인 나트륨 채널을 코딩한다는 사실이 드러납니다(**그림26-1b**).
 
 ### Gain of function: 유전자 활성 증가의 결과
 
@@ -52,9 +52,13 @@ Burden 검정(burden test)을 수행해 뇌전증(epilepsy) 환자군에서 *SCN
 
 **유도성 발현**(inducible expression)은 약물 투여 같은 외부 신호로 유전자 발현을 활성화하거나 억제(gene silencing)합니다. 예를 들어 테트라사이클린(tetracycline, Tet-On/Tet-Off) 시스템은 독시사이클린(doxycycline)으로 유전자 발현을 조절합니다. Tet-On 시스템에서는 약물을 첨가하면 유전자가 켜지고 빼면 꺼지며(Tet-Off에서는 반대로 작동) 이를 통해 시간에 따른 효과를 연구할 수 있습니다.
 
-**Cre-loxP 재조합**(recombination)은 주로 마우스에서 쓰이는 영리한 유전학적 기법입니다. 유전자 양옆에 같은 방향의 짧은 DNA 서열인 *loxP* 부위를 배치한 뒤 특정 조직에서만 Cre 재조합효소(recombinase)를 발현시킵니다. Cre는 *loxP* 부위 사이의 DNA를 잘라내어 유전자를 결실시키되 Cre가 발현되는 조직에서만 작용하므로 조직 특이적 녹아웃(tissue-specific knockout)을 만들 수 있습니다.
+**Cre-loxP 재조합**(recombination)은 주로 마우스에서 쓰이는 영리한 유전학적 기법입니다. 유전자 양옆에 같은 방향의 짧은 DNA 서열인 *loxP* 부위를 배치한 뒤 특정 조직에서만 Cre 재조합효소(recombinase)를 발현시킵니다. Cre는 *loxP* 부위 사이의 DNA를 잘라내어 유전자를 결실시키되 Cre가 발현되는 조직에서만 작용하므로 조직 특이적 녹아웃(tissue-specific knockout)을 만들 수 있습니다(**그림26-1c**).
 
 이 도구들은 지난 30년 동안 마우스 유전학의 핵심 수단으로 활약해 왔습니다. 지금도 널리 쓰이지만 최근에는 한층 높은 정밀도를 얻기 위해 CRISPR 기반 방법과 결합되는 경우가 많습니다.
+
+![보라색 mRNA와 노란 단백질의 수가 서로 다른 세포 다섯 개, 한쪽에만 스파이크가 있는 전압 곡선 두 개, 마우스와 그 아래 초록색 엑손이 있거나 없는 유전자](../assets/figures/ch26_fig01_classic.png)
+
+**그림 26-1. 유전자 활성을 없애거나 낮추거나 높이기.** (a) 유전자(초록색)와 핵 안의 mRNA(보라색), 단백질(노란색)입니다. 녹아웃에서는 유전자가 망가져(가위표가 있는 회색) 산물이 전혀 없습니다. 녹다운에서는 유전자는 그대로이지만 mRNA가 대부분 분해됩니다(옅은 조각). 과발현에서는 둘 다 정상보다 많이 만듭니다. 이소성 발현에서는 원래 이 유전자를 쓰지 않는 세포 유형이 단백질을 만듭니다. 개수는 모식적으로 나타냈습니다. (b) 나트륨 전류가 있을 때와 없을 때를 계산한 모형 뉴런의 시간에 따른 전압입니다. 회색 막대는 같은 입력 전류를 준 시간입니다. (c) 초록색 엑손이 두 *loxP* 부위(노란 세모) 사이에 있습니다. 파란색은 이 유전자의 다른 엑손입니다. 뇌에서는 Cre가 이 엑손을 고리 모양으로 잘라 내고 *loxP* 부위 하나가 남습니다. Cre가 없는 간에서는 유전자가 온전히 남습니다.
 
 ---
 
@@ -62,11 +66,11 @@ Burden 검정(burden test)을 수행해 뇌전증(epilepsy) 환자군에서 *SCN
 
 CRISPR는 판도를 완전히 바꾸어 놓았습니다. 녹아웃용 시스템, 과발현용 시스템, 후성유전적 변형(epigenetic modification)용 시스템을 각각 따로 써야 했던 과거와 달리 CRISPR는 이 모든 작업을 수행할 수 있는 단일 프로그래밍 가능 플랫폼을 제공합니다([Zhang et al. 2025, Genomics, Proteomics & Bioinformatics](https://doi.org/10.1093/gpbjnl/qzaf034)).
 
-핵심 원리는 단순합니다. 가이드 RNA(guide RNA, gRNA)가 Cas 단백질을 특정 DNA 서열로 안내하며 그다음 어떤 변화가 일어나는지는 어떤 버전의 Cas를 쓰느냐에 달려 있습니다(**그림26-1**).
+핵심 원리는 단순합니다. 가이드 RNA(guide RNA, gRNA)가 Cas 단백질을 특정 DNA 서열로 안내하며 그다음 어떤 변화가 일어나는지는 어떤 버전의 Cas를 쓰느냐에 달려 있습니다(**그림26-2**).
 
-![유전체, 후성유전체, 전사 조절 및 전사체 RNA 편집을 아우르는 다섯 가지 CRISPR-Cas 기술 모식도](../assets/figures/ch26_fig01_crispr_cas_innovations.png)
+![붉은 가이드 RNA를 지니고 DNA나 RNA에 놓인 Cas 단백질 여섯 개, 저마다 옆에 놓인 바뀐 서열이나 mRNA의 양](../assets/figures/ch26_fig02_crispr.png)
 
-**그림 26-1. CRISPR–Cas 시스템 기술 혁신 개관.** 고전적 Cas9 이중가닥 DNA 절단(DSB)을 넘어 확장된 다섯 가지 주요 유전자 perturbation 기법입니다. (a) 염기 편집기(base editor)는 nickase Cas9(nCas9, 연한 남색)에 탈아미노효소(deaminase, 호박색)를 융합해 이중가닥 절단 없이 좁은 편집 구간에서 표적 단일 염기 치환(C>T, A>G)을 유도합니다. (b) 프라임 편집기(prime editor)는 nCas9에 역전사효소(RT, 산호색)와 pegRNA를 결합해 이중가닥 절단 없이 모든 염기 치환, insertion, deletion을 기록합니다. (c) 후성유전체 편집기(epigenome editor)는 촉매 활성을 없앤 Cas9(dCas9, 회색)에 DNA 메틸화/탈메틸화 효소나 히스톤 변형 효소(청록색)를 연결해 유전되는 후성유전적 침묵(CRISPRoff) 또는 활성화(CRISPRon)를 일으킵니다. (d) 전사 조절 도구(CRISPRi/CRISPRa)는 dCas9에 KRAB(CRISPRi, 연한 산호색) 또는 VP64(CRISPRa, 연한 청록색) 조절 도메인을 융합해 프로모터와 인핸서를 가역적으로 제어합니다. (e) 전사체(RNA) 편집기는 RNA 유도 Cas13(연한 산호색)으로 표적 RNA를 분해하거나 dCas13에 탈아미노효소(호박색)를 융합해 DNA를 자르지 않고 일시적 RNA 염기 치환을 수행합니다. 출처: Zhang, Y. et al. (2025). CRISPR–Cas system: Revolutionary technology in biological research and medical applications. *Genomics, Proteomics & Bioinformatics*, 23(1):qzaf008 ([DOI](https://doi.org/10.1093/gpbjnl/qzaf008)) 기반으로 재작도. License: CC BY 4.0.
+**그림 26-2. 가이드 RNA 하나의 여섯 가지 쓰임.** 가이드 RNA(붉은색)가 짝이 맞는 DNA(파란색)를 찾습니다. 검은 세모는 잘리는 자리입니다. (a) Cas9(청록색)은 두 가닥을 모두 자르며 수복 과정에서 염기 몇 개가 빠지거나 들어가는 일이 많습니다. (b) 염기 편집기는 염기 하나를 다른 염기로 바꾸는 효소(노란색)를 지닙니다. 한 가닥만 자릅니다. (c) 프라임 편집기는 역전사효소(보라색)를 지니며 이 효소가 가이드 RNA의 연장 부분(그리지 않음)에서 새 서열을 베낍니다. 역시 한 가닥만 자릅니다. (d) dCas9(회색)은 자르지 않습니다. 활성인자(초록색)가 붙으면 전사를 높입니다. (e) 억제인자(남색)가 붙은 dCas9은 전사를 낮춥니다. (f) Cas13(노란색)은 mRNA(보라색)에 결합해 자릅니다. 서열과 양은 예시입니다.
 
 ### CRISPR 녹아웃: DNA 절단
 
@@ -147,11 +151,11 @@ Pooled 스크리닝은 이제 일상적으로 쓰이는 강력한 도구로 자�
 
 Pooled 스크리닝은 *어느* 유전자가 표현형에 영향을 미치는지는 알려 주지만 *어떻게* 작용하는지는 알려 주지 않습니다. 이때 CRISPR perturbation과 단일세포 RNA 시퀀싱(single-cell RNA sequencing)을 결합한 **Perturb-seq**이 해답이 됩니다.
 
-작업 흐름은 다음과 같습니다. Pooled CRISPR 라이브러리로 수천 개 유전자를 표적화한 뒤 전체 세포 집단에 단일세포 RNA-seq을 수행합니다. 각 세포의 전사체와 가이드 RNA 바코드 정보는 (1) 어떤 유전자가 perturbation의 표적이었는지와 (2) 해당 perturbation이 세포의 유전자 발현 프로그램(gene expression program)을 어떻게 바꾸었는지를 함께 알려 줍니다(**그림26-2**).
+작업 흐름은 다음과 같습니다. Pooled CRISPR 라이브러리로 수천 개 유전자를 표적화한 뒤 전체 세포 집단에 단일세포 RNA-seq을 수행합니다. 각 세포의 전사체와 가이드 RNA 바코드 정보는 (1) 어떤 유전자가 perturbation의 표적이었는지와 (2) 해당 perturbation이 세포의 유전자 발현 프로그램(gene expression program)을 어떻게 바꾸었는지를 함께 알려 줍니다(**그림26-3**).
 
 ![마우스 뇌에서 수행하는 in vivo AAV-Perturb-seq의 실험 흐름과 단일핵 측정 결과](../assets/figures/Santinha2023-Nature-Figure1.png)
 
-**그림 26-2. *In vivo* AAV-Perturb-seq 실험 설계.** AAV-Perturb-seq은 아데노 연관 바이러스(adeno-associated virus, AAV) 전달과 단일핵 RNA 시퀀싱(single-nucleus RNA sequencing)을 결합해 생체 내(*in vivo*) 직접 CRISPR 스크리닝을 가능하게 합니다. (a) Cas9 또는 dCas9-KRAB을 발현하는 마우스에 pooled gRNA 라이브러리를 담은 AAV 입자를 전신 주사한 뒤 뇌 영역 해부, 핵 분리, 그리고 세포의 전사체와 각 세포에 도입된 gRNA의 식별 정보를 동시에 확보할 수 있는 특수한 5′ capture 방식의 단일핵 RNA-seq을 수행합니다. (b–e) 대뇌 피질의 바이러스 리포터 발현, 표적 locus, 뇌 세포군의 UMAP 군집화, 세포 유형별 perturbation 검출 결과는 시험관 내(*in vitro*) 시스템의 한계나 렌티바이러스(lentivirus) 방식의 발달 단계 제약을 피하면서 성체 뇌 같은 복잡한 조직에서 직접 다중 유전자 스크리닝을 수행할 수 있음을 보여 줍니다. Source: Santinha, A. J. et al. (2023). Transcriptional linkage analysis with in vivo AAV-Perturb-seq. *Nature*, 622(7982):367–375 ([DOI](https://doi.org/10.1038/s41586-023-06570-y)). License: CC BY 4.0.
+**그림 26-3. *In vivo* AAV-Perturb-seq 실험 설계.** AAV-Perturb-seq은 아데노 연관 바이러스(adeno-associated virus, AAV) 전달과 단일핵 RNA 시퀀싱(single-nucleus RNA sequencing)을 결합해 생체 내(*in vivo*) 직접 CRISPR 스크리닝을 가능하게 합니다. (a) Cas9 또는 dCas9-KRAB을 발현하는 마우스에 pooled gRNA 라이브러리를 담은 AAV 입자를 전신 주사한 뒤 뇌 영역 해부, 핵 분리, 그리고 세포의 전사체와 각 세포에 도입된 gRNA의 식별 정보를 동시에 확보할 수 있는 특수한 5′ capture 방식의 단일핵 RNA-seq을 수행합니다. (b–e) 대뇌 피질의 바이러스 리포터 발현, 표적 locus, 뇌 세포군의 UMAP 군집화, 세포 유형별 perturbation 검출 결과는 시험관 내(*in vitro*) 시스템의 한계나 렌티바이러스(lentivirus) 방식의 발달 단계 제약을 피하면서 성체 뇌 같은 복잡한 조직에서 직접 다중 유전자 스크리닝을 수행할 수 있음을 보여 줍니다. Source: Santinha, A. J. et al. (2023). Transcriptional linkage analysis with in vivo AAV-Perturb-seq. *Nature*, 622(7982):367–375 ([DOI](https://doi.org/10.1038/s41586-023-06570-y)). License: CC BY 4.0.
 
 이것이 대규모 역방향 유전학입니다. 단 한 번의 pooled 실험으로 특정 유전자 녹아웃이 세포 상태를 바꾸는지 여부와 그 변화를 매개하는 downstream 유전자 및 경로를 동시에 파악할 수 있습니다. 예를 들어 한 전사인자를 녹아웃했을 때 500개 유전자의 발현이 변한다면 그 조절 네트워크 전체를 한 번에 지도로 그려 낸 셈입니다([Santinha et al. 2023, Nature](https://doi.org/10.1038/s41586-023-06570-y)).
 
@@ -159,11 +163,11 @@ Pooled 스크리닝은 *어느* 유전자가 표현형에 영향을 미치는지
 
 CRISPR 스크리닝은 주로 유전자에 초점을 맞춥니다. 그렇다면 단백질을 코딩하지 않는 나머지 98%의 genome은 어떻게 다룰까요? 인핸서(enhancer) 영역에 놓인 non-coding variant가 유전자 조절에 영향을 미치는지는 어떻게 검증할까요?
 
-**Massively parallel reporter assay**(MPRA, 수천 개의 조절 서열 활성을 병렬로 측정하는 리포터 분석법)를 이용하면 수천 개의 DNA 서열을 동시에 검증할 수 있습니다. 각각 서로 다른 variant나 조절 요소(regulatory element)를 담은 짧은 DNA 조각 라이브러리를 합성해 GFP 같은 리포터 유전자(reporter gene)와 고유 바코드를 포함하는 construct(실험용으로 설계해 제작한 DNA 구성물)의 상류(upstream)에 클로닝(cloning)합니다. 이 라이브러리를 세포에 transfection으로 도입하고 리포터 발현량을 측정하면 어느 서열이 높은 발현이나 낮은 발현을 유도하는지 확인할 수 있습니다(**그림26-3**).
+**Massively parallel reporter assay**(MPRA, 수천 개의 조절 서열 활성을 병렬로 측정하는 리포터 분석법)를 이용하면 수천 개의 DNA 서열을 동시에 검증할 수 있습니다. 각각 서로 다른 variant나 조절 요소(regulatory element)를 담은 짧은 DNA 조각 라이브러리를 합성해 GFP 같은 리포터 유전자(reporter gene)와 고유 바코드를 포함하는 construct(실험용으로 설계해 제작한 DNA 구성물)의 상류(upstream)에 클로닝(cloning)합니다. 이 라이브러리를 세포에 transfection으로 도입하고 리포터 발현량을 측정하면 어느 서열이 높은 발현이나 낮은 발현을 유도하는지 확인할 수 있습니다(**그림26-4**).
 
 ![대규모 렌티바이러스 massively parallel reporter assay 실험 설계와 활성 측정 결과](../assets/figures/Agarwal2025-Nature-Figure1.png)
 
-**그림 26-3. 대규모 lentiMPRA 실험 전략.** Massively parallel reporter assay를 사용하면 수천 개의 조절 서열 기능을 동시에 검증할 수 있습니다. (a) 잠재적 인핸서와 프로모터를 포함한 후보 조절 요소를 올리고뉴클레오타이드(oligonucleotide) 라이브러리로 합성해 렌티바이러스 리포터 벡터의 최소 프로모터(minimal promoter)와 무작위 바코드에 연결한 뒤 세포 genome에 통합합니다. 배양 후 RNA barcode count(전사 활성)를 DNA barcode count(통합된 construct의 상대적 비율)로 정규화해 정규화된 활성 점수(normalized activity score)를 산출합니다. (b, c) 세포 유형별(HepG2, K562, WTC11) 라이브러리 구성과 정규화된 활성 분포는 이러한 genome 통합 렌티바이러스 접근법이 transfection이 까다로운 세포 유형에서도 생리학적으로 타당한 측정값을 제공함을 보여 줍니다. Source: Agarwal, V. et al. (2025). Massively parallel characterization of transcriptional regulatory elements. *Nature*, 639(8054):411–420 ([DOI](https://doi.org/10.1038/s41586-024-08430-9)). License: CC BY 4.0.
+**그림 26-4. 대규모 lentiMPRA 실험 전략.** Massively parallel reporter assay를 사용하면 수천 개의 조절 서열 기능을 동시에 검증할 수 있습니다. (a) 잠재적 인핸서와 프로모터를 포함한 후보 조절 요소를 올리고뉴클레오타이드(oligonucleotide) 라이브러리로 합성해 렌티바이러스 리포터 벡터의 최소 프로모터(minimal promoter)와 무작위 바코드에 연결한 뒤 세포 genome에 통합합니다. 배양 후 RNA barcode count(전사 활성)를 DNA barcode count(통합된 construct의 상대적 비율)로 정규화해 정규화된 활성 점수(normalized activity score)를 산출합니다. (b, c) 세포 유형별(HepG2, K562, WTC11) 라이브러리 구성과 정규화된 활성 분포는 이러한 genome 통합 렌티바이러스 접근법이 transfection이 까다로운 세포 유형에서도 생리학적으로 타당한 측정값을 제공함을 보여 줍니다. Source: Agarwal, V. et al. (2025). Massively parallel characterization of transcriptional regulatory elements. *Nature*, 639(8054):411–420 ([DOI](https://doi.org/10.1038/s41586-024-08430-9)). License: CC BY 4.0.
 
 예를 들어 GWAS가 당뇨병 위험 유전자 근처의 인핸서에서 한 variant를 찾아냈다면 MPRA로 risk allele이 인핸서 활성을 높이는지 낮추는지 직접 시험할 수 있습니다. 이처럼 MPRA는 non-coding variant를 기능적 효과와 연결해 줍니다([Agarwal et al. 2025, Nature](https://doi.org/10.1038/s41586-024-08430-9)).
 
@@ -183,7 +187,7 @@ MPRA에서 RNA 바코드와 DNA 바코드를 모두 시퀀싱하는 이유는 �
 
 Rescue 실험은 인과관계를 증명합니다. 해당 유전자가 표현형과 단순히 상관되어 있을 뿐 아니라 실제로 그 표현형의 원인임을 입증해 줍니다.
 
-Rescue 전략에는 크게 세 가지가 있습니다.
+Rescue 전략에는 크게 세 가지가 있습니다(**그림26-5**).
 
 ### 유전자 상보(gene complementation): 정상 카피 추가
 
@@ -209,6 +213,10 @@ Rescue 전략에는 크게 세 가지가 있습니다.
 
 이 결과는 중요한 치료적 함의를 지닙니다. 유전자 치료를 통해 정상 카피를 새로 도입하는 대신 남아 있는 정상 allele의 발현만 높이는 치료 전략이 가능할 수 있기 때문입니다.
 
+![초록색이거나 붉은 가위표가 있는 유전자를 지닌 염색체 다섯 쌍, 그 아래 막에 놓인 채널, 스파이크가 다섯 개이거나 세 개인 전압 곡선](../assets/figures/ch26_fig05_rescue.png)
+
+**그림 26-5. 잃어버린 유전자 copy를 되살리는 세 가지 방법.** *SCN2A*를 예로 들었습니다. 두 copy가 모두 일하면(초록색) 뉴런은 나트륨 채널을 넉넉히 만들어 여러 번 발화합니다. 한 copy를 잃으면(가위표가 있는 붉은색) 채널이 절반이 되어 발화가 금세 멈춥니다. 세 가지 rescue는 모두 채널 수와 발화를 되돌립니다. 새로 넣은 copy(고리)는 mutation이 있는 유전자 옆에서 일합니다. 교정(점선 원)은 유전자 자체를 고칩니다. CRISPRa(노란 화살표)는 정상 copy의 발현을 높입니다. 전압 곡선은 같은 입력 전류(회색 막대)를 준 모형 뉴런에서 계산했습니다. 작은 노란 점은 나트륨 이온입니다. 채널은 모식도입니다.
+
 ---
 
 ## 전체 통합: variant에서 기전까지
@@ -222,24 +230,20 @@ Rescue 전략에는 크게 세 가지가 있습니다.
 3. **기능 회복으로 인과관계 확정**(유전자 상보, 유전자 교정, allele 활성화)
 4. **기전 연구로 작동 원리 규명**(Perturb-seq, 살아 있는 세포를 관찰하는 live imaging, 전기생리학[electrophysiology])
 
-단계가 진행될 때마다 연관에서 인과로, 상관에서 기전으로 한 걸음씩 나아갑니다(**그림26-4**).
-
-![역방향 유전학 CRISPR perturbation 도구, 고처리량 기능 분석 형식, 기능 회복 흐름도](../assets/figures/ch26_fig04_reverse_genetics_rescue.png)
-
-**그림 26-4. 역방향 유전학 perturbation 도구, 고처리량 기능 분석 형식, 인과적 rescue 흐름도.** (a) 상단: 네 가지 단일 유전자 CRISPR perturbation 방식인 Cas9 이중 가닥 절단(DSB) 녹아웃(산호색), 정밀 염기 및 프라임 편집(DSB 없는 C → T / A → G 전환 또는 표적 치환, 호박색), dCas9 기반 가역적 전사 활성화(CRISPRa +) 또는 억제(CRISPRi −)(청록색), 일시적 Cas13 mRNA 녹다운(하늘색)을 보여 줍니다. 하단: 이 장에서 정리한 세 가지 고처리량 기능 분석 형식으로 pooled CRISPR 스크리닝(약 20,000개 유전자), Perturb-seq(pooled gRNA와 단일세포 RNA-seq 결합), 그리고 non-coding 조절 서열을 측정하는 CRISPR 비의존적 합성 리포터 형식인 massively parallel reporter assay(MPRA, 회색)를 나타냅니다. (b) 상단: 인과관계를 확립하는 세 가지 rescue 전략(제브라피시 *SCN2A* mRNA 주입이나 safe harbor locus를 이용한 유전자 발현 같은 유전자 상보, 직접 유전자 교정, haploinsufficiency를 위한 CRISPRa allele 활성화)을 제시합니다. 하단: 자폐(autism) 관련 *CHD8*의 4단계 기능 검증 과정을 보여 주며 3단계(야생형 *CHD8* 복원)가 유전자 상보의 대표 사례임을 강조합니다.
+단계가 진행될 때마다 연관에서 인과로, 상관에서 기전으로 한 걸음씩 나아갑니다.
 
 자폐 위험 유전자인 *CHD8*의 연구 여정을 예로 들어 따라가 봅시다.
 
-- **순방향 유전학**: Burden 검정에서 자폐 환자군에 *CHD8* loss-of-function mutation이 유의하게 많이 나타났습니다(enrichment).
-- **역방향 유전학**: 인간 뉴런에서 *CHD8*을 CRISPR로 녹아웃하자 비정상적인 유전자 발현과 시냅스 결함(synaptic defect)이 나타났습니다.
-- **Rescue**: 야생형 *CHD8*을 다시 도입하자 정상 기능이 회복되었습니다.
-- **기전**: Perturb-seq 결과 *CHD8*이 염색질 리모델링(chromatin remodeling)과 뉴런 분화(neuronal differentiation)에 관여하는 수백 개의 유전자를 조절함이 드러났습니다.
+- **순방향 유전학**: Burden 검정에서 자폐 환자군에 *CHD8* loss-of-function mutation이 유의하게 많이 나타났습니다(enrichment; **그림26-6a**).
+- **역방향 유전학**: 인간 뉴런에서 *CHD8*을 CRISPR로 녹아웃하자 시냅스 결함(synaptic defect; **그림26-6b**)과 비정상적인 유전자 발현이 나타났습니다.
+- **Rescue**: 야생형 *CHD8*을 다시 도입하자 정상 기능이 회복되었습니다(**그림26-6c**).
+- **기전**: Perturb-seq 결과 *CHD8*이 염색질 리모델링(chromatin remodeling)과 뉴런 분화(neuronal differentiation)에 관여하는 수백 개의 유전자를 조절함이 드러났습니다(**그림26-6d**).
 
-이처럼 통계적 신호에서 출발해 질환의 기전적 이해에 도달할 수 있습니다(**그림26-5**).
+이처럼 통계적 신호에서 출발해 질환의 기전적 이해에 도달할 수 있습니다.
 
-![역방향 유전학 모델 시스템 스펙트럼, 녹아웃 표현형, 세 가지 생물학적 rescue 경로](../assets/figures/ch26_fig05_reverse_genetics_models_rescue.png)
+![환자군에 붉은 보유자가 더 많은 사람들의 줄, 가위표가 있거나 없는 유전자 copy와 그 아래 가시가 많거나 적은 수상돌기, 파란색과 붉은색 칸의 격자](../assets/figures/ch26_fig06_chd8.png)
 
-**그림 26-5. 역방향 유전학의 모델 시스템 스펙트럼, 녹아웃 표현형 및 세 가지 생물학적 기능 회복(rescue) 경로.** (a) 이 장에서 제시한 세 범주 순서대로 배치한 실험 및 계산 플랫폼입니다. (1) 인간 세포 모델(배양접시의 2D 인간 유도만능줄기세포[iPSC] 유래 신경세포 및 뉴런과 3D 오가노이드), (2) 동물 모델(마우스, 제브라피시, 비인간 영장류 및 초파리 같은 고전 모델 생물), (3) 계산 예측 모델을 나란히 보여 줍니다. (b) Perturbation에서 표현형 판독까지의 과정으로 온전한 야생형 상태(중립 검정 윤곽)와 대비해 인간 iPSC 유래 뉴런의 *SCN2A* CRISPR–Cas9 녹아웃(산호색)과 마우스 뉴런의 고전적 *Scn2a* 녹아웃은 뉴런 나트륨 통로 소실에 따른 나트륨 전류와 활동전위 상실을 유발하며 인간 뉴런의 *CHD8* CRISPR–Cas9 녹아웃은 비정상 유전자 발현과 시냅스 결함을 일으킵니다. (c) 인과관계를 입증하는 세 가지 생물학적 rescue 경로로 유전자 상보(남색; *scn2a* 변이 제브라피시 배아에 야생형 *SCN2A* mRNA를 미세주입해 정상 뇌 발달을 회복시키며 인간 뉴런의 safe harbor 야생형 *CHD8* 복원과 상응), 직접 유전자 교정(호박색; 염기 편집 또는 프라임 편집으로 본래 유전체 맥락에서 환자의 C>T 단일 염기 variant를 T>C로 되돌려 직접 수복), 그리고 allele 활성화(청록색; DNA를 절단하지 않는 dCas9–CRISPRa로 haploinsufficiency 뉴런의 온전한 *SCN2A* allele을 상향 조절해 나트륨 전류를 복원)가 모두 표현형 회복을 통해 인과적 증거로 수렴합니다.
+**그림 26-6. 신호에서 기전까지, *CHD8*의 사례.** (a) Loss-of-function mutation 보유자(붉은색)는 대조군보다 자폐가 있는 사람들에게서 더 잦습니다. 보유자는 한 copy만 잃었습니다. (b) *CHD8* 두 copy를 모두 잃은(가위표) 뉴런은 시냅스에 결함이 생깁니다. 여기서는 수상돌기의 가시가 줄어든 모습으로 그렸습니다. (c) 정상 copy를 넣으면 시냅스가 회복됩니다. (d) Perturb-seq은 이 유전자가 있는 세포와 없는 세포의 유전자 발현을 비교합니다. 가로줄은 세포, 세로줄은 유전자입니다. 파란색은 정상보다 낮고 붉은색은 높으며 흰색은 변화가 없습니다. 네 패널 모두 모식도이고 (d)의 자료는 시뮬레이션입니다.
 
 ---
 

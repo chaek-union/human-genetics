@@ -85,7 +85,11 @@ RNA-seq은 서로 다른 엑손(exon) 조합을 이어 붙여 단일 유전자�
 
 뇌에서는 scRNA-seq이 excitatory neuron(*SLC17A7* 고발현), inhibitory neuron(*GAD1* 고발현), astrocyte(*GFAP* 고발현), oligodendrocyte(*MBP* 고발현), microglia(*CX3CR1* 고발현)를 구별합니다. 이 세포들은 모두 같은 genome을 지니고 있지만 완전히 다른 유전자 집합을 발현합니다.
 
-단일세포 데이터는 흔히 **UMAP**이나 **t-SNE**처럼 수천 개의 유전자 차원을 유사성을 보존하면서 2D 공간에 투영하는 차원 축소 방법으로 시각화합니다. 전사 양상이 비슷한 세포끼리 모여 군집을 이루며 조직 내 세포 상태의 다양성이 한눈에 드러납니다.
+단일세포 데이터는 흔히 **UMAP**이나 **t-SNE**처럼 수천 개의 유전자 차원을 유사성을 보존하면서 2D 공간에 투영하는 차원 축소 방법으로 시각화합니다. 전사 양상이 비슷한 세포끼리 모여 군집을 이루며 조직 내 세포 상태의 다양성이 한눈에 드러납니다(**그림29-3**).
+
+![색이 다른 다섯 무리로 모인 세포 산점도, 무리 하나씩만 붉게 칠한 같은 산점도 다섯 개](../assets/figures/ch29_fig03_clusters.png)
+
+**그림 29-3. RNA로 찾아내는 세포 유형.** (a) 점 하나가 세포 하나입니다. RNA가 비슷한 세포끼리 가까이 놓이며 다섯 무리가 나타납니다. UMAP의 축에는 단위가 없습니다. (b) 같은 지도를 표지 유전자 하나씩의 RNA 양으로 칠했습니다. 각 표지 유전자는 한 무리에서만 높으므로(붉은색) 그 무리가 어떤 세포인지 알 수 있습니다. 자료는 시뮬레이션입니다.
 
 핵심 결론은 분명합니다. **세포의 정체성은 DNA 서열이 아니라 유전자 발현으로 정의됩니다**. 뉴런을 뉴런답게 만드는 것은 고유한 genome이 아니라 특정 시점에 활성화된 유전자들의 조합입니다.
 
@@ -99,7 +103,7 @@ RNA-seq은 *무엇이* 발현되는지 알려 줍니다. 그러나 발현이 *�
 
 진핵세포의 DNA는 히스톤 단백질을 감아 뉴클레오솜(nucleosome)을 이루며 이러한 DNA-단백질 복합체를 **염색질**이라고 합니다. 각 뉴클레오솜은 히스톤 H2A, H2B, H3, H4로 이루어진 히스톤 코어(histone core) 주위를 약 147 bp의 DNA가 감고 있는 구조입니다. 이 DNA 패키징 구조는 genome을 정돈하지만 동시에 전사인자와 RNA 중합효소(RNA polymerase)의 접근을 제한하기도 합니다.
 
-세포는 아세틸화(acetylation), 메틸화(methylation), 인산화(phosphorylation) 같은 화학적 표지인 **히스톤 변형**(histone modification)을 붙여 유전자 발현을 조절합니다. 이러한 변형은 서로 다른 단백질을 불러들여 염색질을 열어 접근 가능하게 만들거나 촘촘히 응축해 유전자를 침묵시킵니다(**표29-2**).
+세포는 아세틸화(acetylation), 메틸화(methylation), 인산화(phosphorylation) 같은 화학적 표지인 **히스톤 변형**(histone modification)을 붙여 유전자 발현을 조절합니다. 이러한 변형은 서로 다른 단백질을 불러들여 염색질을 열어 접근 가능하게 만들거나 촘촘히 응축해 유전자를 침묵시킵니다(**표29-2**, **그림29-4**).
 
 **표 29-2. 주요 히스톤 변형과 genome상의 위치, 연관된 염색질 상태.**
 
@@ -128,7 +132,11 @@ RNA-seq은 *무엇이* 발현되는지 알려 줍니다. 그러나 발현이 *�
 
 **H3K9me3**(히스톤 H3 라이신 9 삼중메틸화): 동원체(centromere)나 반복 DNA처럼 안정적으로 침묵된 구성적 이질염색질을 표시합니다. 가장 강한 억제성 염색질 상태입니다.
 
-이러한 표지들은 서로 다른 변형 조합이 여덟 가지 주요 염색질 상태를 정의하는 조합 체계인 **히스톤 코드**(histone code)를 이룹니다(**표29-3**; 네 가지 핵심 상태는 **그림29-6a**에 후성유전체 트랙(epigenomic track)으로 나란히 정렬되어 있습니다).
+![회색 뉴클레오솜에 감긴 DNA 여섯 가닥과 색이 다른 표지, RNA 중합효소가 있는 느슨한 배열부터 빽빽한 배열까지](../assets/figures/ch29_fig04_states.png)
+
+**그림 29-4. 염색질의 여섯 상태.** DNA(파란색)가 뉴클레오솜(회색)에 감겨 있습니다. 꼬리에 달린 색 점은 히스톤 표지입니다. (a) 활성 프로모터에서는 뉴클레오솜 사이의 빈자리에 RNA 중합효소(연한 파란색)가 앉으며 꺾인 화살표는 전사가 시작되는 자리입니다. (b) 활성 인핸서에는 전사인자와 공동 활성인자(큰 타원)가 있습니다. (c) 준비된(poised) 인핸서에는 전사인자 하나(타원)와 H3K4me1은 있지만 H3K27ac는 없습니다. (d) H3K36me3는 중합효소가 RNA(연한 보라색 실)를 만드는 동안 유전자 몸통에 놓입니다. (e) Polycomb은 침묵한 유전자에 H3K27me3를 붙이며 뉴클레오솜이 더 가까이 모입니다. (f) 이질염색질에서는 H3K9me3가 붙은 뉴클레오솜이 가장 빽빽하게 쌓입니다.
+
+이러한 표지들은 서로 다른 변형 조합이 여덟 가지 주요 염색질 상태를 정의하는 조합 체계인 **히스톤 코드**(histone code)를 이룹니다(**표29-3**).
 
 **표 29-3. 히스톤 표지의 조합과 chromatin accessibility로 정의되는 여덟 가지 핵심 염색질 상태.**
 
@@ -145,11 +153,11 @@ RNA-seq은 *무엇이* 발현되는지 알려 줍니다. 그러나 발현이 *�
 
 ### ChIP-seq: 단백질-DNA 상호작용 지도 작성
 
-**ChIP-seq**(염색질 면역침강 시퀀싱, Chromatin Immunoprecipitation Sequencing)은 전사인자나 변형된 히스톤 같은 특정 단백질이 genome의 어느 위치에 결합하는지 찾아냅니다. 표준 절차에서는 살아 있는 세포에 포름알데히드(formaldehyde)를 처리해 단백질과 DNA를 교차결합(crosslinking)하고 세포핵을 용해해 염색질을 200–500 bp 조각으로 자릅니다. 이어 표적 특이적 항체와 Protein A/G 자성 비드(magnetic bead)로 결합된 조각을 농축한 뒤 65°C에서 하룻밤 교차결합을 풀고 proteinase K 처리와 DNA 정제를 거쳐 라이브러리를 시퀀싱(보통 2,500만–5,000만 개(25–50M) read)하여 genome 정렬과 peak calling을 수행합니다(**그림29-3**).
+**ChIP-seq**(염색질 면역침강 시퀀싱, Chromatin Immunoprecipitation Sequencing)은 전사인자나 변형된 히스톤 같은 특정 단백질이 genome의 어느 위치에 결합하는지 찾아냅니다. 표준 절차에서는 살아 있는 세포에 포름알데히드(formaldehyde)를 처리해 단백질과 DNA를 교차결합(crosslinking)하고 세포핵을 용해해 염색질을 200–500 bp 조각으로 자릅니다. 이어 표적 특이적 항체와 Protein A/G 자성 비드(magnetic bead)로 결합된 조각을 농축한 뒤 65°C에서 하룻밤 교차결합을 풀고 proteinase K 처리와 DNA 정제를 거쳐 라이브러리를 시퀀싱(보통 2,500만–5,000만 개(25–50M) read)하여 genome 정렬과 peak calling을 수행합니다(**그림29-5**).
 
 ![포름알데히드 교차결합, 항체 면역침강, DNA 시퀀싱을 이용한 ChIP-seq 작업 흐름](../assets/figures/ChIPseq-workflow.png)
 
-**그림 29-3. Genome 전체에서 단백질 결합 위치를 지도화하는 ChIP-seq.** 살아 있는 세포에 포름알데히드를 처리해 단백질과 DNA를 화학적으로 교차결합시켜 단백질-DNA 상호작용을 그 자리에 고정한 뒤 초음파 파쇄(sonication)나 효소 절단으로 염색질을 200–500 염기쌍 조각으로 나눕니다. 전사인자 p53, 히스톤 변형 H3K27ac, 염색질 구조 형성 단백질(architectural protein) CTCF 등 표적 단백질에 특이적인 항체가 결합하면 Protein A 또는 G가 코팅된 자성 비드가 항체-단백질-DNA 복합체를 선택적으로 회수합니다. 결합하지 않은 조각을 씻어 낸 뒤 교차결합을 풀고 농축된 DNA를 정제해 시퀀싱합니다. 면역침강은 표적 단백질이 결합한 DNA 조각만의 선택적 농축을 통해 활성 인핸서와 프로모터(H3K27ac), 인슐레이터 부위(CTCF), 전사인자 결합 부위의 genome 전체 peak 프로필을 제공합니다. Source: Microbe Notes, [ChIP Sequencing (ChIP-seq)](https://microbenotes.com/chip-sequencing/). License: Used with attribution.
+**그림 29-5. Genome 전체에서 단백질 결합 위치를 지도화하는 ChIP-seq.** 살아 있는 세포에 포름알데히드를 처리해 단백질과 DNA를 화학적으로 교차결합시켜 단백질-DNA 상호작용을 그 자리에 고정한 뒤 초음파 파쇄(sonication)나 효소 절단으로 염색질을 200–500 염기쌍 조각으로 나눕니다. 전사인자 p53, 히스톤 변형 H3K27ac, 염색질 구조 형성 단백질(architectural protein) CTCF 등 표적 단백질에 특이적인 항체가 결합하면 Protein A 또는 G가 코팅된 자성 비드가 항체-단백질-DNA 복합체를 선택적으로 회수합니다. 결합하지 않은 조각을 씻어 낸 뒤 교차결합을 풀고 농축된 DNA를 정제해 시퀀싱합니다. 면역침강은 표적 단백질이 결합한 DNA 조각만의 선택적 농축을 통해 활성 인핸서와 프로모터(H3K27ac), 인슐레이터 부위(CTCF), 전사인자 결합 부위의 genome 전체 peak 프로필을 제공합니다. Source: Microbe Notes, [ChIP Sequencing (ChIP-seq)](https://microbenotes.com/chip-sequencing/). License: Used with attribution.
 
 그 결과는 read 밀도가 높은 영역이 단백질 결합 위치를 나타내는 **peak 프로필**(peak profile)입니다. 예를 들면 다음과 같습니다.
 
@@ -164,11 +172,11 @@ RNA-seq은 *무엇이* 발현되는지 알려 줍니다. 그러나 발현이 *�
 
 **ATAC-seq**(Assay for Transposase-Accessible Chromatin)은 각 genome상의 위치에서 염색질이 얼마나 열려 있거나 닫혀 있는지를 측정합니다.
 
-이 방법은 활성이 강화된 transposase(DNA를 절단하고 어댑터를 삽입하는 효소)인 **Tn5**를 사용합니다. 투과화(permeabilization)했지만 온전한 세포핵에서 Tn5는 37°C에서 단 30분간의 태그멘테이션(tagmentation) 반응으로 열린 DNA를 자르는 동시에 시퀀싱 어댑터를 삽입합니다. 이후 정제, 5–12회 주기의 PCR 바코딩, 크기 선별(size selection, 100–1,000 bp), 페어드엔드(paired-end) 시퀀싱(2 × 50 bp 또는 2 × 75 bp), peak calling, DNA fragment 길이 분포 분석(fragment-length profiling; 147 bp 미만은 뉴클레오솜 부재, ~200 bp는 단일뉴클레오솜, ~400 bp는 뉴클레오솜 두 개를 포함하는 dinucleosome), TF footprinting(전사인자 결합 흔적 분석)이 이어집니다(**그림29-4**).
+이 방법은 활성이 강화된 transposase(DNA를 절단하고 어댑터를 삽입하는 효소)인 **Tn5**를 사용합니다. 투과화(permeabilization)했지만 온전한 세포핵에서 Tn5는 37°C에서 단 30분간의 태그멘테이션(tagmentation) 반응으로 열린 DNA를 자르는 동시에 시퀀싱 어댑터를 삽입합니다. 이후 정제, 5–12회 주기의 PCR 바코딩, 크기 선별(size selection, 100–1,000 bp), 페어드엔드(paired-end) 시퀀싱(2 × 50 bp 또는 2 × 75 bp), peak calling, DNA fragment 길이 분포 분석(fragment-length profiling; 147 bp 미만은 뉴클레오솜 부재, ~200 bp는 단일뉴클레오솜, ~400 bp는 뉴클레오솜 두 개를 포함하는 dinucleosome), TF footprinting(전사인자 결합 흔적 분석)이 이어집니다(**그림29-6**).
 
 ![Tn5 transposase 태그멘테이션으로 접근 가능한 열린 염색질을 지도화하는 ATAC-seq 작업 흐름](../assets/figures/ATACseq-workflow.png)
 
-**그림 29-4. Genome 전체의 열린 염색질 영역을 밝혀내는 ATAC-seq.** 이 분석법은 시퀀싱 어댑터를 미리 장착한 활성이 강화된 Tn5 transposase를 사용합니다. 투과화된 세포핵에 Tn5를 넣으면 DNA가 뉴클레오솜에 단단히 감겨 있지 않은 열린 염색질에 결합해 한 번의 태그멘테이션 단계에서 DNA 절단과 시퀀싱 어댑터 삽입을 동시에 수행합니다. Tn5는 뉴클레오솜에 꽉 감겨 있거나 응축된 이질염색질에 파묻힌 DNA에는 접근하기 어렵기 때문에 접근 가능한 염색질 영역에서 유래한 DNA fragment가 시퀀싱 라이브러리에 상대적으로 많이 포함되며 이를 통해 열린 염색질과 닫힌 염색질의 genome 전체 지도가 만들어집니다. 날카로운 peak는 열린 프로모터, 활성 인핸서, 전사인자 결합 부위를 나타내고 신호가 낮은 영역은 닫힌 염색질을 뜻합니다. 라이브러리 제작에 약 3시간이 걸리고 최소 500개 세포만 있으면 되며 항체가 필요 없어 희귀 세포 유형과 단일세포 chromatin accessibility 프로파일링(scATAC-seq)에 적합합니다. Source: Microbe Notes, [ATAC-Seq (Assay for Transposase-Accessible Chromatin using Sequencing)](https://microbenotes.com/atac-seq/). License: Used with attribution.
+**그림 29-6. Genome 전체의 열린 염색질 영역을 밝혀내는 ATAC-seq.** 이 분석법은 시퀀싱 어댑터를 미리 장착한 활성이 강화된 Tn5 transposase를 사용합니다. 투과화된 세포핵에 Tn5를 넣으면 DNA가 뉴클레오솜에 단단히 감겨 있지 않은 열린 염색질에 결합해 한 번의 태그멘테이션 단계에서 DNA 절단과 시퀀싱 어댑터 삽입을 동시에 수행합니다. Tn5는 뉴클레오솜에 꽉 감겨 있거나 응축된 이질염색질에 파묻힌 DNA에는 접근하기 어렵기 때문에 접근 가능한 염색질 영역에서 유래한 DNA fragment가 시퀀싱 라이브러리에 상대적으로 많이 포함되며 이를 통해 열린 염색질과 닫힌 염색질의 genome 전체 지도가 만들어집니다. 날카로운 peak는 열린 프로모터, 활성 인핸서, 전사인자 결합 부위를 나타내고 신호가 낮은 영역은 닫힌 염색질을 뜻합니다. 라이브러리 제작에 약 3시간이 걸리고 최소 500개 세포만 있으면 되며 항체가 필요 없어 희귀 세포 유형과 단일세포 chromatin accessibility 프로파일링(scATAC-seq)에 적합합니다. Source: Microbe Notes, [ATAC-Seq (Assay for Transposase-Accessible Chromatin using Sequencing)](https://microbenotes.com/atac-seq/). License: Used with attribution.
 
 그 결과물은 **접근성 지도**(accessibility map)입니다.
 
@@ -192,11 +200,11 @@ ATAC-seq peak 영역에서 전사인자 motif enrichment(통계적 기대 빈도
 
 **CUT&RUN**(Cleavage Under Targets and Release Using Nuclease)은 ChIP-seq과 ATAC-seq의 장점을 결합하면서 기존 한계를 피하는 새로운 방법입니다.
 
-CUT&RUN은 염색질을 교차결합하고 파쇄하는 대신 온전한 세포를 Concanavalin A 자성 비드에 고정하고 디지토닌(digitonin)으로 투과화한 뒤 4°C에서 하룻밤 표적 항체와 반응시킵니다. 이어 Protein A–Micrococcal Nuclease(pA-MNase) 융합 단백질을 항체에 결합시키고 얼음 위에서 2시간 동안 Ca²⁺으로 절단을 활성화한 뒤 세포핵 밖으로 확산해 나온 작은 DNA 조각을 정제해 라이브러리를 제작하고 시퀀싱합니다(**그림29-5**).
+CUT&RUN은 염색질을 교차결합하고 파쇄하는 대신 온전한 세포를 Concanavalin A 자성 비드에 고정하고 디지토닌(digitonin)으로 투과화한 뒤 4°C에서 하룻밤 표적 항체와 반응시킵니다. 이어 Protein A–Micrococcal Nuclease(pA-MNase) 융합 단백질을 항체에 결합시키고 얼음 위에서 2시간 동안 Ca²⁺으로 절단을 활성화한 뒤 세포핵 밖으로 확산해 나온 작은 DNA 조각을 정제해 라이브러리를 제작하고 시퀀싱합니다(**그림29-7**).
 
 ![항체에 연결된 pA-MNase 절단으로 단백질-DNA 결합을 고해상도로 지도화하는 CUT&RUN 작업 흐름](../assets/figures/CUTandRUN-workflow.png)
 
-**그림 29-5. 단백질-DNA 결합의 고해상도 지도를 제공하는 CUT&RUN.** ChIP-seq과 달리 CUT&RUN은 포름알데히드 교차결합과 초음파 파쇄를 쓰지 않습니다. 온화한 조건에서 투과화한 세포에 H3K27ac나 CTCF 같은 관심 단백질을 표적으로 하는 항체를 반응시킨 뒤 항체의 Fc 부위에 결합하는 Protein A–Micrococcal Nuclease(pA-MNase) 융합 단백질을 붙여 핵산분해효소(nuclease)를 DNA 결합 부위 바로 옆에 배치합니다. 칼슘을 넣으면 MNase가 활성화되어 결합한 단백질 바로 인접한 DNA(보통 50–100 염기쌍 이내)를 절단하고 잘려 나온 작은 조각이 핵 밖으로 확산해 나와 수집과 시퀀싱에 쓰입니다. 표적 절단(targeted cleavage)은 배경 잡음(background noise)이 극도로 적고 매우 날카로운 고해상도 peak를 만들어 내며 교차결합으로 인해 발생하는 실험적 왜곡(artifact)을 피할 수 있고 최소 100개 세포만으로도 작동하므로 희귀 세포 유형과 ChIP-seq으로 분석하기 어려운 전사인자에 특히 강력합니다. Source: BioRender, [CUT&RUN Procedure](https://www.biorender.com/template/cut-run-procedure). License: Used with attribution.
+**그림 29-7. 단백질-DNA 결합의 고해상도 지도를 제공하는 CUT&RUN.** ChIP-seq과 달리 CUT&RUN은 포름알데히드 교차결합과 초음파 파쇄를 쓰지 않습니다. 온화한 조건에서 투과화한 세포에 H3K27ac나 CTCF 같은 관심 단백질을 표적으로 하는 항체를 반응시킨 뒤 항체의 Fc 부위에 결합하는 Protein A–Micrococcal Nuclease(pA-MNase) 융합 단백질을 붙여 핵산분해효소(nuclease)를 DNA 결합 부위 바로 옆에 배치합니다. 칼슘을 넣으면 MNase가 활성화되어 결합한 단백질 바로 인접한 DNA(보통 50–100 염기쌍 이내)를 절단하고 잘려 나온 작은 조각이 핵 밖으로 확산해 나와 수집과 시퀀싱에 쓰입니다. 표적 절단(targeted cleavage)은 배경 잡음(background noise)이 극도로 적고 매우 날카로운 고해상도 peak를 만들어 내며 교차결합으로 인해 발생하는 실험적 왜곡(artifact)을 피할 수 있고 최소 100개 세포만으로도 작동하므로 희귀 세포 유형과 ChIP-seq으로 분석하기 어려운 전사인자에 특히 강력합니다. Source: BioRender, [CUT&RUN Procedure](https://www.biorender.com/template/cut-run-procedure). License: Used with attribution.
 
 핵산분해효소가 결합 부위 바로 옆을 자르기 때문에 CUT&RUN은 신호 대 잡음비(signal-to-noise ratio, SNR)가 높은 매우 날카로운 peak를 얻습니다. ChIP-seq보다 시료가 적게 들고 실험적 왜곡(artifact)을 유발할 수 있는 교차결합 과정이 필요 없으며 히스톤 표지와 전사인자 모두에 잘 작동합니다.
 
@@ -210,13 +218,13 @@ CUT&RUN은 염색질을 교차결합하고 파쇄하는 대신 온전한 세포�
 
 ### 통합 후성유전체학
 
-각 기능유전체학(functional genomics) 기법은 조절 구조의 서로 다른 층위를 포착하며 필요한 입력 세포 수도 다릅니다(**표29-4**).
+각 기능유전체학(functional genomics) 기법은 조절 구조의 서로 다른 층위를 포착하며 필요한 입력 세포 수도 다릅니다(**표29-4**, **그림29-8**).
 
 **표 29-4. 주요 전사체 및 후성유전체 프로파일링 기법 비교.**
 
 | 방법 | 측정 대상 | 출력 결과 | 주요 용도 | 필요 시료량 |
 |--------|-----------------|--------|----------|--------------|
-| **RNA-seq** | 유전자 발현(mRNA 수준) | 유전자별 전사산물 count | 켜짐/꺼짐 유전자 판별 | RNA 100 ng(~1M 세포) |
+| **RNA-seq** | 유전자 발현(mRNA 수준) | 유전자별 전사산물 count | 켜짐/꺼짐 유전자 판별 | ~1M 세포(라이브러리에는 RNA ~100 ng이면 충분) |
 | **scRNA-seq** | 단일세포 유전자 발현 | 세포-유전자 행렬 | 세포 유형 분류, 이질성 분석 | 단일세포 500–50K |
 | **ChIP-seq** | 단백질-DNA 결합 | Peak 위치(단백질 결합 부위) | TF 결합, 히스톤 표지 지도 작성 | 세포 10–50M |
 | **ATAC-seq** | Chromatin accessibility | 열린 영역 대 닫힌 영역 | 조절 요소 탐색 | 세포 500–50K |
@@ -228,12 +236,16 @@ CUT&RUN은 염색질을 교차결합하고 파쇄하는 대신 온전한 세포�
 - **ATAC-seq**: 염색질의 어느 영역이 열려 있을까요?
 - **CUT&RUN**: 특정 염색질 특징의 고해상도 지도 작성
 
-이 데이터셋들을 결합하면 세포의 조절 논리를 재구성할 수 있습니다(**그림29-6a**). 예를 들면 다음과 같습니다.
+이 데이터셋들을 결합하면 세포의 조절 논리를 재구성할 수 있습니다(**그림29-8a**). 예를 들면 다음과 같습니다.
 
 - 열린 염색질(ATAC-seq peak), TSS의 H3K4me3, H3K27ac, RNA 중합효소 II, 높은 RNA-seq 신호가 함께 나타나는 영역은 전사를 이끄는 **활성 프로모터**입니다.
 - 열린 염색질(ATAC-seq peak), H3K4me1, H3K27ac가 함께 나타나고 흔히 RNA 중합효소 II가 인핸서 RNA(enhancer RNA, eRNA)를 만드는 영역은 주변 유전자를 조절하는 **활성 인핸서**입니다.
 - 닫힌 염색질, 높은 H3K27me3, H3K4me3 부재, 발현 침묵을 보이는 영역은 **폴리콤 억제** 상태입니다.
 - 열린 염색질과 H3K4me1은 있지만 H3K27ac는 없는 영역은 활성화 준비는 되었지만 아직 켜지지 않은 **poised enhancer**입니다.
+
+![네 부위마다 봉우리가 다른 줄에 나타나는 신호 여섯 줄, 그 아래 세포 수를 나타낸 가로 막대](../assets/figures/ch29_fig08_tracks.png)
+
+**그림 29-8. 여러 측정을 함께 읽기.** (a) 세로 칸은 genome의 한 부위이고 가로줄은 한 가지 측정입니다. 활성 프로모터에는 열린 염색질과 H3K4me3, H3K27ac, RNA가 있습니다. 활성 인핸서에는 H3K4me1과 H3K27ac가 있습니다. 준비된 인핸서에는 H3K4me1은 있지만 H3K27ac는 없습니다. 침묵한 유전자는 H3K27me3로 덮이고 염색질이 닫혀 있습니다. 신호는 시뮬레이션입니다. (b) 방법마다 보통 필요한 세포 수입니다. RNA-seq의 점은 약 100만 개 세포입니다. 축의 한 칸마다 세포 수가 열 배로 늘어납니다.
 
 이 자료를 RNA-seq과 통합하면 염색질 상태를 유전자 발현에 연결할 수 있습니다. 활성 인핸서 근처의 유전자는 전사되고 억제된 염색질에 놓인 유전자는 침묵합니다.
 
@@ -243,32 +255,33 @@ CUT&RUN은 염색질을 교차결합하고 파쇄하는 대신 온전한 세포�
 
 ## DNA 서열 기반의 조절 예측
 
-RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, Hi-C 같은 wet-lab 실험 기법은 살아 있는 세포의 조절 상태를 직접 측정하지만 어떤 연구실도 수백만 개의 질병 연관 후보 variant에 대해 모든 인간 세포 유형에서 모든 실험을 수행할 수는 없습니다. 2026년에는 원시 DNA 서열에서 여러 분자 데이터 유형(modality)의 조절 측정값을 직접 예측함으로써 그 간극을 메우는 새로운 **서열-기능 파운데이션 모델**(sequence-to-function foundation model)이 등장해 실험 분석과 함께 빠른 *in silico* variant 선별을 가능하게 했습니다.
+RNA-seq, ChIP-seq, ATAC-seq, CUT&RUN, Hi-C 같은 wet-lab 실험 기법은 살아 있는 세포의 조절 상태를 직접 측정하지만 어떤 연구실도 수백만 개의 질병 연관 후보 variant에 대해 모든 인간 세포 유형에서 모든 실험을 수행할 수는 없습니다. 2026년에는 원시 DNA 서열에서 여러 분자 데이터 유형(modality)의 조절 측정값을 직접 예측함으로써 그 간극을 메우는 새로운 **서열-기능 파운데이션 모델**(sequence-to-function foundation model)이 등장해 실험 분석과 함께 빠른 *in silico* variant 선별을 가능하게 했습니다(**그림29-9a**, **b**).
+
+![염기 한 줄과 점으로 그린 신경망과 예측 신호 다섯 줄, 염기 하나가 다른 두 서열과 높고 낮은 봉우리, 색을 칠한 작은 칸의 격자](../assets/figures/ch29_fig09_models.png)
+
+**그림 29-9. 서열에서 측정값을 예측하기.** (a) 모델은 최대 100만 염기의 DNA를 읽고 여러 실험이 그 위에서 무엇을 측정할지 예측합니다. (b) Variant를 평가할 때는 두 서열의 신호를 모두 예측합니다. 여기서는 바뀐 염기 하나(붉은 테두리)가 염색질을 덜 열리게 합니다. (c) 가능한 모든 변화에 같은 일을 할 수 있습니다. 세로줄은 위치이고 가로줄은 새로 들어간 염기입니다. 파란색은 예측 신호를 낮추고 붉은색은 높이며 회색은 원래 있던 염기입니다. 영향이 가장 큰 변화는 결합 부위 하나에 모여 있습니다. 신경망은 모식도이고 신호와 점수는 모두 시뮬레이션입니다.
 
 - **AlphaGenome**([Avsec et al. 2026, Nature](https://doi.org/10.1038/s41586-025-10014-0))은 1 Mb의 DNA 서열 문맥(sequence context)을 1 bp 해상도로 처리해 RNA 발현, chromatin accessibility, 히스톤 표지, 전사인자 결합, 3D 염색질 접촉, splice junction 등 11개 기능적 modality에 걸친 5,930개의 인간 genomic track을 예측합니다. 단일 variant를 1초 미만에 평가하며 26개의 variant 효과 벤치마크 중 25개에서 단일 modality 전용 도구와 대등하거나 이를 능가하는 성능을 보였습니다.
 - **AlphaGenome 2**(Gayoso et al. 2026)는 조건 정보로 조절되는 U-Net(condition-modulated U-Net)으로 이 구조를 확장해 단일세포 pseudobulk 트랙 3,977개와 DNA 메틸화 트랙 185개를 추가하고 task별 미세조정(fine-tuning) 없이 expression conditioning(발현 정보를 조건으로 활용하는 방식)을 지원하며 단백질 코딩 유전자(protein-coding gene)와 long non-coding RNA(lncRNA) 유전자 39,323개를 포괄하는 640개 조건의 genome 전체 enhancer-to-gene(E2G) 지도를 구축했습니다.
 - **Evo 2**([Brixi et al. 2026, Nature](https://doi.org/10.1038/s41586-026-10176-5))는 진화 정보를 활용하는 상호 보완적 접근법을 택합니다. 매개변수(parameter) 70억 개(7B)와 400억 개(40B) 규모의 StripedHyena 2 구조를 바탕으로 생명의 모든 domain에 걸쳐 수집한 9조 염기쌍(9 trillion bp)의 서열을 학습하고 개별 염기 단위로 1 Mb 길이의 서열 문맥을 처리하는 Evo 2는 지도학습에 필요한 후성유전체 레이블(label) 없이 진화 서열만으로 유전자 조절 및 단백질 코딩 서열에 작용하는 evolutionary constraint(진화 과정의 선택적 제약)를 학습합니다. 이를 통해 zero-shot variant scoring을 지원하고 희소 오토인코더(sparse autoencoder)로 해석 가능한 생물학적 서열 특징을 추출합니다.
 
-이러한 계산 모델은 실험 유전체학을 대체하는 것이 아니라 보완합니다. ChIP-seq, ATAC-seq, CUT&RUN, RNA-seq wet-lab 실험은 지도학습 모델(supervised model)의 학습에 필요한 실험적 기준 데이터(ground truth)를 제공하며 새로운 조절 기전과 희귀 질환 상태를 검증하는 데 여전히 필수적입니다. 반대로 서열 모델은 연구자가 실험실에 들어가기 전에 수백만 개의 non-coding variant를 *in silico*로 탐색하고 우선 검증할 조절 가설을 선정할 수 있게 해 줍니다.
+이러한 계산 모델은 실험 유전체학을 대체하는 것이 아니라 보완합니다. ChIP-seq, ATAC-seq, CUT&RUN, RNA-seq wet-lab 실험은 지도학습 모델(supervised model)의 학습에 필요한 실험적 기준 데이터(ground truth)를 제공하며 새로운 조절 기전과 희귀 질환 상태를 검증하는 데 여전히 필수적입니다. 반대로 서열 모델은 연구자가 실험실에 들어가기 전에 수백만 개의 non-coding variant를 *in silico*로 탐색하고 우선 검증할 조절 가설을 선정할 수 있게 해 줍니다(**그림29-9c**).
 
 ---
 
 ## 유전학에서의 의의
 
-GWAS가 찾아낸 질병 연관 유전적 variant 대부분은 비코딩 영역(non-coding region), 그중에서도 인핸서에 놓여 있습니다. 단 하나의 염기 변화가 전사인자 결합 부위(예: 세 인자가 결합하는 인핸서의 motif 하나)를 망가뜨리면 인핸서 활성이 약해지고 표적 유전자 발현이 줄어들어 단백질 생성량이 감소합니다(**그림29-6c**).
+GWAS가 찾아낸 질병 연관 유전적 variant 대부분은 비코딩 영역(non-coding region), 그중에서도 인핸서에 놓여 있습니다. 단 하나의 염기 변화가 전사인자 결합 부위(예: 세 인자가 결합하는 인핸서의 motif 하나)를 망가뜨리면 인핸서 활성이 약해지고 표적 유전자 발현이 줄어들어 단백질 생성량이 감소합니다(**그림29-10a**, **b**).
 
-예를 들어 제2형 당뇨병 risk variant는 췌도(pancreatic islet)에서 활성화된 인핸서 영역에서 enrichment, 즉 배경 수준에 비해 높은 분포 빈도를 보이며 그중 일부는 전사인자 결합과 인핸서 활성을 손상시킵니다([Pasquali et al. 2014, Nature Genetics](https://doi.org/10.1038/ng.2870)). 각 variant의 효과는 작지만 100개 이상의 작은 효과 variant가 genome 전반에 걸쳐 누적되면서 질병 위험을 높입니다.
+예를 들어 제2형 당뇨병 risk variant는 췌도(pancreatic islet)에서 활성화된 인핸서 영역에서 enrichment, 즉 배경 수준에 비해 높은 분포 빈도를 보이며 그중 일부는 전사인자 결합과 인핸서 활성을 손상시킵니다([Pasquali et al. 2014, Nature Genetics](https://doi.org/10.1038/ng.2870)). 각 variant의 효과는 작지만 100개 이상의 작은 효과 variant가 genome 전반에 걸쳐 누적되면서 질병 위험을 높입니다(**그림29-10c**).
+
+![전사인자가 세 개와 두 개 붙은 인핸서, 많고 적은 mRNA와 단백질, variant 100개에 걸쳐 올라가는 위험 곡선](../assets/figures/ch29_fig10_variant.png)
+
+**그림 29-10. 염기 하나의 변화에서 질병 위험까지.** (a) 흔한 allele에서는 전사인자 세 개(TF1~TF3)가 인핸서(파란색)에 앉고 인핸서가 프로모터에 닿습니다(호). RNA 중합효소(연한 파란색)는 꺾인 화살표에서 출발합니다. 유전자(초록색)는 mRNA(보라색)와 단백질(노란색)을 넉넉히 만듭니다. (b) Risk allele에서는 TF2 자리의 염기 하나(붉은 테두리)가 다릅니다. TF2가 더는 결합하지 못해 인핸서가 약해지고(옅은 색, 점선 호) mRNA와 단백질이 줄어듭니다. (c) 이런 variant 하나는 위험을 조금만 바꾸지만 여러 개가 쌓이면 커집니다. 서열과 양, 효과의 크기는 예시입니다.
 
 유전자 조절에 대한 이해는 rare variant를 해석하는 데도 필수적입니다. 환자에게서 발견한 *de novo* variant가 H3K27ac로 표지된 진화적으로 보존된 non-coding 영역에 있다면 인핸서를 손상시킬 가능성이 큽니다. 리포터 분석법(reporter assay)이나 인핸서의 CRISPR 결실 같은 기능 검증(functional validation)으로 그 variant가 원인인지 확인할 수 있습니다.
 
-마지막으로 유전자 조절은 치료 표적이기도 합니다. 유전자 발현 부족으로 생기는 질환이라면 앞선 장들의 *SCN2A* 사례처럼 CRISPRa를 이용해 정상 allele의 발현을 높일 수 있습니다. 반대로 과발현이 원인인 질환이라면 CRISPRi로 발현을 낮출 수 있습니다. 조절 지형을 이해하면 어디에 어떻게 개입해야 할지 알 수 있습니다(**그림29-6**).
+마지막으로 유전자 조절은 치료 표적이기도 합니다. 유전자 발현 부족으로 생기는 질환이라면 앞선 장들의 *SCN2A* 사례처럼 CRISPRa를 이용해 정상 allele의 발현을 높일 수 있습니다. 반대로 과발현이 원인인 질환이라면 CRISPRi로 발현을 낮출 수 있습니다. 조절 지형을 이해하면 어디에 어떻게 개입해야 할지 알 수 있습니다.
 
-![통합 후성유전체 염색질 상태, 기법별 입력 세포 범위, non-coding GWAS 인핸서 손상 기전](../assets/figures/ch29_fig06_epigenomics_integration.png)
+Bulk 및 단일세포 전사체학(transcriptomics), 정규화된 발현값(CPM, FPKM, TPM), 히스톤 표지 조합 코드, chromatin accessibility(ATAC-seq), 항체 기반 결합 지도(ChIP-seq과 CUT&RUN), 2026년 서열-기능 파운데이션 모델을 한데 모으면 활성 인핸서가 세포 정체성을 정의하고 non-coding variant가 전사를 교란하는 방식을 밝혀낼 수 있습니다. Genome에서 조절 요소가 어디에 자리하는지 알았다면 이제 30장의 핵심 질문으로 자연스럽게 이어집니다. 인간 집단에서 어떤 유전적 variant가 살아 있는 조직과 개별 세포 유형의 RNA 양, RNA 가공(RNA processing), 단백질 수준을 측정 가능한 수준으로 변화시킬까요?
 
-**그림 29-6. 염색질 상태를 구분하는 통합 후성유전체 signature, 분석법별 필요 세포 수, non-coding GWAS variant 작용 기전.** (a) 활성 프로모터(남색), 활성 인핸서(청록색), poised enhancer(호박색), 폴리콤 억제 염색질(산호색)을 구분하는 여섯 가지 후성유전체 및 전사체 트랙(ATAC-seq, H3K4me3, H3K27ac, H3K4me1, H3K27me3, RNA-seq)의 모식적 정렬입니다. (b) 29장에서 정리한 여섯 가지 프로파일링 방법의 전형적인 필요 세포 수를 log₁₀ 척도로 나타낸 비교입니다(중립 회색; CUT&RUN 100–10K, ATAC-seq과 scRNA-seq 500–50K, bulk RNA-seq ~1M 세포 / 100 ng RNA, Hi-C 1M–25M, ChIP-seq 10M–50M 세포). (c) Non-coding GWAS 단일 염기 다형성(single-nucleotide polymorphism, SNP; 산호색 별)이 인핸서 내 전사인자 결합 부위(TF2)를 손상시켜 인핸서 활성과 표적 유전자 발현을 낮추는 기전입니다. 대표적인 예로 제2형 당뇨병 risk variant는 췌도 인핸서 영역에서 enrichment를 보입니다. 이러한 효과 크기가 작은 variant 100개 이상의 효과가 genome 전반에 걸쳐 누적되어 질병 위험을 높입니다.
-
-Bulk 및 단일세포 전사체학(transcriptomics), 정규화된 발현값(CPM, FPKM, TPM), 히스톤 표지 조합 코드, chromatin accessibility(ATAC-seq), 항체 기반 결합 지도(ChIP-seq과 CUT&RUN), 2026년 서열-기능 파운데이션 모델을 한데 모으면 활성 인핸서가 세포 정체성을 정의하고 non-coding variant가 전사를 교란하는 방식을 밝혀낼 수 있습니다(**그림29-7**). Genome에서 조절 요소가 어디에 자리하는지 알았다면 이제 30장의 핵심 질문으로 자연스럽게 이어집니다. 인간 집단에서 어떤 유전적 variant가 살아 있는 조직과 개별 세포 유형의 RNA 양, RNA 가공(RNA processing), 단백질 수준을 측정 가능한 수준으로 변화시킬까요?
-
-![여섯 가지 멀티오믹스 기법의 세포와 세포핵 내 표적 지도 및 히스톤 코드의 뉴클레오솜 염색질 상태](../assets/figures/ch29_fig07_multiomics_nucleus_assays.png)
-
-**그림 29-7. 여섯 가지 멀티오믹스 기법의 세포와 세포핵 내 물리적 표적 지도 및 히스톤 코드의 뉴클레오솜 염색질 상태.** (a) 인간 뇌 조직과 대표 표지 유전자로 구분되는 다섯 가지 주요 뇌 세포 유형인 excitatory neuron(*SLC17A7*), 억제성 개재뉴런(*GAD1*), astrocyte(*GFAP*), oligodendrocyte(*MBP*), microglia(*CX3CR1*)에서 여섯 가지 조절 분석 기법이 각각 어느 분자 층위를 측정하는지 위에서 아래로 확대해 보여 주는 공간 지도입니다(패널 b의 염색질 상태 색과 충돌하지 않도록 분석 장비와 탐침은 중립 단색으로 표시). 세포질 mRNA(하늘색)는 bulk RNA-seq(~1M 세포 / RNA 100 ng)에서 전체 세포의 평균으로 측정되거나 scRNA-seq(500–50K 세포)에서 16 bp 세포 바코드와 UMI가 붙은 액적 안에 세포별로 포획되어 세포-유전자 행렬을 만듭니다. 확대된 온전한 세포핵 안에서는 ATAC-seq의 Tn5 transposase가 열린 염색질을 절단하고 태깅하여 <147 bp 뉴클레오솜 부재, ~200 bp 단일 뉴클레오솜, ~400 bp 이중 뉴클레오솜 조각을 생성하고(500–50K 세포) ChIP-seq은 포름알데히드 교차결합 후 절단한 염색질(200–500 bp; 10–50M 세포)을 항체로 침강시키며 CUT&RUN은 온전한 핵 안에서 항체에 연결된 pA-MNase로 결합 부위 주변 50–100 bp를 정밀 절단하고(100–10K 세포) Hi-C는 3D 인핸서-프로모터 염색질 고리(1–25M 세포)를 포착해 하단의 시퀀싱으로 수렴합니다. (b) 히스톤 코드가 만드는 네 가지 물리적 뉴클레오솜 염색질 섬유(뉴클레오솜당 약 147 bp DNA) 상태입니다. 간격이 넓은 활성 프로모터(H3K4me3, 남색)와 활성 인핸서(H3K4me1과 H3K27ac, 청록색) 및 전사 중인 gene body의 RNA 중합효소 II(H3K36me3과 H3K79me2, 하늘색), 접근 가능한 poised 인핸서(H3K4me1, **그림29-6a**와 일치, 호박색) 및 양가 프로모터(H3K4me3과 H3K27me3), 조밀하게 닫힌 폴리콤 억제 염색질(H3K27me3, 산호색), 그리고 HP1이 결합해 단단히 응축된 구성적 이질염색질(H3K9me3, 산호색)을 대비합니다.

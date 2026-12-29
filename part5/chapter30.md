@@ -14,11 +14,11 @@ A QTL is a genetic variant that's statistically associated with variation in a q
 
 Here's the basic idea. You have 100 people. You measure the expression of a gene—let's say *APOE*—in their liver tissue using RNA-seq. Some people have high *APOE* expression, some have low expression. Now you genotype a nearby SNP. You notice that people with the **A** allele have higher *APOE* expression on average, while people with the **G** allele have lower expression.
 
-That SNP is an **eQTL** for *APOE*. It's associated with variation in *APOE* mRNA levels across individuals (**Figure 30-1**).
+That SNP is an **eQTL** for *APOE*. It's associated with variation in *APOE* mRNA levels across individuals (**Figure 30-1a** and **b**).
 
-![Comparison of classical organismal QTLs with omics-enabled molecular eQTL and pQTL layers and the 100-participant liver APOE eQTL principle](../assets/figures/ch30_fig01_qtl_classical_to_molecular_apoe.png)
+![Three livers with chromosome pairs carrying A or G and different numbers of mRNA and protein, above two plots of people sorted by genotype](../assets/figures/ch30_fig01_qtl.png)
 
-**Figure 30-1. From classical organismal QTLs to molecular QTLs (eQTL and pQTL) and the basic liver *APOE* eQTL design.** (a) Molecular assays extend classical quantitative trait locus (QTL) mapping—originally developed for macroscopic organismal phenotypes such as livestock milk yield and body weight or human height, blood pressure, and lipids (right, grey)—directly into intermediate molecular layers: RNA-seq measures transcript abundance to map expression QTLs (eQTLs, navy), and mass spectrometry measures protein abundance to map protein QTLs (pQTLs, teal), connecting the same DNA variant (genotype dosage 0, 1, 2) to cellular mechanisms upstream of whole-organism traits. (b) Basic eQTL workflow illustrating the chapter's liver *APOE* example (simulated illustration, n = 100 participants): liver tissue RNA-seq quantifies *APOE* mRNA expression across individuals while genotyping a nearby SNP partitions the cohort into AA (0 G copies, n = 28), AG (1 G copy, n = 48), and GG (2 G copies, n = 24) groups; individuals carrying the A allele show higher mean *APOE* expression and those carrying the G allele show lower expression, identifying the SNP as a liver *APOE* eQTL.
+**Figure 30-1. One variant, two levels.** (a) Each pale bar is one chromosome of the pair, and its copy of the gene makes its own mRNA (purple). In this example, a copy with G (red) makes less than a copy with A (blue), so people with GG have the least mRNA and somewhat less protein (yellow). (b) *APOE* mRNA in the livers of 300 people. Each dot is one person, and the line is the fitted slope. Genotype explains 15% of the differences between people, a typical share for a *cis*-eQTL. (c) The protein in 300 people. Genotype explains 4%, a typical share for a pQTL. All values are simulated.
 
 ---
 
@@ -86,7 +86,7 @@ QTLs come in two flavors:
 
 </iframe>
 
-The animation shows why *cis*- and *trans*-QTLs look so different on a genome-wide map. A *cis* variant and its gene share almost the same position, so their dot falls on the diagonal. A variant in a transcription factor gene has one position but affects genes on many chromosomes, so its dots form a vertical column. The axes and colors match **Figure 30-2b** later in this chapter. Chromosome lengths are real, and the genes, variants, and QTL positions are simulated.
+The animation shows why *cis*- and *trans*-QTLs look so different on a genome-wide map. A *cis* variant and its gene share almost the same position, so their dot falls on the diagonal. A variant in a transcription factor gene has one position but affects genes on many chromosomes, so its dots form a vertical column. The axes and colors match **Figure 30-3b** later in this chapter. Chromosome lengths are real, and the genes, variants, and QTL positions are simulated.
 
 ### Multiple Testing
 
@@ -98,21 +98,25 @@ When you test millions of SNPs against thousands of genes, you're doing billions
 
 eQTLs are the most common type of QTL. They tell you whether a genetic variant changes how much mRNA is produced from a gene.
 
-Many disease-associated variants from GWAS act as eQTLs. They don't change protein sequences—they change gene expression. In the GTEx project, 43% of GWAS associations across 87 traits colocalized with a *cis*-eQTL, meaning that the two signals probably share a causal variant ([GTEx Consortium 2020, Science](https://doi.org/10.1126/science.aaz1776)). A single nucleotide change in an enhancer can reduce expression by 20–30%, and that's enough to shift disease risk.
+Many disease-associated variants from GWAS act as eQTLs. They don't change protein sequences—they change gene expression. In the GTEx project, 43% of GWAS associations across 87 traits colocalized with a *cis*-eQTL, meaning that the two signals probably share a causal variant ([GTEx Consortium 2020, Science](https://doi.org/10.1126/science.aaz1776); **Figure 30-2a**). A single nucleotide change in an enhancer can reduce expression by 20–30%, and that's enough to shift disease risk.
 
 For example, many type 2 diabetes risk variants fall in enhancers that regulate genes in pancreatic beta cells. The variants don't break the genes—they just turn down the volume slightly, reducing insulin production over time.
 
-eQTLs can be tissue-specific. A variant might affect expression in the liver but not in the brain, because different tissues use different enhancers and have different chromatin states. The GTEx project mapped eQTLs across 49 human tissues and found that eQTL effects tend to be either shared by many tissues or specific to a few ([GTEx Consortium 2020, Science](https://doi.org/10.1126/science.aaz1776)).
+eQTLs can be tissue-specific. A variant might affect expression in the liver but not in the brain, because different tissues use different enhancers and have different chromatin states (**Figure 30-2b**). The GTEx project mapped eQTLs across 49 human tissues and found that eQTL effects tend to be either shared by many tissues or specific to a few ([GTEx Consortium 2020, Science](https://doi.org/10.1126/science.aaz1776)).
+
+![100 dots of which 43 are purple, a variant in an enhancer in liver and in brain with a plot for each, and 100 dots of which 40 to 60 are yellow next to counts of mRNA and protein](../assets/figures/ch30_fig02_tissues.png)
+
+**Figure 30-2. Where an eQTL acts and how far it reaches.** (a) Each dot is one of 100 GWAS signals. For 43 of them (purple), an eQTL signal in the same place probably has the same cause. (b) The variant (star) lies in an enhancer (blue) that is active in the liver and inactive (pale) in the brain. The enhancer touches the start of the gene (arc, green) and changes its RNA only in the liver. The dots are simulated people. (c) Of 100 eQTLs, 40 to 60 also have a pQTL (yellow, pale for the uncertain part). On the left, people with less mRNA (purple) also have less protein. On the right, translation and breakdown even out the difference. The amounts are examples.
 
 ---
 
 ## pQTLs: Genetic Effects on Protein
 
-pQTLs take things one step further. Instead of measuring RNA, you measure protein levels—usually in blood plasma using mass spectrometry.
+pQTLs take things one step further. Instead of measuring RNA, you measure protein levels—usually in blood plasma using mass spectrometry (**Figure 30-1c**).
 
 Proteins are closer to phenotype than RNA is. RNA tells you what the cell is *trying* to make; protein tells you what it *actually made*. And because proteins are subject to additional layers of regulation—translation efficiency, protein stability, secretion, degradation—pQTLs capture effects that eQTLs might miss.
 
-Interestingly, only about **40–60% of eQTLs** have a corresponding pQTL for the same gene. This discordance happens because:
+Interestingly, only about **40–60% of eQTLs** have a corresponding pQTL for the same gene (**Figure 30-2c**). This discordance happens because:
 
 - **Translation efficiency varies**: Some mRNAs are translated more efficiently than others
 - **Protein half-life differs**: Some proteins are quickly degraded after synthesis
@@ -136,11 +140,11 @@ The pQTLs mapped to key biological pathways:
 
 Using **Mendelian randomization**—a statistical method that uses genetic variants as natural experiments—the study linked **41 causal genes** to **33 cardiometabolic traits** like cholesterol, blood sugar, and inflammatory markers.
 
-The key finding? Genetic control of protein levels is established early in life and persists into adulthood. When the analysis was replicated in adults, the same pQTLs were still active. This means that genetic variants shaping metabolism and immunity in childhood continue to influence lifelong health (**Figure 30-2**).
+The key finding? Genetic control of protein levels is established early in life and persists into adulthood. When the analysis was replicated in adults, the same pQTLs were still active. This means that genetic variants shaping metabolism and immunity in childhood continue to influence lifelong health (**Figure 30-3**).
 
 ![Genome-wide distribution, cis versus trans architecture, and variant classes of plasma pQTLs in children and adolescents](../assets/figures/Niu2025-NatGenet-Fig3.png)
 
-**Figure 30-2. Genome-wide pQTLs identified in children and adolescents.** (a) Primary pQTLs across all chromosomes, where each point represents a genetic variant tested for association with protein levels and higher points indicate stronger association. (b) Locations of pQTLs relative to the genes encoding their target proteins, revealing that most pQTLs cluster along the diagonal near their corresponding genes (*cis*-pQTLs). (c) Categorization of pQTLs by variant consequence, showing that most are non-coding variants in introns or intergenic regions while only 3% are missense mutations altering protein sequences. (e) Distinction between *cis*-pQTLs (variants within ±1 Mb of the gene) and *trans*-pQTLs (variants on different chromosomes or far from the gene), showing that local regulation dominates. Source: Niu, L. et al. (2025). Plasma proteome variation and its genetic determinants in children and adolescents. *Nature Genetics*, 57(3):635–646 ([DOI](https://doi.org/10.1038/s41588-025-02089-2)). License: CC BY 4.0.
+**Figure 30-3. Genome-wide pQTLs identified in children and adolescents.** (a) Primary pQTLs across all chromosomes, where each point represents a genetic variant tested for association with protein levels and higher points indicate stronger association. (b) Locations of pQTLs relative to the genes encoding their target proteins, revealing that most pQTLs cluster along the diagonal near their corresponding genes (*cis*-pQTLs). (c) Categorization of pQTLs by variant consequence, showing that most are non-coding variants in introns or intergenic regions while only 3% are missense mutations altering protein sequences. (e) Distinction between *cis*-pQTLs (variants within ±1 Mb of the gene) and *trans*-pQTLs (variants on different chromosomes or far from the gene), showing that local regulation dominates. Source: Niu, L. et al. (2025). Plasma proteome variation and its genetic determinants in children and adolescents. *Nature Genetics*, 57(3):635–646 ([DOI](https://doi.org/10.1038/s41588-025-02089-2)). License: CC BY 4.0.
 
 ---
 
@@ -188,11 +192,11 @@ Among the causal pQTLs linked to these diseases, about **29%** were coding varia
 
 Importantly, **ancestry-specific signals** were found. For example, novel loci for alcohol use disorder appeared only in African-ancestry data. This highlights that genetic architecture isn't universal—some regulatory variants are population-specific.
 
-Predictive models trained on one ancestry generally worked well in others, but not perfectly. This means multi-ancestry studies are essential for capturing the full picture of genetic regulation (**Figure 30-3**).
+Predictive models trained on one ancestry generally worked well in others, but not perfectly. This means multi-ancestry studies are essential for capturing the full picture of genetic regulation (**Figure 30-4**).
 
 ![LocusZoom plots comparing African-American-specific DDX58 brain pQTL and multi-ancestry shared PPIL3 brain pQTL](../assets/figures/Wingo2025-NatGenet-Fig2.png)
 
-**Figure 30-3. Population-specific and shared brain pQTLs across ancestries.** LocusZoom plots illustrate genetic regulation patterns across populations. (a) At the *DDX58* locus on chromosome 9, a pQTL (purple diamond) is specific to African-American (AA) donors, strongly associating with DDX58 protein levels in AA donors but not in Hispanic or non-Hispanic White (NHW) donors. (b) At the *PPIL3* locus on chromosome 2, a pQTL is shared across all three populations, demonstrating multi-ancestry regulation. Each point represents a genetic variant plotted by genomic position (x-axis) and association strength (−log₁₀ p-value, y-axis), with colors indicating linkage disequilibrium (r²) with the lead causal variant (purple diamond). Source: Wingo, A. P. et al. (2025). Multiancestry brain pQTL fine-mapping and integration with genome-wide association studies of 21 neurologic and psychiatric conditions. *Nature Genetics*, 57(9):2156–2165 ([DOI](https://doi.org/10.1038/s41588-025-02291-2)). License: CC BY 4.0.
+**Figure 30-4. Population-specific and shared brain pQTLs across ancestries.** LocusZoom plots illustrate genetic regulation patterns across populations. (a) At the *DDX58* locus on chromosome 9, a pQTL (purple diamond) is specific to African-American (AA) donors, strongly associating with DDX58 protein levels in AA donors but not in Hispanic or non-Hispanic White (NHW) donors. (b) At the *PPIL3* locus on chromosome 2, a pQTL is shared across all three populations, demonstrating multi-ancestry regulation. Each point represents a genetic variant plotted by genomic position (x-axis) and association strength (−log₁₀ p-value, y-axis), with colors indicating linkage disequilibrium (r²) with the lead causal variant (purple diamond). Source: Wingo, A. P. et al. (2025). Multiancestry brain pQTL fine-mapping and integration with genome-wide association studies of 21 neurologic and psychiatric conditions. *Nature Genetics*, 57(9):2156–2165 ([DOI](https://doi.org/10.1038/s41588-025-02291-2)). License: CC BY 4.0.
 
 ---
 
@@ -200,11 +204,15 @@ Predictive models trained on one ancestry generally worked well in others, but n
 
 Bulk tissue QTL maps blend dozens of distinct cell types together, concealing variants whose regulatory effects act only in one cellular lineage, shift with age, or alter RNA processing rather than total transcript count. Three 2026 human brain atlases expanded QTL mapping to single-cell and post-transcriptional resolution.
 
-First, Zeng and colleagues built a multi-ancestry single-nucleus eQTL atlas of the human prefrontal cortex across 5.6 million nuclei from 1,384 donors, resolving 8 major cell classes and 27 subclasses ([Zeng et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02733-5)). Using a composite cell-type specificity test, they separated broadly shared effects from lineage-restricted eQTLs, uncovered dynamic aging eQTLs whose effects change across adulthood, and mapped *trans*-eQTL hubs—such as an astrocyte *RERE*–*AUTS2* regulatory axis—that colocalize with brain-trait GWAS signals invisible in bulk cortex RNA.
+First, Zeng and colleagues built a multi-ancestry single-nucleus eQTL atlas of the human prefrontal cortex across 5.6 million nuclei from 1,384 donors, resolving 8 major cell classes and 27 subclasses ([Zeng et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02733-5)). Using a composite cell-type specificity test, they separated broadly shared effects from lineage-restricted eQTLs (**Figure 30-5a**), uncovered dynamic aging eQTLs whose effects change across adulthood (**Figure 30-5b**), and mapped *trans*-eQTL hubs—such as an astrocyte *RERE*–*AUTS2* regulatory axis—that colocalize with brain-trait GWAS signals invisible in bulk cortex RNA.
 
 Second, Jia and colleagues scaled cellular-context **interaction eQTLs (ieQTLs)** across 2,443 human brain donors, testing where a variant's expression effect varies with cell-type composition or cellular state ([Jia et al. 2026, Nature Communications](https://doi.org/10.1038/s41467-026-77304-7)). They identified 9,306 interaction eGenes (ieGenes), including 3,763 interaction long non-coding RNAs (ieLncRNAs)—74% of which were previously unannotated in GENCODE—and linked these context-specific transcriptional effects across 36 brain phenotypes.
 
-Third, genetic variants also act after transcription begins by altering where an mRNA terminates and receives its poly(A) tail. Profiling 2 million cells from 379 human brains, Nan and colleagues mapped more than 30,000 polyadenylation sites and identified cell-type-resolved **3′ alternative polyadenylation QTLs (3′aQTLs)** affecting 4,288 genes ([Nan et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02758-w)). They confirmed causal 3′aQTL variants at *DHX34* and *DNAJA1* directly using prime editing and connected 168 brain-trait GWAS loci missed by bulk expression studies—including a variant shifting *SNCA* 3′ UTR isoform choice and transcript localization in Parkinson disease. Together, these single-nucleus and post-transcriptional maps show that many non-coding GWAS associations act in narrow cellular windows or through RNA processing layers that bulk eQTL catalogs overlook.
+Third, genetic variants also act after transcription begins by altering where an mRNA terminates and receives its poly(A) tail. Profiling 2 million cells from 379 human brains, Nan and colleagues mapped more than 30,000 polyadenylation sites and identified cell-type-resolved **3′ alternative polyadenylation QTLs (3′aQTLs)** affecting 4,288 genes ([Nan et al. 2026, Nature Genetics](https://doi.org/10.1038/s41588-026-02758-w); **Figure 30-5c**). They confirmed causal 3′aQTL variants at *DHX34* and *DNAJA1* directly using prime editing and connected 168 brain-trait GWAS loci missed by bulk expression studies—including a variant shifting *SNCA* 3′ UTR isoform choice and transcript localization in Parkinson disease. Together, these single-nucleus and post-transcriptional maps show that many non-coding GWAS associations act in narrow cellular windows or through RNA processing layers that bulk eQTL catalogs overlook.
+
+![Six plots of people sorted by genotype with a slope only in astrocytes, three lines that move apart with age, and a gene with two ends above long and short mRNAs](../assets/figures/ch30_fig05_context.png)
+
+**Figure 30-5. Effects that bulk tissue hides.** (a) The height of each dot is the RNA level of one person. A variant changes the RNA of a gene only in astrocytes (yellow background). In bulk tissue (gray background), the other cells dilute the effect until it is hard to see. (b) At 20 years, the three genotypes have the same level of RNA. With age, the lines move apart, so the effect of the variant depends on age. (c) An mRNA can end at a near or a far place (black triangles). The black dot is the cap of the mRNA and the wavy line its poly(A) tail. With allele A, most mRNAs run to the far end and have a long 3′ UTR (pale), and with G, most stop early. The total number of mRNAs is the same. All data are simulated.
 
 ---
 
@@ -216,7 +224,7 @@ QTLs are powerful, but they come with caveats.
 
 A significant QTL means a variant correlates with a molecular trait. But correlation doesn't prove the variant directly causes the change. The variant might be in linkage disequilibrium with the true causal variant, or it might act through an intermediate factor.
 
-For example, the famous *FTO* locus is associated with obesity. But the causal mechanism doesn't involve *FTO* itself—it involves a distant enhancer that regulates *IRX3*, a gene involved in energy metabolism. The *FTO* variants are just markers tagging the real functional element.
+For example, the famous *FTO* locus is associated with obesity. But the causal mechanism doesn't involve *FTO* itself—it involves a distant enhancer that regulates *IRX3*, a gene involved in energy metabolism. The *FTO* variants are just markers tagging the real functional element (**Figure 30-6a**).
 
 To prove causality, you need functional validation: CRISPR perturbations, reporter assays, or colocalization with disease GWAS signals.
 
@@ -226,10 +234,14 @@ Most QTL effects are context-dependent. A variant might regulate expression only
 
 For example:
 - An *APOE* eQTL in the liver affects cholesterol metabolism
-- An *IL2RA* eQTL in T cells affects immune activation, but only after cytokine stimulation
-- A *KLF14* pQTL in adipose tissue regulates insulin sensitivity, but only in females
+- An *IL2RA* eQTL in T cells affects immune activation, but only after cytokine stimulation (**Figure 30-6b**)
+- A *KLF14* pQTL in adipose tissue regulates insulin sensitivity, but only in females (**Figure 30-6c**)
 
 This is why eQTL databases like GTEx provide tissue-specific data. If you want to understand a diabetes risk variant, you should look at pancreatic islet eQTLs, not brain eQTLs.
+
+![Dots of association that peak inside the gene FTO with an arc from there to IRX3, and four plots by genotype for resting and stimulated T cells and for women and men](../assets/figures/ch30_fig06_target.png)
+
+**Figure 30-6. The right gene, the right cell, the right moment.** (a) Each dot is a variant, and variants with a strong link to obesity (red) lie inside *FTO* (pale box, exons in gray). They mark an enhancer (blue) that contacts the promoter of another gene, *IRX3* (green, arc), and changes its RNA (purple). Distances are not to scale. (b) A variant changes the RNA of *IL2RA* only after T cells have received cytokines. (c) A variant changes the KLF14 protein in fat tissue only in women. All dots are simulated.
 
 ### eQTLs Don't Always Predict pQTLs
 
@@ -276,7 +288,7 @@ This approach has identified causal genes for hundreds of GWAS loci. Without QTL
 
 The animation compares one GWAS peak with the eQTL signals of two nearby genes. Both genes have an eQTL in the region, so overlap alone cannot separate them. Comparing the signals SNP by SNP does: for gene A the same variant is strongest in both, and for gene B the GWAS and the eQTL point to different variants in linkage disequilibrium. The genotypes and p-values are simulated, so the causal variants are known. In real data they are not known, and a colocalization test instead estimates the probability that the two signals share one. Even a high probability does not prove that the gene causes the disease, because one variant can affect several traits independently.
 
-Mendelian randomization takes this further. It uses genetic variants as instrumental variables to test whether changing a molecular trait causally affects disease risk. For example, if raising APOE protein levels reduces Alzheimer's risk, that suggests APOE is a therapeutic target.
+Mendelian randomization takes this further. It uses genetic variants as instrumental variables to test whether changing a molecular trait causally affects disease risk. For example, if raising APOE protein levels reduces Alzheimer's risk, that suggests APOE is a therapeutic target (**Figure 30-7a**).
 
 ---
 
@@ -295,17 +307,13 @@ This systems view reveals:
 - **Shared regulation**: Gene modules that are co-regulated by the same variants
 - **Pathway-level effects**: How variants influence entire biological processes, not just individual genes
 
-For example, variants in immune genes often form *trans*-eQTL hotspots—single loci affecting dozens of immune response genes. This suggests they regulate a shared immune pathway rather than acting on each gene independently (**Figure 30-4**).
+For example, variants in immune genes often form *trans*-eQTL hotspots—single loci affecting dozens of immune response genes. This suggests they regulate a shared immune pathway rather than acting on each gene independently (**Figure 30-7b**).
 
-![Multi-layer variant-to-disease QTL cascade and GWAS-QTL causal interpretation](../assets/figures/ch30_fig04_qtl_gwas_cascade.png)
+![Two genotypes with nine and four proteins and with five and eleven sick people out of 32, and a ring of chromosomes with lines from one red dot to many green dots](../assets/figures/ch30_fig07_network.png)
 
-**Figure 30-4. Multi-layer QTL propagation from DNA variants to disease risk and causal interpretation of GWAS loci.** (a) Systems-biology cascade from additive genotypes (0, 1, 2; mostly non-coding) through mRNA eQTLs (navy; *cis* ±1 Mb explaining 5–20% of expression variance, *trans* <1%; GTEx across 49 human tissues, where 43% of GWAS associations colocalized with a *cis*-eQTL) and post-transcriptional filtering (amber; only 40–60% of eQTLs produce a matching pQTL owing to translation efficiency, protein half-life, and post-translational regulation) to plasma and brain pQTLs (teal; typically 1–5% variance explained, with individual effects up to 30-fold; among >30 total parent-of-origin effects across 59 complex traits and 14,000+ pQTLs in Hofmeister et al. 2025, 4 known pQTLs showed significant POEs) and downstream disease links (coral; 41 plasma genes across 33 traits in Niu et al. 2025; 119 brain triads in Wingo et al. 2025). (b) Synthesis of the chapter's causal-interpretation sections: left, integrating an Alzheimer's GWAS locus (e.g., chr 8) with tissue-matched astrocyte eQTL/pQTLs (e.g., *CLU*) via colocalization and Mendelian randomization (testing whether changing a protein level such as APOE alters disease risk) prioritizes candidate causal genes; right, association does not prove causation—obesity GWAS tag SNPs at the *FTO* locus mark a distant enhancer that regulates *IRX3* (energy metabolism) rather than *FTO* itself.
+**Figure 30-7. From a protein to a disease, from a variant to many genes.** (a) Mendelian randomization. Chance decides at conception who gets which allele, much as in a trial. People with AA have more of a protein (yellow) all their lives, and here fewer of them get the disease (red). This speaks for a protective effect, if the variant acts on the disease only through this protein. The numbers are examples. (b) A *trans*-eQTL hotspot. The ring shows chromosomes 1 to 22 with their real relative lengths. One variant (red) changes the RNA of dozens of genes (green) on many chromosomes. The positions are simulated.
 
-Viewed across all of these layers—bulk and single-nucleus eQTLs, cellular-context ieQTLs, post-transcriptional 3′aQTLs, and developmental, imprinted, and multi-ancestry pQTLs—molecular QTL mapping replaces a static "gene → disease" picture with a mechanistic "variant → regulation → molecular trait → disease" cascade. Although individual *cis*- and *trans*-QTLs typically explain modest fractions of variance and RNA changes translate imperfectly into protein abundance, colocalization and Mendelian randomization convert statistical GWAS signals into prioritized causal genes and drug targets (**Figure 30-5**).
-
-![Organ- and context-specific molecular QTL atlas, single-nucleus brain QTL resolution, and physical eQTL-to-pQTL molecular filter](../assets/figures/ch30_fig05_tissue_celltype_molecular_qtls.png)
-
-**Figure 30-5. Organ- and context-specific molecular QTLs, single-nucleus brain QTL resolution, and the physical eQTL-to-pQTL filter.** (a) Tissue- and stimulus-specific QTLs anchored across the human body: brain multi-ancestry proteomics identifies 119 pQTL–protein–trait triads across 1,362 donors (Wingo et al. 2025, teal) alongside astrocyte *CLU* eQTL/pQTL colocalization with Alzheimer's disease GWAS (coral); liver *APOE* eQTLs affect cholesterol metabolism (navy); developmental plasma proteomics in 2,147 children identifies pQTLs for one-third of 1,216 proteins with effects up to 30-fold (including *IGF1*, *CRP*, *ANGPTL3*, and *APOE*; Niu et al. 2025, teal); and T-cell *IL2RA* eQTLs affect immune activation only after cytokine stimulation (navy). (b) Resolving prefrontal cortex (PFC) bulk washout (grey dashed line) into major brain cell classes uncovers three 2026 single-cell and post-transcriptional QTL layers: single-nucleus eQTLs (sn-eQTL, 5.6 million nuclei across 1,384 donors; astrocyte *RERE*–*AUTS2* *trans* hub and aging eQTLs; Zeng et al. 2026, navy), cellular-context interaction eQTLs (ieQTL, 2,443 donors, 9,306 ieGenes and 3,763 ieLncRNAs across 36 brain phenotypes; Jia et al. 2026, navy), and 3′ alternative polyadenylation QTLs (3′aQTL, 2 million cells across 379 brains, 4,288 genes and 168 GWAS loci, including *SNCA* 3′ UTR isoform and localization shifts in Parkinson disease; Nan et al. 2026, cyan). (c) Physical molecular cascade explaining why only 40–60% of eQTLs propagate to matching pQTLs: genetic effects on mRNA abundance (*cis*-eQTLs, 5–20% variance; navy) pass through ribosome translation efficiency, protein half-life and rapid degradation, and post-translational regulation or secretion (amber gates), splitting into concordant pQTLs (1–5% variance per locus, up to 30-fold individual effects; teal) versus buffered or discordant protein output (grey).
+Viewed across all of these layers—bulk and single-nucleus eQTLs, cellular-context ieQTLs, post-transcriptional 3′aQTLs, and developmental, imprinted, and multi-ancestry pQTLs—molecular QTL mapping replaces a static "gene → disease" picture with a mechanistic "variant → regulation → molecular trait → disease" cascade. Although individual *cis*- and *trans*-QTLs typically explain modest fractions of variance and RNA changes translate imperfectly into protein abundance, colocalization and Mendelian randomization convert statistical GWAS signals into prioritized causal genes and drug targets.
 
 Yet even million-nucleus QTL atlases, epigenomic profiles, and genome-wide Perturb-seq screens sample only a tiny slice of all possible genetic variants, cell states, and chemical or genetic perturbations. Can we unify everything we have studied across this book—evolutionary DNA and protein sequence conservation, regulatory chromatin grammar, single-cell transcriptomic atlases, and experimental perturbations—inside predictive computational models of living cells? Chapter 31 closes the book by examining that frontier: evolutionary foundation models and AI virtual cells.
 

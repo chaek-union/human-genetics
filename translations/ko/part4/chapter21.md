@@ -59,11 +59,11 @@
 
 ### 지리적 격리와 유전적 부동
 
-집단이 바다, 사막, 산맥에 가로막혀 멀리 떨어져 살면 지리적 격리(geographic isolation)로 인해 집단 간 유전자 흐름이 제한됩니다. 시간이 지나면서 유전적 부동과 mutation이 작용해 두 집단의 allele 빈도 차이가 커집니다. 유전적으로 완전히 똑같이 출발한 집단이라도 격리되어 있으면 결국 달라집니다. 격리 기간이 길수록 차이도 커집니다.
+집단이 바다, 사막, 산맥에 가로막혀 멀리 떨어져 살면 지리적 격리(geographic isolation)로 인해 집단 간 유전자 흐름이 제한됩니다. 시간이 지나면서 유전적 부동과 mutation이 작용해 두 집단의 allele 빈도 차이가 커집니다. 유전적으로 완전히 똑같이 출발한 집단이라도 격리되어 있으면 결국 달라집니다. 격리 기간이 길수록 차이도 커집니다(**그림21-1a**).
 
 ### 창시자 효과
 
-**창시자 효과**(founder effect)는 원래 집단의 유전적 다양성(genetic diversity) 가운데 일부만 지닌 소수의 개체가 새로운 집단을 세울 때 일어납니다. 우연에 의해 일부 allele은 원래 집단보다 높은 빈도로 나타날 수 있으며 다른 allele은 완전히 소실될 수도 있습니다. 새 집단이 커지더라도 이 줄어든 다양성이 그대로 유지됩니다.
+**창시자 효과**(founder effect)는 원래 집단의 유전적 다양성(genetic diversity) 가운데 일부만 지닌 소수의 개체가 새로운 집단을 세울 때 일어납니다. 우연에 의해 일부 allele은 원래 집단보다 높은 빈도로 나타날 수 있으며 다른 allele은 완전히 소실될 수도 있습니다. 새 집단이 커지더라도 이 줄어든 다양성이 그대로 유지됩니다(**그림21-1b**).
 
 핀란드 집단은 창시자 효과와 병목 현상의 대표적인 사례입니다. 핀란드 집단은 약 4,000년 전 약 4,000명의 창시자에서 비롯되었고 17세기 대기근 때 인구의 3분의 1이 사망하는 대규모 병목 현상을 겪었습니다([Peltonen et al. 1999, Human Molecular Genetics](https://academic.oup.com/hmg/article/8/10/1913/619654)). 이러한 사건들은 다른 지역보다 핀란드에서 훨씬 흔하게 나타나는 36가지의 주로 열성(recessive)인 유전 질환군인 Finnish Disease Heritage를 형성했습니다([Norio 2003, Human Genetics](https://link.springer.com/article/10.1007/s00439-002-0875-3)). 각 질환은 대개 집단이 팽창하는 과정에서 유전적 부동에 의해 빈도가 높아진 하나의 founder mutation(소수의 창시자에게서 유래하여 후손 집단에 전해진 mutation)에 의해 발생합니다. 이는 창시자 효과가 격리와 결합할 때 집단의 유전적 지형을 얼마나 극적으로 바꿀 수 있는지 보여 줍니다.
 
@@ -77,13 +77,17 @@
 
 ### 집단 병목 현상
 
-**집단 병목 현상**(population bottleneck)은 질병, 기근, 이주 등으로 집단 크기가 급격히 줄었다가 다시 회복할 때 발생합니다. 병목 기간에는 소수의 개체만 살아남아 번식하므로 드문 allele들이 우연히 소실됩니다. 회복된 집단은 이전보다 유전적 다양성이 낮아집니다. 병목 현상은 genome에 rare variant 감소, 더 긴 linkage disequilibrium(LD, 서로 다른 locus의 allele 간 비무작위적 상관) 구간, 전체 다양성 저하라는 뚜렷한 흔적을 남깁니다.
+**집단 병목 현상**(population bottleneck)은 질병, 기근, 이주 등으로 집단 크기가 급격히 줄었다가 다시 회복할 때 발생합니다. 병목 기간에는 소수의 개체만 살아남아 번식하므로 드문 allele들이 우연히 소실됩니다. 회복된 집단은 이전보다 유전적 다양성이 낮아집니다(**그림21-1c**). 병목 현상은 genome에 rare variant 감소, 더 긴 linkage disequilibrium(LD, 서로 다른 locus의 allele 간 비무작위적 상관) 구간, 전체 다양성 저하라는 뚜렷한 흔적을 남깁니다.
 
 ### 유전적 혼합
 
-**유전적 혼합**(admixture)은 이전에 분리되어 있던 집단 사이에서 번식이 이루어져 서로 다른 ancestry의 유전적 구성이 섞이는 현상입니다. 수천 년 동안 격리되어 있던 두 집단 사이에서 번식이 시작되면 자손은 양쪽 ancestry의 allele이 모자이크처럼 섞인 구성을 물려받습니다. 예를 들어 많은 아프리카계 미국인은 역사적 유전적 혼합의 결과로 서아프리카 ancestry와 유럽 ancestry를 모두 지닙니다. 라틴계 집단은 아메리카 원주민, 유럽, 아프리카 ancestry의 혼합 양상을 보이는 경우가 많습니다.
+**유전적 혼합**(admixture)은 이전에 분리되어 있던 집단 사이에서 번식이 이루어져 서로 다른 ancestry의 유전적 구성이 섞이는 현상입니다. 수천 년 동안 격리되어 있던 두 집단 사이에서 번식이 시작되면 자손은 양쪽 ancestry의 allele이 모자이크처럼 섞인 구성을 물려받습니다(**그림21-1d**). 예를 들어 많은 아프리카계 미국인은 역사적 유전적 혼합의 결과로 서아프리카 ancestry와 유럽 ancestry를 모두 지닙니다. 라틴계 집단은 아메리카 원주민, 유럽, 아프리카 ancestry의 혼합 양상을 보이는 경우가 많습니다.
 
 아래 애니메이션은 증조부모가 서로 다른 두 집단 출신인 한 가족에서 염색체 한 쌍을 추적합니다. 서로 다른 집단 출신 부모에게서 태어난 자녀는 각 집단에서 온 온전한 염색체를 한 copy씩 물려받습니다. 그다음 세대부터는 교차(crossover)가 일어나 양쪽 ancestry의 조각이 한 염색체 안에서 이어지며 세대가 지날수록 조각은 점점 짧아집니다. 맨 아래의 네 형제자매는 증조부모가 모두 같지만 각자 다른 모자이크 배열과 다른 ancestry 구성 비율을 지닙니다.
+
+![두 갈래로 갈라지는 관 안의 붉은 점과 파란 점, 점 여섯 개를 새 원으로 보내는 점의 원, 가운데가 좁은 관 안의 점, 파란 조각과 붉은 조각이 점점 짧아지는 염색체 네 묶음](../assets/figures/ch21_fig01_history.png)
+
+**그림 21-1. 집단 사이의 allele 빈도가 달라지는 네 가지 방식.** (a) 시간은 위에서 아래로 흐르며 점 하나가 유전자 copy 하나이고 붉은 allele이나 파란 allele을 지닙니다. 집단이 갈라진 뒤 붉은 allele은 우연히 한쪽에서 늘고 다른 쪽에서 줄어듭니다. (b) 색마다 서로 다른 rare variant이고 회색 copy에는 rare variant가 없습니다. 여섯 가지 가운데 두 가지가 창시자와 함께 떠납니다. 그 뒤 하나는 사라지고 하나는 흔해집니다. (c) 병목에서 살아남는 사람은 적습니다. 그 뒤에는 rare variant 대부분이 사라지고 두 가지는 전보다 흔해집니다. (d) 파란 염색체와 붉은 염색체는 두 집단에서 왔습니다. 교차가 양쪽 조각을 이어 붙이며 조각은 세대마다 짧아집니다. 모두 모식도입니다.
 
 <iframe src="../assets/animations/ancestry-mosaic.html" title="유전적 혼합이 염색체를 두 ancestry의 모자이크로 바꾸는 과정" loading="lazy" style="display:block;width:100%;height:653px;margin:1.5em 0 1em;border:0">
 
@@ -115,15 +119,19 @@
 
 **Principal component analysis**(주성분 분석, PCA)는 고차원 데이터를 단순화하는 수학적 방법입니다. 데이터의 변동을 가장 크게 포착하는 새로운 축, 즉 **주성분**(principal component, PC)을 찾아냅니다.
 
-군중을 촬영할 최적의 각도를 찾는 일에 비유할 수 있습니다. PCA는 차이가 가장 잘 드러나는 시점을 찾아냅니다. 첫 번째 주성분(PC1)은 차이가 가장 크게 벌어지는 방향입니다. 두 번째 주성분(PC2)은 PC1에 직교하는 방향 가운데 그다음으로 큰 분산(variance)을 포착하는 축입니다(**그림21-1**).
+군중을 촬영할 최적의 각도를 찾는 일에 비유할 수 있습니다. PCA는 차이가 가장 잘 드러나는 시점을 찾아냅니다. 첫 번째 주성분(PC1)은 차이가 가장 크게 벌어지는 방향입니다. 두 번째 주성분(PC2)은 PC1에 직교하는 방향 가운데 그다음으로 큰 분산(variance)을 포착하는 축입니다(**그림21-2**).
 
 ![첫 번째와 두 번째 주성분 벡터를 나타낸 이변량 정규분포 산점도](../assets/figures/wikimedia-gaussian-scatter-pca.png)
 
-**그림 21-1. PCA가 최대 분산 축을 찾는 방식.** 이 2차원 산점도(scatter plot)는 원래의 가로(x)축과 세로(y)축에 대해 대각선 추세를 따르는 이변량 정규분포(bivariate Gaussian distribution) 데이터 점들을 보여 줍니다. 더 긴 검은색 화살표는 데이터가 가장 넓게 퍼지는 최대 분산 방향인 PC1을 나타냅니다. 더 짧은 검은색 화살표는 PC1에 수직으로 놓여 나머지 분산을 포착하는 PC2입니다. 이 새로운 축으로 회전하면 데이터의 구조가 훨씬 선명하게 드러나며 PC1에만 투영하더라도 원래의 어느 한 축에 투영할 때보다 훨씬 많은 정보를 보존합니다. Source: Nicoguaro, Wikimedia Commons ([GaussianScatterPCA.svg](https://commons.wikimedia.org/wiki/File:GaussianScatterPCA.svg)). License: CC BY 4.0.
+**그림 21-2. PCA가 최대 분산 축을 찾는 방식.** 이 2차원 산점도(scatter plot)는 원래의 가로(x)축과 세로(y)축에 대해 대각선 추세를 따르는 이변량 정규분포(bivariate Gaussian distribution) 데이터 점들을 보여 줍니다. 더 긴 검은색 화살표는 데이터가 가장 넓게 퍼지는 최대 분산 방향인 PC1을 나타냅니다. 더 짧은 검은색 화살표는 PC1에 수직으로 놓여 나머지 분산을 포착하는 PC2입니다. 이 새로운 축으로 회전하면 데이터의 구조가 훨씬 선명하게 드러나며 PC1에만 투영하더라도 원래의 어느 한 축에 투영할 때보다 훨씬 많은 정보를 보존합니다. Source: Nicoguaro, Wikimedia Commons ([GaussianScatterPCA.svg](https://commons.wikimedia.org/wiki/File:GaussianScatterPCA.svg)). License: CC BY 4.0.
 
 유전학에서는 인류 역사상 가장 큰 분기인 아프리카 밖 이주 때문에 PC1이 아프리카 ancestry와 비아프리카 ancestry를 나누는 경우가 많습니다. PC2는 유럽 ancestry와 동아시아 ancestry를 구분할 수 있고 PC3은 대륙 내부의 더 세밀한 하위 구조를 포착할 수 있습니다.
 
-개인들을 PC1 대 PC2 평면에 찍으면 산점도가 만들어집니다. 점 하나가 한 사람입니다. 비슷한 ancestry를 지닌 사람들은 한 군집으로 모이고 ancestry가 다른 사람들은 멀리 떨어집니다.
+개인들을 PC1 대 PC2 평면에 찍으면 산점도가 만들어집니다. 점 하나가 한 사람입니다. 비슷한 ancestry를 지닌 사람들은 한 군집으로 모이고 ancestry가 다른 사람들은 멀리 떨어집니다(**그림21-3**).
+
+![점선 경로를 따라 붉은 부분이 점점 줄어드는 원그래프 열한 개, 33줄짜리 genotype 격자, 세 무리의 점과 그 사이에 섞인 색의 점이 있는 산점도](../assets/figures/ch21_fig03_cline.png)
+
+**그림 21-3. 점진적인 차이에서 사람들의 지도까지.** (a) 원 하나는 경로 위의 한 마을이며 붉은색은 allele T의 빈도입니다. 뚜렷한 경계 없이 조금씩 달라집니다. (b) 한 줄은 한 사람이고 왼쪽 막대는 조상이 살던 지역을 (c)와 같은 색으로 나타냅니다. 33명과 variant 위치 22곳만 그렸습니다. (c) 131명과 500곳의 자료로 한 principal component analysis입니다. 점 하나가 한 사람입니다. 조상이 두 지역에서 온 사람은 색이 섞여 있고 무리 사이에 놓입니다. 색은 분석이 끝난 뒤에 입혔습니다. 시뮬레이션한 자료입니다.
 
 아래 애니메이션은 시뮬레이션된 genotype 자료에 실제 PCA를 실행합니다. 모든 SNP에 가중치(weight)가 주어지며 축 위에서 한 사람의 위치는 각 SNP의 수치화된 genotype 값에 해당 가중치를 곱한 뒤 모두 더하여 계산합니다. 무작위 가중치를 쓰면 모두가 거의 같은 곳에 뭉칩니다. PC1은 사람들을 가장 넓게 펼치는 가중치 조합이고 PC2는 PC1과 상관되지 않으면서 그다음으로 큰 분산을 포착하는 축입니다. PCA는 집단 레이블(group label)을 전혀 사용하지 않으므로 집단 이름은 맨 마지막에 덧붙입니다.
 
@@ -141,11 +149,11 @@ PCA는 매우 유용하지만 선형 기법입니다. 분산을 포착하는 직
 
 ### 인간 유전적 다양성 지도
 
-gnomAD v3.1에는 다양한 배경을 지닌 사람들의 시퀀싱된 genome 76,156개가 포함되어 있습니다. 이 데이터에 UMAP을 적용하면 전 세계 인간 유전적 변이의 지형이 드러납니다(**그림21-2**). 141,456명을 담은 이전 gnomAD v2 데이터셋의 유사한 그림은 gnomAD 대표 논문에 실려 있습니다([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)).
+gnomAD v3.1에는 다양한 배경을 지닌 사람들의 시퀀싱된 genome 76,156개가 포함되어 있습니다. 이 데이터에 UMAP을 적용하면 전 세계 인간 유전적 변이의 지형이 드러납니다(**그림21-4**). 141,456명을 담은 이전 gnomAD v2 데이터셋의 유사한 그림은 gnomAD 대표 논문에 실려 있습니다([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)).
 
 ![gnomAD v3.1의 전 세계 인간 유전적 계통 군집 UMAP 투영](../assets/figures/gnomAD_v3.1_umap_pops.jpg)
 
-**그림 21-2. gnomAD v3.1에 나타난 전 세계 인간 유전적 다양성 양상.** 각 점은 gnomAD v3.1에 포함된 한 개인의 genome을 나타내며 ancestry 관련 유전적 변이를 반영하는 주성분에 UMAP을 적용해 2D 공간에 배치했습니다. 인접한 점은 genotype이 비슷한 사람들을 뜻합니다. 주요 ancestry 집단이 뚜렷한 군집을 이룹니다. 아프리카/아프리카계 미국인(보라색), 비핀란드 유럽인(하늘색), 핀란드인(진한 파란색), 동아시아인(진한 초록색), 남아시아인(주황색), Latino/Admixed American(여러 유전적 배경의 ancestry가 혼합된 아메리카 지역 집단, 빨간색) 등이 나타납니다. 핵심은 날카로운 경계가 없다는 점입니다. 집단들은 연속적인 변화 양상을 통해 서로 이어집니다. 일부 Latino/Admixed American 점들은 혼합된 ancestry에서 예상되는 대로 아프리카 군집과 유럽 군집 쪽으로 길게 뻗어 있습니다. 군집의 크기는 유전적 다양성을 측정하지 않으며 이 그림의 긴 거리 역시 집단 간 유전적 거리를 반영하지 않습니다. 이 시각화는 인간의 유전적 변이가 분리된 범주가 아니라 이주, 격리, 유전적 혼합이라는 역사로 구조화되어 있음을 보여 줍니다. Source: gnomAD, [gnomAD v3.1 New Content, Methods, Annotations, and Data Availability](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). License: Used with attribution.
+**그림 21-4. gnomAD v3.1에 나타난 전 세계 인간 유전적 다양성 양상.** 각 점은 gnomAD v3.1에 포함된 한 개인의 genome을 나타내며 ancestry 관련 유전적 변이를 반영하는 주성분에 UMAP을 적용해 2D 공간에 배치했습니다. 인접한 점은 genotype이 비슷한 사람들을 뜻합니다. 주요 ancestry 집단이 뚜렷한 군집을 이룹니다. 아프리카/아프리카계 미국인(보라색), 비핀란드 유럽인(하늘색), 핀란드인(진한 파란색), 동아시아인(진한 초록색), 남아시아인(주황색), Latino/Admixed American(여러 유전적 배경의 ancestry가 혼합된 아메리카 지역 집단, 빨간색) 등이 나타납니다. 핵심은 날카로운 경계가 없다는 점입니다. 집단들은 연속적인 변화 양상을 통해 서로 이어집니다. 일부 Latino/Admixed American 점들은 혼합된 ancestry에서 예상되는 대로 아프리카 군집과 유럽 군집 쪽으로 길게 뻗어 있습니다. 군집의 크기는 유전적 다양성을 측정하지 않으며 이 그림의 긴 거리 역시 집단 간 유전적 거리를 반영하지 않습니다. 이 시각화는 인간의 유전적 변이가 분리된 범주가 아니라 이주, 격리, 유전적 혼합이라는 역사로 구조화되어 있음을 보여 줍니다. Source: gnomAD, [gnomAD v3.1 New Content, Methods, Annotations, and Data Availability](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/). License: Used with attribution.
 
 군집들을 살펴보십시오. 서로 구분되지만 고립되어 있지는 않습니다. 가장자리에는 겹침이 있으며 혼합된 ancestry를 지닌 사람들이 군집 사이에 자리합니다. 그러나 UMAP은 밀도(density)를 보존하지 않으므로 군집의 크기로 다양성을 판단해서는 안 됩니다. 다양성은 각 genome에서 variant가 관찰되는 위치의 수를 세는 등의 방법으로 직접 측정해야 합니다. 그렇게 측정하면 아프리카 ancestry를 지닌 사람들이 가장 많은 variant 위치를 지니고 있으며 이는 아프리카를 떠난 더 작은 집단에서 다른 집단들이 유래했다는 모형의 예측과 일치합니다([1000 Genomes Project Consortium 2015, Nature](https://www.nature.com/articles/nature15393)).
 
@@ -163,15 +171,19 @@ PCA와 UMAP은 유전적 관계를 눈으로 볼 수 있게 해 줍니다. 또�
 
 ### 유당 소화 능력과 낙농업
 
-성인기 유당 소화 능력(lactose tolerance)은 최근 인간 진화를 보여 주는 가장 분명한 사례 중 하나입니다. *LCT* 유전자는 우유 속 유당을 분해하는 효소인 lactase를 만듭니다. *LCT* 상류 14 kb에 위치한 조절 variant(regulatory variant) rs4988235는 성인기에도 lactase 생성을 유지합니다. 이 variant는 북유럽 집단에서 70–90%의 빈도에 이르지만 동아시아 집단에서는 10% 미만에 머물러 극명한 빈도의 지리적 변화 양상을 만듭니다([Bersaglieri et al. 2004, American Journal of Human Genetics](https://doi.org/10.1086/421051)). 이 allele은 인간 genome에서 가장 강한 최근 양성 선택 신호 중 하나를 보입니다. 유럽 집단에서 이 allele이 발생한 시기는 소가 가축화된 시기와 가까운 약 8,000–9,000년 전으로 추정됩니다([Tishkoff et al. 2007, Nature Genetics](https://www.nature.com/articles/ng1946)). 흥미롭게도 아프리카 목축 집단에서는 서로 다른 유전적 variant를 통해 유당 소화 능력이 독립적으로 진화했으며 이는 비슷한 선택압에 대한 수렴 진화(convergent evolution)를 보여 줍니다.
+성인기 유당 소화 능력(lactose tolerance)은 최근 인간 진화를 보여 주는 가장 분명한 사례 중 하나입니다. *LCT* 유전자는 우유 속 유당을 분해하는 효소인 lactase를 만듭니다. *LCT* 상류 14 kb에 위치한 조절 variant(regulatory variant) rs4988235는 성인기에도 lactase 생성을 유지합니다(**그림21-5a**). 이 variant는 북유럽 집단에서 70–90%의 빈도에 이르지만 동아시아 집단에서는 10% 미만에 머물러 극명한 빈도의 지리적 변화 양상을 만듭니다([Bersaglieri et al. 2004, American Journal of Human Genetics](https://doi.org/10.1086/421051)). 이 allele은 인간 genome에서 가장 강한 최근 양성 선택 신호 중 하나를 보입니다. 유럽 집단에서 이 allele이 발생한 시기는 소가 가축화된 시기와 가까운 약 8,000–9,000년 전으로 추정됩니다([Tishkoff et al. 2007, Nature Genetics](https://www.nature.com/articles/ng1946)). 흥미롭게도 아프리카 목축 집단에서는 서로 다른 유전적 variant를 통해 유당 소화 능력이 독립적으로 진화했으며 이는 비슷한 선택압에 대한 수렴 진화(convergent evolution)를 보여 줍니다.
 
 ### 말라리아 저항성: 겸상 적혈구 allele과 관련 사례
 
-*HBB* 유전자의 겸상 적혈구 allele(HbS)은 **균형 다형성**(balanced polymorphism)의 전형적인 예입니다. 사하라 이남 아프리카의 말라리아 풍토 지역에서는 이 allele의 빈도가 10–20%에 이르지만 그 외 지역에서는 거의 발견되지 않습니다([Piel et al. 2010, Nature Communications](https://www.nature.com/articles/ncomms1104)). 이형접합체(heterozygote, HbAS)는 동형접합체(homozygote, HbSS)에서 나타나는 중증 질환을 피하면서도 *Plasmodium falciparum*에 의한 중증 말라리아에 대해 상당한 보호 효과를 얻습니다. 여러 근거는 말라리아가 해당 지역에서 HbS를 높은 빈도로 유지하는 강한 선택압을 여전히 행사하고 있음을 보여 줍니다([Elguero et al. 2015, PNAS](https://www.pnas.org/doi/10.1073/pnas.1505665112)). HbS의 지리적 분포는 역사적인 말라리아 풍토 지역과 밀접하게 일치하여 균형 선택(balanced selection)의 말라리아 가설을 강하게 뒷받침합니다. 다른 여러 헤모글로빈 variant(HbC, HbE)와 G6PD 결핍 allele에서도 비슷한 양상이 관찰되며 이는 말라리아가 최근 인간 진화에서 가장 강력한 선택 요인 중 하나였음을 증명합니다.
+*HBB* 유전자의 겸상 적혈구 allele(HbS)은 **균형 다형성**(balanced polymorphism)의 전형적인 예입니다. 사하라 이남 아프리카의 말라리아 풍토 지역에서는 이 allele의 빈도가 10–20%에 이르지만 그 외 지역에서는 거의 발견되지 않습니다([Piel et al. 2010, Nature Communications](https://www.nature.com/articles/ncomms1104)). 이형접합체(heterozygote, HbAS)는 동형접합체(homozygote, HbSS)에서 나타나는 중증 질환을 피하면서도 *Plasmodium falciparum*에 의한 중증 말라리아에 대해 상당한 보호 효과를 얻습니다(**그림21-5b**). 여러 근거는 말라리아가 해당 지역에서 HbS를 높은 빈도로 유지하는 강한 선택압을 여전히 행사하고 있음을 보여 줍니다([Elguero et al. 2015, PNAS](https://www.pnas.org/doi/10.1073/pnas.1505665112)). HbS의 지리적 분포는 역사적인 말라리아 풍토 지역과 밀접하게 일치하여 균형 선택(balanced selection)의 말라리아 가설을 강하게 뒷받침합니다. 다른 여러 헤모글로빈 variant(HbC, HbE)와 G6PD 결핍 allele에서도 비슷한 양상이 관찰되며 이는 말라리아가 최근 인간 진화에서 가장 강력한 선택 요인 중 하나였음을 증명합니다.
 
 ### 티베트인의 고지대 적응
 
-해발 4,000미터 이상에 거주하는 티베트 고지대 주민들은 극심한 저산소 환경에 직면합니다. *EPAS1*(endothelial PAS domain protein 1, HIF-2α라고도 불림)과 산소 감지에 관여하는 *EGLN1*의 variant들은 티베트인 genome에서 가장 강한 자연선택 신호를 보입니다([Beall et al. 2010, PNAS](https://www.pnas.org/doi/10.1073/pnas.1002443107); [Simonson et al. 2010, Science](https://www.science.org/doi/10.1126/science.1189406); [Yi et al. 2010, Science](https://www.science.org/doi/10.1126/science.1190371)). 이 variant들은 티베트인의 낮은 헤모글로빈 농도와 연관되어 저지대 사람에게 고산병을 일으키는 적혈구증가증(polycythemia, 적혈구가 과도하게 증가한 상태)을 예방합니다. *EPAS1*의 한 variant 위치에서 고지대 적응과 관련된 allele의 빈도는 티베트인에서 ~87%에 달하지만 한족에서는 ~9%에 불과합니다. 놀랍게도 티베트인의 *EPAS1* haplotype은 고대 유전적 혼합을 통해 고인류인 데니소바인에게서 물려받았을 가능성이 높으며 이는 다른 호미닌 종으로부터 유리한 allele을 획득하는 **적응적 유전자 이입**(adaptive introgression)의 대표 사례입니다([Huerta-Sánchez et al. 2014, Nature](https://www.nature.com/articles/nature13408)). 이 사례는 집단 구조, 유전적 혼합, 자연선택이 상호작용해 빠른 적응을 가능하게 하는 방식을 잘 보여 줍니다.
+해발 4,000미터 이상에 거주하는 티베트 고지대 주민들은 극심한 저산소 환경에 직면합니다. *EPAS1*(endothelial PAS domain protein 1, HIF-2α라고도 불림)과 산소 감지에 관여하는 *EGLN1*의 variant들은 티베트인 genome에서 가장 강한 자연선택 신호를 보입니다([Beall et al. 2010, PNAS](https://www.pnas.org/doi/10.1073/pnas.1002443107); [Simonson et al. 2010, Science](https://www.science.org/doi/10.1126/science.1189406); [Yi et al. 2010, Science](https://www.science.org/doi/10.1126/science.1190371)). 이 variant들은 티베트인의 낮은 헤모글로빈 농도와 연관되어 저지대 사람에게 고산병을 일으키는 적혈구증가증(polycythemia, 적혈구가 과도하게 증가한 상태)을 예방합니다(**그림21-5c**). *EPAS1*의 한 variant 위치에서 고지대 적응과 관련된 allele의 빈도는 티베트인에서 ~87%에 달하지만 한족에서는 ~9%에 불과합니다. 놀랍게도 티베트인의 *EPAS1* haplotype은 고대 유전적 혼합을 통해 고인류인 데니소바인에게서 물려받았을 가능성이 높으며 이는 다른 호미닌 종으로부터 유리한 allele을 획득하는 **적응적 유전자 이입**(adaptive introgression)의 대표 사례입니다([Huerta-Sánchez et al. 2014, Nature](https://www.nature.com/articles/nature13408)). 이 사례는 집단 구조, 유전적 혼합, 자연선택이 상호작용해 빠른 적응을 가능하게 하는 방식을 잘 보여 줍니다.
+
+![장과 두 번 그린 유전자, 기생충 수가 서로 다른 적혈구 원 세 개, 산과 혈관 두 개, allele 빈도를 붉은 점으로 나타낸 점 100개짜리 격자들](../assets/figures/ch21_fig05_adaptation.png)
+
+**그림 21-5. 도움이 되는 곳에서 흔해진 세 allele.** 오른쪽 격자는 저마다 유전자 copy 100개이고 붉은 copy가 해당 allele입니다. 옅은 붉은색은 가장 낮은 값과 가장 높은 값 사이의 범위입니다. (a) Variant rs4988235에 T가 있으면 성인의 장에서 *LCT*가 켜진 채로 남습니다(짙은 파란색). T가 없으면 어린 시절이 지난 뒤 꺼집니다(회색). (b) *HBB*의 HbS allele이 없거나 하나이거나 두 개인 사람의 적혈구입니다. 보라색 고리는 말라리아 기생충입니다. HbS allele이 하나이면 중증 말라리아를 막는 효과가 있고 겸상 적혈구병도 생기지 않습니다. (c) 해발 4,000 m 이상에 있는 사람의 혈관입니다. 티베트인에게 흔한 *EPAS1* variant는 낮은 헤모글로빈 농도와 연관되며 여기서는 적은 적혈구로 그렸습니다. 저지대 사람은 고지대에서 적혈구가 지나치게 늘 수 있습니다. 세포와 기생충의 수는 모식적으로 나타냈습니다.
 
 ### 집단 특이적 rare variant
 
@@ -181,21 +193,21 @@ PCA와 UMAP은 유전적 관계를 눈으로 볼 수 있게 해 줍니다. 또�
 
 ## 유전적 분화의 정량화: 고정 지수(FST)
 
-두 집단이 얼마나 다른지 어떻게 수치로 나타낼까요? 널리 쓰이는 통계량 중 하나가 **고정 지수**(fixation index, FST)입니다. FST는 전체 유전적 변이의 수준에 비추어 집단 간 allele 빈도가 얼마나 분화(genetic differentiation)되어 있는지를 정량화하는 통계량입니다.
+두 집단이 얼마나 다른지 어떻게 수치로 나타낼까요? 널리 쓰이는 통계량 중 하나가 **고정 지수**(fixation index, FST)입니다. FST는 전체 유전적 변이의 수준에 비추어 집단 간 allele 빈도가 얼마나 분화(genetic differentiation)되어 있는지를 정량화하는 통계량입니다(**그림21-6a**).
 
 FST는 0부터 1까지의 값을 가집니다.
 - **FST = 0**: 두 집단의 allele 빈도가 완전히 같음(분화 없음)
 - **FST = 1**: 두 집단이 완전히 다름(공유하는 변이 없음)
 
-인간 집단의 경우 주요 대륙 집단 사이의 FST는 보통 0.05에서 0.15 사이입니다. 이는 인간 유전적 변이의 약 **85–95%가 집단 사이가 아니라 집단 내부에 존재한다**는 뜻입니다. 같은 집단에서 두 사람을 무작위로 뽑더라도 수백만 개의 SNP에서 차이를 보입니다. 서로 다른 대륙에서 두 사람을 뽑아도 차이가 나는 SNP 수는 그보다 약간 더 많을 뿐입니다.
+인간 집단의 경우 주요 대륙 집단 사이의 FST는 보통 0.05에서 0.15 사이입니다. 이는 인간 유전적 변이의 약 **85–95%가 집단 사이가 아니라 집단 내부에 존재한다**는 뜻입니다. 같은 집단에서 두 사람을 무작위로 뽑더라도 수백만 개의 SNP에서 차이를 보입니다. 서로 다른 대륙에서 두 사람을 뽑아도 차이가 나는 SNP 수는 그보다 약간 더 많을 뿐입니다(**그림21-6b**).
 
 이는 매우 인상적인 결과입니다. 겉으로 보이는 다양성에도 불구하고 인류가 유전적으로 매우 유사함을 말해 주기 때문입니다. 우리가 눈으로 인식하는 피부색이나 얼굴 생김새 같은 차이는 genome의 아주 작은 부분에 의해 조절됩니다. 우리 DNA의 압도적 대부분은 서로 공유되어 있습니다.
 
-FST는 genome 위치에 따라서도 달라집니다. 어떤 구간은 FST가 낮아 집단 간에 비슷하지만 어떤 구간은 FST가 높아 더 크게 분화되어 있습니다. FST가 높은 구간은 서로 다른 환경에서 자연선택이 다르게 작용한 지역 적응의 단서가 될 수 있습니다. 예를 들어 피부 색소 침착에 관여하는 유전자들은 자외선 노출량에 맞추어 피부색이 적응했기 때문에 아프리카 집단과 유럽 집단 사이에서 높은 FST를 보입니다. 집단 구조의 진화적 동인, FST에 따른 집단 내부와 집단 간 유전적 변이의 분해, 지역 적응 allele은 **그림21-3**에 한데 정리되어 있습니다.
+![붉은 점과 파란 점이 든 원 세 쌍, 대부분 파란색인 긴 막대, 짧은 선 두 줄과 조금 더 긴 아랫줄](../assets/figures/ch21_fig06_fst.png)
 
-![집단 구조의 진화적 동인, FST에 따른 유전적 변이의 분해 및 지역 적응](../assets/figures/ch21_fig03_population_structure_fst.png)
+**그림 21-6. 고정 지수와 인간의 유전적 변이.** (a) 원 한 쌍이 두 집단이며 숫자는 붉은 allele의 빈도입니다. 집단마다 copy 50개를 두고 이 빈도로 FST를 계산했습니다. (b) 인간의 유전적 변이 가운데 집단 내부(파란색)와 대륙 집단 사이(붉은색)가 차지하는 비율입니다. 빗금은 두 추정값 사이의 범위입니다. 아래의 선 하나는 두 사람이 서로 다른 위치 하나입니다. 서로 다른 대륙의 두 사람은 조금 더 많은 위치에서 다릅니다(붉은색). 선의 수는 모식적으로 나타냈습니다.
 
-**그림 21-3. 인간 집단 구조의 진화적 동인, FST에 따른 집단 내부와 집단 간 유전적 변이의 분해, 지역 적응.** (a) 집단 간 allele 빈도의 점진적 변화를 만들어 내는 네 가지 진화 과정입니다. 지리적 격리와 부동(~60–100 kya의 아프리카 밖 확장), 창시자 효과와 병목 현상(예: ~4 kya 핀란드의 약 4,000명의 창시자가 Finnish Disease Heritage에 속하는 36가지 질환에 기여), 모자이크 염색체를 만드는 유전적 혼합, 그리고 지역 선택(local selection)을 보여 줍니다. (b) 왼쪽: 주요 대륙 집단 간의 고정 지수(FST = 0.05–0.15)는 인간 유전적 변이의 85–95%가 집단 내부에 존재하고 5–15%가 대륙 집단 사이에 존재함을 나타냅니다(자의적인 단일 분할점을 고르지 않고 본문의 정확한 범위로 표시했습니다). 오른쪽: 이 장에서 다룬 세 가지 지역 적응 사례인 *LCT* rs4988235 lactase persistence(성인기에도 lactase 활성이 유지되는 형질) allele(북유럽 70–90% 대 동아시아 <10%), *EPAS1* 고지대 적응 variant/haplotype(티베트인 ~87% 대 한족 ~9%), *HBB* HbS 말라리아 저항성 allele(말라리아 풍토 사하라 이남 아프리카 10–20% 대 그 외 지역 거의 부재)을 비교합니다.
+FST는 genome 위치에 따라서도 달라집니다. 어떤 구간은 FST가 낮아 집단 간에 비슷하지만 어떤 구간은 FST가 높아 더 크게 분화되어 있습니다. FST가 높은 구간은 서로 다른 환경에서 자연선택이 다르게 작용한 지역 적응의 단서가 될 수 있습니다. 예를 들어 피부 색소 침착에 관여하는 유전자들은 자외선 노출량에 맞추어 피부색이 적응했기 때문에 아프리카 집단과 유럽 집단 사이에서 높은 FST를 보입니다.
 
 ---
 
@@ -207,9 +219,13 @@ FST는 genome 위치에 따라서도 달라집니다. 어떤 구간은 FST가 �
 
 실제 연구에서 가장 중요한 문제입니다. 제2형 당뇨병(type 2 diabetes)과 연관된 variant를 찾기 위해 GWAS를 수행한다고 가정해 봅시다. 환자군에서 특정 ancestry를 지닌 사람의 비율이 대조군보다 높다면 ancestry 집단마다 빈도가 다른 variant는 질환과 아무 관련이 없어도 당뇨병과 "연관된" 것처럼 나타날 수 있습니다. 이는 환자군과 대조군 사이의 ancestry 구성 차이로 인한 교란(confounding)인 **population stratification** 때문에 생기는 위양성입니다.
 
-연구자들은 ancestry에 따른 allele 빈도 차이를 보정하기 위해 분석에 주성분(PC)을 공변량으로 포함합니다. 이 보정이 없다면 GWAS 결과는 허위 연관(false association) 신호로 가득 차게 됩니다.
+연구자들은 ancestry에 따른 allele 빈도 차이를 보정하기 위해 분석에 주성분(PC)을 공변량으로 포함합니다. 이 보정이 없다면 GWAS 결과는 허위 연관(false association) 신호로 가득 차게 됩니다(**그림21-7**).
 
 아래 애니메이션은 가상의 수치를 사용해 이러한 위양성이 생기는 과정을 보여 줍니다. 해당 variant는 당뇨병과 전혀 무관하지만 집단 A에서 흔하고 집단 B에서 드물며 환자군에는 집단 A 출신 사람이 더 많습니다. 집단 A와 B를 구분하지 않고 전체 자료를 분석하면 환자군과 대조군의 allele 빈도가 서로 다른 것처럼 보입니다. 같은 ancestry 집단 안에서 비교하면 그 차이는 사라집니다.
+
+![환자군과 대조군이라는 제목 아래 파란 사람과 붉은 사람의 줄과 사람마다 놓인 검은 점과 흰 점, 막대 세 쌍](../assets/figures/ch21_fig07_confounding.png)
+
+**그림 21-7. 유전적 계통 때문에 생긴 거짓 연관.** (a) 사람마다 유전자 copy가 두 개이며 검은 점은 검사한 allele이 있는 copy입니다. 환자군에는 집단 A(파란색)가 45명이지만 대조군에는 15명뿐입니다. (b) Allele의 빈도입니다. 모두 합쳐 분석하면 환자군과 대조군이 다릅니다. 각 집단 안에서는 차이가 없습니다. 수치는 가상으로 정했습니다.
 
 <iframe src="../assets/animations/ancestry-confounding.html" title="집단 구조가 허위 연관(false association)을 만들어 내는 과정" loading="lazy" style="display:block;width:100%;height:561px;margin:1.5em 0 1em;border:0">
 
@@ -219,11 +235,7 @@ FST는 genome 위치에 따라서도 달라집니다. 어떤 구간은 FST가 �
 
 ### 인류 역사의 추적
 
-유전적 양상은 이주 경로, 유전적 혼합 사건, 고대 집단 분기를 드러냅니다. 연구자들은 allele 빈도와 genome 구간(genomic segment)을 비교해 누가 언제 어디로 이동했는지 복원할 수 있습니다. 집단 구조는 DNA에 새겨진 인류 역사의 기록입니다(**그림21-4**).
-
-![LCT, HBB, EPAS1에서 나타나는 인간 지역 적응의 장기, 세포, 염색체 수준 기전](../assets/figures/ch21_fig04_local_adaptation_organs.png)
-
-**그림 21-4. 인간 지역 적응의 장기, 세포, 염색체 수준 기전.** 이 장에서 다룬 세 가지 대표적 지역 적응 사례를 인체 생리 부위와 연결해 나타낸 모식도입니다. (a) 유당 소화 능력(*LCT*): *LCT* 상류 14 kb 위치의 조절 변이 rs4988235는 성인기 장내 락타아제 발현을 유지하며 낙농업과 함께 약 8,000–9,000년 전 강한 양성 선택을 거쳐 북유럽에서 70–90%에 이르는 반면 동아시아에서는 10% 미만으로 유지됩니다(아프리카 목축 집단에서는 독립적 변이가 수렴 진화함, Bersaglieri et al. 2004; Tishkoff et al. 2007). (b) 말라리아 저항성(*HBB* HbS 균형 다형성): HbS 보호 효과가 없는 정상 양오목 적혈구의 HbAA 동형접합체 및 겸상 적혈구로 중증 겸상 적혈구 질환을 겪는 HbSS 동형접합체와 달리 HbAS 이형접합체는 중증 겸상 적혈구 질환을 피하면서도 중증 *Plasmodium falciparum* 말라리아에 대한 상당한 보호 효과를 얻어 말라리아 풍토 지역인 사하라 이남 아프리카에서 *HBB* HbS allele 빈도가 10–20%로 유지됩니다(다른 지역에서는 거의 부재함, Piel et al. 2010; Elguero et al. 2015). (c) 고지대(>4,000 m) 저산소 적응: 티베트인에서 약 87%, 한족에서 약 9%의 allele 빈도를 보이는 *EPAS1*(HIF-2α) 변이는 고대 데니소바인과의 혼합을 통해 유입된 것으로 추정되는 티베트인 *EPAS1* haplotype에 놓여 있으며(*EGLN1*과 함께) 티베트인의 낮은 헤모글로빈 농도와 연관되어 저지대인에게 고산병을 일으키는 과도한 적혈구(적혈구증가증, polycythemia)를 피하게 합니다(Beall et al. 2010; Simonson et al. 2010; Yi et al. 2010; Huerta-Sánchez et al. 2014).
+유전적 양상은 이주 경로, 유전적 혼합 사건, 고대 집단 분기를 드러냅니다. 연구자들은 allele 빈도와 genome 구간(genomic segment)을 비교해 누가 언제 어디로 이동했는지 복원할 수 있습니다. 집단 구조는 DNA에 새겨진 인류 역사의 기록입니다.
 
 ### 임상 유전학의 정확도 향상
 

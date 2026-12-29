@@ -12,13 +12,17 @@ VCF에 대한 이해는 현대 유전체학의 필수 기반입니다. 실제 DN
 
 ## 시퀀싱에서 variant calling까지
 
-DNA 시료에서 variant 목록에 이르는 과정은 여러 단계를 거칩니다. 먼저 DNA를 추출하고 Illumina 같은 기술로 시퀀싱해 원시 서열 조각인 수백만에서 수십억 개의 숏리드를 얻습니다.
+DNA 시료에서 variant 목록에 이르는 과정은 여러 단계를 거칩니다. 먼저 DNA를 추출하고 Illumina 같은 기술로 시퀀싱해 원시 서열 조각인 수백만에서 수십억 개의 숏리드를 얻습니다(**그림24-1a**).
 
 다음으로 이 read들을 **reference genome**에 정렬합니다. 인간의 경우 현재 표준 reference genome assembly(reference assembly)인 GRCh38을 주로 사용합니다. 정렬은 BWA나 Bowtie2 같은 소프트웨어를 사용해 각 read가 genome의 어느 위치에서 유래했는지 찾는 과정입니다. 그 결과물은 모든 read와 정렬 위치를 정렬된 형태로 담은 BAM 파일(또는 더 높은 압축률의 CRAM 파일)입니다.
 
 이제 **variant calling** 단계입니다. 정렬된 read를 reference genome과 비교해 시료가 참조 서열과 다른 위치를 식별합니다. 참조 서열의 1번 염색체 12345번 위치에 "A"가 있는데 시료의 read들이 일관되게 "T"를 보인다면 A→T 치환(substitution)이라는 variant를 발견한 것입니다.
 
-GATK, DeepVariant, FreeBayes 같은 variant calling 소프트웨어는 BAM 파일의 모든 위치를 훑으며 해당 위치를 덮는 read들을 살핀 뒤 이것이 실제 variant인지 판단합니다. 이때 read 품질(read quality), mapping quality(각 read가 올바른 위치에 정렬되었는지에 대한 신뢰도, MAPQ), 가닥 편향(strand bias) 등 여러 요소를 종합적으로 고려합니다. 그 출력이 바로 탐지된 모든 variant를 나열한 텍스트 파일인 VCF입니다.
+GATK, DeepVariant, FreeBayes 같은 variant calling 소프트웨어는 BAM 파일의 모든 위치를 훑으며 해당 위치를 덮는 read들을 살핀 뒤 이것이 실제 variant인지 판단합니다. 이때 read 품질(read quality), mapping quality(각 read가 올바른 위치에 정렬되었는지에 대한 신뢰도, MAPQ), 가닥 편향(strand bias) 등 여러 요소를 종합적으로 고려합니다. Read의 절반쯤이 참조 서열과 다른 염기를 지니면 그 사람은 두 allele을 하나씩 지닌 것입니다(**그림24-1b**). Variant caller의 출력이 바로 탐지된 모든 variant를 나열한 텍스트 파일인 VCF입니다.
+
+![채혈관과 DNA 이중나선과 시퀀서와 많은 숏리드, 그 아래 한 위치에 쌓인 read 32개와 초록색 염기 16개와 붉은색 염기 16개](../assets/figures/ch24_fig01_reads.png)
+
+**그림 24-1. 혈액 시료에서 genotype까지.** (a) 혈액에서 얻은 DNA를 조각내면 시퀀서가 조각들을 무작위 순서로 읽습니다. (b) Alice의 한 위치를 덮은 read 32개를 참조 서열 아래에 늘어놓았습니다. 절반은 참조 염기 A(초록색)를, 절반은 T(붉은색)를 지니므로 genotype은 0/1입니다. 회색 표시는 read 하나에서만 다른 염기로, 시퀀싱 오류일 가능성이 큽니다. 실제 read는 양쪽으로 훨씬 더 길게 이어집니다. Read는 시뮬레이션으로 만들었습니다.
 
 ---
 
@@ -93,13 +97,17 @@ INFO 필드 다음에는 각 시료에 어떤 정보가 기록되는지 정의�
 
 `0|1`, `0|0`, `1|1`처럼 세로 막대(|)로 표기된 genotype도 볼 수 있습니다. 구분 기호는 phasing(여러 위치의 allele이 어느 haplotype에 함께 존재하는지 결정하는 과정) 여부를 알려 줍니다.
 - **/** (슬래시) = **phasing되지 않은 genotype**(unphased genotype). 어떤 allele들이 존재하는지는 알지만 어느 쪽이 어머니에게서 왔고 어느 쪽이 아버지에게서 왔는지는 알지 못합니다
-- **|** (세로 막대) = **phasing된 genotype**(phased genotype). 어느 allele들이 같은 염색체 copy(haplotype)에 놓여 있는지(그리고 가족 정보 등이 있으면 어느 부모에게서 왔는지) 알고 있습니다
+- **|** (세로 막대) = **phasing된 genotype**(phased genotype). 어느 allele들이 같은 염색체 copy(haplotype)에 놓여 있는지(그리고 가족 정보 등이 있으면 어느 부모에게서 왔는지) 알고 있습니다(**그림24-2b**)
 
-Alternate allele이 여러 개인 경우(예: REF=A, ALT=T,G)에는 0/2(reference allele과 두 번째 alternate allele), 1/2(첫 번째와 두 번째 alternate allele), 2/2(두 allele 모두 두 번째 alternate allele) 같은 표기도 나타날 수 있습니다.
+Alternate allele이 여러 개인 경우(예: REF=A, ALT=T,G)에는 0/2(reference allele과 두 번째 alternate allele), 1/2(첫 번째와 두 번째 alternate allele; **그림24-2a**), 2/2(두 allele 모두 두 번째 alternate allele) 같은 표기도 나타날 수 있습니다.
 
 **DP**(Depth, read depth)는 이 시료에서 해당 위치를 덮은 시퀀싱 read가 몇 개인지 나타내는 read depth입니다. 일반적으로 값이 클수록 좋습니다. DP=5는 신뢰하기 어려울 수 있지만 DP=30 이상이면 훨씬 높은 신뢰도를 제공합니다.
 
-**AD**(Allelic Depth, allele별 read 수)는 read depth를 allele별로 나누어 보여 줍니다. DP=30이고 AD=15,15라면 read 15개가 reference allele을, 나머지 15개가 alternate allele을 지지하여 두 allele을 지지하는 read 수가 균형을 이루므로 이형접합 genotype인 0/1에 부합합니다. AD=30,0이면 모든 read가 reference allele을 지지하며(0/0에 부합) AD=0,30이면 모두가 alternate allele을 지지합니다(1/1에 부합).
+**AD**(Allelic Depth, allele별 read 수)는 read depth를 allele별로 나누어 보여 줍니다. DP=30이고 AD=15,15라면 read 15개가 reference allele을, 나머지 15개가 alternate allele을 지지하여 두 allele을 지지하는 read 수가 균형을 이루므로 이형접합 genotype인 0/1에 부합합니다. AD=30,0이면 모든 read가 reference allele을 지지하며(0/0에 부합) AD=0,30이면 모두가 alternate allele을 지지합니다(1/1에 부합; **그림24-2c**).
+
+![염기 A와 T와 G나 물음표가 있는 염색체 다섯 쌍, 두 가지 배열에 모두 들어맞는 genotype 한 쌍, read가 30개씩 쌓인 세 묶음](../assets/figures/ch24_fig02_genotypes.png)
+
+**그림 24-2. Genotype 코드, phasing, allele별 read 수.** (a) 숫자는 염색체 두 copy에 놓인 allele을 하나씩 나타냅니다. 0은 참조 염기 A, 1은 첫 번째 alternate allele인 T, 2는 두 번째 alternate allele인 G입니다. 이 위치를 덮은 read가 너무 적으면 genotype은 결측(./.)입니다. (b) 두 위치에서 모두 0/1인 사람입니다. Phasing되지 않은 코드로는 어느 allele들이 같은 copy에 있는지 알 수 없습니다. Phasing된 코드에서는 세로 막대 앞의 숫자가 언제나 같은 copy(여기서는 파란색)를 가리키므로 알 수 있습니다. 첫 위치에서는 A가 reference allele, T가 alternate allele입니다. 둘째 위치에서는 C가 reference allele, G가 alternate allele입니다. (c) 한 위치를 덮은 read(막대)를 각 read가 지닌 염기에 따라 칠했습니다. A는 초록색, T는 붉은색입니다. AD는 reference allele과 alternate allele을 지닌 read의 수입니다. Read는 시뮬레이션으로 만들었습니다.
 
 예시:
 ```
@@ -110,9 +118,9 @@ chr1  1003215  .  A  T  99  PASS  .  GT:DP:AD  0/1:32:16,16
 
 ---
 
-## 다중 시료 VCF: 집단 데이터
+## 멀티 샘플 VCF: 집단 데이터
 
-VCF의 진정한 힘은 여러 시료를 하나의 **다중 시료 VCF**(multi-sample VCF, msVCF)로 함께 분석할 때 발휘됩니다. 각 variant 위치가 한 행을 이루고 각 시료가 한 열을 이룹니다. INFO 필드는 집단 수준의 통계량을 요약하고 각 시료 열은 그 개인의 genotype을 기록합니다.
+VCF의 진정한 힘은 여러 시료를 하나의 **멀티 샘플 VCF**(multi-sample VCF, msVCF)로 함께 분석할 때 발휘됩니다. 각 variant 위치가 한 행을 이루고 각 시료가 한 열을 이룹니다. INFO 필드는 집단 수준의 통계량을 요약하고 각 시료 열은 그 개인의 genotype을 기록합니다.
 
 Alice, Bob, Carol 세 사람을 시퀀싱했다고 가정해 봅시다. 위치 chr1:1234567에서 참조 서열은 A이고 T variant가 발견되었습니다.
 
@@ -132,7 +140,11 @@ INFO 필드의 집단 통계량은 다음과 같습니다.
 
 핵심은 **variant**와 **genotype**이 서로 다른 개념이라는 점입니다. **Variant**는 집단 내에 alternate allele이 존재하는 변이(그리고 그 variant 위치인 variant site, "일부 사람에게 이 위치에 T가 있음")를 뜻합니다. **Genotype**은 해당 위치에서 한 개인이 지닌 allele 조합("Alice는 A 하나와 T 하나를 지님")을 뜻합니다.
 
-하나의 variant에 수많은 genotype이 대응합니다. Variant는 집단 수준이고 genotype은 개인 수준입니다(**그림24-1a**).
+하나의 variant에 수많은 genotype이 대응합니다. Variant는 집단 수준이고 genotype은 개인 수준입니다(**그림24-3**).
+
+![참조 서열을 확대한 1번 염색체, 염색체 쌍에 A와 T를 지닌 세 사람, 아래의 글 한 줄로 이어지는 화살표](../assets/figures/ch24_fig03_row.png)
+
+**그림 24-3. 멀티 샘플 VCF의 한 행.** 본문에 나온 행입니다. 위치와 참조 염기는 reference genome에서 옵니다. Alternate allele은 사람들에게서 발견된 다른 염기이며 여기서는 T입니다. 앞쪽 열(파란색)은 variant를 설명합니다. INFO(노란색)는 염색체 copy 여섯 개를 모두 세며 그중 세 개가 T를 지닙니다. Genotype(초록색)은 한 사람에게 하나씩 있습니다. QUAL, FILTER, FORMAT 열은 그리지 않았습니다. 1번 염색체의 표시는 실제 위치이고 양옆의 염기는 가상입니다.
 
 아래 애니메이션은 정렬된 read에서 이 한 행이 만들어지는 과정을 보여 줍니다. Variant caller가 Alice의 read에서 한 위치의 염기를 세어 0/1로 판정합니다. 같은 위치에서 Bob과 Carol의 read는 각각 1/1과 0/0으로 판정되며 각 사람이 같은 행에 한 열씩 추가됩니다. 그다음 세 사람의 genotype에서 AC, AN, AF가 집계됩니다. 이 read들은 시뮬레이션으로 생성되었습니다.
 
@@ -191,15 +203,15 @@ Joint genotyping은 gnomAD, UK Biobank, All of Us 같은 집단 규모 시퀀싱
 | **중복성** | 높음(rare variant에서 대부분이 0/0 항목) | 낮음(해당 variant를 지닌 개인의 genotype만 기록) |
 | **계산 자원 측면의 실현 가능성(computational feasibility)** | 바이오뱅크 규모에서 비현실적 | 대규모 유전체 분석을 가능하게 함 |
 
-희소 형식은 파일 크기를 획기적으로 줄여 줍니다. 500,000명 중 10명에게만 존재하는 variant는 500,000개가 아니라 단 10개의 genotype 항목만 저장하면 됩니다. 집단 통계량(AC, AN, AF)은 여전히 INFO 필드에 저장되므로 각 위치의 요약 정보는 그대로 유지됩니다.
+희소 형식은 파일 크기를 획기적으로 줄여 줍니다. 500,000명 중 10명에게만 존재하는 variant는 500,000개가 아니라 단 10개의 genotype 항목만 저장하면 됩니다(**그림24-4a**). 집단 통계량(AC, AN, AF)은 여전히 INFO 필드에 저장되므로 각 위치의 요약 정보는 그대로 유지됩니다.
 
-하지만 여기에는 함정이 하나 있습니다. 파일이 0/0과 ./.을 둘 다 단순히 생략해 버리면 참조 서열과 일치하는 사람과 데이터가 없는 사람을 구분할 수 없고 0/0 시료의 read depth 정보도 사라집니다. 실용적인 희소 형식들은 **참조 블록**(reference block)으로 이 문제를 해결합니다. 각 블록은 해당 개인의 genome에서 read coverage가 확보되고 reference allele과 일치하는 것으로 판정된 연속 구간을 read depth 및 품질 정보와 함께 기록합니다([Poterba et al. 2024, Bioinformatics](https://doi.org/10.1093/bioinformatics/btae746)).
+하지만 여기에는 함정이 하나 있습니다. 파일이 0/0과 ./.을 둘 다 단순히 생략해 버리면 참조 서열과 일치하는 사람과 데이터가 없는 사람을 구분할 수 없고 0/0 시료의 read depth 정보도 사라집니다. 실용적인 희소 형식들은 **참조 블록**(reference block)으로 이 문제를 해결합니다. 각 블록은 해당 개인의 genome에서 read coverage가 확보되고 reference allele과 일치하는 것으로 판정된 연속 구간을 read depth 및 품질 정보와 함께 기록합니다(**그림24-4b**; [Poterba et al. 2024, Bioinformatics](https://doi.org/10.1093/bioinformatics/btae746)).
 
-참조 블록은 **genomic VCF**(gVCF)에서 나옵니다. GATK의 HaplotypeCaller는 한 사람당 하나의 gVCF를 출력할 수 있으며 여기에는 variant 위치와 variant가 없는 위치들의 구간(non-variant sites) 블록이 함께 담깁니다. 이렇게 만든 gVCF들을 모아 [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java)에 전달하면 joint genotyping이 완료된 VCF가 출력됩니다. 이 최종 파일은 일반적인 밀집 VCF입니다. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) 역시 gVCF 블록을 작성하고 병합할 수 있습니다. 대규모 코호트에서는 Sparse Project VCF(spVCF)나 Hail의 VDS 같은 형식이 희소 저장을 담당합니다. 예를 들어 gnomAD v3는 [희소 Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/)에 저장되었습니다. 이러한 형식 덕분에 대규모 유전체 분석을 현실적인 계산 자원으로 수행할 수 있게 되었습니다(**그림24-1b**).
+참조 블록은 **genomic VCF**(gVCF)에서 나옵니다. GATK의 HaplotypeCaller는 한 사람당 하나의 gVCF를 출력할 수 있으며 여기에는 variant 위치와 variant가 없는 위치들의 구간(non-variant sites) 블록이 함께 담깁니다. 이렇게 만든 gVCF들을 모아 [GenotypeGVCFs](https://github.com/broadinstitute/gatk/blob/master/src/main/java/org/broadinstitute/hellbender/tools/walkers/GenotypeGVCFs.java)에 전달하면 joint genotyping이 완료된 VCF가 출력됩니다. 이 최종 파일은 일반적인 밀집 VCF입니다. [BCFtools](https://samtools.github.io/bcftools/bcftools.html) 역시 gVCF 블록을 작성하고 병합할 수 있습니다. 대규모 코호트에서는 Sparse Project VCF(spVCF)나 Hail의 VDS 같은 형식이 희소 저장을 담당합니다. 예를 들어 gnomAD v3는 [희소 Hail Matrix Table](https://gnomad.broadinstitute.org/news/2020-10-gnomad-v3-1-new-content-methods-annotations-and-data-availability/)에 저장되었습니다. 이러한 형식 덕분에 대규모 유전체 분석을 현실적인 계산 자원으로 수행할 수 있게 되었습니다.
 
-![다중 시료 VCF 구조, joint genotyping 및 바이오뱅크 데이터의 밀집 저장 방식과 희소 저장 방식](../assets/figures/ch24_fig01_vcf_anatomy_scaling.png)
+![큰 네모와 작은 네모 열 개로 확대한 아주 작은 점, 회색 블록과 붉은 표시와 빈 구간이 있는 가로줄 세 개](../assets/figures/ch24_fig04_sparse.png)
 
-**그림 24-1. 다중 시료 VCF 행의 구조, joint genotyping 및 바이오뱅크 데이터의 밀집 저장 방식과 희소 저장 방식.** (a) 본문의 다중 시료 VCF 행(Alice, Bob, Carol에 걸친 `chr1:1234567 A>T`)을 variant 위치 열(1–7열, 회색), 집단 INFO 통계량(8열, 연한 남색: AC = 3, AN = 6, AF = 0.50), 시료별 FORMAT/GT genotype(9열 이상, 연한 황색)으로 분해해 핵심 genotype 코드(`0/0`, `0/1`, `1/1`, `./.`)와 함께 보여 줍니다. Phasing된 genotype(`|`), read depth(DP), allelic depth(AD) 같은 추가 VCF 필드는 본문에서 자세히 다룹니다. (b) 왼쪽: joint genotyping은 미판정 위치(uncalled site)에서 정렬된 read(또는 시료별 gVCF 참조 블록)를 검토하여 확인된 reference allele 동형접합 판정(`0/0`, AN에 포함)과 결측 데이터(`./.`, AN에서 제외)를 구분합니다. 오른쪽: 500,000명 바이오뱅크에서 10명이 지닌 rare variant 1개에 대해 저장되는 genotype 항목 수(log₁₀ 척도)를 비교합니다. 밀집 VCF는 499,990개의 reference allele 동형접합 칸(산호색)을 포함해 500,000개 항목을 모두 기록하는 반면 희소 형식(SAV, SVCR, spVCF 및 Hail VDS 같은 참조 블록 형식)은 499,990개의 `0/0` 칸을 반복하지 않고 10개의 non-reference genotype(청록색; rare variant의 경우 보통 ~10–100개)만 저장하면서도 INFO에 정확한 AC/AN/AF 요약을 유지합니다.
+**그림 24-4. 희소 형식의 genotype 저장.** (a) 넓이는 실제 비율입니다. 큰 네모가 genotype 500,000개이고 확대선 끝의 붉은 점이 참조 서열과 다른 10개입니다. (b) 세 사람의 genome 한 구간입니다. 회색 블록은 read가 덮었고 참조 서열과 일치하는 구간이며 블록마다 read depth를 저장합니다. 붉은 표시는 그 사람에게 variant가 있는 위치입니다. 노란 세로줄은 세 variant 위치입니다. 노란 세로줄이 붉은 표시 없이 회색 블록을 지나는 곳의 genotype은 0/0입니다. Bob은 둘째 위치에 read가 없으므로(점선) genotype이 결측(./.)입니다. Read depth는 가상의 값입니다.
 
 ---
 
@@ -209,7 +221,7 @@ Joint genotyping은 gnomAD, UK Biobank, All of Us 같은 집단 규모 시퀀싱
 
 ### 확장성의 과제
 
-VCF는 근본적인 확장성(scalability) 문제에 직면해 있습니다. 다중 시료 VCF에 새로운 시료를 추가하면 새로 관찰된 variant를 위한 행을 추가해야 할 뿐 아니라 새 variant 행에 기존 시료들의 genotype을 채우고 기존 variant 행에도 새 시료들의 genotype을 반영해 갱신해야 합니다. 이러한 갱신은 다른 모든 시료에 대해 저장해야 하는 데이터양을 부풀려 파일 크기가 시료 수에 단순 비례하는 선형 속도를 넘어 초선형으로 커지게 만듭니다.
+VCF는 근본적인 확장성(scalability) 문제에 직면해 있습니다. 멀티 샘플 VCF에 새로운 시료를 추가하면 새로 관찰된 variant를 위한 행을 추가해야 할 뿐 아니라 새 variant 행에 기존 시료들의 genotype을 채우고 기존 variant 행에도 새 시료들의 genotype을 반영해 갱신해야 합니다. 이러한 갱신은 다른 모든 시료에 대해 저장해야 하는 데이터양을 부풀려 파일 크기가 시료 수에 단순 비례하는 선형 속도를 넘어 초선형으로 커지게 만듭니다.
 
 아래 애니메이션은 시뮬레이션된 사람들을 밀집 파일과 희소 파일에 한 명씩 추가합니다. 새 사람이 들어올 때마다 열 하나와 처음 보는 variant 몇 행이 추가됩니다. 밀집 파일은 새로 생긴 모든 행에 기존 사람 전원의 0/0을 채워 넣어야 하므로 가로와 세로 두 방향으로 동시에 커집니다. 반면 희소 파일은 참조 서열과 다른 genotype만 기록합니다.
 
@@ -240,15 +252,15 @@ VCF의 확장은 특정 genome 구간의 변이 데이터를 내려받는 htsget
 
 **둘째: 새로운 이진 파일 형식**(binary file format)을 설계해 대규모 데이터셋과 다양한 질의 연산(예: 한 시료의 모든 데이터 조회, 또는 모든 시료에서 특정 구간 조회)을 지원하는 방식입니다. SAV는 VCF의 이진 형식인 BCF의 확장입니다. 이 접근법은 여러 커뮤니티 라이브러리가 지원을 구현해야 하므로 널리 채택되기까지 어려움이 따를 수 있습니다.
 
-**셋째: API 기반 해법**으로 데이터를 가져오는 프로토콜과 반환되는 데이터 형식을 규정하며 어떤 VCF 형식이든 뒷받침할 수 있습니다. VCF 명세 개선과 VCF와 상호작용하는 프로토콜 개발을 병행하는 혼합 접근법으로 향후 가장 유망한 방향으로 평가됩니다(**그림24-2**).
-
-![인간 코호트 시퀀싱에서 바이오뱅크 규모 희소 VCF 형식 및 GA4GH 가상 코호트까지의 확장 구조](../assets/figures/ch24_fig02_cohort_to_biobank_vcf_scaling.png)
-
-**그림 24-2. 인간 코호트 시퀀싱에서 바이오뱅크 VCF 확장 전략 및 GA4GH 가상 코호트까지의 구조.** (a) 4단계 생물학적 및 디지털 variant calling 파이프라인으로 인간 코호트(Alice, Bob, Carol 예시)의 혈액 DNA를 Illumina 100–150 bp 숏리드로 시퀀싱한 뒤 BWA 또는 Bowtie2로 GRCh38 reference genome에 정렬하여 BAM/CRAM pileup(이형접합 0/1[DP = 32, AD = 16,16, 남색], alternate 동형접합 1/1[호박색], reference 동형접합 0/0[연한 남색], coverage 결측 ./.[회색])을 얻고 variant caller(GATK, DeepVariant, FreeBayes)로 VCF를 생성합니다. 시료별 genomic VCF(gVCF; 예: GATK HaplotypeCaller 또는 BCFtools)는 variant 위치와 참조 coverage 블록(연한 청록색)을 함께 기록해 joint genotyping의 입력으로 제공됩니다. (b) 코호트 규모가 N = 3에서 N = 500,000명 이상(예: UK Biobank, gnomAD)으로 커질 때의 2차원 확장 대비입니다. 밀집 다중 시료 VCF(msVCF, 산호색)는 시료 열과 새로 관측되는 rare variant 행이 동시에 불어나 초선형으로 팽창하며 10명 보유 rare variant에서 500,000칸 중 499,990칸을 중복된 0/0(연한 남색)으로 채우는 반면(gnomAD 페타바이트 규모 내보내기 병목) 희소 접근법(청록색)은 SVCR, spVCF, Hail VDS의 참조 블록 압축과 BCF 확장 이진 희소 allele 벡터(SAV)의 보유자 중심 저장을 통해 INFO 요약(AC, AN, AF)을 정확히 유지하면서 선형으로 확장됩니다. (c) GA4GH의 세 가지 확장 접근법(VCF 명세 개선, BCF/SAV 같은 이진 파일 형식, API 기반 검색 프로토콜)이 htsget, Beacon, CRAM/SAM/BAM 표준과의 상호운용성을 유지하며 대규모 유전체 사업(유럽 1+ Million Genomes, All of Us, Australian Genomics)을 희귀질환 연구용 다기관 가상 코호트(virtual cohort)로 연결하는 구조를 보여 줍니다.
+**셋째: API 기반 해법**으로 데이터를 가져오는 프로토콜과 반환되는 데이터 형식을 규정하며 어떤 VCF 형식이든 뒷받침할 수 있습니다. VCF 명세 개선과 VCF와 상호작용하는 프로토콜 개발을 병행하는 혼합 접근법으로 향후 가장 유망한 방향으로 평가됩니다.
 
 ### VCF 확장의 중요성
 
-VCF 확장 해법의 성공적인 도입은 과학계 전체에 매우 중요합니다. 이러한 해법이 자리 잡아야 대규모 집단 기반 유전체 및 보건 데이터셋을 재활용할 수 있습니다. 여러 연구의 데이터를 결합해 statistical power(실제 연관을 검출할 통계적 능력)를 높이는 가상 코호트(virtual cohort) 기법은 VCF 확장 해법의 혜택을 특히 크게 입게 됩니다. 이는 오랜 기간 수행된 여러 연구에서 수집한 소규모 집단에 의존해야 하는 희귀 질환 연구에서 더욱 중요합니다.
+VCF 확장 해법의 성공적인 도입은 과학계 전체에 매우 중요합니다. 이러한 해법이 자리 잡아야 대규모 집단 기반 유전체 및 보건 데이터셋을 재활용할 수 있습니다. 여러 연구의 데이터를 결합해 statistical power(실제 연관을 검출할 통계적 능력)를 높이는 가상 코호트(virtual cohort) 기법은 VCF 확장 해법의 혜택을 특히 크게 입게 됩니다(**그림24-5**). 이는 오랜 기간 수행된 여러 연구에서 수집한 소규모 집단에 의존해야 하는 희귀 질환 연구에서 더욱 중요합니다.
+
+![A와 T에 관해 묻는 사람, 데이터베이스 세 개로 향하는 화살표와 몇 명만 붉은 작은 사람들, 붉은 사람 아홉 명이 있는 원](../assets/figures/ch24_fig05_cohort.png)
+
+**그림 24-5. 여러 연구를 묶은 가상 코호트.** 연구자가 데이터베이스 세 곳에 같은 질문을 보냅니다. 이 variant를 지닌 사람은 누구일까요? 프로토콜이 같으면 각 데이터베이스는 조건에 맞는 데이터만 돌려주고 전체 파일은 제자리에 둡니다. 연구마다 variant가 없는 사람(회색)은 많지만 보유자(붉은색)는 몇 명뿐입니다. 모두 합치면 아홉 명이 되어 statistical power가 높아집니다. 수는 가상입니다.
 
 GA4GH Future of VCF 워킹 그룹은 연구자와 데이터 서비스 제공자가 직면한 확장성 과제를 함께 해결하는 이상적인 협력 틀을 제공하며 각자 고립되어 남았을 아이디어와 경험을 교류하는 독보적인 장을 열고 있습니다.
 
@@ -258,5 +270,5 @@ GA4GH Future of VCF 워킹 그룹은 연구자와 데이터 서비스 제공자�
 
 VCF는 현대 집단유전체학(population genomics)의 상호운용성을 가능하게 하는 공통 데이터 구조입니다. VCF가 생기기 전에는 연구실과 도구마다 variant를 제각각 표현해 연구 간 비교가 번거롭고 재현성(reproducibility)을 확보하기 어려웠습니다. 정렬된 read를 표준화된 행으로 변환하여 각 행마다 variant 위치 좌표(`CHROM`, `POS`, `ID`, `REF`, `ALT`, `QUAL`, `FILTER`), 집단 수준 `INFO` 요약(`AC`, `AN`, `AF`), 시료별 `FORMAT` 지표(`GT`, `DP`, `AD`)를 짝지음으로써 VCF는 개인의 genotype(`0/0`, `0/1`, `1/1`, `./.`, phasing되지 않은 `/` 또는 phasing된 `|`)과 집단 수준 variant 기록을 명확히 구분합니다. 여기에 확인된 reference allele 동형접합 판정(`0/0`)과 read가 없는 결측 위치(`./.`)를 구분해 주는 joint genotyping이 결합되면 코호트 규모와 무관하게 정확한 전체 allele copy 수와 allele 빈도를 산출할 수 있습니다.
 
-gnomAD와 ClinVar 같은 데이터베이스는 전 세계에 수백만 개의 variant를 VCF로 배포하고 임상 검사실은 진단 판정을 VCF로 보고하며 거의 모든 전장 유전체 연관 분석(genome-wide association study, GWAS) 도구와 variant 주석(variant annotation) 도구가 VCF를 직접 입력으로 받습니다. 바이오뱅크가 수십만 개에서 수백만 개의 genome으로 확장되면서 중복되는 `0/0` 항목 때문에 밀집 다중 시료 VCF가 초선형으로 커지자 참조 블록 기반 희소 표현(gVCF, SVCR, spVCF, Hail VDS), 압축 이진 벡터(SAV), GA4GH API 프로토콜이 대규모에서도 정확한 variant 및 coverage 요약을 보존해 줍니다. 단일 A→T 치환을 기록하든 100만 genome 규모의 바이오뱅크를 저장하든 VCF는 인간의 유전적 다양성을 **0/0**, **0/1**, **1/1**이라는 간결한 디지털 언어로 옮겨 주며 집단 내 유전적 변이를 목록화하는 작업을 넘어 생물학적 기전(biological mechanism)을 실험적으로 검증하는 5부로 나아갈 준비를 갖추어 줍니다.
+gnomAD와 ClinVar 같은 데이터베이스는 전 세계에 수백만 개의 variant를 VCF로 배포하고 임상 검사실은 진단 판정을 VCF로 보고하며 거의 모든 전장 유전체 연관 분석(genome-wide association study, GWAS) 도구와 variant 주석(variant annotation) 도구가 VCF를 직접 입력으로 받습니다. 바이오뱅크가 수십만 개에서 수백만 개의 genome으로 확장되면서 중복되는 `0/0` 항목 때문에 밀집 멀티 샘플 VCF가 초선형으로 커지자 참조 블록 기반 희소 표현(gVCF, SVCR, spVCF, Hail VDS), 압축 이진 벡터(SAV), GA4GH API 프로토콜이 대규모에서도 정확한 variant 및 coverage 요약을 보존해 줍니다. 단일 A→T 치환을 기록하든 100만 genome 규모의 바이오뱅크를 저장하든 VCF는 인간의 유전적 다양성을 **0/0**, **0/1**, **1/1**이라는 간결한 디지털 언어로 옮겨 주며 집단 내 유전적 변이를 목록화하는 작업을 넘어 생물학적 기전(biological mechanism)을 실험적으로 검증하는 5부로 나아갈 준비를 갖추어 줍니다.
 

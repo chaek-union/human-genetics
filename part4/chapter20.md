@@ -51,7 +51,7 @@ The general formula is simple:
 
 **Allele frequency = (number of variant alleles) ÷ (2 × number of individuals)**
 
-The key is remembering to count both alleles from homozygotes and one allele from heterozygotes. Four carrier scenarios in the gnomAD dataset (141,456 people = 282,912 alleles) illustrate how these counts translate into frequencies (**Table 20-1**).
+The key is remembering to count both alleles from homozygotes and one allele from heterozygotes (**Figure 20-1a**). Four carrier scenarios in the gnomAD dataset (141,456 people = 282,912 alleles) illustrate how these counts translate into frequencies (**Table 20-1**, **Figure 20-1b**).
 
 **Table 20-1. Worked allele-frequency calculations across carrier scenarios in gnomAD (282,912 total alleles).**
 
@@ -63,6 +63,10 @@ The key is remembering to count both alleles from homozygotes and one allele fro
 | Ten homozygotes | 0 | 10 | 20 | 20 ÷ 282,912 | 0.0071% |
 
 **Counting rule**: Each heterozygote contributes 1 variant allele, each homozygote contributes 2 variant alleles. All four frequencies are far below 0.1%, so all four variants count as ultra-rare in the categories described later in this chapter.
+
+![Twenty people with chromosome pairs, a row of 40 chromosomes with five red bands, and a field of squares with one square enlarged into 1,000 dots](../assets/figures/ch20_fig01_counting.png)
+
+**Figure 20-1. Counting copies, not people.** (a) Each person has two copies of the chromosome. Red bands are T, and copies without a band have A. Three people with AT add one T each, and one person with TT adds two. The bottom row lines up all 40 copies. The data are simulated. (b) A sample the size of gnomAD, with one person who has AT (red). Each square on the left is 1,000 people, and the last, narrower one is 456 people. The dark square is enlarged on the right, where each dot is one person.
 
 The animation below applies this rule to 20 simulated people, then to the single heterozygote in gnomAD. Watch the chromosome copies leave each person: the denominator is the number of copies, not the number of people.
 
@@ -96,7 +100,7 @@ Geneticists divide variants into categories based on allele frequency. However, 
 
 ### Commonly Used Classification Schemes
 
-Multiple classification systems exist in the literature, reflecting different research questions and study designs (**Table 20-2**).
+Multiple classification systems exist in the literature, reflecting different research questions and study designs (**Table 20-2**, **Figure 20-2a**).
 
 **Table 20-2. Representative allele-frequency classification thresholds across major human genetics studies.**
 
@@ -124,7 +128,7 @@ When reading genetic studies, always check how the authors define their frequenc
 
 ### General Framework
 
-Despite variation in exact thresholds across studies, most analyses follow the general pattern summarized in **Table 20-3**.
+Despite variation in exact thresholds across studies, most analyses follow the general pattern summarized in **Table 20-3** and **Figure 20-2b**.
 
 **Table 20-3. General minor allele frequency categories, typical allele ages, selection patterns, and study implications.**
 
@@ -148,6 +152,10 @@ The definition of "rare" varies by context. For highly penetrant Mendelian disea
 
 The distinction between these categories has become sharper as datasets have grown. With over 140,000 people sequenced, we can confidently distinguish variants that appear in hundreds of people from those that appear in just one or two—something impossible with smaller sample sizes.
 
+![Five rows of colored bars that end at different frequencies, and four grids of 100 dots with more dark dots at higher frequencies above a colored frequency scale and a yellow wedge for age](../assets/figures/ch20_fig02_categories.png)
+
+**Figure 20-2. Frequency categories, carriers and cutoffs.** (a) The cutoffs in **Table 20-2**. An empty stretch is a range that the study gives no category for. In the schizophrenia study, rare variants are below 0.1% and common variants above 1%. In the gene expression study, ultra-rare variants are below 0.01%. (b) Dark dots are the people out of 100 who carry at least one copy, expected for allele frequencies of 0.05%, 0.5%, 2% and 8%. A singleton is seen as one copy in the whole dataset. Both frequency scales are logarithmic, and ultra-rare variants continue to the left. The yellow wedge shows the typical age of the alleles, which rises with frequency.
+
 ---
 
 ## How Selection Shapes Allele Frequency
@@ -160,11 +168,15 @@ Think of natural selection as a filter. Beneficial mutations tend to spread, alt
 
 There's a striking pattern in genomic data: **the more severe a variant's functional impact, the rarer it tends to be.**
 
-- **Synonymous variants** (don't change the amino acid) → often common
+- **Synonymous variants** (don't change the amino acid, **Figure 20-3a**) → often common
 - **Missense variants** (change one amino acid) → intermediate frequencies
 - **Nonsense variants** (truncate the protein) → almost always rare
 
-This gradient reflects selection intensity. Variants that break genes completely are removed quickly. Variants with subtle effects take longer to remove, or may drift to moderate frequency if their effects are small enough.
+This gradient reflects selection intensity. Variants that break genes completely are removed quickly. Variants with subtle effects take longer to remove, or may drift to moderate frequency if their effects are small enough (**Figure 20-3b**).
+
+![One codon changed in three ways with the resulting chains of amino acids, and three plots of many thin lines that reach high, lower and very low frequencies](../assets/figures/ch20_fig03_effect.png)
+
+**Figure 20-3. Harmful variants stay rare.** (a) The codon CAA with one letter changed (colored). The synonymous change keeps the amino acid, the missense change replaces it (purple), and the nonsense change stops the chain (stop sign), so the rest (dashed) is not made. (b) Each line is one new variant that starts as 1 of 1,000 copies (0.1%). Lines that reach the bottom were lost, and each heading gives the number that became common. Thick lines are variants that rose above 5% (dashed line, blue area). In this simulation, synonymous, missense and nonsense variants are passed on 0%, 2% and 20% less often. These costs are chosen for illustration. The frequency scale is logarithmic.
 
 The animation below shows how this gradient builds up. It follows 500 new variants of each type in a simulated population of 500 people. The fitness costs are chosen for illustration, not measured from real variants.
 
@@ -184,7 +196,7 @@ Here's the critical relationship:
 
 > **Selection is only effective when s > 1/Ne**
 
-If your selection coefficient is smaller than this threshold, the variant behaves like it's neutral—its fate is determined by random chance (**genetic drift**) rather than by selection.
+If your selection coefficient is smaller than this threshold, the variant behaves like it's neutral—its fate is determined by random chance (**genetic drift**) rather than by selection (**Figure 20-4a**).
 
 **In large populations**:
 - Ne is large → 1/Ne is small
@@ -196,7 +208,7 @@ If your selection coefficient is smaller than this threshold, the variant behave
 - Ne is small → 1/Ne is large
 - Only large fitness effects overcome drift
 - Mildly harmful variants behave neutrally
-- More deleterious alleles persist by chance
+- More deleterious alleles persist by chance (**Figure 20-4b**)
 
 The animation below starts with drift alone, as each generation copies randomly chosen gene copies from the one before. It then puts the same harmful allele (s = 1%) into a population of 25 people and a population of 5,000. This is a simulation, and Ne here equals the number of people.
 
@@ -206,31 +218,27 @@ The animation below starts with drift alone, as each generation copies randomly 
 
 </iframe>
 
-Human populations have moderate effective sizes (Ne ≈ 10,000–50,000, depending on ancestry), so selection can act on variants with effect sizes down to about 0.01–0.001%. But that still means many mildly deleterious variants persist at low frequency, drifting around until selection eventually removes them or they disappear by chance.
+Human populations have moderate effective sizes (Ne ≈ 10,000–50,000, depending on ancestry), so selection can act on variants with effect sizes down to about 0.01–0.002% (**Figure 20-4c**). But that still means many mildly deleterious variants persist at low frequency, drifting around until selection eventually removes them or they disappear by chance.
 
-This explains why loss-of-function variants are overwhelmingly rare but not completely absent. They keep arising through mutation, and in a finite population, it takes time for selection to purge them. Some stick around for a few generations before disappearing. A few get lucky and drift to higher frequency before selection catches up. Both the minor allele frequency categories and the selection–drift threshold are summarized in **Figure 20-1**.
+This explains why loss-of-function variants are overwhelmingly rare but not completely absent. They keep arising through mutation, and in a finite population, it takes time for selection to purge them. Some stick around for a few generations before disappearing. A few get lucky and drift to higher frequency before selection catches up.
 
-![Minor allele frequency categories and the selection-versus-drift boundary](../assets/figures/ch20_fig01_maf_selection_drift.png)
+![Eight rows of red and blue dots joined by lines, two plots of ten lines for a small and a large population, and a plot split by a diagonal line into a green and a purple area](../assets/figures/ch20_fig04_drift.png)
 
-**Figure 20-1. Minor allele frequency categories and the interplay of natural selection and genetic drift.** (a) Log-scale overview of the five minor allele frequency (MAF) categories spanning from an illustrative singleton (one heterozygote in a gnomAD-sized sample of 141,456 people, or 1 of 282,912 alleles = 0.00035%) through ultra-rare (<0.1%), rare (0.1–1%), low-frequency (1–5%), and common variants (5–50%, typically thousands to tens of thousands of years old). Below, a separate qualitative ordering summarizes functional severity from nonsense variants (almost always rare; most loss-of-function variants in gnomAD are singletons, [Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)) through missense to synonymous variants (often common). (b) Log-log selection–drift phase diagram plotting selection coefficient (s) against effective population size (Ne). Above s = 1/Ne (white), natural selection efficiently removes harmful alleles; below s = 1/Ne (light gray), genetic drift dominates. The shaded vertical band marks human Ne (10,000–50,000; threshold roughly 0.01%–0.001%, since 1/50,000 = 0.002%). Open squares mark the chapter's simulation parameters at s = 1%: Ne = 25 (1/25 = 4%, drift dominates) versus Ne = 5,000 (1/5,000 = 0.02%, selection dominates).
+**Figure 20-4. Genetic drift and natural selection.** (a) Each row is one generation of 20 copies, from the first at the top to the last at the bottom. Red copies carry T and blue ones A. Lines connect each copy to the randomly chosen copy it comes from. The percentages are the frequency of T, which here is neither helpful nor harmful. (b) Ten runs of a harmful allele that starts at 40%. Among 25 people, chance decides, and the allele reached 100% in 3 of the 10 runs. Among 5,000 people it declined in every run. (c) Selection decides above the line s = 1/Ne (green), and drift decides below it (purple). The points are the two populations in (b), and the darker band marks human populations (Ne of 10,000–50,000). Both axes are logarithmic. The data in (a) and (b) are simulated.
 
 ### The Allele Frequency-Effect Size Spectrum
 
-This inverse relationship between allele frequency and effect size creates a distinctive pattern in genetic disease. Variants across the genome occupy different positions along two dimensions: how common they are (minor allele frequency) and how much they affect disease risk (effect size), as illustrated for Alzheimer's disease (**Figure 20-2**).
+This inverse relationship between allele frequency and effect size creates a distinctive pattern in genetic disease. Variants across the genome occupy different positions along two dimensions: how common they are (minor allele frequency) and how much they affect disease risk (effect size), as illustrated for Alzheimer's disease (**Figure 20-5**).
 
 ![Genetic architecture of Alzheimer's disease plotting minor allele frequency against effect size](../assets/figures/Andrews2023-EBioMed-Fig1.jpg)
 
-**Figure 20-2. Genetic architecture of Alzheimer's disease showing the relationship between allele frequency and effect size.** Variants are conceptualized along two dimensions: population minor allele frequency (x-axis, log scale) and effect size as odds ratio (y-axis, log scale). Highly penetrant mutations in *APP*, *PSEN1*, and *PSEN2* causing autosomal dominant Alzheimer's disease are extremely rare with large effect sizes, so they are drawn separately at the upper left, off the numeric axes. *APOE* genotypes show intermediate patterns with the *APOE* ε4/ε4 genotype at ~3% frequency conferring substantial risk (OR ~12). Most variants discovered by GWAS are common to low-frequency (MAF > 0.01) with small effect sizes (OR < 1.5). The gray shaded area marks the effect sizes that can be detected with 80% power at each frequency, from an effective sample size of 382,472 (upper edge) to 1 million (lower edge). This pattern reflects natural selection: variants with strong detrimental effects are kept rare by purifying selection, while common variants that have persisted must have weak or neutral effects on fitness. The same inverse relationship between frequency and effect size appears across many complex diseases. Source: Andrews, S. J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. *EBioMedicine*, 90:104511 ([DOI](https://doi.org/10.1016/j.ebiom.2023.104511)). License: CC BY-NC-ND 4.0.
+**Figure 20-5. Genetic architecture of Alzheimer's disease showing the relationship between allele frequency and effect size.** Variants are conceptualized along two dimensions: population minor allele frequency (x-axis, log scale) and effect size as odds ratio (y-axis, log scale). Highly penetrant mutations in *APP*, *PSEN1*, and *PSEN2* causing autosomal dominant Alzheimer's disease are extremely rare with large effect sizes, so they are drawn separately at the upper left, off the numeric axes. *APOE* genotypes show intermediate patterns with the *APOE* ε4/ε4 genotype at ~3% frequency conferring substantial risk (OR ~12). Most variants discovered by GWAS are common to low-frequency (MAF > 0.01) with small effect sizes (OR < 1.5). The gray shaded area marks the effect sizes that can be detected with 80% power at each frequency, from an effective sample size of 382,472 (upper edge) to 1 million (lower edge). This pattern reflects natural selection: variants with strong detrimental effects are kept rare by purifying selection, while common variants that have persisted must have weak or neutral effects on fitness. The same inverse relationship between frequency and effect size appears across many complex diseases. Source: Andrews, S. J. et al. (2023). The complex genetic architecture of Alzheimer's disease: novel insights and future directions. *EBioMedicine*, 90:104511 ([DOI](https://doi.org/10.1016/j.ebiom.2023.104511)). License: CC BY-NC-ND 4.0.
 
 ---
 
 ## Looking Ahead
 
-Counting chromosomes rather than people lies at the heart of population genetics: because humans are diploid, allele frequency divides the count of variant alleles (one per heterozygote, two per homozygote) by twice the number of individuals. Across the genome, frequency categories—from ancient common polymorphisms (MAF > 5%) down to recent rare variants (< 1%) and newly arisen singletons—capture the balance between purifying selection and genetic drift. Strongly deleterious variants, including most loss-of-function mutations in gnomAD and high-impact alleles in *APP*, *PSEN1*, and *PSEN2*, are kept rare whenever their fitness cost exceeds the drift boundary (`s > 1/Ne`), whereas in human populations (`Ne ≈ 10,000–50,000`) mildly deleterious alleles can drift at low frequency and common variants carry small individual effects that combine to drive complex-trait heritability. These frequency patterns guide both clinical variant interpretation and study design, distinguishing rare pathogenic candidates from common benign polymorphisms and shaping statistical power in GWAS versus rare-variant sequencing studies (**Figure 20-3**).
-
-![Molecular coding severity sieve, genetic drift versus purifying selection across cohorts, and diploid allele counting](../assets/figures/ch20_fig03_cohort_drift_selection_sieve.png)
-
-**Figure 20-3. From molecular variant severity to population drift-versus-selection dynamics and diploid allele counting.** (a) Molecular severity sieve linking coding consequence to population frequency: synonymous variants leave the folded protein intact and are often common, missense variants alter a single amino acid and occupy intermediate frequencies, and nonsense loss-of-function (LoF) variants truncate the protein and are strongly filtered by purifying selection so that they are almost always rare (most LoF variants in gnomAD are singletons; Karczewski et al. 2020, *Nature*). (b) Generational fate (G0 to Gt) of the same harmful allele (selection coefficient s = 1%) under the chapter's simulation comparison: in a small cohort (Ne = 25, where 1/Ne = 4% > s), random genetic drift dominates and deleterious carriers persist or fluctuate by chance; in a large cohort (Ne = 5,000, where 1/Ne = 0.02% < s; human effective population size Ne ≈ 10,000–50,000), purifying selection efficiently removes deleterious carriers across generations. (c) Diploid allele counting from individuals to the population allele pool: each person contributes two autosomal chromosomes (AA = 0, AT = 1, TT = 2 copies of the counted T variant allele). Using the gnomAD cohort scale (141,456 people × 2 = 282,912 total alleles) from the chapter's worked examples (Table 20-1), a single heterozygote yields an allele frequency of 1 / 282,912 = 0.00035%, whereas two heterozygotes and three homozygotes yield 8 / 282,912 = 0.0028%.
+Counting chromosomes rather than people lies at the heart of population genetics: because humans are diploid, allele frequency divides the count of variant alleles (one per heterozygote, two per homozygote) by twice the number of individuals. Across the genome, frequency categories—from ancient common polymorphisms (MAF > 5%) down to recent rare variants (< 1%) and newly arisen singletons—capture the balance between purifying selection and genetic drift. Strongly deleterious variants, including most loss-of-function mutations in gnomAD and high-impact alleles in *APP*, *PSEN1*, and *PSEN2*, are kept rare whenever their fitness cost exceeds the drift boundary (`s > 1/Ne`), whereas in human populations (`Ne ≈ 10,000–50,000`) mildly deleterious alleles can drift at low frequency and common variants carry small individual effects that combine to drive complex-trait heritability. These frequency patterns guide both clinical variant interpretation and study design, distinguishing rare pathogenic candidates from common benign polymorphisms and shaping statistical power in GWAS versus rare-variant sequencing studies.
 
 One critical question remains: why do the same variants have different frequencies in different populations? The next chapter on **Population Structure** (Chapter 21) explores how human history—migration, isolation, and admixture—created frequency gradients across populations, how genetic ancestry differs from social categories, and how principal component analysis (PCA) prevents ancestry confounding in association studies.
 

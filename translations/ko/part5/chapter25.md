@@ -22,7 +22,11 @@
 
 이 애니메이션은 우성 질환이 나타나는 한 가계에서 염색체 쌍 하나가 전달되는 과정을 따라갑니다. 세대마다 재조합(recombination)이 염색체를 다시 섞기 때문에 질환이 있는 친족들은 질환 variant를 지닌 염색체 copy에서 서로 다른 조각을 물려받습니다. 이들이 모두 공유하면서 질환이 없는 친족에게는 나타나지 않는 구간만이 후보 영역으로 남습니다. 가계 구조와 교차 위치(crossover position)는 이해를 돕기 위한 예시입니다.
 
-그러나 연관 분석에는 한계가 있습니다. 가계 내에 뚜렷하게 유전되는 희귀하고 침투도(penetrance)가 높은 멘델 질환(Mendelian disease)에는 잘 작동하지만 당뇨병(diabetes)이나 조현병(schizophrenia) 같은 흔한 질환에서는 힘을 쓰기 어렵습니다. 이런 질환에는 수백 개의 variant가 각기 아주 작은 위험을 보태므로 한 가계만으로는 전체 그림을 드러낼 수 없기 때문입니다. 시대가 흐를수록 유전자 탐색의 규모는 개별 가계 분석에서 수백만 명의 genome에 대한 genotyping 및 시퀀싱 분석으로 확장되었습니다(**표25-1**).
+그러나 연관 분석에는 한계가 있습니다. 가계 내에 뚜렷하게 유전되는 희귀하고 침투도(penetrance)가 높은 멘델 질환(Mendelian disease)에는 잘 작동하지만 당뇨병(diabetes)이나 조현병(schizophrenia) 같은 흔한 질환에서는 힘을 쓰기 어렵습니다. 이런 질환에는 수백 개의 variant가 각기 아주 작은 위험을 보태므로 한 가계만으로는 전체 그림을 드러낼 수 없기 때문입니다. 시대가 흐를수록 유전자 탐색의 규모는 개별 가계 분석에서 수백만 명의 genome에 대한 genotyping 및 시퀀싱 분석으로 확장되었습니다(**표25-1**, **그림25-1**).
+
+![작은 가계 두 개와 많은 사람들과 시퀀서 옆의 사람들, 그 오른쪽에 일부를 표시한 염색체와 유전자가 늘어선 줄과 염기 하나가 바뀐 DNA 서열](../assets/figures/ch25_fig01_scale.png)
+
+**그림 25-1. 가계에서 염기 하나까지.** 가계 수십 개를 연관 분석하면 여러 유전자가 들어갈 만한 염색체 구간(맨 위의 노란색)을 찾습니다. GWAS는 10,000명에서 1백만 명에게서 common variant를 비교해 유전자가 하나나 몇 개뿐인 locus(가운데의 옅은 노란색)로 좁힙니다. 10,000명에서 100,000명을 시퀀싱하면 바뀐 염기를 직접 찾습니다. 색칠한 기호와 사람은 형질을 지닙니다. 구간의 크기와 유전자와 서열은 예시입니다.
 
 **표 25-1. 고전 교배에서 집단 시퀀싱까지 순방향 유전학의 시대별 변천.**
 
@@ -35,11 +39,7 @@
 
 이제 유전체 시대가 열렸습니다. 2000년대에 마이크로어레이(microarray)가 보급되면서 수천 명을 대상으로 genome 전역의 수십만 개 variant에 대한 genotyping을 동시에 수행할 수 있게 되었습니다. 이를 바탕으로 **전장 유전체 연관 분석**(genome-wide association study, GWAS)이 탄생해 복합 형질의 유전자를 찾는 방식을 근본적으로 바꾸어 놓았습니다. 동시에 차세대 시퀀싱(next-generation sequencing, NGS)은 소수의 개인에게서만 나타나는 극희귀변이(ultra-rare variant) 발굴을 가능하게 했고 이는 유전자 단위로 rare variant를 합산해 검정하는 **burden 검정**(burden test)의 발전으로 이어졌습니다.
 
-오늘날 인간의 순방향 유전학은 관찰 가능한 형질에서 후보 유전자(candidate gene)와 역방향 유전학(reverse genetics)으로 나아가는 두 가지 상보적 전략에 기반합니다(**그림25-1**).
-
-![관찰 가능한 표현형에서 GWAS 또는 rare variant burden 검정을 거쳐 후보 유전자와 역방향 유전학으로 이어지는 순방향 유전학의 분기형 흐름도](../assets/figures/ch25_fig01_forward_genetics_workflow.png)
-
-**그림 25-1. 관찰 가능한 표현형에서 기능 검증까지 이어지는 순방향 유전학 흐름도.** 질환이나 양적 형질(quantitative trait)에서 출발해 연구자는 전장 유전체 연관 분석(GWAS, 남색: 개별 효과가 작은 common variant 표적)과 rare variant burden 검정(산호색: 개별 효과가 큰 rare variant 표적) 가운데 알맞은 전략을 선택합니다. 두 전략 모두 우선순위가 매겨진 후보 유전자를 도출하며 이 후보들은 실험적 기능 검증(functional validation)을 위해 역방향 유전학(청록색)으로 이어집니다.
+오늘날 인간의 순방향 유전학은 관찰 가능한 형질에서 후보 유전자(candidate gene)와 역방향 유전학(reverse genetics)으로 나아가는 두 가지 상보적 전략에 기반합니다.
 
 각 전략이 어떻게 작동하는지 살펴봅시다.
 
@@ -49,9 +49,13 @@
 
 GWAS는 단순한 질문에서 출발합니다. 많은 사람을 비교했을 때 특정 유전적 variant가 질환이 없는 사람보다 질환이 있는 사람에게서 더 자주 나타날까요?
 
-작동 방식은 다음과 같습니다. 제2형 당뇨병(type 2 diabetes, T2D) 환자 50,000명과 비당뇨병 대조군 50,000명을 모집한다고 가정해 봅시다. 각 참여자의 genome 전역에서 약 100만 개(1 million)의 흔한 단일 염기 다형성(single-nucleotide polymorphism, SNP)에 대해 genotyping을 수행합니다. 그런 다음 모든 SNP에 대해 환자군과 대조군 사이에서 allele 빈도(allele frequency)가 다른지 검정하고 배경 잡음에서 실제 연관 신호(association signal)를 가려내기 위해 전장 유전체 다중검정 보정(multiple-testing correction, p < 5 × 10⁻⁸)을 적용하면 보통 형질당 10–400개 이상의 locus가 확인됩니다(**그림25-2a**).
+작동 방식은 다음과 같습니다. 제2형 당뇨병(type 2 diabetes, T2D) 환자 50,000명과 비당뇨병 대조군 50,000명을 모집한다고 가정해 봅시다. 각 참여자의 genome 전역에서 약 100만 개(1 million)의 흔한 단일 염기 다형성(single-nucleotide polymorphism, SNP)에 대해 genotyping을 수행합니다. 그런 다음 모든 SNP에 대해 환자군과 대조군 사이에서 allele 빈도(allele frequency)가 다른지 검정하고(**그림25-2a**) 배경 잡음에서 실제 연관 신호(association signal)를 가려내기 위해 전장 유전체 다중검정 보정(multiple-testing correction, p < 5 × 10⁻⁸)을 적용하면 보통 형질당 10–400개 이상의 locus가 확인됩니다.
 
-대부분의 variant는 통계적으로 뚜렷한 차이를 보이지 않습니다. 그러나 일부 variant는 당뇨병 환자에게서 통계적으로 유의하게 더 자주 나타납니다. 이것이 바로 연관 신호입니다.
+대부분의 variant는 통계적으로 뚜렷한 차이를 보이지 않습니다. 그러나 일부 variant는 당뇨병 환자에게서 통계적으로 유의하게 더 자주 나타납니다. 이것이 바로 연관 신호입니다(**그림25-2b**).
+
+![환자군과 대조군의 파란색이나 옅은 색 염색체 copy, 염색체 22개를 따라 늘어선 작은 점들과 점선 위로 솟은 봉우리 여섯 개, 한 variant에서 유전자 두 개를 건너뛰어 셋째 유전자로 가는 굽은 화살표](../assets/figures/ch25_fig02_gwas.png)
+
+**그림 25-2. Allele 수에서 locus까지.** (a) 막대 한 쌍이 염색체 두 copy를 지닌 한 사람이며 파란 copy에 이 allele이 있습니다. Variant 2의 차이는 실제 연구보다 훨씬 크게 그렸습니다. 실제 차이는 작으므로 GWAS에는 많은 사람이 필요합니다. (b) 점 하나가 variant 하나이고 p-value가 작을수록 높이 있습니다. 이웃한 variant들의 무리 여섯 개가 전장 유전체 기준(점선)을 넘었으므로(붉은 점) locus 여섯 개를 찾은 것입니다. 시뮬레이션 자료이며 variant 수천 개만 그렸습니다. (c) 인핸서의 variant는 500 kb 떨어진 유전자에 작용하면서 그 사이의 유전자(회색)를 건너뛸 수 있습니다. 가상의 locus입니다.
 
 GWAS는 대개 한 형질과 통계적으로 연관된 수십에서 수백 개의 genome 영역, 즉 **locus**를 찾아냅니다. 예를 들어 지금까지 가장 큰 규모의 제2형 당뇨병 GWAS에서는 250만 명(2.5 million)의 참여자를 분석해 600개 이상의 질환 위험 연관 locus를 발견했습니다([Suzuki et al. 2024, Nature](https://doi.org/10.1038/s41586-024-07019-6)). 개별 locus의 효과는 질환 위험을 5%나 10% 높이는 정도로 아주 작지만 이 신호들을 함께 모으면 인슐린 분비, 포도당 대사, 췌장 베타세포 기능에 관여하는 생물학적 경로를 가리킵니다.
 
@@ -106,7 +110,7 @@ GWAS는 유전적 위험이 *어디에* 놓여 있는지 찾는 데는 강력하
 | **Common variant 한정** | 효과가 큰 rare mutation을 놓침 | 시퀀싱과 burden 검정 |
 | **집단 특이성(population specificity)** | 유전적 계통(genetic ancestry, 집단의 유전적 배경)에 따라 LD 구조가 달라짐 | Multi-ancestry GWAS, 기능 검증 |
 
-첫째, GWAS에서 발견되는 연관 variant의 대부분은 단백질을 코딩하지 않는 non-coding 영역에 위치하며 여기에는 유전자 사이의 조절 영역뿐 아니라 인트론이나 UTR 등 유전자 내부의 영역도 포함됩니다. 어떤 variant는 가장 가까운 유전자에서 500킬로염기(500 kb)나 떨어져 있을 수도 있습니다. 그 variant가 실제로 어느 유전자를 조절하는지 알아내려면 추가 실험이 필요합니다.
+첫째, GWAS에서 발견되는 연관 variant의 대부분은 단백질을 코딩하지 않는 non-coding 영역에 위치하며 여기에는 유전자 사이의 조절 영역뿐 아니라 인트론이나 UTR 등 유전자 내부의 영역도 포함됩니다. 어떤 variant는 자신이 조절하는 유전자에서 500킬로염기(500 kb)나 떨어져 있고 그 사이에 다른 유전자들이 있을 수도 있습니다(**그림25-2c**). 그 variant가 실제로 어느 유전자를 조절하는지 알아내려면 추가 실험이 필요합니다.
 
 둘째, 전통적인 GWAS는 주로 집단에서 빈도가 1%를 넘는 **common** variant 탐지에 적합합니다. 어떤 질환이 한 유전자 곳곳에 흩어진 수백 가지 서로 다른 극희귀변이(또는 mutation) 때문에 생긴다면 GWAS는 이를 거의 포착하지 못합니다.
 
@@ -126,13 +130,13 @@ GWAS는 유전적 위험이 *어디에* 놓여 있는지 찾는 데는 강력하
 
 ### Burden 검정의 원리
 
-GWAS와 마찬가지로 rare variant burden 검정도 체계적인 5단계 파이프라인을 따릅니다. 코호트(예: 환자 10,000명과 대조군 10,000명)를 시퀀싱하고 집단 내 빈도가 낮은 minor allele 빈도(minor allele frequency, MAF)가 0.1% 미만이며 단백질 기능에 영향을 주는 loss-of-function(LoF) variant와 CADD 또는 PolyPhen 등으로 기능 손상이 예측된 missense variant를 판정 및 필터링한 뒤 각 유전자별로 보유자를 합산해 환자군과 대조군의 mutational burden을 비교하고 약 20,000개 유전자에 대해 p < 2.5 × 10⁻⁶ 기준으로 다중검정 보정을 적용합니다(**그림25-2**).
-
-![전장 유전체 연관 분석과 rare variant burden 검정의 5단계 흐름 비교](../assets/figures/ch25_fig02_gwas_burden_pipelines.png)
-
-**그림 25-2. 전장 유전체 연관 분석(GWAS)과 rare variant burden 검정의 단계별 흐름.** (a) 5단계 GWAS 파이프라인(남색): 대규모 코호트를 모집하고(예시: 환자 50,000명과 대조군 50,000명) 개인당 약 100만 개(1 million)의 common SNP에 대해 genotyping을 수행한 뒤 환자군과 대조군의 allele 빈도를 비교해 배경 잡음에서 실제 연관 신호를 가려내며 전장 유전체 다중검정 보정(p < 5 × 10⁻⁸)을 적용해 보통 10–400개 이상의 GWAS 연관 영역을 도출합니다. (b) 5단계 burden 검정 파이프라인(산호색): 코호트를 시퀀싱하고(예시: 환자 10,000명과 대조군 10,000명) minor allele 빈도(MAF) < 0.1%인 단백질 코딩 영역의 loss-of-function(LoF) variant와 기능 손상이 예측되는 missense variant를 판정 및 필터링한 뒤 개별 variant가 아니라 각 유전자 단위로 보유자를 합산해 유전자별 환자군 대 대조군의 mutational burden을 비교하고 유전자 수준 다중검정 보정(20,000개 유전자 기준 p < 2.5 × 10⁻⁶)을 적용해 순위가 매겨진 후보 위험 유전자를 도출합니다.
+GWAS와 마찬가지로 rare variant burden 검정도 체계적인 5단계 파이프라인을 따릅니다. 코호트(예: 환자 10,000명과 대조군 10,000명)를 시퀀싱하고 집단 내 빈도가 낮은 minor allele 빈도(minor allele frequency, MAF)가 0.1% 미만이며 단백질 기능에 영향을 주는 loss-of-function(LoF) variant와 CADD 또는 PolyPhen 등으로 기능 손상이 예측된 missense variant를 판정 및 필터링한 뒤(**그림25-3a**) 각 유전자별로 보유자를 합산해 환자군과 대조군의 mutational burden을 비교하고 약 20,000개 유전자에 대해 p < 2.5 × 10⁻⁶ 기준으로 다중검정 보정을 적용합니다.
 
 자폐(autism)를 연구하는 상황을 떠올려 봅시다. 자폐 환자 10,000명과 비환자 대조군 10,000명을 대상으로 전장 엑솜 시퀀싱(WES)을 수행합니다. 모든 유전자에 대해 유전자 기능을 손상시킬 것으로 예측되는 loss-of-function(LoF) mutation, 즉 nonsense, frameshift, splice-site variant를 지닌 사람이 몇 명인지 셉니다.
+
+![Variant를 색 핀으로 표시한 유전자와 회색 핀을 없앤 같은 유전자, 여섯 유전자마다 늘어선 작은 붉은 사람들과 대조군의 0](../assets/figures/ch25_fig03_burden.png)
+
+**그림 25-3. Burden 검정이 세는 variant.** (a) 한 유전자의 엑손(파란색)에 있는 variant입니다. Burden 검정은 자연선택을 받고도 널리 퍼진 common variant와 단백질을 바꾸지 않는 synonymous variant를 뺍니다. 나머지를 모두 더합니다. 위치는 가상입니다. (b) **표25-5**의 loss-of-function variant 수입니다. 사람 하나가 variant 하나를 뜻합니다. 짙은 붉은색은 가계 기반 환자 6,430명의 *de novo* variant이고 옅은 붉은색은 그 밖의 환자 5,556명의 variant입니다. 대조군에서는 하나도 나오지 않았습니다.
 
 대부분의 유전자에서는 환자군과 대조군의 LoF 보유자 수가 비슷하게 나타납니다. 하지만 *CHD8*, *SCN2A*, *SYNGAP1* 같은 일부 유전자에서는 자폐 환자군에서 보유자 수가 현저히 많게 나타납니다([Satterstrom et al. 2020, Cell](https://doi.org/10.1016/j.cell.2019.12.036)). 예를 들어 자폐 환자 30명이 *CHD8* LoF mutation을 지닌 반면 대조군에서는 2명만 지닐 수 있습니다. 이러한 불균형은 통계적으로 유의하며 *CHD8*이 자폐 위험 유전자임을 알려 줍니다.
 
@@ -157,7 +161,7 @@ Burden 검정은 특히 다음 네 가지 rare variant 연구 설계에서 높�
 
 ### Burden 검정 결과의 해석
 
-Burden 검정 결과는 보통 통계적 유의성 순으로 정렬한 유전자 목록으로 제시됩니다. **표25-5**는 [Satterstrom et al. (2020, Cell, Table S2)](https://doi.org/10.1016/j.cell.2019.12.036)에서 보고한 상위 여섯 개 자폐 위험 유전자의 LoF variant 수와 통합 TADA false discovery rate(FDR) q-value를 요약한 것입니다.
+Burden 검정 결과는 보통 통계적 유의성 순으로 정렬한 유전자 목록으로 제시됩니다. **표25-5**는 [Satterstrom et al. (2020, Cell, Table S2)](https://doi.org/10.1016/j.cell.2019.12.036)에서 보고한 상위 여섯 개 자폐 위험 유전자의 LoF variant 수(**그림25-3b**)와 통합 TADA false discovery rate(FDR) q-value를 요약한 것입니다.
 
 **표 25-5. 상위 여섯 개 자폐 위험 유전자의 loss-of-function variant 수와 TADA false discovery rate.**
 
@@ -174,13 +178,13 @@ Burden 검정 결과는 보통 통계적 유의성 순으로 정렬한 유전자
 - 단일 통계 모형(TADA)이 이러한 LoF 수에 기능을 손상시키는 *de novo* missense variant와 gene constraint(특정 유형의 variant가 자연선택 등의 영향으로 기대보다 적게 관찰되는 정도) 정보를 함께 결합합니다.
 - 이 연구에서는 FDR ≤ 0.1 기준을 통과한 유전자를 위험 유전자로 판정했습니다. 총 102개 유전자가 이 기준을 통과했고 표에 실린 여섯 유전자는 그 기준보다 훨씬 아래에 위치합니다.
 
-이 결과는 어느 유전자가 환자군에서 기대보다 더 많은 기능 손상 mutation을 지니고 있는지 알려 주며 따라서 해당 질환의 유력한 위험 유전자를 가리킵니다(**그림25-4a**).
+이 결과는 어느 유전자가 환자군에서 기대보다 더 많은 기능 손상 mutation을 지니고 있는지 알려 주며 따라서 해당 질환의 유력한 위험 유전자를 가리킵니다.
 
 ---
 
 ## GWAS와 burden 검정: 동전의 양면
 
-GWAS와 burden 검정은 경쟁하는 방법이 아니라 allele 빈도와 효과 크기 스펙트럼의 양 끝을 탐지하는 상보적 전략입니다(**표25-6**).
+GWAS와 burden 검정은 경쟁하는 방법이 아니라 allele 빈도와 효과 크기 스펙트럼의 양 끝을 탐지하는 상보적 전략입니다(**표25-6**, **그림25-4a**).
 
 **표 25-6. Variant 유형, 효과 크기, 임상 활용 측면에서의 GWAS와 rare variant burden 검정 비교.**
 
@@ -198,7 +202,11 @@ GWAS와 burden 검정은 경쟁하는 방법이 아니라 allele 빈도와 효�
 
 **GWAS**는 개별 효과는 작지만 많은 사람이 공유하는 common variant를 찾아냅니다. 이런 variant는 주로 조절 영역에 위치해 유전자 발현 수준을 미세하게 조율합니다. 음량 조절 손잡이를 돌리는 것에 비유할 수 있습니다. 시스템을 망가뜨리지는 않지만 발현을 살짝 높이거나 낮춥니다. 각 variant의 효과가 작기 때문에 이를 안정적으로 탐지하려면 수만에서 수십만 명에 이르는 큰 표본이 필요합니다.
 
-**Burden 검정**은 소수 가계에서만 관찰되지만 개별 효과가 큰 rare variant를 찾아냅니다. 이런 variant는 주로 단백질 코딩 서열(coding sequence, CDS)을 손상시켜 유전자 기능을 없애거나 크게 떨어뜨립니다. 전등 스위치를 꺼 버리는 것에 비유할 수 있습니다. 효과는 극적이지만 각 variant는 개별 가계에 고유한 경우가 많습니다. 효과가 크기 때문에 상대적으로 작은 표본으로도 탐지할 수 있지만 충분한 수의 mutation 보유자를 확보하려면 여전히 수천 명 규모가 필요합니다.
+**Burden 검정**은 소수 가계에서만 관찰되지만 개별 효과가 큰 rare variant를 찾아냅니다. 이런 variant는 주로 단백질 코딩 서열(coding sequence, CDS)을 손상시켜 유전자 기능을 없애거나 크게 떨어뜨립니다. 전등 스위치를 꺼 버리는 것에 비유할 수 있습니다. 효과는 극적이지만 각 variant는 개별 가계에 고유한 경우가 많습니다(**그림25-4b**). 효과가 크기 때문에 상대적으로 작은 표본으로도 탐지할 수 있지만 충분한 수의 mutation 보유자를 확보하려면 여전히 수천 명 규모가 필요합니다.
+
+![오른쪽 아래의 많은 파란 점과 왼쪽 위의 붉은 점 열 개가 있는 그래프, mRNA를 물결선으로 그린 유전자 copy들, 24%가 파란색이고 2.4%가 짙은 파란색인 막대](../assets/figures/ch25_fig04_spectrum.png)
+
+**그림 25-4. 효과가 작은 common variant와 효과가 큰 rare variant.** (a) 조현병 variant입니다. Common locus 287개의 odds ratio는 1.03–1.15입니다. 유전자 10개의 rare LoF variant는 odds ratio가 약 3–50입니다. 점은 발표된 범위 안에 무작위로 놓았습니다. (b) 유전자 copy 두 개와 인핸서(노란색), mRNA(보라색)입니다. Common variant(파란 핀)는 한 copy의 인핸서를 약하게 만들어(옅은 노란색) mRNA를 조금 줄입니다. 엑손의 rare LoF variant(가위표)는 그 copy(회색 엑손)의 mRNA를 없앱니다. 양은 예시입니다. (c) 유럽계 ancestry 집단의 liability 차이 가운데 common SNP가 설명하는 몫입니다. 막대의 나머지에는 rare variant와 유전이 아닌 요인이 들어 있습니다.
 
 <iframe src="../assets/animations/common-and-rare.html" title="GWAS와 burden 검정이 같은 유전자에서 서로 다른 variant를 찾는 이유" loading="lazy" style="display:block;width:100%;height:648px;margin:1.5em 0 1em;border:0">
 
@@ -210,22 +218,22 @@ GWAS와 burden 검정은 경쟁하는 방법이 아니라 allele 빈도와 효�
 
 ### 사례: 조현병의 유전적 조성
 
-구체적인 사례를 살펴봅시다. **조현병**에서 GWAS는 질환 위험과 연관된 287개의 common locus를 찾아냈습니다(각 OR 1.03–1.15, 95%가 non-coding 영역; [Trubetskoy et al. 2022, Nature](https://doi.org/10.1038/s41586-022-04434-5)). 유럽계 ancestry 집단에서 모든 common SNP를 합치면 liability(질환 발생의 연속적인 잠재 성향) 분산의 약 24%를 설명하지만 genome-wide significance 기준에 도달한 SNP만 따로 떼어 내면 약 2.4%만 설명합니다. 나머지 신호는 아직 개별적으로 탐지하기에는 너무 약한 수많은 variant에 흩어져 있습니다. 연관된 variant는 대부분 non-coding 영역에 있어 유전자 조절에 관여할 가능성이 큽니다. 한편 WES와 burden 검정은 근거가 강한 10개의 위험 유전자에서 발생한 극희귀 LoF mutation이 조현병 위험을 크게 높인다는 사실도 밝혀냈습니다([Singh et al. 2022, Nature](https://doi.org/10.1038/s41586-022-04556-w)). 각 mutation은 환자의 약 0.01–0.1%에서만 발견되지만 보유 시 odds ratio가 3–50에 이를 만큼 발병 위험이 크게 높아집니다.
+구체적인 사례를 살펴봅시다. **조현병**에서 GWAS는 질환 위험과 연관된 287개의 common locus를 찾아냈습니다(각 OR 1.03–1.15, 95%가 non-coding 영역; [Trubetskoy et al. 2022, Nature](https://doi.org/10.1038/s41586-022-04434-5)). 유럽계 ancestry 집단에서 모든 common SNP를 합치면 liability(질환 발생의 연속적인 잠재 성향) 분산의 약 24%를 설명하지만 genome-wide significance 기준에 도달한 SNP만 따로 떼어 내면 약 2.4%만 설명합니다(**그림25-4c**). 나머지 신호는 아직 개별적으로 탐지하기에는 너무 약한 수많은 variant에 흩어져 있습니다. 연관된 variant는 대부분 non-coding 영역에 있어 유전자 조절에 관여할 가능성이 큽니다. 한편 WES와 burden 검정은 근거가 강한 10개의 위험 유전자에서 발생한 극희귀 LoF mutation이 조현병 위험을 크게 높인다는 사실도 밝혀냈습니다(**그림25-5**; [Singh et al. 2022, Nature](https://doi.org/10.1038/s41586-022-04556-w)). 각 mutation은 환자의 약 0.01–0.1%에서만 발견되지만 보유 시 odds ratio가 3–50에 이를 만큼 발병 위험이 크게 높아집니다.
 
 - **염색질 조절과 전사**: *SETD1A*(히스톤 메틸전달효소, histone methyltransferase), *SP4*(전사인자, transcription factor)
 - **시냅스 글루탐산 신호전달(glutamate signaling)과 흥분성(excitability)**: *GRIN2A*(NMDA 수용체 소단위체, NMDA receptor subunit), *GRIA3*(AMPA 수용체 소단위체, AMPA receptor subunit), *TRIO*(Rho guanine nucleotide exchange factor, Rho GEF), *CACNA1G*(전압 개폐 칼슘 채널, voltage-gated calcium channel)
 - **단백질 turnover(합성과 분해에 의한 교체)와 수송**: *RB1CC1*(자가포식 조절인자, autophagy regulator), *CUL1*과 *HERC1*(유비퀴틴 리가아제, ubiquitin ligase), *XPO7*(핵외 수송 단백질, nuclear export protein)
 
+![초록색 뉴런과 핵, 시냅스, 세포질을 확대한 원 세 개, 원마다 적힌 유전자 이름](../assets/figures/ch25_fig05_neuron.png)
+
+**그림 25-5. 뉴런에서 일하는 조현병 위험 유전자 10개.** 유전자 10개의 단백질은 세 곳에서 일합니다. 핵에서는 SETD1A가 히스톤에 메틸기(붉은색)를 붙이고 SP4(노란색)가 DNA에 결합하며 XPO7이 단백질(초록색)을 핵 밖으로 나릅니다. 시냅스에서는 GRIN2A와 GRIA3이 글루탐산 수용체의 일부이고 CACNA1G는 칼슘 채널(초록색)이며 TRIO는 세포 안으로 신호를 전합니다. 이곳의 노란 점은 글루탐산이 든 소포입니다. 세포질에서는 CUL1과 HERC1이 분해할 단백질에 유비퀴틴(노란색)을 붙입니다. RB1CC1은 이중막이 낡은 물질을 감싸는 자가포식에 관여합니다. 여러 곳에서 일하는 단백질도 있으므로 위치는 단순하게 나타낸 것입니다.
+
 따라서 조현병의 전체 유전적 조성은 다음 두 축으로 이루어집니다.
 
 - **수백 개의 common variant**(GWAS): 각각 위험을 몇 퍼센트씩 변화시킵니다.
-- **Rare-variant burden gene 10개**(burden 검정으로 확인된 위험 유전자): 각각 위험을 수백 퍼센트씩 변화시킵니다.
+- **Rare-variant burden gene 10개**(burden 검정으로 확인된 위험 유전자): 각각 odds를 몇 배에서 수십 배까지 높입니다.
 
-두 축 모두 중요합니다. GWAS는 집단 수준에서 어떤 생물학적 경로가 관여하는지 알려 줍니다. Burden 검정은 어떤 유전자의 기능이 심각하게 손상되었을 때 질환이 발생하거나 질환 발생 위험이 크게 증가하는지를 알려 줍니다. 두 발견은 모두 시냅스 기능(글루탐산 신호전달), 염색질 조절, 신경발달 경로(neurodevelopmental pathway)로 수렴하며 유전적 위험의 포괄적인 지도를 완성합니다(**그림25-3**).
-
-![순방향 유전학의 역사적 발전과 GWAS 및 burden 검정의 상보적 비교](../assets/figures/ch25_fig03_forward_genetics_strategies.png)
-
-**그림 25-3. 순방향 유전학의 역사적 발전과 GWAS 및 burden 검정의 상보적 비교.** (a) 이 장 앞부분에서 소개한 유전자 탐색 네 시대의 요약으로 고전 유전학의 교배 실험(1860–1900년대)과 미세위성 연관 지도 작성(센티모건, cM 구간; *CFTR*, *HTT*, *DMD*)에서 전장 유전체 연관 분석(GWAS; 1만–100만 명[10K–1M], 복합 형질당 100개 이상의 locus) 및 전장 엑솜/전장 유전체 시퀀싱(WES/WGS) 기반 rare variant burden 검정으로 이어지는 흐름을 보여 줍니다. (b) GWAS(남색; minor allele 빈도, MAF > 1%, odds ratio, OR 1.05–1.3, GWAS 신호의 93%가 non-coding 영역, p < 5 × 10⁻⁸)와 rare variant burden 검정(산호색; MAF < 0.1%, OR 2–50, 단백질 코딩 엑손과 단백질 loss-of-function, LoF, p < 2.5 × 10⁻⁶)의 핵심 대조를 조현병 연구 사례로 제시합니다. Trubetskoy et al. (2022; GWAS locus 287개, 유럽계 ancestry 집단에서 전체 common SNP가 liability 분산의 약 24% 설명 및 genome-wide significance 기준 충족 SNP 단독 약 2.4% 설명, 95% non-coding)과 Singh et al. (2022; *SETD1A*, *GRIN2A*, *GRIA3* 등 근거가 강한 위험 유전자 10개, OR 3–50, 환자의 0.01–0.1%)의 결과는 공통의 시냅스 글루탐산, 염색질, 신경발달 경로로 수렴합니다.
+두 축 모두 중요합니다. GWAS는 집단 수준에서 어떤 생물학적 경로가 관여하는지 알려 줍니다. Burden 검정은 어떤 유전자의 기능이 심각하게 손상되었을 때 질환이 발생하거나 질환 발생 위험이 크게 증가하는지를 알려 줍니다. 두 발견은 모두 시냅스 기능(글루탐산 신호전달), 염색질 조절, 신경발달 경로(neurodevelopmental pathway)로 수렴하며 유전적 위험의 포괄적인 지도를 완성합니다.
 
 ---
 
@@ -233,15 +241,7 @@ GWAS와 burden 검정은 경쟁하는 방법이 아니라 allele 빈도와 효�
 
 순방향 유전학은 표현형에서 출발해 후보 유전자 목록을 안겨 줍니다. 그러나 연관이 곧 인과는 아닙니다. 어떤 유전자가 GWAS나 burden 검정에서 포착되었다고 해서 그 유전자가 실제로 *무엇을* 하며 질환에 어떻게 기여하는지 자동으로 알 수 있는 것은 아닙니다.
 
-여기서 다음 단계인 **역방향 유전학**이 필요합니다. 후보 유전자를 의도적으로 조작해 어떤 변화가 일어나는지 관찰하는 접근법입니다. 역방향 유전학이 답하는 핵심 질문에는 후보 유전자가 표현형 발생의 충분조건인지 필요조건인지, 어떤 세포 과정에 영향을 미치는지, 유전자 기능을 복원했을 때 이상 표현형이 회복되는지(phenotypic rescue), 그리고 어느 variant가 gain of function 또는 loss of function으로 작용하는지가 포함됩니다. 다음 장에서는 CRISPR, CRISPR 활성화(CRISPRa), 염기 편집(base editing), 고처리량 스크리닝(high-throughput screening)이 어떻게 연관 신호에서 기능적 기전으로 이어지는 순환 과정을 완성하는지 다룹니다(**그림25-4**).
+여기서 다음 단계인 **역방향 유전학**이 필요합니다. 후보 유전자를 의도적으로 조작해 어떤 변화가 일어나는지 관찰하는 접근법입니다. 역방향 유전학이 답하는 핵심 질문에는 후보 유전자가 표현형 발생의 충분조건인지 필요조건인지, 어떤 세포 과정에 영향을 미치는지, 유전자 기능을 복원했을 때 이상 표현형이 회복되는지(phenotypic rescue), 그리고 어느 variant가 gain of function 또는 loss of function으로 작용하는지가 포함됩니다. 다음 장에서는 CRISPR, CRISPR 활성화(CRISPRa), 염기 편집(base editing), 고처리량 스크리닝(high-throughput screening)이 어떻게 연관 신호에서 기능적 기전으로 이어지는 순환 과정을 완성하는지 다룹니다.
 
-![자폐 burden 검정의 LoF variant 수와 순방향-역방향 유전학 검증 순환 과정](../assets/figures/ch25_fig04_association_to_causation.png)
-
-**그림 25-4. 자폐 환자군의 rare variant burden 검정 결과와 순방향-역방향 유전학 검증 순환 과정.** (a) 25장에서 다룬 Satterstrom et al. (2020, 표 S2)의 상위 여섯 개 자폐 위험 유전자별 loss-of-function(LoF) variant 수입니다. 가계 기반 환자군 6,430명의 *de novo* LoF variant(산호색)와 기타 환자 5,556명의 LoF variant(호박색)를 누적해 나타냈으며 제시된 모든 유전자에서 대조군 8,809명의 LoF variant는 0건이었습니다. 각 막대 오른쪽에는 환자군에서 관찰된 LoF variant의 총수와 통합 TADA FDR q-value(LoF 수, 기능 손상 *de novo* missense variant, gene constraint 통합; 위험 유전자 기준 FDR ≤ 0.1)를 표시했습니다. (b) 이 장에서 제시한 완결된 검증 순환 과정으로 순방향 유전학(회색: 표현형 → GWAS/burden 검정 → 후보 유전자, 어떤 유전자가 중요한지 규명)이 역방향 유전학(연청록색: 유전자 기능을 실험적으로 조작하는 CRISPR perturbation → 표현형 측정 → 인과관계 및 기전 확정, 어떻게 작동하는지 규명)으로 이어지고 다시 순환하는 구조를 보여 줍니다.
-
-지금 기억해 두어야 할 순방향 유전학의 핵심 원리는 분명합니다. **생물학적 현상(표현형)에서 출발해 집단 데이터가 유전자로 이끌도록 하는 것입니다**. 가계 연관 지도 작성에서 common non-coding locus를 찾는 바이오뱅크 규모 GWAS, 그리고 단백질 코딩 영역의 rare loss-of-function mutation을 규명하는 시퀀싱 기반 burden 검정으로 발전하는 과정에서 순방향 유전학은 common regulatory variant와 효과가 큰 rare variant를 지닌 위험 유전자가 시냅스 신호전달과 염색질 조절 같은 공통 질환 경로로 수렴한다는 사실을 드러냈습니다. 그러나 통계적 연관만으로는 기전에 도달할 수 없습니다. 순방향 유전학은 우선순위가 매겨진 후보 유전자를 제시하며 인과적 근거를 확보하고 검증하려면 26장에서 다룰 역방향 유전학으로 이 후보 유전자의 기능을 실험적으로 조작해야 합니다(**그림25-5**).
-
-![고전 초파리 교배와 인간 바이오뱅크 GWAS 및 burden 검정에서 조현병 피질 뉴런 기전으로 수렴하는 순방향 유전학 통합도](../assets/figures/ch25_fig05_forward_genetics_biological_convergence.png)
-
-**그림 25-5. 고전 초파리 교배와 인간 바이오뱅크 발굴에서 조현병의 분자 기전 및 대뇌 뉴런 경로까지의 순방향 유전학 통합도.** (a) 표현형에서 유전자로 거슬러 오르는 순방향 유전학의 확장을 보여 줍니다. Thomas Hunt Morgan의 흰눈 초파리(*Drosophila melanogaster*) 교배에서 인간 바이오뱅크 코호트로 확장되며 혈액 DNA는 **표25-6**에 제시된 두 상보적 분석 경로인 common SNP용 genotyping microarray 기반 GWAS(남색; MAF > 1%, 통상 50K–1M명이며 제2형 당뇨병 Suzuki et al. 2024 메타분석은 2.5M명 규모, *p* < 5 × 10⁻⁸)와 rare variant용 WES/WGS 기반 burden 검정(산호색; MAF < 0.1%, 5K–50K명, *p* < 2.5 × 10⁻⁶)으로 분기합니다. (b) 분자 수준의 작용 방식 대비로 common non-coding GWAS variant(전체 GWAS 신호의 93%, 조현병 95%)는 원거리 염색질 인핸서 루프에서 mRNA 발현량을 미세하게 조절하는 볼륨 다이얼(volume knob)로 작용하는 반면(OR 1.05–1.3; 조현병 OR 1.03–1.15) rare coding loss-of-function(LoF) variant는 단백질 코딩 엑손에서 단백질 산출을 끊어 큰 효과를 내는 전등 스위치(light switch)로 작용합니다(OR 2–50; 조현병 OR 3–50). (c) 인간 대뇌피질 피라미드 뉴런 내부의 세포 구획 매핑으로 287개 조현병 common GWAS locus(Trubetskoy et al. 2022, 남색; 유럽계에서 전체 common SNP가 liability 분산의 약 24%, genome-wide significant SNP 단독 약 2.4% 설명)와 10개 rare LoF 위험 유전자(Singh et al. 2022, 산호색; 각각 환자의 0.01–0.1%)는 염색질 조절 및 전사(*SETD1A*, *SP4*), 흥분성 글루탐산 시냅스 신호 및 흥분성(*GRIN2A*, *GRIA3*, *TRIO*, *CACNA1G*), 신경발달 경로로 함께 수렴하며 단백질 전환 및 핵 수송 구획(*CUL1*, *HERC1*, *RB1CC1*, *XPO7*)은 rare LoF 위험 유전자군(산호색 표식 단독)에서 추가적으로 지목됩니다.
+지금 기억해 두어야 할 순방향 유전학의 핵심 원리는 분명합니다. **생물학적 현상(표현형)에서 출발해 집단 데이터가 유전자로 이끌도록 하는 것입니다**. 가계 연관 지도 작성에서 common non-coding locus를 찾는 바이오뱅크 규모 GWAS, 그리고 단백질 코딩 영역의 rare loss-of-function mutation을 규명하는 시퀀싱 기반 burden 검정으로 발전하는 과정에서 순방향 유전학은 common regulatory variant와 효과가 큰 rare variant를 지닌 위험 유전자가 시냅스 신호전달과 염색질 조절 같은 공통 질환 경로로 수렴한다는 사실을 드러냈습니다. 그러나 통계적 연관만으로는 기전에 도달할 수 없습니다. 순방향 유전학은 우선순위가 매겨진 후보 유전자를 제시하며 인과적 근거를 확보하고 검증하려면 26장에서 다룰 역방향 유전학으로 이 후보 유전자의 기능을 실험적으로 조작해야 합니다.
 

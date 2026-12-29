@@ -2,7 +2,11 @@
 
 활동전위(action potential)를 발화하려는 뉴런이 필요한 나트륨 채널(sodium channel)의 절반만 가지고 있는 상황을 떠올려 봅시다. 아예 작동하지 않는 것은 아니지만 반응이 둔해집니다. 신호는 약해지고 발화 시점은 어긋나며 신경회로 전체가 정상적으로 기능하는 데 어려움을 겪습니다. 이것이 바로 *SCN2A* haploinsufficiency에서 일어나는 현상입니다. Haploinsufficiency란 정상적으로 기능하는 allele이 하나만 남아 그 유전자 산물의 양이 정상적인 세포 기능을 유지하기에 부족한 상태를 말하며 이로 인해 뉴런은 정상적인 전기 활성을 만들어 내지 못합니다.
 
-수십 년 동안 이런 유전적 문제에 대한 표준 접근법은 정상 카피를 새로 넣어 주는 유전자 대체 치료(gene replacement therapy)이거나 망가진 카피를 고치는 유전자 편집(gene editing)이었습니다. 그러나 유전자 대체 치료는 큰 물리적 장벽에 부딪힙니다. 단백질 코딩 서열(coding sequence, CDS) 길이가 약 6 kb인 *SCN2A*를 포함해 haploinsufficiency를 일으키는 신경발달장애(neurodevelopmental disorder, NDD) 유전자 227개 가운데 117개가 재조합 아데노 연관 바이러스(recombinant adeno-associated virus, rAAV) 벡터의 탑재 용량 한계(packaging capacity)인 약 4.7 kb를 넘기 때문입니다. *Nature*에 발표된 기념비적인 연구에서 Tamura 연구진은 다른 길을 택했습니다. 변이 유전자를 고치거나 대체하는 대신 **CRISPR 활성화**(CRISPR activation, CRISPRa)로 남아 있는 정상 카피의 발현을 끌어올린 것입니다([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w)).
+수십 년 동안 이런 유전적 문제에 대한 표준 접근법은 정상 카피를 새로 넣어 주는 유전자 대체 치료(gene replacement therapy)이거나 망가진 카피를 고치는 유전자 편집(gene editing)이었습니다. 그러나 유전자 대체 치료는 큰 물리적 장벽에 부딪힙니다. 단백질 코딩 서열(coding sequence, CDS) 길이가 약 6 kb인 *SCN2A*를 포함해 haploinsufficiency를 일으키는 신경발달장애(neurodevelopmental disorder, NDD) 유전자 227개 가운데 117개가 재조합 아데노 연관 바이러스(recombinant adeno-associated virus, rAAV) 벡터의 탑재 용량 한계(packaging capacity)인 약 4.7 kb를 넘기 때문입니다(**그림27-1**). *Nature*에 발표된 기념비적인 연구에서 Tamura 연구진은 다른 길을 택했습니다. 변이 유전자를 고치거나 대체하는 대신 **CRISPR 활성화**(CRISPR activation, CRISPRa)로 남아 있는 정상 카피의 발현을 끌어올린 것입니다([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w)).
+
+![초록색 바이러스, 점선으로 표시한 한계 옆에 놓인 길이가 다른 막대 세 개, 117개가 붉은색인 점 227개](../assets/figures/ch27_fig01_size.png)
+
+**그림 27-1. 바이러스의 용량 한계.** (a) AAV 하나에는 DNA가 약 4.7 kb까지 들어갑니다(초록색 바탕). *SCN2A*의 코딩 서열은 너무 길며 들어가지 않는 부분이 붉은색입니다. 흔히 쓰는 dCas9은 들어가지만 다른 것을 더 넣을 자리가 거의 남지 않습니다. 더 작은 dCas9(회색)은 활성인자 VP64(노란색)와 함께 들어갑니다. 막대는 실제 비율대로 그렸고 VP64가 차지하는 몫만 모식적으로 나타냈습니다. (b) 점 하나는 haploinsufficiency로 신경발달장애를 일으키는 유전자 227개 가운데 하나입니다. 붉은색 117개는 AAV 하나에 담기에 너무 깁니다.
 
 결과는 놀라웠습니다. 3.3 kb 크기의 소형 sadCas9-VP64 활성화 인자로 *Scn2a* 발현을 약 1.5배로 높이자 마우스 뉴런의 활동전위 특성과 시냅스 기능이 정상 수준으로 회복되었습니다. 치료받은 청소년기 *Scn2a*⁺/⁻ 마우스는 약물 유발 발작에 대한 감수성이 감소했고 야생형(wild-type, WT) 대조군에서도 발작 위험이 증가하지 않았으며 인간 *SCN2A*⁺/⁻ 뉴런에서도 반복 발화(repeated firing)와 축삭 초기 분절(axon initial segment, AIS) 가소성(plasticity)이 모두 회복되었습니다. 때로는 genome을 새로 고쳐 쓰는 것보다 손상되지 않은 내인성(endogenous) allele의 음량을 조절하는 편이 최선의 치료법이 될 수 있음을 보여 준 개념 증명(proof-of-concept)입니다.
 
@@ -49,11 +53,11 @@ CRISPRa를 본격적으로 살펴보기 전에 *SCN2A* variant에는 여러 유�
 
 반면 **gain-of-function(GoF) variant**는 대개 채널이 너무 쉽게 열리거나 너무 오래 열려 있게 만듭니다. 이는 뉴런이 과도하게 발화하는 **과흥분성**을 일으켜 영아기에 시작되는 발작을 유발합니다([Ben-Shalom et al. 2017, Biological Psychiatry](https://doi.org/10.1016/j.biopsych.2017.01.009)).
 
-2025년 연구는 LoF variant로 인한 *SCN2A* haploinsufficiency에 초점을 맞추었습니다. 전기생리학 실험 결과 정상적으로 기능하는 *Scn2a* allele을 하나만 지닌 마우스 뉴런은 열리는 나트륨 채널 수가 적은 만큼 예상대로 활동전위가 더 느리게 상승했습니다. 흥분성 시냅스(excitatory synapse) 역시 더 약했습니다(**그림27-1**).
+2025년 연구는 LoF variant로 인한 *SCN2A* haploinsufficiency에 초점을 맞추었습니다. 전기생리학 실험 결과 정상적으로 기능하는 *Scn2a* allele을 하나만 지닌 마우스 뉴런은 열리는 나트륨 채널 수가 적은 만큼 예상대로 활동전위가 더 느리게 상승했습니다. 흥분성 시냅스(excitatory synapse) 역시 더 약했습니다(**그림27-2**).
 
 ![전전두피질 CRISPRa 전달이 Scn2a haploinsufficiency 마우스에서 활동전위, 시냅스, 수상돌기 가시를 회복시키는 결과](../assets/figures/Tamura2022-bioRxiv-Fig2.jpg)
 
-**그림 27-1. 전전두피질(prefrontal cortex) CRISPRa 치료에 의한 *Scn2a* haploinsufficiency 뉴런의 기능 회복(rescue).** (A, B) 방법 개요: 활성화 인자 VP64가 융합된 dCas9과 *Scn2a* 프로모터(promoter)를 표적으로 삼는 가이드 RNA(guide RNA, gRNA)를 두 개의 아데노 연관 바이러스(adeno-associated virus, AAV)에 담아 생후 30–40일(P30–40) 마우스의 내측 전전두피질(medial prefrontal cortex, mPFC)에 주사합니다. (C) Haploinsufficiency 마우스(*Scn2a*⁺/⁻, 보라색)의 주사 반구에서 *Scn2a* mRNA가 비주사 반구 수준의 약 1.5배로 증가하는 반면 빈 벡터(empty vector, 분홍색)는 효과가 없습니다. (D) 나트륨 채널 수에 따라 결정되는 활동전위의 최대 상승 속도(peak dV/dt)는 미치료 *Scn2a*⁺/⁻ 뉴런(청록색)에서 야생형 뉴런(검은색)보다 느리지만 CRISPRa 치료 후 야생형 수준으로 회복됩니다(보라색). (E–G) 치료는 흥분성 시냅스 강도(AMPA:NMDA 비율)(E), 원위 수상돌기의 칼슘 신호(F), 수상돌기 가시(dendritic spine)의 형태와 수(G)도 함께 회복시킵니다. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
+**그림 27-2. 전전두피질(prefrontal cortex) CRISPRa 치료에 의한 *Scn2a* haploinsufficiency 뉴런의 기능 회복(rescue).** (A, B) 방법 개요: 활성화 인자 VP64가 융합된 dCas9과 *Scn2a* 프로모터(promoter)를 표적으로 삼는 가이드 RNA(guide RNA, gRNA)를 두 개의 아데노 연관 바이러스(adeno-associated virus, AAV)에 담아 생후 30–40일(P30–40) 마우스의 내측 전전두피질(medial prefrontal cortex, mPFC)에 주사합니다. (C) Haploinsufficiency 마우스(*Scn2a*⁺/⁻, 보라색)의 주사 반구에서 *Scn2a* mRNA가 비주사 반구 수준의 약 1.5배로 증가하는 반면 빈 벡터(empty vector, 분홍색)는 효과가 없습니다. (D) 나트륨 채널 수에 따라 결정되는 활동전위의 최대 상승 속도(peak dV/dt)는 미치료 *Scn2a*⁺/⁻ 뉴런(청록색)에서 야생형 뉴런(검은색)보다 느리지만 CRISPRa 치료 후 야생형 수준으로 회복됩니다(보라색). (E–G) 치료는 흥분성 시냅스 강도(AMPA:NMDA 비율)(E), 원위 수상돌기의 칼슘 신호(F), 수상돌기 가시(dendritic spine)의 형태와 수(G)도 함께 회복시킵니다. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
 
 ---
 
@@ -63,11 +67,11 @@ CRISPRa는 **CRISPR 활성화**(CRISPR activation)의 약자입니다. 이를 �
 
 표준 genome 편집에서 Cas9은 분자 가위입니다. 어디를 자를지 알려 주는 가이드 RNA를 제공하면 Cas9이 DNA에 이중 가닥 절단(double-strand break, DSB)을 만듭니다. 세포가 절단 부위를 수복하려 할 때 이 수복 과정을 이용해 mutation을 도입하거나 교정할 수 있습니다.
 
-하지만 Cas9이 *반드시* DNA를 잘라야 하는 것은 아닙니다. Cas9의 촉매 아미노산 잔기(catalytic residues)를 변이시키면 가이드 RNA의 표적 부위 DNA에는 여전히 결합하지만 절단하지는 못하는 **dCas9**(dead Cas9)을 얻을 수 있습니다. dCas9은 DNA 절단 활성을 잃었지만 표적 DNA에 결합하는 능력은 유지하므로 여기에 다른 기능성 단백질을 융합하면 DNA 서열을 편집하지 않고도 유전자 활성을 조절할 수 있는 프로그래밍 가능 플랫폼이 됩니다(**그림27-2**).
+하지만 Cas9이 *반드시* DNA를 잘라야 하는 것은 아닙니다. Cas9의 촉매 아미노산 잔기(catalytic residues)를 변이시키면 가이드 RNA의 표적 부위 DNA에는 여전히 결합하지만 절단하지는 못하는 **dCas9**(dead Cas9)을 얻을 수 있습니다. dCas9은 DNA 절단 활성을 잃었지만 표적 DNA에 결합하는 능력은 유지하므로 여기에 다른 기능성 단백질을 융합하면 DNA 서열을 편집하지 않고도 유전자 활성을 조절할 수 있는 프로그래밍 가능 플랫폼이 됩니다(**그림27-3**).
 
-![표준 CRISPR-Cas9 이중 가닥 절단 편집, CRISPRa dCas9-VP64 활성화, CRISPRi dCas9-KRAB 억제의 기전 비교](../assets/figures/ch27_fig02_crispr_systems_comparison.png)
+![초록색 엑손이 있는 DNA 세 줄. 첫째에는 보라색 mRNA 몇 개, 둘째에는 dCas9과 노란 활성인자와 많은 mRNA, 셋째에는 dCas9과 남색 억제인자가 있고 mRNA는 거의 없음](../assets/figures/ch27_fig03_switch.png)
 
-**그림 27-2. 표준 CRISPR–Cas9, CRISPRa, CRISPRi의 기전 비교.** (a) 표준 CRISPR–Cas9(산호색)은 가이드 RNA(gRNA)의 안내를 받는 촉매 활성 Cas9을 사용해 DNA 두 가닥을 모두 절단(이중 가닥 절단, DSB)합니다. 세포의 DNA 수복(DNA repair) 과정에서 mutation이 도입되어 영구적인 DNA 서열 변화가 생깁니다. (b) CRISPR 활성화(CRISPRa, 청록색)는 촉매 불활성 Cas9(dCas9)에 VP64 같은 전사 활성화 인자(transcriptional activator)를 융합해 프로모터에 위치시킴으로써 전사인자(transcription factor, TF)와 RNA 중합효소 II(RNA polymerase II, Pol II)를 불러모아 DNA 서열을 바꾸지 않고 mRNA와 단백질 산출을 늘립니다. (c) CRISPR 억제(CRISPR interference, CRISPRi, 남색)는 dCas9에 KRAB 같은 억제인자를 융합해 프로모터에 배치함으로써 입체적 방해(steric hindrance)에 의한 접근 차단을 일으켜 DNA는 그대로 둔 채 전사를 가역적으로 감소시킵니다.
+**그림 27-3. 음량 조절기로 쓰는 dCas9.** (a) 치료하지 않으면 RNA 중합효소(연한 파란색)가 프로모터(꺾인 화살표)에서 이따금 출발하고 유전자(초록색 엑손)에서 mRNA(보라색 물결)가 조금 나옵니다. (b) CRISPRa에서는 가이드 RNA(붉은색)가 VP64(노란색)를 붙인 dCas9(회색)을 프로모터로 데려옵니다. VP64가 전사를 돕는 단백질(보라색 타원)을 끌어들여 더 많은 중합효소가 유전자를 읽습니다. (c) CRISPRi에서는 dCas9이 억제인자 KRAB(남색)을 지니며 중합효소가 프로모터에 붙지 못하게 막습니다. 세 경우 모두 DNA 서열은 같습니다. mRNA의 양은 모식적으로 나타냈습니다.
 
 **CRISPRa**는 dCas9에 전사 활성화 도메인(transcriptional activation domain)을 융합해 사용합니다. 여기에는 **VP64**나 p65처럼 크기가 작고 활성화 효과가 비교적 약한 인자도 있고 VP64, p65, Rta를 결합한 **VPR**처럼 더 강력한 다중 융합체도 있습니다. 이 복합체를 유전자의 프로모터로 안내하면 전사 기구(transcriptional machinery)가 모여들고 RNA 중합효소 활성이 높아집니다. 그 결과 해당 유전자에서 더 많은 mRNA가 생성되고 단백질 수준이 올라갑니다.
 
@@ -93,17 +97,21 @@ CRISPRa와 CRISPRi는 모두 DNA 서열을 바꾸지 않는 **전사 및 후성�
 
 연구진은 야생형 *Scn2a* allele 하나와 비기능성 allele 하나를 지닌 마우스를 사용했습니다. 이 마우스의 대뇌피질 피라미드 뉴런(pyramidal neuron)은 활동전위 상승이 느리고 흥분성 시냅스가 약했으며 발작 유발 약물인 4-아미노피리딘(4-aminopyridine, 4-AP)에 더 민감했습니다. 물론 이 마우스가 인간 질환의 모든 특징을 그대로 모사하지는 않으며 특히 뚜렷한 행동 변화를 안정적으로 포착하기는 어려웠습니다.
 
-5단계 실험 설계는 마우스 뇌, 신경회로, 인간 줄기세포 유래 뉴런 검증을 모두 아우릅니다(**그림27-1**, **그림27-3**, **그림27-4**).
+5단계 실험 설계는 마우스 뇌, 신경회로, 인간 줄기세포 유래 뉴런 검증을 모두 아우릅니다.
 
 1. **Haploinsufficiency 마우스 특성 규명**: *Scn2a*⁺/⁻ 마우스의 치료 전 전기생리학적 특성과 뇌파(electroencephalogram, EEG) 지표를 측정하여 기준값(baseline)을 설정합니다(느린 활동전위, 약한 시냅스, 4-AP 투여 후 증가한 발작 활동).
 2. **CRISPRa 시스템 설계**: 3.3 kb 크기의 소형 sadCas9-VP64 활성화 인자와 *Scn2a* 프로모터를 표적으로 삼는 가이드 RNA를 각각 별도의 재조합 아데노 연관 바이러스(rAAV) 벡터에 탑재하여 CRISPRa 시스템을 구성합니다.
-3. **치료 투여**: 청소년기 마우스(약 P30, P30–P40 범위)의 전전두피질에 뇌내 직접 주사하거나 혈액-뇌 장벽(blood-brain barrier, BBB)을 통과하는 AAV 캡시드(capsid) PHP.eB를 이용해 전신 주사(꼬리정맥 또는 안와 뒤 정맥 주사, retro-orbital injection)한 뒤 충분한 발현이 이루어지도록 최소 4주간 기다립니다.
+3. **치료 투여**: 청소년기 마우스(약 P30, P30–P40 범위)의 전전두피질에 뇌내 직접 주사하거나 혈액-뇌 장벽(blood-brain barrier, BBB)을 통과하는 AAV 캡시드(capsid) PHP.eB를 이용해 전신 주사(꼬리정맥 또는 안와 뒤 정맥 주사, retro-orbital injection)한 뒤 충분한 발현이 이루어지도록 최소 4주간 기다립니다(**그림27-4a**).
 4. **결과 측정**: *Scn2a* mRNA와 염색질 도메인 특이성(chromatin-domain specificity, 분자 수준), 활동전위 파형과 수상돌기 칼슘 신호(세포 수준), AMPA:NMDA 비율(시냅스 수준), 4-AP 투여 후 EEG(신경회로 수준)를 정량합니다.
 5. **인간 세포 검증**: 정상적으로 기능하는 *SCN2A* allele을 하나만 지닌 인간 배아줄기세포(human embryonic stem cells, hESCs)에서 분화시킨 뉴런에서 반복 활동전위 발화와 축삭 초기 분절(AIS) 가소성을 검증합니다.
 
 연구진은 *Scn2a* 프로모터 영역을 표적으로 삼는 가이드 RNA를 설계해 3.3 kb 소형 sadCas9-VP64 융합체와 함께 두 개의 별도 rAAV 벡터에 탑재했습니다. NaV1.2가 과도하게 만들어지는 것을 피하기 위해 활성화 효과가 비교적 약한 인자인 VP64를 선택했으며 전사체 프로파일링(transcriptional profiling) 결과 *Scn2a*가 속한 TAD(topologically associating domain, 내부 영역 간 chromatin 접촉 빈도가 상대적으로 높은 3차원 genome 영역) 내에서도 발현 증가가 *Scn2a*에 매우 특이적으로 국한됨이 확인되었습니다.
 
 이 rAAV를 청소년기(약 P30) *Scn2a*⁺/⁻ 마우스의 전전두피질에 뇌내 주사하거나 PHP.eB를 통해 전신 전달한 뒤 최소 4주 후에 분자, 세포, 신경회로 효과를 측정했습니다.
+
+![바이러스 두 개와 주사기, 마우스, 그 아래 날짜 시간축, mRNA 막대 세 개, 스파이크 묶음이 적거나 많은 EEG 곡선 세 개](../assets/figures/ch27_fig04_mouse.png)
+
+**그림 27-4. *Scn2a* copy가 하나인 마우스의 CRISPRa 치료.** (a) 바이러스 하나는 VP64(노란색)를 붙인 dCas9(회색)을, 다른 하나는 가이드 RNA(붉은색)를 싣습니다. 생후 30~40일에 정맥이나 전전두피질에 주사합니다. 4-AP 발작 검사는 생후 30일에 주사한 뒤 42~65일이 지나 합니다. (b) Copy가 하나인 마우스의 *Scn2a* mRNA는 정상의 절반쯤입니다. 1.5배로 늘면 정상의 4분의 3쯤이 됩니다. (c) 4-AP를 준 뒤의 EEG입니다. 높은 스파이크 묶음이 발작과 비슷한 활동입니다. Copy가 하나인 마우스에서 더 많습니다. 치료한 마우스에서는 정상 마우스만큼 적습니다. 곡선은 시뮬레이션입니다.
 
 ### 마우스 뉴런에서의 결과
 
@@ -118,14 +126,14 @@ CRISPRa와 CRISPRi는 모두 DNA 서열을 바꾸지 않는 **전사 및 후성�
 | **흥분성 시냅스 강도(AMPA:NMDA 비율)** | WT보다 낮음 | WT 수준 | ✓ 회복됨 |
 | **원위 수상돌기 칼슘 신호** | 대부분 소실 | 회복됨 | ✓ 회복됨 |
 
-- *Scn2a* mRNA가 같은 뇌의 미치료 반구 대비 약 1.5배로 증가했습니다. 정상 수준의 절반에서 출발했으므로 정상의 약 75%(4분의 3) 수준에 도달한 것입니다.
+- *Scn2a* mRNA가 같은 뇌의 미치료 반구 대비 약 1.5배로 증가했습니다. 정상 수준의 절반에서 출발했으므로 정상의 약 75%(4분의 3) 수준에 도달한 것입니다(**그림27-4b**).
 - 세포막에 존재하는 나트륨 채널 수를 반영하는 활동전위의 최대 상승 속도가 야생형 수준으로 되돌아왔습니다. 연구진은 이 지표를 사용했으며 나트륨 전류 자체를 직접 보고하지는 않았습니다.
 - 흥분성 시냅스가 정상 강도를 되찾았습니다.
-- 혈류를 통한 전신 주사도 뇌 직접 주사와 마찬가지로 전기생리학적 기능을 정상 수준 이상으로 과도하게 높이지 않으면서 활동전위 특성과 시냅스 기능을 효과적으로 회복시켰습니다(**그림27-3**).
+- 혈류를 통한 전신 주사도 뇌 직접 주사와 마찬가지로 전기생리학적 기능을 정상 수준 이상으로 과도하게 높이지 않으면서 활동전위 특성과 시냅스 기능을 효과적으로 회복시켰습니다(**그림27-5**).
 
 ![전신 AAV CRISPRa 전달이 마우스 뇌 전역에서 Scn2a haploinsufficiency 뉴런의 기능을 회복시키고 야생형 뉴런의 전기생리학적 기능을 정상 수준 이상으로 과도하게 높이지 않는 결과](../assets/figures/Tamura2022-bioRxiv-Fig3.jpg)
 
-**그림 27-3. 전기생리학적 기능을 정상 수준 이상으로 과도하게 높이지 않으면서 뉴런의 기능을 회복시키는 전신 CRISPRa 치료.** (A, B) P30 시점에 꼬리정맥으로 주사한 두 개의 AAV가 뇌 전체로 퍼진 모습입니다(mCherry, 빨간색). (C) 활동전위의 최대 상승 속도(peak dV/dt)는 미치료 *Scn2a*⁺/⁻ 뉴런(청록색)에서 낮지만 CRISPRa 치료 후 야생형 수준으로 돌아옵니다(보라색). (D) AMPA:NMDA 비율은 치료한 *Scn2a*⁺/⁻ 뉴런과 치료한 야생형 뉴런에서 비슷합니다. (E, F) 과도한 *Scn2a* 발현의 영향 평가: 컴퓨터 모형에서는 NaV1.2가 정상의 200%까지 늘어나면 peak dV/dt가 계속 증가할 것으로 예측하지만(E) 실제 야생형 뉴런에서는 CRISPRa가 *Scn2a* mRNA를 약 175%까지 올려도 peak dV/dt가 정상 수준에 머무르며(F) 세포가 세포막에서 기능하는 NaV1.2 양을 제한함을 시사합니다. (G–J) EEG 기록과 발작 유발 약물 펜틸렌테트라졸(pentylenetetrazol, PTZ)에 대한 반응은 네 집단에서 유사하게 나타납니다. 아래에서 설명하듯 2025년 논문에서는 대신 4-AP를 사용했습니다. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
+**그림 27-5. 전기생리학적 기능을 정상 수준 이상으로 과도하게 높이지 않으면서 뉴런의 기능을 회복시키는 전신 CRISPRa 치료.** (A, B) P30 시점에 꼬리정맥으로 주사한 두 개의 AAV가 뇌 전체로 퍼진 모습입니다(mCherry, 빨간색). (C) 활동전위의 최대 상승 속도(peak dV/dt)는 미치료 *Scn2a*⁺/⁻ 뉴런(청록색)에서 낮지만 CRISPRa 치료 후 야생형 수준으로 돌아옵니다(보라색). (D) AMPA:NMDA 비율은 치료한 *Scn2a*⁺/⁻ 뉴런과 치료한 야생형 뉴런에서 비슷합니다. (E, F) 과도한 *Scn2a* 발현의 영향 평가: 컴퓨터 모형에서는 NaV1.2가 정상의 200%까지 늘어나면 peak dV/dt가 계속 증가할 것으로 예측하지만(E) 실제 야생형 뉴런에서는 CRISPRa가 *Scn2a* mRNA를 약 175%까지 올려도 peak dV/dt가 정상 수준에 머무르며(F) 세포가 세포막에서 기능하는 NaV1.2 양을 제한함을 시사합니다. (G–J) EEG 기록과 발작 유발 약물 펜틸렌테트라졸(pentylenetetrazol, PTZ)에 대한 반응은 네 집단에서 유사하게 나타납니다. 아래에서 설명하듯 2025년 논문에서는 대신 4-AP를 사용했습니다. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
 
 ### 신경회로 수준에서의 결과
 
@@ -140,17 +148,17 @@ CRISPRa와 CRISPRi는 모두 DNA 서열을 바꾸지 않는 **전사 및 후성�
 | **사회성 및 기타 행동** | 이 마우스 모델에서 뚜렷한 변화 없음 | 평가하지 않음 | 남은 과제 |
 
 - 4-AP는 칼륨 채널을 차단해 EEG에서 발작과 유사한 집단성 방전 양상인 ictal spike를 유발합니다. *Scn2a*⁺/⁻ 마우스는 야생형 마우스보다 ictal spike가 더 많이 나타났습니다.
-- P30에 CRISPRa 치료를 받고 42–65일 뒤에 4-AP를 투여받은 마우스는 미치료 야생형 마우스와 같은 낮은 수준의 ictal spike만 보였습니다.
+- P30에 CRISPRa 치료를 받고 42–65일 뒤에 4-AP를 투여받은 마우스는 미치료 야생형 마우스와 같은 낮은 수준의 ictal spike만 보였습니다(**그림27-4c**).
 - CRISPRa를 투여받은 야생형 마우스에서는 4-AP 유발 발작이 늘어나지 않았습니다. 이는 세포막에서 기능하는 NaV1.2 채널의 양에 일정한 상한이 있어 mRNA 발현량이 다소 증가하더라도 그 효과가 완충될 가능성을 시사합니다.
 - 이 모든 효과는 청소년기에 치료를 시작했음에도 불구하고 나타났습니다.
 
 ### 인간 세포에서의 결과
 
-연구진은 정상적으로 기능하는 *SCN2A* allele을 하나만 지닌 인간 배아줄기세포에서 분화시킨 뉴런에서도 CRISPRa를 검증했습니다. 치료하지 않으면 이 뉴런들은 활동전위를 거의 발화하지 못했고 각 활동전위가 느리게 상승했으며 축삭 초기 분절(AIS) 가소성도 손상되어 있었습니다. CRISPRa 시스템을 형질도입(transduction)하자 *SCN2A* mRNA가 증가했고 뉴런들이 정상 세포만큼 많은 활동전위를 발화했으며 AIS 가소성도 야생형에 가까운 양상으로 회복되었습니다([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); **그림27-4**).
+연구진은 정상적으로 기능하는 *SCN2A* allele을 하나만 지닌 인간 배아줄기세포에서 분화시킨 뉴런에서도 CRISPRa를 검증했습니다. 치료하지 않으면 이 뉴런들은 활동전위를 거의 발화하지 못했고 각 활동전위가 느리게 상승했으며 축삭 초기 분절(AIS) 가소성도 손상되어 있었습니다. CRISPRa 시스템을 형질도입(transduction)하자 *SCN2A* mRNA가 증가했고 뉴런들이 정상 세포만큼 많은 활동전위를 발화했으며 AIS 가소성도 야생형에 가까운 양상으로 회복되었습니다([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); **그림27-6**).
 
 ![CRISPRa가 인간 배아줄기세포 유래 SCN2A haploinsufficiency 뉴런의 반복 활동전위 발화를 회복시키는 결과](../assets/figures/Tamura2022-bioRxiv-Fig4.jpg)
 
-**그림 27-4. 인간 *SCN2A* haploinsufficiency 뉴런의 반복 발화를 회복시키는 CRISPRa.** (A) 실험 설계: 인간 배아줄기세포(hESC)에서 배양한 뉴런에 배양 30일차에 두 개의 CRISPRa 벡터를 전달하고 배양 65일차에 전기생리학적 기록을 수행합니다. (B) 배양된 뉴런(MAP2, 자홍색)과 이를 지지하는 교세포(glial cell, GFAP, 초록색)입니다. (C) 세 뉴런에 단계적으로 증가하는 동일한 전류 자극(50에서 200 pA)을 주입하면 *SCN2A*⁺/⁺ 뉴런(검은색)은 전류가 증가함에 따라 반복 발화하고 미치료 *SCN2A*⁺/⁻ 뉴런(청록색)은 한 번만 발화하며 CRISPRa 치료를 받은 *SCN2A*⁺/⁻ 뉴런(보라색)은 다시 반복 발화합니다. (D) 치료한 뉴런의 활동전위 횟수는 *SCN2A*⁺/⁺ 뉴런과 차이가 없으며 두 집단 모두 미치료 *SCN2A*⁺/⁻ 뉴런보다 더 많이 발화합니다. (E) CRISPRa는 peak dV/dt도 높이지만 *SCN2A*⁺/⁺ 수준보다는 낮게 유지됩니다. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
+**그림 27-6. 인간 *SCN2A* haploinsufficiency 뉴런의 반복 발화를 회복시키는 CRISPRa.** (A) 실험 설계: 인간 배아줄기세포(hESC)에서 배양한 뉴런에 배양 30일차에 두 개의 CRISPRa 벡터를 전달하고 배양 65일차에 전기생리학적 기록을 수행합니다. (B) 배양된 뉴런(MAP2, 자홍색)과 이를 지지하는 교세포(glial cell, GFAP, 초록색)입니다. (C) 세 뉴런에 단계적으로 증가하는 동일한 전류 자극(50에서 200 pA)을 주입하면 *SCN2A*⁺/⁺ 뉴런(검은색)은 전류가 증가함에 따라 반복 발화하고 미치료 *SCN2A*⁺/⁻ 뉴런(청록색)은 한 번만 발화하며 CRISPRa 치료를 받은 *SCN2A*⁺/⁻ 뉴런(보라색)은 다시 반복 발화합니다. (D) 치료한 뉴런의 활동전위 횟수는 *SCN2A*⁺/⁺ 뉴런과 차이가 없으며 두 집단 모두 미치료 *SCN2A*⁺/⁻ 뉴런보다 더 많이 발화합니다. (E) CRISPRa는 peak dV/dt도 높이지만 *SCN2A*⁺/⁺ 수준보다는 낮게 유지됩니다. Source: Tamura, S. et al. (2022). CRISPR activation rescues abnormalities in SCN2A haploinsufficiency-associated autism spectrum disorder. *bioRxiv* ([DOI](https://doi.org/10.1101/2022.03.30.486483)). License: CC BY-NC-ND 4.0.
 
 이 결과는 해당 접근법이 마우스에만 국한되지 않고 인간 세포에서도 작동함을 입증한다는 점에서 중요합니다.
 
@@ -238,11 +246,11 @@ Mutation이 point mutation이나 작은 indel이라면 염기 편집기나 프�
 **장점**: DNA를 자르지 않고 정상 allele 발현을 높이며 내인성 조절을 보존합니다. 조절 가능하고 다른 한쪽 allele이 온전한 다양한 완전 불활성화 variant에 적용할 수 있으며 발달 후기 개입에서도 효과가 있습니다.  
 **단점**: 바이러스 전달이 필요하고 표준 dCas9의 크기가 약 4 kb로 커서 벡터 탑재가 까다롭습니다(이 연구에서는 VP64 포함 3.3 kb 크기의 소형 dCas9과 가이드 RNA용 두 번째 AAV를 사용했습니다). 가이드 특이성이 낮으면 비표적 활성화가 일어날 수 있고 장기 안전성도 평가가 필요합니다.
 
-어느 접근법이나 장단점이 있습니다. CRISPRa는 온전한 두 번째 allele이 남아 있는 haploinsufficiency 질환에서 영구적인 genome 편집을 피하고 싶을 때 가장 빛을 발합니다(**그림27-5**).
+어느 접근법이나 장단점이 있습니다. CRISPRa는 온전한 두 번째 allele이 남아 있는 haploinsufficiency 질환에서 영구적인 genome 편집을 피하고 싶을 때 가장 빛을 발합니다(**그림27-7**).
 
-![SCN2A haploinsufficiency의 CRISPRa 기반 dosage restoration 과정과 치료법별 장단점](../assets/figures/ch27_fig05_crispra_dosage_therapy.png)
+![초록색 유전자 copy 하나와 붉거나 고쳐진 copy 하나가 있는 핵 네 개, 그 아래 초록색과 회색 나트륨 채널이 놓인 막 네 개](../assets/figures/ch27_fig07_options.png)
 
-**그림 27-5. *SCN2A* haploinsufficiency의 CRISPRa 기반 dosage restoration과 치료 접근법별 장단점.** (a) 왼쪽: 청소년기(P30–P40) *Scn2a*⁺/⁻ 마우스에서의 CRISPRa 치료 4단계 요약(Tamura et al. 2022/2025)으로 소형 dCas9-VP64 활성화 인자(약 3.3 kb)와 *Scn2a* 프로모터 가이드 RNA를 두 개의 AAV에 탑재해 전전두피질이나 전신으로 전달해 DNA를 절단하지 않고 온전한 allele의 발현을 높이는 과정을 나타냅니다. 오른쪽 상단: 100% 야생형 점선을 기준으로 *Scn2a* mRNA가 야생형의 약 50%(미치료, 회색)에서 약 1.5배로 상승해 약 75%(CRISPRa, 청록색)에 도달합니다(인접한 Tamura 전재 그림의 청록/보라색 대신 책 전체의 회색/청록색 팔레트를 사용했습니다). 오른쪽 하단: 야생형 수준으로 회복된 네 가지 지표인 활동전위의 최대 상승 속도(peak dV/dt)와 수상돌기 칼슘 신호, 흥분성 시냅스 강도(AMPA:NMDA 비율), 4-AP EEG ictal spike(치료한 WT 마우스의 발작 활동 증가 없음), 인간 hESC 유래 *SCN2A*⁺/⁻ 뉴런의 반복 발화를 정리합니다. (b) 왼쪽: 이 장에서 제시한 CRISPRa의 장점(DNA 서열을 변경하지 않음, 본래 프로모터와 인핸서 조절 보존, 한쪽 allele이 온전한 완전 LoF variant에 적용 가능)과 탑재 크기 비례 비교(소형 dCas9-VP64 약 3.3 kb, 표준 dCas9 약 4 kb, AAV 용량 약 4.7 kb, *SCN2A* 약 6 kb)를 보여 줍니다. 오른쪽: 이 장에서 언급한 유전자 대체(분할 AAV 필요), 염기 편집, 프라임 편집, 저분자 약물의 주요 한계를 요약합니다.
+**그림 27-7. 치료법마다 다른 작용 위치.** 핵마다 *SCN2A* 유전자가 있는 염색체 두 개가 있습니다. 한 copy는 일하고(초록색) 한 copy는 기능을 잃었습니다(가위표가 있는 붉은색). (a) AAV 하나에 다 들어가지 않으므로 바이러스 두 개가 새 유전자를 반씩 나누어 싣고 옵니다. (b) 편집기(노란 효소가 붙은 청록색)는 mutation 자체를 고칩니다(점선 원). (c) 많은 약물(보라색)은 *SCN2A*에서 나온 채널만이 아니라 여러 종류의 나트륨 채널에 작용하며 유전자는 그대로 둡니다. (d) CRISPRa(노란 활성인자가 붙은 회색)는 정상 copy의 발현을 높여 모자란 채널의 일부를 되돌립니다. 채널 수는 모식적으로 나타냈습니다.
 
 ---
 
@@ -250,7 +258,7 @@ Mutation이 point mutation이나 작은 indel이라면 염기 편집기나 프�
 
 유전학 논문에서는 **rescue**라는 용어가 자주 등장합니다. 그 정확한 의미를 짚고 넘어갈 필요가 있습니다.
 
-분자생물학에서 rescue 실험(rescue experiment)은 사라진 기능을 되살렸을 때 변이 표현형이 정상 상태로 회복되는지 검증하는 실험입니다. 유전자를 녹아웃(knockout)해 결함을 관찰한 뒤 정상 유전자를 다시 넣어 주거나 남아 있는 정상 allele의 발현을 높였을 때 결함이 사라진다면 이것이 바로 rescue이며 해당 유전자가 표현형의 원인임을 보여 주는 인과적 근거가 됩니다(**그림27-6a**).
+분자생물학에서 rescue 실험(rescue experiment)은 사라진 기능을 되살렸을 때 변이 표현형이 정상 상태로 회복되는지 검증하는 실험입니다. 유전자를 녹아웃(knockout)해 결함을 관찰한 뒤 정상 유전자를 다시 넣어 주거나 남아 있는 정상 allele의 발현을 높였을 때 결함이 사라진다면 이것이 바로 rescue이며 해당 유전자가 표현형의 원인임을 보여 주는 인과적 근거가 됩니다.
 
 Tamura 연구진의 논문에서 rescue는 다음을 의미합니다.
 
@@ -266,11 +274,7 @@ Tamura 연구진의 논문에서 rescue는 다음을 의미합니다.
 
 ## 전망: *cis* 조절 유전자 치료
 
-Tamura 연구진의 성과는 새 유전자 카피를 삽입하는 대신 조절 DNA 서열을 표적으로 삼아 환자 자신의 유전자 활성을 조절하는 **_cis_ 조절 치료**(*cis*-regulatory therapy)라는 더 큰 흐름의 일부입니다([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); **그림27-6b**).
-
-![Rescue 실험의 인과 논리와 cis 조절 유전자 치료 전략의 전체 구도](../assets/figures/ch27_fig06_rescue_and_cis_therapy.png)
-
-**그림 27-6. Rescue 실험의 인과 논리와 *cis* 조절 유전자 치료 전략의 전체 구도.** (a) 기능 복원 후 표현형이 되돌아가는 인과관계를 뒷받침하는 rescue(굵은 실선 테두리)와 표현형이 유지되는 rescue 실패(점선 테두리)를 대조하는 일반 3단계 rescue 틀로, 온전한 allele의 CRISPRa 상향 조절이 활동전위의 최대 상승 속도, 흥분성 시냅스 강도, 4-아미노피리딘(4-AP) 발작 감수성을 야생형(WT) 수준으로 되돌린 *Scn2a*⁺/⁻ 마우스 연구와 대응됩니다. (b) 새 유전자 카피를 추가하지 않고 내인성 유전자 발현을 조절하는 *cis* 조절 유전자 치료 스펙트럼입니다. CRISPRa(청록색)는 발현량이 부족한 유전자(*SCN2A*, 드라베 증후군[Dravet syndrome]의 *SCN1A*, 레트 증후군[Rett syndrome]의 *MECP2*, 비만의 *SIM1*, 발현이 억제된 종양억제유전자[tumor suppressor gene])의 발현을 증가시키고 CRISPRi(남색, **그림27-2c**와 일치)는 과잉 또는 독성 발현(헌팅턴병[Huntington's disease]의 *HTT* 반복 서열, 독성 gain-of-function allele, 종양유전자[oncogene])을 억제하며 후성유전체 편집 도구(epigenetic editors, 호박색)는 비정상적인 DNA 메틸화(DNA methylation), 히스톤 표지(histone marks), 염색질 상태를 교정합니다.
+Tamura 연구진의 성과는 새 유전자 카피를 삽입하는 대신 조절 DNA 서열을 표적으로 삼아 환자 자신의 유전자 활성을 조절하는 **_cis_ 조절 치료**(*cis*-regulatory therapy)라는 더 큰 흐름의 일부입니다([Tamura et al. 2025, Nature](https://doi.org/10.1038/s41586-025-09522-w); **그림27-8a**).
 
 다른 사례들도 있습니다.
 
@@ -279,11 +283,11 @@ Tamura 연구진의 성과는 새 유전자 카피를 삽입하는 대신 조절
 - 헌팅턴병에서 CRISPRi로 독성을 유발하는 반복 서열 확장(repeat expansion)을 억제하는 전략
 - 암에서 후성유전체 편집 도구로 발현이 억제된 종양억제유전자를 재활성화하는 전략
 
-개별 프로모터를 표적으로 한 개념 증명 연구에서 수백 가지 신경발달장애에 적용 가능한 *cis* 조절 치료로 확장하려면 각 dosage-sensitive gene을 조절하는 세포 유형 특이적 인핸서가 무엇인지 규명해야 합니다. 이러한 표적을 체계적으로 발굴하기 위해 McDiarmid 연구진은 haploinsufficiency 관련 NDD 유전자 337개를 대상으로 뉴런에서 기능할 것으로 예측되는 원위 인핸서 후보 5,425개의 목록을 구축했습니다. 또한 lentiMPRA tile 44,312개를 평가하여 활성을 보이는 후보 *cis* 조절 요소 2,422개를 규명했고 인간 뉴런에서 CRISPRa 가이드 RNA 15,643개를 평가해 인간 대뇌 오가노이드(cerebral organoid)에서 활성을 보이는 내인성 *SCN2A* 인핸서를 포함하여 NDD 유전자 200개의 발현을 증가시키는 가이드 RNA 509개를 발굴했습니다([McDiarmid et al. 2025, bioRxiv](https://doi.org/10.1101/2025.11.04.686611)). 여러 조직에서 광범위하게 작동하는 프로모터 대신 특정 조직에서 선택적으로 활성화되는 인핸서(tissue-restricted enhancer)를 표적으로 삼으면 치료가 꼭 필요한 취약 세포 유형에서만 gene dosage를 선택적으로 조절할 수 있는 가능성이 열립니다.
+개별 프로모터를 표적으로 한 개념 증명 연구에서 수백 가지 신경발달장애에 적용 가능한 *cis* 조절 치료로 확장하려면 각 dosage-sensitive gene을 조절하는 세포 유형 특이적 인핸서가 무엇인지 규명해야 합니다. 이러한 표적을 체계적으로 발굴하기 위해 McDiarmid 연구진은 haploinsufficiency 관련 NDD 유전자 337개를 대상으로 뉴런에서 기능할 것으로 예측되는 원위 인핸서 후보 5,425개의 목록을 구축했습니다. 또한 lentiMPRA tile 44,312개를 평가하여 활성을 보이는 후보 *cis* 조절 요소 2,422개를 규명했고 인간 뉴런에서 CRISPRa 가이드 RNA 15,643개를 평가해 인간 대뇌 오가노이드(cerebral organoid)에서 활성을 보이는 내인성 *SCN2A* 인핸서를 포함하여 NDD 유전자 200개의 발현을 증가시키는 가이드 RNA 509개를 발굴했습니다([McDiarmid et al. 2025, bioRxiv](https://doi.org/10.1101/2025.11.04.686611); **그림27-8b**). 여러 조직에서 광범위하게 작동하는 프로모터 대신 특정 조직에서 선택적으로 활성화되는 인핸서(tissue-restricted enhancer)를 표적으로 삼으면 치료가 꼭 필요한 취약 세포 유형에서 주로 gene dosage를 조절할 수 있는 가능성이 열립니다(**그림27-8c**).
 
-이 모든 전략을 관통하는 공통 원리는 DNA를 절단하지 않고 발현 균형을 회복하는 것입니다. Haploinsufficiency에서는 CRISPRa로 온전한 allele의 발현을 높이고 독성 allele은 CRISPRi로 낮추며 청소년기에 치료를 시작하더라도 본래의 조절 구조를 보존합니다. 그러나 genome 전역의 프로모터와 인핸서를 정밀하게 설계하고 표적화하려면 먼저 세포가 프로모터, 인핸서, 3차원 염색질 도메인을 통해 같은 DNA를 서로 다르게 읽어 내는 원리를 깊이 이해해야 합니다. 바로 28장에서 다룰 주제입니다(**그림27-7**).
+![세 종류의 dCas9과 짝을 이룬 막대 세 쌍, 200개가 노란색인 점 337개, 뉴런과 간세포 옆에 놓인 프로모터와 인핸서](../assets/figures/ch27_fig08_cis.png)
 
-![SCN2A 나트륨 통로 상태, 청소년기 마우스 이중 rAAV CRISPRa 기능 회복, 인간 뉴런 및 대뇌 오가노이드 인핸서 표적화](../assets/figures/ch27_fig07_scn2a_channel_to_circuit_rescue.png)
+**그림 27-8. 환자가 이미 지닌 유전자의 조절.** (a) 막대는 치료 전(회색)과 치료 후(초록색)의 유전자 산물 양입니다. 점선은 산물이 모자란 유전자의 정상 수준입니다. dCas9(회색)은 CRISPRa에서 활성인자(노란색)를, CRISPRi에서 억제인자(남색)를, 후성유전체 편집 도구에서 후성유전 표지를 바꾸는 효소(보라색)를 지닙니다. CRISPRa는 산물이 모자란 유전자를 높이고 CRISPRi는 해로운 유전자를 낮춥니다. 후성유전체 편집 도구는 꺼진 유전자를 다시 켭니다. 막대 높이는 모식적으로 나타냈습니다. (b) 인핸서 선별 실험에서 다룬 유전자 337개입니다. 그중 200개(노란색)는 발현을 높이는 가이드 RNA가 하나 이상 나왔습니다. (c) 프로모터에 놓은 CRISPRa는 이를 받은 모든 세포 유형에서 유전자를 높입니다(붉은 세모). 파란 상자는 뉴런에서만 활성이 있는 인핸서입니다. 여기에 놓으면 뉴런에서는 유전자를 높이지만 간세포 같은 다른 세포에서는 높이지 않습니다.
 
-**그림 27-7. *SCN2A* 나트륨 통로 상태에서 청소년기 마우스 이중 rAAV CRISPRa 기능 회복 및 인간 뉴런과 대뇌 오가노이드 인핸서 표적화까지의 다중 스케일 개요.** (a) 뉴런 세포막에서 NaV1.2 나트륨 통로(*SCN2A*)의 상반된 기능 상태로 야생형 *SCN2A*⁺/⁺ 뉴런(남색; 100% 통로 밀도와 정상 활동전위 발화), loss-of-function(LoF) *SCN2A*⁺/⁻ haploinsufficiency(회색 기저 상태와 청록색 CRISPRa 표적 표시; 50% 통로 밀도로 인한 저흥분성, 자폐 스펙트럼 장애, 지적장애, 역설적 발작), 그리고 gain-of-function(GoF) missense variant(산호색; Na⁺ 유입 연장으로 인한 과흥분성과 영아기 발병 뇌전증, LoF haploinsufficiency에 초점을 둔 이 장의 CRISPRa 표적 아님)를 대비합니다. (b) 청소년기(약 P30, P30–P40) *Scn2a*⁺/⁻ 마우스에서의 생체 내(*in vivo*) 이중 rAAV CRISPRa 기능 회복(Tamura et al. 2022 bioRxiv / 2025 *Nature*)으로 소형 3.3 kb sadCas9-VP64(청록색)와 프로모터 가이드 RNA(연한 청록색)를 탑재한 두 정이십면체 rAAV를 전전두피질(PFC) 또는 전신 PHP.eB 경로로 전달하면 TAD 범위 내에서 *Scn2a* mRNA가 약 1.5배(야생형의 약 50%에서 약 75%) 상승해 피질 피라미드 뉴런의 활동전위 최대 상승 속도(peak dV/dt), 수상돌기 칼슘 신호, 수상돌기 가시 형태, 흥분성 시냅스 강도(AMPA:NMDA 비율), 그리고 4-아미노피리딘(4-AP) 뇌파(EEG) ictal spike(2025 *Nature*)가 야생형 수준으로 회복됩니다. 야생형 마우스에서는 mRNA가 약 175%까지 증가해도 세포막 NaV1.2 상한 덕분에 peak dV/dt가 정상 수준에 머물고(Tamura et al. 2022, **그림27-3F**) 4-AP 발작 위험도 높아지지 않습니다(2025 *Nature*). 이 *Scn2a*⁺/⁻ 마우스에서는 사회성 및 기타 행동의 뚜렷한 기저 변화가 없었으며 CRISPRa 치료 후 행동은 평가되지 않았습니다(**표27-4**). (c) 인간 중개 연구 전망으로 인간 배아줄기세포(hESC) 유래 *SCN2A*⁺/⁻ 뉴런(왼쪽; 배양 30일 도입, 65일 기록; Tamura et al. 2025)에서 CRISPRa가 반복 활동전위 발화와 축삭 초기 분절(AIS) 가소성을 회복시키며 인간 뉴런 대상 대규모 인핸서 스크리닝(오른쪽; McDiarmid et al. 2025: 신경발달질환 유전자 337개의 후보 뉴런 인핸서 5,425개, lentiMPRA 타일 44,312개, CRISPRa 가이드 RNA 15,643개에서 유전자 200개에 걸친 활성화 가이드 RNA 509개 발굴)을 통해 인간 대뇌 오가노이드에서 활성인 내인성 *SCN2A* 인핸서(호박색)가 확인되어 dCas9 기반 활성화를 통한 조직 제한적 유전자 용량 조절의 길을 엽니다.
+이 모든 전략을 관통하는 공통 원리는 DNA를 절단하지 않고 발현 균형을 회복하는 것입니다. Haploinsufficiency에서는 CRISPRa로 온전한 allele의 발현을 높이고 독성 allele은 CRISPRi로 낮추며 청소년기에 치료를 시작하더라도 본래의 조절 구조를 보존합니다. 그러나 genome 전역의 프로모터와 인핸서를 정밀하게 설계하고 표적화하려면 먼저 세포가 프로모터, 인핸서, 3차원 염색질 도메인을 통해 같은 DNA를 서로 다르게 읽어 내는 원리를 깊이 이해해야 합니다. 바로 28장에서 다룰 주제입니다.
 
