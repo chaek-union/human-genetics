@@ -24,7 +24,7 @@ But they didn't.
 
 Instead, something strange emerged: certain trait combinations appeared together far more often than expected. When the purple flower allele was present, it tended to come with the long pollen allele. When the red flower allele showed up, it usually brought the round pollen allele along with it. It was as if the alleles were traveling in pairs, sticking together through generations.
 
-The researchers called this pattern "**coupling**"—traits inherited together. When traits separated more often than expected, they called it "**repulsion**". They knew they'd found an exception to Mendel's law, but they didn't know why. They couldn't explain the mechanism. They just documented the pattern and called it peculiar ([Punnett 1923, Journal of Genetics](https://www.ias.ac.in/public/Volumes/jgen/013/01/0101-0123.pdf)).
+The researchers called this pattern "**coupling**"—traits inherited together. When traits separated more often than expected, they called it "**repulsion**". They knew they'd found an exception to Mendel's law, but they didn't know why. They couldn't explain the mechanism. They just documented the pattern and called it peculiar ([Punnett 1923, Journal of Genetics](https://doi.org/10.1007/BF02983042)).
 
 What had been discovered was evidence that some genes are **physically connected**. They're on the same chromosome, so they tend to be transmitted together to offspring. But in 1906, nobody understood chromosomes well enough to make that connection. The answer would have to wait a few more years.
 

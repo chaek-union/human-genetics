@@ -1,8 +1,8 @@
 # 인간 유전학
 
-지은이 [안준용, 고려대학교](https://joonanlab.github.io/team/)
+지은이 [안준용, 고려대학교](https://joonanlab.github.io/team/joonan)
 
-*마지막 수정: 2026년 12월 29일*
+*마지막 수정: 2027년 1월 1일*
 
 ![인간 유전학 표지](assets/human-genetics-cover-ko.png)
 

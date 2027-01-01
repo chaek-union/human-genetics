@@ -1,8 +1,8 @@
 # Human Genetics
 
-Author: [Joon-Yong An, Korea University](https://joonanlab.github.io/team/)
+Author: [Joon-Yong An, Korea University](https://joonanlab.github.io/team/joonan)
 
-*Last updated: December 29, 2026*
+*Last updated: January 1, 2027*
 
 ![Front cover of Human Genetics](assets/human-genetics-cover-en.png)
 

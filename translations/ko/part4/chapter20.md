@@ -126,6 +126,12 @@ MAF는 variant를 분류할 때도 유용합니다. MAF > 5%인 variant는 많�
 
 유전학 논문을 읽을 때는 저자가 빈도 범주를 어떻게 정의했는지 항상 확인해야 합니다. 해석의 방향이 달라지기 때문입니다.
 
+### Singleton의 신뢰성과 singleton heritability 이해하기
+
+연구에서 singleton을 강조할 때는 두 가지 실무적 질문이 자연스럽게 따라옵니다. 첫째, 수천 명 가운데 단 한 사람에게만 관찰된 variant를 무작위 시퀀싱 오류(sequencing error)와 어떻게 구분할 수 있을까요? 핵심은 코호트 차원의 횟수와 개인 차원의 read 근거를 구별하는 것입니다. Allele count가 `AC = 1`이라는 말은 코호트 안에서 그 variant를 지닌 사람이 한 명이라는 뜻이지 시퀀싱 read가 하나뿐이라는 뜻이 아닙니다. 보유자 한 사람의 genome을 36× 깊이로 시퀀싱했을 때 실제 이형접합 singleton은 정방향과 역방향 가닥의 약 절반에 해당하는 read에서 높은 유전형 품질(genotype quality)과 함께 관찰되는 반면(예: 대립유전자 깊이 `AD = [18, 18]`), 무작위 염기 판정 오류는 read 한두 개에만 치우칩니다(`AD = [35, 1]`). 이어서 gnomAD 같은 대규모 외부 참조 데이터베이스와 대조하면 코호트 내 singleton이 실제 집단에서도 극도로 드문 variant인지 아니면 작은 표본에서 우연히 한 번 뽑힌 저빈도 allele인지 가려낼 수 있습니다([Karczewski et al. 2020, Nature](https://doi.org/10.1038/s41586-020-2308-7)).
+
+둘째, 한 사람에게만 관찰된 variant로 **singleton heritability**를 어떻게 추정할 수 있을까요? 개별 singleton마다 회귀 기울기를 따로 구하려 하면 보유자가 한 명뿐이어서 자유도가 부족하므로 표준 단일 variant 회귀는 작동하지 않습니다. 대신 분산 성분 모형(variance-component model)과 Haseman–Elston 회귀는 유전자 주변 구간이나 전체 genome에 걸쳐 모든 singleton을 하나의 희귀변이 부담 점수나 유전적 유사도 요약값으로 묶어, 극희귀 singleton을 더 많이 지닌 개인(또는 희귀변이 양상을 공유하는 쌍)에서 표현형 분산이나 극단적 발현 편차가 체계적으로 커지는지를 추정합니다([Weiner et al. 2023, Nature](https://doi.org/10.1038/s41586-022-05684-z)). 또한 "singleton 유전력의 90%가 gnomAD 빈도 < 0.01%인 variant에서 나온다"는 문장을 읽을 때는 분모를 정확히 보아야 합니다. 전체 형질 분산이 100이고 모든 singleton을 합쳐 설명하는 유전력이 2(2%)라면, singleton 유전력의 90%는 전체 100 중 90이 아니라 2 중 1.8을 뜻합니다. 90%라는 수치는 작은 표본에서 우연히 한 번 관찰된 흔한 allele이 아니라 진정한 극희귀변이가 singleton 유전력 몫의 대부분을 차지함을 보여 줍니다.
+
 ### 일반적인 분류 틀
 
 연구마다 정확한 경계값은 조금씩 다르지만 대다수 분석은 **표20-3**과 **그림20-2b**에 정리한 일반적인 틀을 따릅니다.
@@ -240,7 +246,7 @@ Allele 빈도와 효과 크기(effect size) 사이의 역의 관계는 유전 �
 
 사람 수가 아니라 염색체 copy 수를 세는 일은 집단유전학의 핵심입니다. 인간은 이배체이므로 allele 빈도는 variant allele의 수(이형접합체당 1개, 동형접합체당 2개)를 전체 개인 수의 두 배로 나누어 구합니다(일반적으로는 AC ÷ AN). Genome 전반에 걸친 빈도 범주, 즉 오래된 흔한 다형성(polymorphism, MAF > 5%)부터 최근의 rare variant(< 1%)와 새로 생긴 singleton에 이르는 분포는 정화 선택과 유전적 부동 사이의 균형을 포착합니다. gnomAD의 대다수 loss-of-function mutation과 *APP*, *PSEN1*, *PSEN2*의 효과가 큰 allele처럼 강하게 해로운 variant는 적응도 감소량이 부동 경계(`s > 1/Ne`)를 넘어설 때마다 드문 상태로 억제됩니다. 반면 인간 집단(`Ne ≈ 10,000–50,000`)에서는 약하게 해로운 allele이 낮은 빈도로 부동하며 남을 수 있고 common variant는 개별 효과는 작지만 그 효과가 합쳐져 복합 형질(complex trait)의 유전력에 기여합니다. 이러한 빈도 양상은 임상에서 희귀한 pathogenic 후보와 흔한 benign 다형성(benign polymorphism)을 가려내는 중요한 해석 기준이 되며 GWAS와 rare variant 시퀀싱 연구의 statistical power 설계에도 직접적인 지침을 제공합니다.
 
-이제 한 가지 중요한 질문이 남습니다. 왜 같은 variant라도 집단에 따라 빈도가 다를까요? 다음 장인 **집단 구조**(21장)에서는 이주, 격리, 유전적 혼합(admixture)이라는 인류 역사가 집단 간 점진적인 빈도 차이를 어떻게 만들었는지, 유전적 계통이 사회적 범주와 어떻게 다른지, 그리고 principal component analysis(주성분 분석, PCA)가 연관 분석에서 유전적 계통에 의한 교란(ancestry confounding)을 어떻게 줄이는지 탐구합니다.
+이제 한 가지 중요한 질문이 남습니다. 왜 같은 variant라도 집단에 따라 빈도가 다를까요? 이어서 **집단 구조**(population structure)를 살피면 이주, 격리, 유전적 혼합(admixture)이라는 인류 역사가 집단 간 점진적인 빈도 차이를 어떻게 만들었는지, 유전적 계통이 사회적 범주와 어떻게 다른지, 그리고 principal component analysis(주성분 분석, PCA)가 연관 분석에서 유전적 계통에 의한 교란(ancestry confounding)을 어떻게 줄이는지 이해할 수 있습니다.
 
-이어서 **멘델에서 모건까지: 연관의 발견**(22장)과 **재조합, 연관, haplotype**(23장)에서는 염색체상에서 서로 가까운 variant들이 함께 유전되면서 어떻게 상관관계를 형성하는지, 재조합(recombination)이 이를 어떻게 다시 섞는지, 그리고 haplotype이 그 역사를 어떻게 보존하는지 살펴봅니다. 마지막으로 **Variant Call Format(VCF)**(24장)에서는 allele 빈도, genotype, 주석(annotation) 정보가 집단 규모 유전체학을 뒷받침하는 표준 데이터 구조에 어떻게 저장되는지 알아봅니다.
+나아가 **유전적 연관**(genetic linkage), **재조합**(recombination), **haplotype**을 따라가면 염색체상에서 서로 가까운 variant들이 함께 유전되면서 어떻게 상관관계를 형성하고 재조합이 이를 다시 섞으며 haplotype이 그 역사를 어떻게 보존하는지 살펴볼 수 있고, 마지막으로 **Variant Call Format(VCF)**에서는 allele 빈도, genotype, 주석(annotation) 정보가 집단 규모 유전체학을 뒷받침하는 표준 데이터 구조에 어떻게 저장되는지 알아봅니다.
 
